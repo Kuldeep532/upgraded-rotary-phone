@@ -6,8 +6,11 @@ var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
 var kitten_narration: KittenNarration
+var live_announcer: LiveAnnouncer
+var kitten_tts: TTSBackend
 var blind_gestures: Node
 var _swim_action_busy: bool = false
+var _application_paused: bool = false
 
 
 func _ready() -> void:
@@ -17,6 +20,14 @@ func _ready() -> void:
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
+	kitten_tts = TTSBackendFactory.create_backend()
+	if kitten_tts != null:
+		kitten_tts.name = "StoryTTSBackend"
+		add_child(kitten_tts)
+	live_announcer = LiveAnnouncer.new()
+	live_announcer.name = "LiveAnnouncer"
+	add_child(live_announcer)
+	live_announcer.narration_requested.connect(_on_narration_requested)
 	mission = MissionController.new()
 	mission.name = "MissionController"
 	add_child(mission)
@@ -67,12 +78,36 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
 		hud.toggle_menu()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		_application_paused = true
+		if kitten_tts != null:
+			kitten_tts.stop()
+		live_announcer.set_paused(true)
+		if mission != null:
+			mission.paused = true
+		world.active = false
+		GameManager.set_clock_running(false)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_application_paused = false
+		var still_blocked := hud != null and hud._blocked
+		live_announcer.set_paused(still_blocked)
+		if mission != null:
+			mission.paused = still_blocked
+		world.active = not still_blocked and mission != null and mission.active
+		GameManager.set_clock_running(not still_blocked and mission != null and mission.active)
 
 
 func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
+	if not bool(GameManager.settings.get("live_narration_enabled", true)) and kitten_tts != null:
+		kitten_tts.stop()
+
+
+func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
+	if kitten_tts != null:
+		kitten_tts.speak(text, voice_role, speed)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
@@ -118,8 +153,13 @@ func _on_choice(index: int) -> void:
 
 
 func _on_scene(info: Dictionary) -> void:
+	# A new scene replaces any unfinished narration from the previous scene.
+	if kitten_tts != null:
+		kitten_tts.stop()
 	hud.show_scene(info)
 	kitten_narration.play_scene(info)
+	live_announcer.resume()
+	live_announcer.announce_scene(info)
 	world.show_setting(String(info["setting"]))
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
@@ -128,6 +168,7 @@ func _on_scene(info: Dictionary) -> void:
 
 func _on_feedback(text: String, good: bool) -> void:
 	hud.show_feedback(text, good)
+	live_announcer.announce_event(text)
 	audio.play_cue("good" if good else "tip")
 
 
@@ -156,6 +197,9 @@ func _on_calm() -> void:
 
 func _on_story_finished(result: Dictionary) -> void:
 	kitten_narration.stop()
+	live_announcer.stop()
+	if kitten_tts != null:
+		kitten_tts.stop()
 	hud.set_in_story(false)
 	world.active = false
 	audio.play_cue("discovery")
@@ -164,7 +208,9 @@ func _on_story_finished(result: Dictionary) -> void:
 
 
 func _on_blocking(blocked: bool) -> void:
-	mission.paused = blocked
-	kitten_narration.set_paused(blocked)
-	world.active = (not blocked) and mission.active
-	GameManager.set_clock_running((not blocked) and mission.active)
+	mission.paused = blocked or _application_paused
+	live_announcer.set_paused(blocked or _application_paused)
+	if (blocked or _application_paused) and kitten_tts != null:
+		kitten_tts.stop()
+	world.active = (not blocked) and (not _application_paused) and mission.active
+	GameManager.set_clock_running((not blocked) and (not _application_paused) and mission.active)

@@ -1,31 +1,52 @@
-# Kitten TTS 2 Nano — English story narration
+# Kitten TTS 2 Nano — English game narration
 
-The official English Nano model, voice pack and required English G2P files are stored in this folder.
+This is the only Kitten TTS model selected for Jungle Guardian. The game uses the already-present Nano English INT4 model and its matching companion files. Pico is not selected or loaded.
 
-## Voices
+## Available English voices
 
-Female: Eleanor, Martha, Serena, Iris, Grace and Edith.
-Male: Otis, Vincent, Max and Danny.
-There is no dedicated child voice. The story audio uses Serena for the narrator and female lines, and Vincent for male lines. If a child line is ever generated, it uses Serena as an ordinary supported voice, not as a child voice.
+The bundled Nano configuration lists these ten voices:
 
-## Game playback
+- Eleanor — female
+- Martha — female
+- Serena — female
+- Iris — female
+- Grace — female
+- Edith — female
+- Otis — male
+- Vincent — male
+- Max — male
+- Danny — male
 
-The game uses Kitten TTS to create voice audio for the authored story scenes. A manual GitHub Actions workflow generates 24 kHz WAV files in `assets/tts/narration/`. The game plays those clips offline in story scenes. This keeps the model's output independent of the phone's system speech service.
+The game currently maps narrator and character roles to Eleanor, Serena, Iris, Vincent and Danny. The remaining voices are available in the model pack for later character-specific assignments. No voice is described as a child voice.
 
-The workflow is manual-only. Open the repository's Actions tab, select **Generate Kitten TTS Story Narration**, and choose **Run workflow**. When it finishes, the generated WAV files and voice manifest are committed to `main`.
+## Model files already in this folder
 
-The player's custom name is spoken as “Ranger” in these pre-generated clips so the same narration can be reused for every local profile.
+- `config.json`
+- `vocab.json`
+- `kitten_tts_2_nano_en_int4.onnx`
+- `voices_en.npz`
+- `g2p/cmu_misaki_us.json`
+- `g2p/g2p_bart_en_us/config.json`
+- `g2p/g2p_bart_en_us/generation_config.json`
+- `g2p/g2p_bart_en_us/model.safetensors`
 
-## Speech service separation
+These are the existing project files. Do not download another model or replace these files.
 
-The phone's built-in speech service is used only for screen-reader guidance, menus, controls and navigation. It is not used for story paragraphs.
+## Runtime requirements
 
-## Runtime limitation
+- Nano INT4 is the only model to initialize.
+- ONNX Runtime must be version 1.20 or newer for this INT4 graph.
+- Audio is generated on-device at 24,000 Hz while the game is running.
+- Long dialogue must be split into sentence-sized requests.
+- Inference and audio conversion must run away from the Android UI thread.
+- Stop requests must cancel queued speech and playback.
+- No story narration may fall back to Android/system TTS.
+- Android/system TTS is reserved for screen-reader guidance, menus, controls and accessibility tutorials.
+- The game must not download models or wait for model downloads at startup.
 
-The model runs during manual narration generation, not directly inside the Android game. The Android game plays the generated Kitten voice recordings offline. A future native Android ONNX integration would be required for live, on-device generation of arbitrary text and randomly generated procedural dialogue.
+## Current integration status
 
-## Official source and license
+The Nano assets and game-side voice-role selection are present. The Godot Android plugin still needs its complete Nano text front-end, ONNX inference, voice embedding extraction, audio playback and device verification. In particular, the official G2P fallback model is currently stored as Safetensors and cannot be assumed to run directly through ONNX Runtime. Do not mark story narration as working until this full path is implemented and tested on Android.
 
-Model: https://huggingface.co/KittenML/kitten-tts-2-nano
-G2P fallback: https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us
-The model and G2P assets are Apache-2.0. Retain upstream notices when redistributing.
+Official model: https://huggingface.co/KittenML/kitten-tts-2-nano
+Publisher-listed model and bundled G2P license: Apache-2.0.

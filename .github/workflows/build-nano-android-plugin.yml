@@ -1,0 +1,70 @@
+name: Build Nano Android plugin (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug and release Android libraries
+        working-directory: android_plugin
+        run: gradle :plugin:assembleDebug :plugin:assembleRelease
+
+      - name: Install Android libraries and enable the Godot plugin
+        run: |
+          mkdir -p addons/KittenTTSAndroid/bin/debug addons/KittenTTSAndroid/bin/release
+          cp android_plugin/plugin/build/outputs/aar/plugin-debug.aar addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
+          cp android_plugin/plugin/build/outputs/aar/plugin-release.aar addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("project.godot")
+          text = path.read_text()
+          block = '[editor_plugins]\nenabled=PackedStringArray("res://addons/KittenTTSAndroid/plugin.cfg")\n'
+          if "[editor_plugins]" not in text:
+              text = text.rstrip() + "\n\n" + block
+          elif "res://addons/KittenTTSAndroid/plugin.cfg" not in text:
+              text = text.replace("[editor_plugins]\n", "[editor_plugins]\n" + 'enabled=PackedStringArray("res://addons/KittenTTSAndroid/plugin.cfg")\n')
+          path.write_text(text)
+          PY
+
+      - name: Commit the built plugin to the selected branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add project.godot
+          git add -f addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
+          git add -f addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
+          if ! git diff --cached --quiet; then
+            git commit -m "Add built Kitten Nano Android plugin"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Provide Android libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: KittenTTSAndroid-AAR
+          path: |
+            addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
+            addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
+          if-no-files-found: error
+          retention-days: 7
