@@ -41,6 +41,7 @@ func _default_settings() -> Dictionary:
 		"view_3d": false,
 		"reduce_motion": false,
 		"avatar": "",
+		"player_name": "",
 		"setup_completed": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
@@ -50,11 +51,18 @@ func _default_settings() -> Dictionary:
 
 
 func get_player_name() -> String:
+	var chosen: String = String(settings.get("player_name", "")).strip_edges()
+	if chosen != "":
+		return chosen
 	return "Arjun" if String(settings.get("avatar", "")) == "male" else "Aarohi"
 
 
 func get_player_role() -> String:
-	return "Ranger" if String(settings.get("avatar", "")) in ["male", "female"] else "New Guardian"
+	if String(settings.get("avatar", "")) == "female":
+		return "Field Guide and Safety Educator"
+	if String(settings.get("avatar", "")) == "male":
+		return "Field Ranger and Route Planner"
+	return "New Guardian"
 
 
 func has_selected_avatar() -> bool:
