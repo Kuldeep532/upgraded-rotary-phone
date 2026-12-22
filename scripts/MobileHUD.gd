@@ -12,6 +12,7 @@ signal calm_requested
 signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
 signal accessibility_sound_requested(sound_name: String)
+signal gameplay_tutorial_start_requested(story_index: int)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -45,14 +46,10 @@ var _tutorial_step: int = 0
 var _tutorial_return_to_setup: bool = false
 
 const SCREEN_READER_TUTORIAL := [
-	{"title": "Important phone screen reader notice", "body": "Before using Jungle Guardian spoken controls, turn off TalkBack with your phone shortcut: press and hold Volume Up and Volume Down together for about three seconds, if this shortcut is enabled on your phone. Do not turn TalkBack off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. Phone shortcuts can vary by device."},
-	{"title": "Welcome to the game screen reader", "body": "Jungle Guardian has a separate game screen reader. It reads game controls, story scenes, choices and movement feedback using the speech voice installed on your phone. The game cannot switch TalkBack off or reliably detect every phone shortcut. Turn TalkBack off with the configured volume shortcut, then return to the game."},
-	{"title": "Turn on game speech", "body": "Enable Game screen reader in Voice and accessibility setup or in the game menu. The game uses your phone's installed text-to-speech voice. No separate speech model download is required. If speech is unavailable, check that an English voice is installed in your phone's text-to-speech settings."},
-	{"title": "Menu and setup gestures", "body": "On menus and setup pages, swipe one finger left or right to move focus between available controls. Swipe up or down to move through controls. The focused control is spoken. Tap to activate it. Disabled controls are skipped. Short focus and click beeps provide extra feedback when sound effects are enabled."},
-	{"title": "Gameplay movement", "body": "During gameplay, swipe left to move left and swipe right to move right. Swipe up to move forward and swipe down to move back. Up and down never trigger a jump. When a mountain or cliff blocks the route, follow the spoken direction to reach the stairs or safe climbing path. Move in the direction the game announces."},
-	{"title": "Jump across a river", "body": "When the river is beside your ranger, the game announces which side the river is on. Swipe in that announced direction to jump toward and cross the river. A swipe in another direction will move normally. Do not swipe up or down to jump. Listen to the direction announcement before moving."},
-	{"title": "Story and choice controls", "body": "A new scene can read its title, story text and choices aloud automatically. Choose Listen to hear them again. Swipe through the choice buttons and tap the choice you want. The next scene is announced when automatic reading is enabled."},
-	{"title": "After a gameplay session", "body": "The story summary includes a separate gameplay help lesson. When you leave Jungle Guardian, press and hold Volume Up and Volume Down together for about three seconds to turn TalkBack back on, if your phone shortcut is configured. This lets you use your phone screen reader outside the game."}
+	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
+	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
+	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
+	{"title": "Read stories and choices", "body": "When a story scene appears, its title, story text and available choices can be read aloud. Turn on Read each scene aloud in Settings for automatic reading. Choose Listen to hear the current story and choices again. Gameplay movement has a separate tutorial before each story begins."}
 ]
 
 
@@ -545,7 +542,7 @@ func show_screen_reader_tutorial() -> void:
 	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	next.disabled = _tutorial_step >= SCREEN_READER_TUTORIAL.size() - 1
 	navigation.add_child(next)
-	box.add_child(_button("Back to setup" if _tutorial_return_to_setup else "Back to menu", _tutorial_back, 26, 84.0))
+	box.add_child(_button("Close tutorial", _tutorial_back, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -560,6 +557,7 @@ func _tutorial_next() -> void:
 
 
 func _tutorial_back() -> void:
+	GameManager.set_setting("screen_reader_intro_seen", true)
 	if _tutorial_return_to_setup:
 		show_accessibility_setup()
 	else:
@@ -568,23 +566,24 @@ func _tutorial_back() -> void:
 
 func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
-	box.add_child(_head("BEFORE YOU START", 42, ACCENT))
+	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Gameplay movement lesson. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never jump. When a cliff blocks the route, listen for the direction of the safe stairs and move that way. When the river is beside you, listen for left or right and swipe in that direction to jump across. The game will speak the direction before you move."
+	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Settings."
 	box.add_child(body)
-	box.add_child(_button("Read gameplay instructions", func(): speak(body.text), 26, 84.0))
-	box.add_child(_button("Start gameplay", func():
+	box.add_child(_button("Read gameplay instructions aloud", func(): speak(body.text), 26, 84.0))
+	box.add_child(_button("Start game", func():
 		close_modal()
-		story_chosen.emit(story_index)
+		gameplay_tutorial_start_requested.emit(story_index)
 	, 28, 96.0))
+	box.add_child(_button("Close tutorial and start game", func():
+		close_modal()
+		gameplay_tutorial_start_requested.emit(story_index)
+	, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
 func _open_after_game_tutorial() -> void:
-	_tutorial_return_to_setup = false
-	_tutorial_step = SCREEN_READER_TUTORIAL.size() - 1
-	show_screen_reader_tutorial()
-
+	_open_tutorial_from_menu()
 
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
@@ -642,7 +641,6 @@ func show_summary(r: Dictionary) -> void:
 	if int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
-	box.add_child(_button("After-game and TalkBack help", _open_after_game_tutorial))
 	box.add_child(_button("Menu", func(): show_menu(false)))
 
 	call_deferred("_announce_screen_content")
