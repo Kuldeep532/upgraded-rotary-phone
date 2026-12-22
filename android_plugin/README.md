@@ -1,18 +1,31 @@
-# Kitten TTS Android plugin
+# Kitten Nano Android plugin
 
-This is the Godot 4.3 Android Plugin v2 source module for the game's bundled
-Kitten TTS 2 Nano English INT4 model.
+This is the Android bridge for the already bundled Kitten TTS 2 Nano English INT4 model.
 
-The plugin is intentionally pinned to Nano and ONNX Runtime Android 1.20.0.
-Pico and network model downloads are not part of this project.
+## What it contains
 
-## Current implementation stage
+- ONNX Runtime Android 1.20.0.
+- Local loading of the Nano ONNX model.
+- Loading of the existing ten-voice NPZ pack.
+- Nano vocabulary and bundled CMU/Misaki English pronunciation dictionary.
+- ONNX inference and 24 kHz mono Android audio playback.
+- Stop/cancel support and sentence-level speech queueing.
 
-This folder establishes the Android library, Godot 4.3 integration dependency,
-and ONNX Runtime dependency. It is not yet a working speech synthesizer.
-The inference adapter, model-file handoff from Godot's exported resources,
-voice embedding reader, official text normalization/G2P fallback, and audio
-playback still need to be implemented and tested.
+The English frontend uses the bundled CMU/Misaki lexicon. If a word is not present, the current Android bridge spells it letter by letter. The official BART G2P fallback is not included as an Android runtime model, so this is not equivalent to the complete official Python frontend. Numbers are expanded locally for ordinary whole numbers and percentages.
 
-Do not enable story narration or report the plugin as ready until those pieces
-are implemented and verified on an Android device.
+## Build the Android library
+
+A manual-only GitHub Actions workflow is available:
+
+1. Open the repository's Actions page.
+2. Select **Build Nano Android plugin (manual only)**.
+3. Choose **Run workflow** on the `accessibility-gesture-reader` branch.
+4. Download the `KittenTTSAndroid-AAR` artifact after the workflow finishes.
+5. Put `KittenTTSAndroid-debug.aar` in `addons/KittenTTSAndroid/bin/debug/`.
+6. Put `KittenTTSAndroid-release.aar` in `addons/KittenTTSAndroid/bin/release/`.
+
+This workflow is not triggered by pushes or commits. It runs only when manually started.
+
+## Export and device verification
+
+The Godot Android export plugin must be enabled only after both AAR files are present. Export an Android build and test on a real device. A successful Gradle library build alone does not prove the model runs correctly on a phone.
