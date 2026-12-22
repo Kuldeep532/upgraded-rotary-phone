@@ -379,6 +379,10 @@ func _add_voice_selector(box: Control, title: String, setting_key: String, role:
 			GameManager.set_setting(setting_key, String(selector.get_item_metadata(item_index)))
 			announce_action(title + ": " + selector.get_item_text(item_index))
 		)
+		selector.focus_entered.connect(func():
+			if selector.selected >= 0:
+				announce_action(title + ": " + selector.get_item_text(selector.selected))
+		)
 	selector.disabled = selector.disabled or not bool(GameManager.settings.get("voice_enabled", false))
 	box.add_child(selector)
 	var test_button := _button("Test selected voice", func():
