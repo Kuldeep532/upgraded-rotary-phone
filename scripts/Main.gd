@@ -87,7 +87,6 @@ func _on_scene(info: Dictionary) -> void:
 		audio.play_cue("water")
 	if String(info.get("scene_id", "")) == "c12":
 		audio.play_cue("jump")
-		audio.play_cue("crowd")
 		audio.play_cue("clap")
 
 
