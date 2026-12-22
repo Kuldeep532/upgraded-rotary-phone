@@ -105,10 +105,10 @@ func choose(index: int) -> void:
 		_earned += pts
 		_possible += best
 		if pts >= best:
-			feedback.emit(String(PRAISE[_scene_count % PRAISE.size()]), true)
+			feedback.emit("Learning point: " + String(s.get("tip", "Good decisions are based on careful observation and clear communication.")), true)
 		else:
 			_tips += 1
-			feedback.emit("Tip: " + String(s.get("tip", DEFAULT_TIP)), false)
+			feedback.emit("Learning point: " + String(s.get("tip", DEFAULT_TIP)), false)
 	_log.append("> " + String(c[0]))
 	var nxt: String = String(c[1])
 	if nxt == "END":
