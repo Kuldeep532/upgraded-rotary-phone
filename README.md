@@ -20,7 +20,7 @@ When game speech is enabled for the first time, a phone-screen-reader notice and
 
 ## Live story narration
 
-Story text and event announcements are spoken at runtime through the phone's installed Text-to-Speech voice. No pre-generated story recordings or bundled speech model are needed. Live story narration has its own menu setting and is separate from the game screen reader setting. The phone must have a compatible English TTS voice installed. This keeps narration assets out of the game package; it does not guarantee that every device has the same voice quality or language support.
+The intended story narration engine is the bundled Kitten TTS 2 Nano English model, using its ten included voices. The game-side narration bridge selects a voice by narrator or character role and does not use Android/system TTS as a story-narration fallback. Android/system TTS is reserved for screen-reader guidance, menus, controls and tutorials. The Android inference plugin and complete pronunciation pipeline are not yet integrated, so Nano story narration must not be considered available until the Android plugin is built and verified on a device. The existing Nano model files are reused; the game must not download another model.
 
 ## Accessibility
 
