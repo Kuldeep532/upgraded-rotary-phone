@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "model": "KittenML/kitten-tts-2-nano",
+  "language": "en",
+  "sample_rate_hz": 24000,
+  "weights": "int4",
+  "model_file": "res://assets/tts/kitten_tts_2_nano/en/kitten_tts_2_nano_en_int4.onnx",
+  "resource_directory": "res://assets/tts/kitten_tts_2_nano/en",
+  "load_only_model": "nano",
+  "runtime_downloads": false,
+  "runtime_tts": "on_device_dynamic",
+  "system_tts_for_story": false,
+  "system_tts_reserved_for": "screen_reader_and_accessibility_guidance",
+  "voices": {
+    "narrator": "Eleanor",
+    "female_character": "Serena",
+    "female_alternate": "Iris",
+    "male_character": "Vincent",
+    "male_alternate": "Danny"
+  },
+  "available_english_voices": [
+    "Eleanor",
+    "Martha",
+    "Serena",
+    "Iris",
+    "Grace",
+    "Edith",
+    "Otis",
+    "Vincent",
+    "Max",
+    "Danny"
+  ],
+  "required_resources": [
+    "config.json",
+    "vocab.json",
+    "kitten_tts_2_nano_en_int4.onnx",
+    "voices_en.npz",
+    "g2p/cmu_misaki_us.json",
+    "g2p/g2p_bart_en_us/config.json",
+    "g2p/g2p_bart_en_us/generation_config.json",
+    "g2p/g2p_bart_en_us/model.safetensors"
+  ]
+}
