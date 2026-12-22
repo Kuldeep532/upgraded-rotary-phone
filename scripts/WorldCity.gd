@@ -374,9 +374,9 @@ func get_movement_guidance() -> String:
 		return ""
 	if _player_position.z < -2.0 and _player_position.z > -8.0:
 		if absf(_player_position.x) < 5.8:
-			return "High cliff ahead. Jump up on the right." if _player_position.x >= 0.0 else "High cliff ahead. Jump up on the left."
+			return "High cliff ahead. Move right toward the stairs." if _player_position.x >= 0.0 else "High cliff ahead. Move left toward the stairs."
 		if absf(_player_position.x) <= 9.0:
-			return "Stairs available here. Move forward to climb up."
+			return "You are beside the stairs. Swipe up to move forward and climb."
 		return "Not available stairs. Move closer to the cliff."
 	return ""
 
