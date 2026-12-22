@@ -79,8 +79,8 @@ func _apply_settings() -> void:
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
 
 
-func _on_narration_requested(text: String, voice: String, speed: float) -> void:
-	kitten_tts.speak(text, voice, speed)
+func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
+	kitten_tts.speak(text, voice_role, speed)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
