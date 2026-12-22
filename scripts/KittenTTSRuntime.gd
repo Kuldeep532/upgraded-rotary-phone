@@ -10,6 +10,12 @@ const LOAD_MODEL_METHOD := "loadModel"
 const MODEL_ID := "nano"
 const NANO_MODEL_RESOURCE := "res://assets/tts/kitten_tts_2_nano/en/kitten_tts_2_nano_en_int4.onnx"
 const NANO_MODEL_USER_PATH := "user://KittenTTS/kitten_tts_2_nano_en_int4.onnx"
+const VOICES_RESOURCE := "res://assets/tts/kitten_tts_2_nano/en/voices_en.npz"
+const VOICES_USER_PATH := "user://KittenTTS/voices_en.npz"
+const VOCAB_RESOURCE := "res://assets/tts/kitten_tts_2_nano/en/vocab.json"
+const VOCAB_USER_PATH := "user://KittenTTS/vocab.json"
+const LEXICON_RESOURCE := "res://assets/tts/kitten_tts_2_nano/en/g2p/cmu_misaki_us.json"
+const LEXICON_USER_PATH := "user://KittenTTS/cmu_misaki_us.json"
 
 const VOICE_BY_ROLE := {
 	"narrator": "Eleanor",
@@ -61,37 +67,41 @@ func _prepare_and_load_nano_model() -> void:
 		return
 	_model_loading = true
 
-	var target_path := ProjectSettings.globalize_path(NANO_MODEL_USER_PATH)
-	var target_directory := target_path.get_base_dir()
-	var directory_error := DirAccess.make_dir_recursive_absolute(target_directory)
-	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
+	var model_path := _copy_asset_if_missing(NANO_MODEL_RESOURCE, NANO_MODEL_USER_PATH)
+	var voices_path := _copy_asset_if_missing(VOICES_RESOURCE, VOICES_USER_PATH)
+	var vocab_path := _copy_asset_if_missing(VOCAB_RESOURCE, VOCAB_USER_PATH)
+	var lexicon_path := _copy_asset_if_missing(LEXICON_RESOURCE, LEXICON_USER_PATH)
+	if model_path.is_empty() or voices_path.is_empty() or vocab_path.is_empty() or lexicon_path.is_empty():
 		_model_loading = false
-		model_failed.emit("The local voice model folder could not be prepared.")
+		model_failed.emit("The bundled Nano voice files could not be prepared for offline use.")
 		return
 
-	if not FileAccess.file_exists(NANO_MODEL_USER_PATH):
-		var source := FileAccess.open(NANO_MODEL_RESOURCE, FileAccess.READ)
-		if source == null:
-			_model_loading = false
-			model_failed.emit("The bundled Nano voice model is missing from the game.")
-			return
-		var model_bytes := source.get_buffer(source.get_length())
-		source.close()
-
-		var destination := FileAccess.open(NANO_MODEL_USER_PATH, FileAccess.WRITE)
-		if destination == null:
-			_model_loading = false
-			model_failed.emit("The bundled Nano voice model could not be copied for offline use.")
-			return
-		destination.store_buffer(model_bytes)
-		destination.close()
-
-	var accepted: bool = _plugin.call(LOAD_MODEL_METHOD, target_path)
+	var accepted: bool = _plugin.call(
+		LOAD_MODEL_METHOD, model_path, voices_path, vocab_path, lexicon_path
+	)
 	if not accepted:
 		_model_loading = false
 		if not _plugin.call("isModelReady"):
-			model_failed.emit("The Nano voice model could not start loading.")
+			model_failed.emit("The Nano voice engine could not start loading.")
 
+
+func _copy_asset_if_missing(source_path: String, target_path: String) -> String:
+	var absolute_target := ProjectSettings.globalize_path(target_path)
+	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_target.get_base_dir())
+	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
+		return ""
+	if not FileAccess.file_exists(target_path):
+		var source := FileAccess.open(source_path, FileAccess.READ)
+		if source == null:
+			return ""
+		var bytes := source.get_buffer(source.get_length())
+		source.close()
+		var destination := FileAccess.open(target_path, FileAccess.WRITE)
+		if destination == null:
+			return ""
+		destination.store_buffer(bytes)
+		destination.close()
+	return absolute_target
 
 func speak(text: String, voice_role: String, speed: float = 1.0) -> bool:
 	var clean_text := text.strip_edges()
