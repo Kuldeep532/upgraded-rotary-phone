@@ -25,11 +25,24 @@ var _tips: int = 0
 var _scene_count: int = 0
 var _elapsed: float = 0.0
 var _log: Array = []
+var _free_adventure: bool = false
 
 
 func start_story(index: int) -> void:
+	_free_adventure = false
 	story_index = clampi(index, 0, StoryData.count() - 1)
-	story = StoryData.get_story(story_index)
+	_begin_story_data(StoryData.get_story(story_index))
+
+
+func start_free_adventure() -> void:
+	_free_adventure = true
+	story_index = -1
+	var fresh: Dictionary = ProceduralAdventure.create()
+	_begin_story_data(fresh)
+
+
+func _begin_story_data(data: Dictionary) -> void:
+	story = data
 	_scenes.clear()
 	for s in story["scenes"]:
 		var sd: Dictionary = s
@@ -43,9 +56,10 @@ func start_story(index: int) -> void:
 	_setting = String(story["setting"])
 	paused = false
 	active = true
-	GameManager.current_story_index = story_index
+	if not _free_adventure:
+		GameManager.current_story_index = story_index
+		GameManager.story_started.emit(story_index)
 	GameManager.set_clock_running(true)
-	GameManager.story_started.emit(story_index)
 	feedback.emit(String(story["summary"]), true)
 	_show(String(story["start"]))
 
@@ -57,6 +71,8 @@ func mastery() -> int:
 
 
 func status_text() -> String:
+	if _free_adventure:
+		return "Fresh adventure | Scene %d | Care and knowledge %d%% | Place: %s" % [_scene_count, mastery(), _setting]
 	return "Story %d of %d | Scene %d | Safety mastery %d%% | Place: %s" % [
 		story_index + 1, StoryData.count(), _scene_count, mastery(), _setting]
 
@@ -124,17 +140,19 @@ func _finish() -> void:
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
 	GameManager.record_story_result(String(story["id"]), result)
-	var nxt: int = GameManager.next_story_index_after(story_index)
+	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
 	GameManager.current_story_index = nxt if nxt >= 0 else story_index
 	GameManager.set_clock_running(false)
 	GameManager.save_game()
-	GameManager.story_completed.emit(story_index, result)
+	if not _free_adventure:
+		GameManager.story_completed.emit(story_index, result)
 	var out: Dictionary = result.duplicate()
 	out["title"] = story["title"]
 	out["fact"] = story["fact"]
 	out["target_seconds"] = story["target_seconds"]
 	out["next_index"] = nxt
-	out["all_done"] = GameManager.completed_count() >= StoryData.count()
+	out["all_done"] = (not _free_adventure) and GameManager.completed_count() >= StoryData.count()
+	out["fresh_adventure"] = _free_adventure
 	story_finished.emit(out)
 
 
