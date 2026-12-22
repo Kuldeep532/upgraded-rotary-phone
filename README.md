@@ -8,9 +8,9 @@ The first setup asks whether to enable voice and accessibility. Players can enab
 
 ## Healthy play-time limit
 
-The safety break is enabled by default and has no in-game off switch. After 35 minutes of active gameplay, the game gives a spoken and on-screen reminder. At 45 minutes, gameplay pauses and a two-hour break screen appears. A player may complete at most three 45-minute play sessions in a rolling 24-hour period. After the third session, the game remains unavailable until the 24-hour window ends. Menus and time away from active gameplay do not count toward a session. The saved journey remains available after a break.
+The safety break is enabled by default and has no in-game off switch. After 45 minutes of active gameplay, the game gives a spoken and on-screen reminder. At 60 minutes, gameplay pauses and a two-hour break screen appears. A player may complete at most three 60-minute play sessions in a rolling 24-hour period. After the third session, the game remains unavailable until the 24-hour window ends. Menus and time away from active gameplay do not count toward a session. The saved journey remains available after a break. The game saves the current story, scene, choices already made, score, learning tips and elapsed story time, then offers a clear Resume saved journey action. The story resumes at the last saved scene instead of restarting from the beginning.
 
-The break deadline and session count are stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
+The break deadline, session count and journey checkpoint are stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
 ## Expanded campaign
 
 The six journeys now each have seven additional story scenes, bringing new nature observation, wildlife care, water science, route-finding, visitor communication, rescue preparation, weather learning, environmental restoration, evidence checking and a continuing Northwatch mystery. Forest and river settings recur throughout the journeys. Each journey has a planning target of 3 hours 20 minutes, for a 20-hour campaign target. This is a pacing target, not a verified playtime measurement; actual duration depends on how long players explore and engage with the activities.
@@ -36,3 +36,8 @@ The intended story narration engine is the bundled Kitten TTS 2 Nano English mod
 Large text, high contrast, spoken scene reading, game screen reader navigation and reduced motion are available through the accessibility settings. Story text and choices remain visible on screen.
 
 Progress and preferences are saved locally on the device.
+
+
+## Gameplay continuity update
+
+The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. The six authored story scripts and the existing pre-generated character-dialogue audio are intentionally unchanged. The saved-journey system stores the generated scene sequence as well as the player's current scene, so the random supplementary adventure does not get regenerated when a journey is resumed.
