@@ -35,6 +35,7 @@ var _model_loading := false
 
 func _ready() -> void:
 	if not OS.has_feature("android"):
+		runtime_unavailable.emit()
 		return
 	if not Engine.has_singleton(ANDROID_PLUGIN_NAME):
 		runtime_unavailable.emit()
