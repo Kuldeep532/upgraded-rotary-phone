@@ -1,0 +1,2 @@
+-keep class com.kuldeep.kittentts.** { *; }
+-keep class ai.onnxruntime.** { *; }
