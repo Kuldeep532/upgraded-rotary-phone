@@ -10,6 +10,7 @@ signal next_story_requested
 signal replay_requested
 signal calm_requested
 signal blocking_changed(blocked: bool)
+signal avatar_selected(value: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -338,6 +339,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
+	box.add_child(_button("Choose or change your character", show_avatar_setup))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
 	for i in StoryData.count():
@@ -384,6 +386,24 @@ func show_menu(in_story: bool) -> void:
 	var eb := _button("Erase local progress", Callable(), 28)
 	eb.pressed.connect(_on_erase.bind(eb))
 	box.add_child(eb)
+
+
+func show_avatar_setup(_first_time: bool = false) -> void:
+	var box := _open_modal("avatar")
+	box.add_child(_head("Choose your ranger", 46, ACCENT))
+	var intro := _label(28, Color.WHITE)
+	intro.text = "Choose the playable character for your journey. Your choice is saved on this device and can be changed later in the menu."
+	box.add_child(intro)
+	box.add_child(_button("Male — Arjun, Junior Forest Ranger", _choose_avatar.bind("male"), 30, 112.0))
+	box.add_child(_button("Female — Aarohi, Junior Forest Ranger", _choose_avatar.bind("female"), 30, 112.0))
+	if GameManager.has_selected_avatar():
+		box.add_child(_button("Keep current character", close_modal))
+
+
+func _choose_avatar(value: String) -> void:
+	GameManager.set_setting("avatar", value)
+	close_modal()
+	avatar_selected.emit(value)
 
 
 func _on_story_button(index: int) -> void:
