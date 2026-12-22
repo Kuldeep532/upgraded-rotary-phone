@@ -88,24 +88,27 @@ Do not silently replace the official pipeline with a tiny hand-written pronuncia
 
 - [x] Add a Godot 4.3 Android Plugin v2 Gradle library module.
 - [x] Add ONNX Runtime Android 1.20.0 as the Nano graph runtime.
-- [x] Add the Godot export-plugin packaging entry and enable it in the project.
+- [x] Add the Godot export-plugin packaging entry.
+- [ ] Build and install the AAR, then enable the Godot plugin (manual-only workflow added).
 - [x] Add asynchronous Nano ONNX session loading and report actual graph input/output metadata.
 - [x] Copy the bundled Nano ONNX graph from the game resources into app-private storage without a network download.
 - [ ] Build the AAR and confirm the Godot Android export includes it.
 - [x] Add a stable game-facing TTS backend contract and factory so a different engine can replace Nano without changing gameplay.
-- [ ] Implement official text normalization and G2P, including unknown words.
-- [ ] Decode all ten speaker embeddings from voices_en.npz.
-- [ ] Feed the exact model inputs and implement 24 kHz playback, queueing and cancellation.
+- [x] Load the bundled Nano vocabulary and CMU/Misaki pronunciation dictionary.
+- [x] Decode the ten voice embedding packs from voices_en.npz in the Android plugin.
+- [x] Feed the documented Nano inputs and implement 24 kHz mono playback and stop/cancellation.
+- [ ] Add the official BART G2P fallback or verified preprocessed story pronunciations for words outside the bundled lexicon.
 
-The current Android plugin can load and inspect the Nano ONNX graph after a successful Android export. It does not yet synthesize speech. The GDScript bridge intentionally reports the runtime as unavailable until the graph is ready. The game now uses a replaceable TTS backend contract (`scripts/tts/TTSBackend.gd`) and a single backend selection file (`scripts/tts/TTSConfig.gd`). This separates the game from the Nano-specific implementation, but does not change the unfinished synthesis status.
+The Android plugin now contains an implementation for loading the Nano ONNX graph, reading the ten voice packs and vocabulary, converting English words through the bundled CMU/Misaki dictionary, running inference, and playing 24 kHz audio with stop/cancellation. Unknown words are spelled letter by letter because the official BART G2P fallback is not packaged for Android. A manual-only GitHub Actions workflow builds the debug/release AARs, installs them in the expected folders, and enables the Godot plugin on the selected branch. Neither the workflow nor an Android device test has been run in this work session, so compilation, export and audible synthesis remain unverified.
 
 ## Verification required before calling this finished
 
 - [ ] Android plugin builds against Godot 4.3 and ONNX Runtime Android 1.20+.
 - [ ] Confirm target Android ABIs and model asset loading from the exported APK/AAB.
-- [ ] Implement the official English text normalization and G2P path, including unknown words.
-- [ ] Load Nano voice embeddings and synthesize with each of the ten listed voices.
-- [ ] Confirm 24 kHz playback, chunking, queueing, cancellation and background cleanup.
+- [ ] Confirm the Android plugin compiles and the AAR is committed by the manual-only workflow.
+- [ ] Verify pronunciation coverage and add any missing fixed-story names.
+- [ ] Confirm inference and playback with each of the ten listed voices on a real Android device.
+- [ ] Confirm 24 kHz playback, chunking, cancellation and background cleanup.
 - [ ] Confirm no model download or startup network wait.
 - [ ] Confirm no Android/system TTS narration fallback.
 - [ ] Verify on a real Android device and measure startup time, memory and speech latency.
