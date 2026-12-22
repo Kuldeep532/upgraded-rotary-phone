@@ -1,0 +1,56 @@
+class_name ProceduralAdventure
+extends RefCounted
+## Builds a fresh, non-violent nature-rescue adventure for every play session.
+## The campaign stories remain authored and available; this mode recombines reusable events.
+
+static func create(seed_value: int = 0) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	if seed_value == 0:
+		rng.randomize()
+	else:
+		rng.seed = seed_value
+	var animal_sets := [
+		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
+		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
+		{"name":"a young deer","sound":"a soft cry","detail":"It is tired and struggling to find a calm edge."},
+		{"name":"a little duckling","sound":"a high peep","detail":"It has drifted away from its family."}
+	]
+	var animal: Dictionary = animal_sets[rng.randi_range(0, animal_sets.size() - 1)]
+	var bird_sets := [
+		{"name":"a young hornbill","detail":"One wing seems tired and it cannot fly from a low branch."},
+		{"name":"a small forest owl","detail":"It is sitting unusually low and does not try to fly."},
+		{"name":"a fledgling bulbul","detail":"It is on the ground beneath a tall tree."}
+	]
+	var bird: Dictionary = bird_sets[rng.randi_range(0, bird_sets.size() - 1)]
+	var route_names := ["Fern Whisper Trail","Moonlit Bamboo Walk","Silver Moss Path","Old Banyan Loop","Rain Song Track"]
+	var route: String = route_names[rng.randi_range(0, route_names.size() - 1)]
+	var scenes: Array = [
+		{"id":"p1","text":"A fresh day begins at the forest station. {PLAYER}, Kavya has left a new field journal for you. Today's route is %s. Sunlight moves through the leaves, and the air smells of rain. You can hear a stream somewhere beyond the trees. What will you do before setting out?" % route,
+			"set":"jungle","c":[["Check the weather, route map, water and first-aid kit","p2",3],["Ask a local guide about recent trail changes","p2",3],["Rush onto the trail without checking","p2",0]],"tip":"A little preparation makes exploration safer and more enjoyable."},
+		{"id":"p2","text":"The forest path narrows beneath tall trees. You hear birds calling from different directions. A fallen log has changed the familiar trail, and a line of tiny paw prints leads toward a stream. You can explore without disturbing the animals.",
+			"set":"jungle","c":[["Follow the marked path slowly and note the paw prints from a distance","p3",3],["Ask Kavya to help identify the tracks without touching them","p3",3],["Leave the marked path and follow the prints alone","p3",0]],"tip":"Observe wildlife from a respectful distance and stay on known routes."},
+		{"id":"p3","text":"The trail opens beside a calm training pool connected to the ranger station. The water team has checked the depth, current and exit points. A qualified swimming guide is present, and a fitted life jacket is ready. This is a supervised swimming adventure, not a test of bravery. Would you like to practise?" ,
+			"set":"river","c":[["Put on the life jacket, listen to the guide and enter at the marked shallow steps","p4",3],["Ask to watch the guide demonstrate first","p4",3],["Jump into an unverified part of the water","p4",0]],"tip":"Swim only in a checked area with trained supervision and suitable safety equipment."},
+		{"id":"p4","text":"A sudden splash comes from the calm rescue-training channel. %s has slipped into the water. The animal is frightened. The bank is reachable from the marked rescue platform, and the trained water-rescue guide is beside you. What is your first response?" % animal["name"].capitalize(),
+			"set":"deep_river","c":[["Alert the rescue guide, take the approved flotation aid and follow the supervised rescue plan","p5",3],["Call for help and extend the rescue pole from the secure platform","p5",3],["Leap into unknown moving water without telling anyone","p5",0]],"tip":"Protect the rescuer too: alert trained help and use approved rescue equipment. Never enter unknown or fast water."},
+		{"id":"p5","text":"The rescue guide directs the safe approach. %s You and the team bring %s to a warm, quiet place and check that it is breathing comfortably. The animal's frightened sounds slowly fade. A child nearby whispers, 'I thought nobody would come.' You kneel beside the child and explain that every living creature deserves care." % [animal["detail"],animal["name"]],
+			"set":"dawn","c":[["Keep the animal warm and quiet, then contact the local veterinary or wildlife rescue team","p6",3],["Ask the trained responder to assess it before anyone handles it more","p6",3],["Offer food or medicine without knowing what it needs","p6",0]],"tip":"After rescue, warmth, calm and professional veterinary or wildlife care matter."},
+		{"id":"p6","text":"A little further along the trail, you hear %s from above. You discover %s. It cannot fly properly, and the branch is high above the ground. Kavya reminds you that caring does not mean taking a dangerous risk or handling wildlife without training." % [bird.get("detail","a faint bird call"),bird["name"]],
+			"set":"jungle","c":[["Keep people and pets back, note the exact tree location and call a trained wildlife rescuer","p7",3],["Stay nearby at a respectful distance and watch for the parent bird","p7",2],["Climb the tree and try to catch the bird yourself","p7",0]],"tip":"High tree rescues need trained wildlife responders and proper equipment. Do not climb or handle the bird."},
+		{"id":"p7","text":"The wildlife responder arrives with suitable equipment and checks the bird without frightening it. The team explains that some young birds spend time on the ground while learning to fly, so observation and expert assessment are important. The responder safely helps this bird. Nearby, its parent calls from the canopy. The forest feels alive again.",
+			"set":"jungle","c":[["Record the location and follow the responder's care instructions","p8",3],["Share the lesson with visitors: observe, protect and call experts","p8",3],["Take the bird home as a pet","p8",0]],"tip":"Wild animals belong in the wild. Let trained responders decide what help is needed."},
+		{"id":"p8","text":"On the return walk, a child from the ranger station says that the rescue made them feel hopeful. The dog or small animal is resting with the care team, and the bird is being assessed. Kavya asks what made today's adventure meaningful.",
+			"set":"dawn","c":[["Explain that courage means caring wisely, asking for help and not leaving a living creature unnoticed","p9",3],["Tell the child that small acts of care can change a whole day","p9",3],["Say the rescue was only important because people watched","p9",0]],"tip":"Kindness is strongest when it is paired with good judgement and responsible action."},
+		{"id":"p9","text":"At sunset, you add today's discoveries to the field journal: a new forest route, a safe swimming practice, an animal rescue and a wildlife-care lesson. Kavya smiles. 'The forest is full of stories. We do not need to force them. We need to notice, learn and care.' The child leaves a small drawing of the rescued animal beside your name, %s. You have made the forest feel a little safer for everyone." % "{PLAYER}",
+			"set":"dawn","c":[["Save the field notes and begin another fresh adventure","END",3],["Thank the rescue team and enjoy the quiet forest evening","END",3]],"tip":"Record what you learned so the next visitor can benefit too."}
+	]
+	return {
+		"id":"free_adventure",
+		"title":"A New Forest and River Adventure",
+		"summary":"A fresh combination of forest exploration, supervised swimming, animal care and discovery. Every replay creates a different encounter.",
+		"target_seconds":900.0,
+		"setting":"jungle",
+		"start":"p1",
+		"fact":"Care for animals by observing calmly, alerting trained rescuers and using safe, appropriate help.",
+		"scenes":scenes
+	}
