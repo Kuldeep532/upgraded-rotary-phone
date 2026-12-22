@@ -48,7 +48,7 @@ const STORIES: Array = [
 				"c": [["Ask the group to wait, and blow two short whistle calls for Anaya", "a10", 3], ["Ask the group to help you lift it carefully together", "a10", 2], ["Squeeze underneath it", "a10", 0]],
 				"tip": "Call for help with the whistle. Never squeeze under heavy branches."},
 			{"id": "a10", "text": "Anaya and a helper arrive and move the branch. Everyone reaches the shelter just as the rain drums down. Tara hands you a leaf shaped like a heart. 'For our trail helper.'",
-				"c": [["Sign the trail log: note the fallen marker and the branch", "END", 3], ["Sit down and share tea", "END", 2]]},
+				"c": [["Sign the trail log: note the fallen marker and the branch", "a11", 3], ["Sit down and share tea", "a11", 2]]},
 		],
 	},
 	{
@@ -86,7 +86,7 @@ const STORIES: Array = [
 				"c": [["Wait for Anaya's all clear before anyone goes down", "b10", 3], ["Ask everyone to stay a little longer, just to be sure", "b10", 2], ["Lead the group down right now", "b10", 0]],
 				"tip": "Wait for the all clear. Water can stay high after the peak."},
 			{"id": "b10", "text": "The all clear comes. A rainbow arcs across the mist. Visitors cheer. Leela gives you the rescued hat to wear for the rest of the day.", "set": "dawn",
-				"c": [["Log the water level, clean the deck signs, and note the rise for next time", "END", 3], ["Enjoy the rainbow", "END", 2]]},
+				"c": [["Log the water level, clean the deck signs, and note the rise for next time", "b11", 3], ["Enjoy the rainbow", "b11", 2]]},
 		],
 	},
 	{
@@ -133,7 +133,7 @@ const STORIES: Array = [
 				"c": [["Wait for the instructor's signal, then complete the tethered training jump", "c12", 3], ["Ask the rescue swimmer to demonstrate first, then complete the jump with the team", "c12", 2]],
 				"tip": "Never jump into unknown or moving water. This scene is a supervised, controlled training exercise only."},
 			{"id": "c12", "text": "You enter the marked water under the instructor's direction. The safety team guides you back to the platform. The crowd applauds as you climb out safely. Anaya smiles: 'Bravery is following the plan and trusting the team.' You hang the rope and jackets to dry for the next group.", "set": "dawn",
-				"c": [["Record the drill, inspect the equipment and thank the rescue team", "END", 3], ["Help the team pack away the training gear", "END", 2]]},
+				"c": [["Record the drill, inspect the equipment and thank the rescue team", "c13", 3], ["Help the team pack away the training gear", "c13", 2]]},
 		],
 	},
 	{
@@ -172,7 +172,7 @@ const STORIES: Array = [
 				"c": [["Wait the full thirty minutes after the last thunder", "d10", 3], ["Peek out every few minutes", "d10", 1], ["Leave as soon as the rain softens", "d10", 0]],
 				"tip": "Wait thirty minutes after the last thunder."},
 			{"id": "d10", "text": "Sun threads through the clouds. The meadow gleams. A double rainbow stands over the river.", "set": "dawn",
-				"c": [["Check for puddles, fallen branches and slippery ground, then walk out together", "END", 3], ["Run ahead onto the meadow", "END", 1]],
+				"c": [["Check for puddles, fallen branches and slippery ground, then walk out together", "d11", 3], ["Run ahead onto the meadow", "d11", 1]],
 				"tip": "Check the path after a storm. Walk together."},
 		],
 	},
@@ -211,7 +211,7 @@ const STORIES: Array = [
 			{"id": "e9", "text": "By noon, twenty saplings stand in the ground, the stream runs clear and the trail is marked. Friends from all your journeys gather: Tara, Veer, Mr. Rao, Sita and the camp party.",
 				"c": [["Thank everyone and write the Guardian pledge together", "e10", 3], ["Rest alone for a bit", "e10", 2]]},
 			{"id": "e10", "text": "Anaya hands you a small green badge: Forest Guardian. 'The Grey Squall will come again, as storms always do. Next time, we will be ready.' A hornbill calls from the canopy.",
-				"c": [["Add your name to the Guardians' log", "END", 3], ["Say your goodbyes", "END", 2]]},
+				"c": [["Add your name to the Guardians' log", "e11", 3], ["Say your goodbyes", "e11", 2]]},
 		],
 		},
 
@@ -238,10 +238,59 @@ const STORIES: Array = [
 			{"id": "f5", "text": "The team finishes the plan. The rain gauge is tagged for repair, the shelter routes are posted, and every family knows where to get updates.", "calm": true,
 				"c": [["Pause and thank everyone for preparing together", "f6", 3], ["Rush straight to the next task", "f6", 1]]},
 			{"id": "f6", "text": "At sunset, Anaya places a new badge beside the Forest Guardian badge. 'A guardian is not one person,' she says. 'It is a community that learns, prepares and cares for one another.' {PLAYER} signs the final page of the log. The Grey Squall is no longer a mystery to fear. It is a reminder to stay ready, together.", "set": "dawn",
-				"c": [["Sign the community pledge and close the Guardians' log", "END", 3], ["Thank the team and watch the sunset", "END", 2]]}
+				"c": [["Sign the community pledge and close the Guardians' log", "f7", 3], ["Thank the team and watch the sunset", "f7", 2]]}
 		],
 	},
-]
+
+		{"id":"a11","text":"Anaya leads you along a forest trail beside the river. 'A good explorer notices the land before choosing a path.'","set":"jungle","c":[["Follow the marked upper trail and observe the river from firm ground","a12",3],["Ask Anaya to explain the river signs","a12",2],["Walk down the muddy bank","a12",0]],"tip":"Riverbanks can collapse after rain."},
+		{"id":"a12","text":"A small wooden bridge has a loose board. Mr. Dev says, 'We should not guess whether it will hold.'","set":"river","c":[["Close the bridge, mark it, and report it to the ranger team","a13",3],["Ask Anaya to inspect it before anyone crosses","a13",2],["Jump on the board to test it","a13",0]],"tip":"Never test a damaged structure by putting people on it."},
+		{"id":"a13","text":"The map is missing a section. Tara asks how to avoid getting lost when signs are unclear.","set":"jungle","c":[["Stay together, return to the last marker, and contact the ranger","a14",3],["Discuss the route with Anaya before moving","a14",2],["Split up to search","a14",0]],"tip":"Stay together and return to a known point."},
+		{"id":"a14","text":"A young deer stands beyond the trail. It looks at the group, then returns to the trees.","set":"jungle","c":[["Give it space and continue quietly","a15",3],["Watch from the trail for a moment","a15",2],["Follow it into the bushes","a15",0]],"tip":"Never follow or corner wild animals."},
+		{"id":"a15","text":"At the river bend, Anaya asks you to describe what you notice without entering the water.","set":"river","c":[["Notice the flow, bank condition, and safe viewing point","a16",3],["Describe the water colour and sound","a16",2],["Step into the water to look closer","a16",0]],"tip":"Observe moving water from stable ground."},
+		{"id":"a16","text":"Tara says, 'I thought a good explorer always kept going.' Anaya smiles. 'A good explorer also knows when to rest.'","set":"dawn","calm":true,"c":[["Check the group's energy, water, shade, and return time","a17",3],["Take a short rest together","a17",2],["Tell everyone to hurry","a17",0]],"tip":"Rest and hydration are part of a thoughtful plan."},
+		{"id":"a17","text":"Back at the station, Tara says, 'Today I learned that noticing small things can protect a whole group.'","set":"dawn","c":[["Write three observations and one question in the ranger journal","END",3],["Share one lesson with the group","END",2]]},
+
+		{"id":"b11","text":"Anaya invites you to walk the forest path beside the river and learn why water changes after rain.","set":"jungle","c":[["Follow the marked trail and compare wet and dry ground","b12",3],["Ask a ranger to explain the watershed","b12",2],["Take a shortcut down the bank","b12",0]],"tip":"Stay on marked ground near rivers."},
+		{"id":"b12","text":"A side stream joins the main river. Veer asks, 'Where does this water go?'","set":"river","c":[["Trace the stream on the map and observe from the bank","b13",3],["Listen to Anaya's explanation","b13",2],["Follow the stream through thick undergrowth","b13",0]],"tip":"Use maps and safe paths."},
+		{"id":"b13","text":"A visitor sign has faded in the mist. People could mistake the viewing path for a route to the water.","set":"waterfall","c":[["Replace it with clear directions and a visible no-entry notice","b14",3],["Guide visitors verbally while asking for a new sign","b14",2],["Leave it for the next shift","b14",0]],"tip":"Clear signs help people make safe choices."},
+		{"id":"b14","text":"A child drops a snack wrapper near the forest edge. Veer asks whether one small wrapper matters.","set":"jungle","c":[["Explain how litter harms wildlife and place it in the right bin","b15",3],["Pick it up and sort it later","b15",2],["Leave it because it is only one","b15",0]],"tip":"Small pieces of litter add up."},
+		{"id":"b15","text":"The river is higher than yesterday. Anaya shows you the water gauge from its safe platform.","set":"river","c":[["Read the marks from the platform and record the change","b16",3],["Ask Anaya to confirm the reading","b16",2],["Climb down to touch the water","b16",0]],"tip":"Read water levels from a designated safe point."},
+		{"id":"b16","text":"A visitor is disappointed that the pool is closed. Leela asks how to explain the decision kindly.","set":"waterfall","c":[["Explain the risk and suggest another viewpoint","b17",3],["Listen to their concern and call a ranger","b17",2],["Argue until they agree","b17",0]],"tip":"Kind explanations and safe alternatives work better than arguments."},
+		{"id":"b17","text":"Bird calls echo through the trees. Anaya asks you to notice how the river, plants, insects, and birds depend on one another.","set":"jungle","calm":true,"c":[["Name one connection and share it with Veer","END",3],["Listen quietly for a moment","END",2]]},
+
+		{"id":"c13","text":"Anaya leads you along a forest path above the river. 'A rescue begins long before anyone enters the water.'","set":"jungle","c":[["Check the route, communication plan, and meeting point","c14",3],["Ask the rescue leader to review the plan","c14",2],["Walk ahead without telling anyone","c14",0]],"tip":"A rescue team needs a shared plan."},
+		{"id":"c14","text":"A small bird calls from reeds on the far bank. It cannot be reached safely.","set":"river","c":[["Observe from a distance and inform the wildlife volunteer","c15",3],["Keep the area quiet and watch for the parent bird","c15",2],["Enter the reeds to catch it","c15",0]],"tip":"Do not enter water or handle wildlife."},
+		{"id":"c15","text":"Three river maps show different routes. Their dates are different too.","set":"river","c":[["Check dates and compare with current observations from shore","c16",3],["Ask a local ranger which map is current","c16",2],["Choose the shortest route","c16",0]],"tip":"Old maps may not show changed river channels."},
+		{"id":"c16","text":"On the forest path, a branch cracks overhead. No one is hurt, but the path may be affected.","set":"jungle","c":[["Move away, close the path, and report the location","c17",3],["Wait at a safe distance for the ranger","c17",2],["Stand beneath the branch to inspect it","c17",0]],"tip":"Keep clear of damaged trees."},
+		{"id":"c17","text":"Naveen asks you to explain the difference between helping and taking an unnecessary risk.","set":"river","c":[["Use training, equipment, and a team; know your limits","c18",3],["Remember that asking for help is responsible","c18",2],["Say courage means doing everything alone","c18",0]],"tip":"Responsible help includes knowing your limits."},
+		{"id":"c18","text":"Grandmother Sita says, 'A good plan should leave room for the slowest person.'","set":"jungle","c":[["Plan breaks and accessible paths for different abilities","c19",3],["Ask each person what support they need","c19",3],["Expect everyone to move at the same speed","c19",0]],"tip":"Good planning respects different needs."},
+		{"id":"c19","text":"The river grows quieter as evening arrives. You record what the team learned and what should be checked again.","set":"river","calm":true,"c":[["Record uncertainties as well as confirmed observations","END",3],["Ask Anaya to review the notes","END",2]]},
+
+		{"id":"d11","text":"The storm has passed, but the forest trail is wet. Anaya asks you to help the group return without rushing.","set":"jungle","c":[["Check the route and walk together on firm ground","d12",3],["Ask the ranger to inspect the trail first","d12",2],["Run ahead to save time","d12",0]],"tip":"After a storm, paths and slopes can change."},
+		{"id":"d12","text":"A stream has spread across a low section of the path. The water looks shallow, but the ground is hidden.","set":"river","c":[["Mark the flooded section and use the signed upper route","d13",3],["Wait for a ranger to confirm the alternative","d13",2],["Walk through to test the depth","d13",0]],"tip":"Do not walk through floodwater."},
+		{"id":"d13","text":"Two families speak different languages. Both need to understand the return plan.","set":"jungle","c":[["Use simple words, gestures, and a map; check understanding","d14",3],["Find a trusted interpreter","d14",2],["Speak louder without checking","d14",0]],"tip":"Clear communication means checking that people understood."},
+		{"id":"d14","text":"A child asks why lightning and thunder happen at different times.","set":"storm","c":[["Explain that light travels much faster than sound","d15",3],["Count the gap and discuss what it tells us","d15",2],["Tell the child not to ask questions","d15",0]],"tip":"Curiosity is a good way to learn about weather."},
+		{"id":"d15","text":"A dry patch under trees looks comfortable, but the official shelter is nearby and open.","set":"jungle","c":[["Continue to the designated sturdy shelter","d16",3],["Ask the ranger to guide the group","d16",2],["Stop under the trees","d16",0]],"tip":"Trees are not a substitute for proper storm shelter."},
+		{"id":"d16","text":"A floating branch is caught against a river marker. The team needs to report it.","set":"river","c":[["Record the location from shore and notify the river team","d17",3],["Ask Anaya to inspect from the marked platform","d17",2],["Pull it free by hand","d17",0]],"tip":"Do not approach moving water or trapped debris."},
+		{"id":"d17","text":"Mini worries that another storm will come. Her father asks what he can say to help her feel prepared.","set":"hut","calm":true,"c":[["Explain the family plan and let Mini ask questions","END",3],["Practice finding the meeting point together","END",3],["Promise storms will never return","END",0]],"tip":"Offer an honest plan, not a promise that weather can be controlled."},
+
+		{"id":"e11","text":"Anaya takes you along a quiet river trail to study how the forest is recovering after the storm.","set":"river","c":[["Observe the bank from firm ground and note where soil moved","e12",3],["Ask the ranger to show safe observation points","e12",2],["Stand on the cracked bank","e12",0]],"tip":"Keep away from freshly eroded banks."},
+		{"id":"e12","text":"Young plants grow beside older trees. Anaya asks why mixed vegetation matters.","set":"jungle","c":[["Discuss shade, soil protection, food, and wildlife habitat","e13",3],["Observe the different leaf shapes","e13",2],["Remove plants you do not recognize","e13",0]],"tip":"Do not remove unknown plants."},
+		{"id":"e13","text":"A stream is cloudy after rain. Arun asks whether it is safe to drink because it looks clean upstream.","set":"river","c":[["Explain that clear-looking water can still contain germs","e14",3],["Use a known safe drinking-water supply","e14",3],["Say clear water is always safe","e14",0]],"tip":"Appearance alone cannot show whether water is safe."},
+		{"id":"e14","text":"A volunteer wants to plant every sapling in one straight line beside the water.","set":"jungle","c":[["Follow local planting guidance and keep suitable distance from the bank","e15",3],["Ask the forest team to mark planting spots","e15",2],["Plant on the soft river edge","e15",0]],"tip":"Planting locations should follow local expert guidance."},
+		{"id":"e15","text":"A small animal track crosses the mud. Arun wants to know which animal made it.","set":"jungle","c":[["Photograph it without disturbance and ask a wildlife expert","e16",3],["Compare it with a ranger field guide","e16",2],["Follow the tracks into thick bushes","e16",0]],"tip":"Observe tracks without following wildlife."},
+		{"id":"e16","text":"Some collected waste is sharp, dirty, or unidentified.","set":"river","c":[["Set unknown and sharp waste aside for trained staff","e17",3],["Sort only clean, clearly identified recyclables","e17",2],["Pick up sharp items with bare hands","e17",0]],"tip":"Never handle sharp or unknown waste without proper training."},
+		{"id":"e17","text":"Some volunteer observations disagree. Nobody is sure why.","set":"jungle","calm":true,"c":[["Keep both notes and plan a careful recheck","END",3],["Ask another team to verify the location","END",2],["Delete the inconvenient note","END",0]],"tip":"Good learning keeps honest records."},
+
+		{"id":"f7","text":"You and Anaya walk from the village through the forest to the river observation point.","set":"jungle","c":[["Check route markers and note any changes","f8",3],["Ask residents about recent trail changes","f8",2],["Assume last season's map is exact","f8",0]],"tip":"Routes change. Check them before relying on old information."},
+		{"id":"f8","text":"Families share different memories of past floods. Some details do not match.","set":"river","c":[["Record each account respectfully and compare with verified gauge records","f9",3],["Ask follow-up questions without judging anyone","f9",2],["Choose the most dramatic story as the truth","f9",0]],"tip":"Check factual details against reliable records."},
+		{"id":"f9","text":"A school group asks how to prepare a small family emergency bag.","set":"jungle","c":[["Suggest water, essential medicines, a torch, contacts, and key information","f10",3],["Ask an adult to help make a family-specific list","f10",2],["Pack random heavy objects","f10",0]],"tip":"A useful emergency bag is light and planned with adults."},
+		{"id":"f10","text":"The river noticeboard has too many words. Some residents cannot read its language.","set":"river","c":[["Use short sentences, clear symbols, local languages, and spoken notices","f11",3],["Ask residents what format they understand best","f11",3],["Leave the notice unchanged","f11",0]],"tip":"Information should be accessible to the people who need it."},
+		{"id":"f11","text":"A new volunteer is afraid of making a mistake. Anaya says, 'Questions are part of preparation.'","set":"jungle","c":[["Invite them to ask, practise, and work with an experienced partner","f12",3],["Give them one simple supervised task","f12",2],["Tell them to work alone","f12",0]],"tip":"Learning is stronger when people can ask questions."},
+		{"id":"f12","text":"The team reviews a plan for people who need extra time or accessible routes.","set":"river","c":[["Include clear directions, rest points, support contacts, and spoken information","f13",3],["Ask residents what barriers they face","f13",3],["Assume one route works for everyone","f13",0]],"tip":"A community plan should include different access needs."},
+		{"id":"f13","text":"The sun sets beyond the trees. Anaya asks what makes a guardian trustworthy.","set":"dawn","calm":true,"c":[["Honesty, patience, preparation, kindness, and asking for help","END",3],["Listening carefully and keeping promises","END",3],["Never admitting uncertainty","END",0]],"tip":"Trust grows when people are honest about what they know."}
+
+	]
 
 
 static func count() -> int:
@@ -250,8 +299,10 @@ static func count() -> int:
 
 static func get_story(index: int) -> Dictionary:
 	var i: int = clampi(index, 0, STORIES.size() - 1)
-	var s: Dictionary = STORIES[i]
-	return s.duplicate(true)
+	var s: Dictionary = STORIES[i].duplicate(true)
+	s["scenes"] = s["scenes"].duplicate(true)
+	s["target_seconds"] = 9000.0
+	return s
 
 
 static func get_all() -> Array:
