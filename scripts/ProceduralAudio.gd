@@ -118,9 +118,10 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 		_ambient_targets[i] = gain
 		if path != _ambient_paths[i]:
 			player.stop()
+			_ambient_gains[i] = 0.0
 			_ambient_paths[i] = path
 			if path != "" and ResourceLoader.exists(path):
-				var stream := load(path)
+				var stream: AudioStream = load(path) as AudioStream
 				if stream is AudioStreamMP3:
 					(stream as AudioStreamMP3).loop = true
 				elif stream is AudioStreamWAV:
@@ -220,7 +221,7 @@ func _process(delta: float) -> void:
 	var frames: int = _pb.get_frames_available()
 	if frames <= 0:
 		return
-	if enabled and (_amb == "jungle" or _amb == "dawn" or _amb == "waterfall"):
+	if enabled and (_amb == "jungle" or _amb == "dawn" or _amb == "waterfall" or _amb == "river" or _amb == "deep_river"):
 		_chirp_t -= delta
 		if _chirp_t <= 0.0:
 			_chirp_t = _rng.randf_range(3.0, 7.0)
@@ -269,7 +270,7 @@ func _process(delta: float) -> void:
 	_voices = _voices.filter(func(x): return float(x["t"]) < float(x["dur"]))
 	_noise_gain = lerpf(_noise_gain, _noise_target if enabled else 0.0, 0.03)
 	if _noise_gain > 0.002:
-		var filter_rate := 0.08 if _amb == "river" or _amb == "waterfall" else (0.035 if _amb == "storm" else 0.012)
+		var filter_rate := 0.08 if _amb == "river" or _amb == "deep_river" or _amb == "waterfall" else (0.035 if _amb == "storm" else 0.012)
 		for i in frames:
 			var raw_noise := _rng.randf_range(-1.0, 1.0)
 			_lp = lerpf(_lp, raw_noise, filter_rate)
