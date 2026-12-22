@@ -71,9 +71,9 @@ func _show(id: String) -> void:
 	var ch: Array = s["c"]
 	for c in ch:
 		var ca: Array = c
-		opts.append(String(ca[0]))
+		opts.append(String(ca[0]).replace("{PLAYER}", GameManager.get_player_name()))
 	scene_shown.emit({
-		"text": String(s["text"]),
+		"text": String(s["text"]).replace("{PLAYER}", GameManager.get_player_name()),
 		"choices": opts,
 		"calm": bool(s.get("calm", false)),
 		"setting": _setting,
