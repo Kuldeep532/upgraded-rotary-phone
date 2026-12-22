@@ -1,8 +1,13 @@
-# Upload the two ZIP files here
+# Upload the game ZIP here
 
-1. Upload the complete game project as a ZIP, for example `game-upload.zip`.
-2. Upload the sound files as a separate ZIP, for example `audio-upload.zip`.
+Upload only the complete game project as one ZIP file, for example `game-upload.zip`, then commit it to the `main` branch.
 
-Commit both ZIP files to the `main` branch. Uploading or committing files will not start anything automatically. When both files are present, open Actions, choose “Prepare game and audio uploads”, press Run workflow, and enter the two exact ZIP paths shown in this folder.
+Uploading or committing the ZIP does not start the workflow. To process it manually:
+1. Open the Actions tab.
+2. Choose “Prepare game upload”.
+3. Press “Run workflow”.
+4. Enter the exact ZIP path, such as `incoming/game-upload.zip`.
 
-The workflow extracts the game project, places supported sound files in `assets/sounds/`, and converts them to OGG Vorbis. Images are optional and are kept only if they are included in the game ZIP. Video files are not processed or required. The two uploaded ZIP files are removed after successful preparation.
+The workflow extracts the project and preserves its folder structure. It does not ask for audio or video ZIP files, and it does not run a game build. Any images already included in the game ZIP are kept with the project. The uploaded ZIP is removed after successful preparation.
+
+The current game creates its sound effects and ambience in code, so separate audio files are not required for this version.
