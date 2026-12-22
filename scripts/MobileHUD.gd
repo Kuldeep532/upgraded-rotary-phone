@@ -448,6 +448,7 @@ func _choose_avatar(value: String) -> void:
 	GameManager.set_setting("avatar", value)
 	close_modal()
 	avatar_selected.emit(value)
+	show_menu(_in_story)
 
 
 func _on_story_button(index: int) -> void:
