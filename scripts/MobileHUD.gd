@@ -525,8 +525,9 @@ func show_accessibility_setup() -> void:
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
-	box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
-	box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
+	if bool(GameManager.settings.get("accessibility_enabled", false)):
+		box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
+		box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
@@ -619,6 +620,10 @@ func show_gameplay_tutorial(story_index: int) -> void:
 			gameplay_tutorial_start_requested.emit(story_index)
 		, 26, 84.0))
 	else:
+		box.add_child(_button("Start adventure", func():
+			close_modal()
+			gameplay_tutorial_start_requested.emit(story_index)
+		, 28, 96.0))
 		box.add_child(_button("Close tutorial", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
