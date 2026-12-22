@@ -175,6 +175,10 @@ func complete_accessibility_setup(accessibility_on: bool, voice_on: bool) -> voi
 	settings["accessibility_enabled"] = accessibility_on
 	settings["voice_enabled"] = voice_on
 	settings["auto_read"] = accessibility_on and voice_on
+	if not accessibility_on:
+		settings["high_contrast"] = false
+		settings["reduce_motion"] = false
+		settings["text_size"] = 36
 	settings_changed.emit()
 	save_game()
 
