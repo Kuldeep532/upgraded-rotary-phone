@@ -26,6 +26,8 @@ func _input(event: InputEvent) -> void:
 			var fingers := maxi(_fingers, _points.size())
 			var delta := t.position - _start
 			_points.erase(t.index)
+			if not _points.is_empty():
+				return
 			if fingers >= 2:
 				_handle_multi(delta, fingers)
 			elif delta.length() < _threshold:
