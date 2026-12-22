@@ -43,6 +43,8 @@ var _erase_armed: bool = false
 var _last_accessibility_announcement: String = ""
 var _tutorial_step: int = 0
 var _tutorial_return_to_setup: bool = false
+var _safety_label: Label
+var _safety_update_elapsed: float = 0.0
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
@@ -57,6 +59,21 @@ func _ready() -> void:
 	_build()
 	GameManager.settings_changed.connect(apply_style)
 	apply_style()
+
+
+func _process(delta: float) -> void:
+	if _modal_kind != "safety_break" or _safety_label == null:
+		return
+	_safety_update_elapsed += delta
+	if _safety_update_elapsed < 1.0:
+		return
+	_safety_update_elapsed = 0.0
+	var remaining: int = GameManager.get_safety_remaining()
+	if remaining <= 0:
+		close_modal()
+		show_menu(false)
+		return
+	_safety_label.text = "Your play break is still active.\nTime remaining: %d minutes %d seconds.\nThe saved journey will be available when the break ends." % [remaining / 60, remaining % 60]
 
 
 # ------------------------------------------------------------ helpers
@@ -271,6 +288,17 @@ func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> voi
 
 func show_rest_banner(message: String) -> void:
 	show_feedback(message + " Tap CALM for a breathing break.", true, 9.0)
+
+
+func show_safety_break() -> void:
+	var box := _open_modal("safety_break")
+	box.add_child(_head("Time for a break", 46, GOOD))
+	_safety_label = _label(32, Color.WHITE)
+	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_safety_label)
+	var remaining: int = GameManager.get_safety_remaining()
+	_safety_label.text = "You have reached the play-time limit.\nPlease take a 15-minute break.\nTime remaining: %d minutes %d seconds.\nYour journey is saved on this device." % [remaining / 60, remaining % 60]
+	call_deferred("_announce_screen_content")
 
 
 func _announce_screen_content() -> void:
