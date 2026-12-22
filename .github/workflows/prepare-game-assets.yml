@@ -95,8 +95,7 @@ jobs:
               else:
                   dest = Path(src.relative_to(game_root))
               dest.parent.mkdir(parents=True, exist_ok=True)
-              if not dest.exists():
-                  shutil.copy2(src, dest)
+              shutil.copy2(src, dest)
 
           # Convert every supported audio file to OGG Vorbis and keep it in one folder.
           audio_files = [p for p in sorted(audio_root.rglob("*")) if p.is_file() and p.suffix.lower() in audio_ext]
