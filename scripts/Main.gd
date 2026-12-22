@@ -144,7 +144,10 @@ func _begin_story(index: int) -> void:
 	world.active = true
 	audio.play_cue("open")
 	if index < 0:
-		mission.start_free_adventure()
+		var seed_value := 0
+		if index == -2:
+			seed_value = Time.get_date_string_from_system().hash()
+		mission.start_free_adventure(seed_value)
 	else:
 		mission.start_story(index)
 
