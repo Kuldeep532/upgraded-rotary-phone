@@ -2,7 +2,7 @@ class_name MobileHUD
 extends CanvasLayer
 ## Text-first, thumb-friendly UI: large choice buttons at the bottom, adjustable text size,
 ## high-contrast theme, read-aloud (text-to-speech), optional 3D panel, menus and story log.
-## Keyboard: 1-4 choose, M menu, L log, C calm, R read aloud, V toggle 3D.
+## Keyboard: 1-4 choose, M menu, L log, C calm, V toggle 3D.
 
 signal choice_selected(index: int)
 signal story_chosen(index: int)
@@ -735,7 +735,5 @@ func _input(event: InputEvent) -> void:
 		KEY_C:
 			if not _blocked and _in_story:
 				calm_requested.emit()
-		KEY_R:
-			
 		KEY_V:
 			_toggle_view()
