@@ -326,4 +326,7 @@ static func get_story(index: int) -> Dictionary:
 
 
 static func get_all() -> Array:
-	return STORIES.duplicate(true)
+	var all_stories: Array = []
+	for i in STORIES.size():
+		all_stories.append(get_story(i))
+	return all_stories
