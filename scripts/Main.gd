@@ -35,6 +35,7 @@ func _ready() -> void:
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
+	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -54,6 +55,8 @@ func _ready() -> void:
 		hud.show_accessibility_setup()
 	elif not GameManager.has_selected_avatar():
 		hud.show_avatar_setup(true)
+	elif bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+		hud.show_screen_reader_tutorial()
 
 
 func _notification(what: int) -> void:
@@ -78,10 +81,13 @@ func _on_avatar_selected(_value: String) -> void:
 
 
 func _start_story(index: int) -> void:
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("gameplay_tutorial_seen", false)):
-		GameManager.set_setting("gameplay_tutorial_seen", true)
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
 		hud.show_gameplay_tutorial(index)
 		return
+	_begin_story(index)
+
+
+func _begin_story(index: int) -> void:
 	hud.hide_all_panels()
 	hud.set_in_story(true)
 	world.active = true
