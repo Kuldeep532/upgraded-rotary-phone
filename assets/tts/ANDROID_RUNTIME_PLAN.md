@@ -68,6 +68,20 @@ https://docs.godotengine.org/en/4.3/tutorials/platform/android/android_plugin.ht
 
 The bundled CMU/Misaki lexicon can support known words, but the official pipeline also uses a BART G2P fallback for unknown words. The fallback currently exists as `model.safetensors`; that file is not itself an ONNX graph and cannot be passed directly to ONNX Runtime. Do not silently replace it with a tiny hand-written pronunciation dictionary or claim full coverage. A compatible on-device execution path for the official fallback must be implemented before dynamic arbitrary dialogue is considered complete.
 
+## Current implementation progress
+
+- [x] Add a Godot 4.3 Android Plugin v2 Gradle library module.
+- [x] Add ONNX Runtime Android 1.20.0 as the Nano graph runtime.
+- [x] Add the Godot export-plugin packaging entry and enable it in the project.
+- [x] Add asynchronous Nano ONNX session loading and report actual graph input/output metadata.
+- [x] Copy the bundled Nano ONNX graph from the game resources into app-private storage without a network download.
+- [ ] Build the AAR and confirm the Godot Android export includes it.
+- [ ] Implement official text normalization and G2P, including unknown words.
+- [ ] Decode all ten speaker embeddings from voices_en.npz.
+- [ ] Feed the exact model inputs and implement 24 kHz playback, queueing and cancellation.
+
+The current Android plugin can load and inspect the Nano ONNX graph after a successful Android export. It does not yet synthesize speech. The GDScript bridge intentionally reports the runtime as unavailable until the graph is ready.
+
 ## Verification required before calling this finished
 
 - [ ] Android plugin builds against Godot 4.3 and ONNX Runtime Android 1.20+.
