@@ -8,7 +8,7 @@
   "resource_directory": "res://assets/tts/kitten_tts_2_nano/en",
   "load_only_model": "nano",
   "runtime_downloads": false,
-  "runtime_tts": "on_device_dynamic",
+  "runtime_tts": "selected_backend_nano_synthesis_pending",
   "system_tts_for_story": false,
   "system_tts_reserved_for": "screen_reader_and_accessibility_guidance",
   "voices": {
@@ -42,6 +42,6 @@
   ],
   "backend_contract": "res://scripts/tts/TTSBackend.gd",
   "backend_selection": "res://scripts/tts/TTSConfig.gd",
-  "integration_status": "replaceable_backend_contract_added_nano_android_model_loader_present_synthesis_pipeline_pending",
+  "integration_status": "backend_interface_and_factory_committed_nano_model_loader_present_synthesis_not_implemented",
   "story_narration_enabled": false
 }
