@@ -37,6 +37,8 @@ var _choice_count: int = 0
 var _current_text: String = ""
 var _current_options: Array = []
 var _current_child_line: String = ""
+var _current_female_line: String = ""
+var _current_male_line: String = ""
 var _log_lines: Array = []
 var _fb_tween: Tween
 var _calm_tween: Tween
@@ -254,6 +256,8 @@ func show_scene(info: Dictionary) -> void:
 	_clear(_choices)
 	_current_options = info["choices"]
 	_current_child_line = String(info.get("child_line", ""))
+	_current_female_line = String(info.get("female_line", ""))
+	_current_male_line = String(info.get("male_line", ""))
 	_choice_count = _current_options.size()
 	for i in _choice_count:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
@@ -310,6 +314,10 @@ func _announce_screen_content() -> void:
 		return
 	_last_accessibility_announcement = announcement
 	speak(announcement)
+	if _current_female_line != "":
+		speak(_current_female_line, "female", false)
+	if _current_male_line != "":
+		speak(_current_male_line, "male", false)
 	if _current_child_line != "":
 		speak(_current_child_line, "child", false)
 
