@@ -105,6 +105,8 @@ func _show(id: String) -> void:
 		"status": status_text(),
 		"scene_id": id,
 		"child_line": String(s.get("child_line", "")),
+		"female_line": String(s.get("female_line", "")),
+		"male_line": String(s.get("male_line", "")),
 	})
 	log_changed.emit(get_log_lines())
 
