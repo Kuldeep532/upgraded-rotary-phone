@@ -276,7 +276,9 @@ func show_rest_banner(message: String) -> void:
 func _announce_screen_content() -> void:
 	if not bool(GameManager.settings.get("accessibility_enabled", false)):
 		return
-	if not bool(GameManager.settings.get("voice_enabled", false)) or not bool(GameManager.settings.get("auto_read", false)):
+	if not bool(GameManager.settings.get("voice_enabled", false)):
+		return
+	if not _in_story and not bool(GameManager.settings.get("auto_read", false)):
 		return
 	var parts: Array[String] = []
 	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
