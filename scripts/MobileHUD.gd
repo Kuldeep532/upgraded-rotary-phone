@@ -203,9 +203,9 @@ func _build() -> void:
 func apply_style() -> void:
 	if _bg == null:
 		return
-	var hc: bool = bool(GameManager.settings["high_contrast"])
+	var hc: bool = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["high_contrast"])
 	_bg.color = Color.BLACK if hc else Color(0.07, 0.15, 0.13)
-	var sz: int = int(GameManager.settings["text_size"])
+	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
