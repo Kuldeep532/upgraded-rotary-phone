@@ -40,7 +40,8 @@ func start_story(index: int) -> void:
 
 
 func _restore_checkpoint(saved: Dictionary) -> void:
-	story = (saved["story"] as Dictionary).duplicate(true)
+	var saved_story: Dictionary = saved.get("story", {})
+	story = saved_story.duplicate(true)
 	_scenes.clear()
 	for item in story.get("scenes", []):
 		_scenes[String(item.get("id", ""))] = item
@@ -49,7 +50,8 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_tips = int(saved.get("tips", 0))
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
-	_log = (saved.get("log", []) as Array).duplicate()
+	var saved_log: Array = saved.get("log", [])
+	_log = saved_log.duplicate(true)
 	_current = String(saved.get("current", story.get("start", "")))
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
