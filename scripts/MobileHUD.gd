@@ -458,6 +458,7 @@ func show_menu(in_story: bool) -> void:
 	_add_toggle(box, "High contrast", "high_contrast")
 	_add_toggle(box, "Show 3D view (optional)", "view_3d")
 	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
+	_add_toggle(box, "Live story narration", "live_narration_enabled")
 	_add_toggle(box, "Sound effects", "sound")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
 	var tl := _label(26, Color.WHITE)
