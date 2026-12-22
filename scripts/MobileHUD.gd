@@ -436,7 +436,7 @@ func show_menu(in_story: bool) -> void:
 	access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
 	box.add_child(access_note)
 	_add_toggle(box, "Game screen reader", "voice_enabled")
-	_add_toggle(box, "Read each scene aloud", "auto_read")
+	_add_toggle(box, "Read menus aloud", "auto_read")
 	_add_toggle(box, "High contrast", "high_contrast")
 	_add_toggle(box, "Show 3D view (optional)", "view_3d")
 	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
