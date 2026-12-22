@@ -11,6 +11,8 @@ signal replay_requested
 signal calm_requested
 signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
+signal accessibility_sound_requested(sound_name: String)
+signal gameplay_tutorial_start_requested(story_index: int)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -39,6 +41,16 @@ var _fb_tween: Tween
 var _calm_tween: Tween
 var _erase_armed: bool = false
 var _listen_button: Button
+var _last_accessibility_announcement: String = ""
+var _tutorial_step: int = 0
+var _tutorial_return_to_setup: bool = false
+
+const SCREEN_READER_TUTORIAL := [
+	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
+	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
+	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
+	{"title": "Read stories and choices", "body": "When a story scene appears, its title, story text and available choices can be read aloud. Turn on Read each scene aloud in Settings for automatic reading. Choose Listen to hear the current story and choices again. Gameplay movement has a separate tutorial before each story begins."}
+]
 
 
 func _ready() -> void:
@@ -76,6 +88,8 @@ func _btn_font() -> int:
 func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.tooltip_text = text
+	b.focus_mode = Control.FOCUS_ALL
 	b.custom_minimum_size = Vector2(0, height)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size", size if size > 0 else _btn_font())
@@ -89,6 +103,11 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	b.add_theme_color_override("font_pressed_color", Color.BLACK)
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
 	b.pressed.connect(cb)
+	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
+	b.focus_entered.connect(func():
+		announce_action(b.text)
+		accessibility_sound_requested.emit("focus")
+	)
 	return b
 
 
@@ -215,6 +234,8 @@ func apply_style() -> void:
 	_btn_view.text = "3D VIEW: ON" if on else "3D VIEW: OFF"
 	if _listen_button != null:
 		_listen_button.disabled = not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
+	if not bool(GameManager.settings.get("voice_enabled", false)):
+		DisplayServer.tts_stop()
 
 
 # ------------------------------------------------------------ public API
@@ -236,8 +257,7 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and bool(GameManager.settings["auto_read"]):
-		speak_current()
+	call_deferred("_announce_screen_content")
 
 
 func set_log(lines: Array) -> void:
@@ -259,6 +279,42 @@ func show_rest_banner(message: String) -> void:
 	show_feedback(message + " Tap CALM for a breathing break.", true, 9.0)
 
 
+func _announce_screen_content() -> void:
+	if not bool(GameManager.settings.get("accessibility_enabled", false)):
+		return
+	if not bool(GameManager.settings.get("voice_enabled", false)) or not bool(GameManager.settings.get("auto_read", false)):
+		return
+	var parts: Array[String] = []
+	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
+		parts.append(_title.text.strip_edges())
+	if _status != null and _status.is_visible_in_tree() and _status.text.strip_edges() != "":
+		parts.append(_status.text.strip_edges())
+	if _text != null and _text.is_visible_in_tree() and _text.text.strip_edges() != "":
+		parts.append(_text.text.strip_edges())
+	if _modal_box != null and _dim.visible:
+		for node in _modal_box.find_children("*", "Label", true, false):
+			var modal_label := node as Label
+			if modal_label != null and modal_label.is_visible_in_tree() and modal_label.text.strip_edges() != "":
+				parts.append(modal_label.text.strip_edges())
+	var buttons: Array[String] = []
+	for node in find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.is_visible_in_tree() and not button.disabled and button.text.strip_edges() != "":
+			buttons.append(button.text.strip_edges())
+	if not buttons.is_empty():
+		parts.append("Available actions. " + ". ".join(buttons))
+	var announcement := ". ".join(parts)
+	if announcement == "" or announcement == _last_accessibility_announcement:
+		return
+	_last_accessibility_announcement = announcement
+	speak(announcement)
+
+
+func announce_action(text: String) -> void:
+	_last_accessibility_announcement = ""
+	speak(text)
+
+
 func speak_current() -> void:
 	var s := _current_text
 	for i in _current_options.size():
@@ -274,6 +330,7 @@ func speak(text: String) -> void:
 		return
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
 	if voices.is_empty():
+		show_feedback("No English speech voice is available. Check your phone text-to-speech settings.", false)
 		return
 	var wanted_gender := "male" if String(GameManager.settings.get("avatar", "")) == "male" else "female"
 	var selected_voice := voices[0]
@@ -335,11 +392,22 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	var cb := CheckButton.new()
 	cb.text = text
 	cb.button_pressed = bool(GameManager.settings[key])
-	cb.disabled = key in ["high_contrast", "auto_read", "reduce_motion"] and not bool(GameManager.settings.get("accessibility_enabled", false))
+	cb.disabled = key in ["high_contrast", "auto_read", "reduce_motion", "voice_enabled"] and not bool(GameManager.settings.get("accessibility_enabled", false))
 	cb.custom_minimum_size = Vector2(0, 72)
 	cb.add_theme_font_size_override("font_size", 30)
 	cb.add_theme_color_override("font_color", Color.WHITE)
-	cb.toggled.connect(func(on: bool): GameManager.set_setting(key, on))
+	cb.toggled.connect(func(on: bool):
+		GameManager.set_setting(key, on)
+		accessibility_sound_requested.emit("click")
+		if key == "voice_enabled" and on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+			_tutorial_return_to_setup = false
+			_tutorial_step = 0
+			call_deferred("show_screen_reader_tutorial")
+	)
+	cb.focus_entered.connect(func():
+		announce_action(cb.text + (", on" if cb.button_pressed else ", off"))
+		accessibility_sound_requested.emit("focus")
+	)
 	box.add_child(cb)
 
 
@@ -357,24 +425,37 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(info)
 	box.add_child(_button("Choose or change your character", show_avatar_setup))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
+	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
+	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
+	box.add_child(_head("STORY LEVELS", 36, ACCENT))
+	var level_note := _label(23, Color(0.8, 0.95, 1.0))
+	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
+	box.add_child(level_note)
 	for i in StoryData.count():
 		var s: Dictionary = StoryData.get_story(i)
 		var res: Dictionary = GameManager.story_results.get(String(s["id"]), {})
-		var line := "%d. %s" % [i + 1, String(s["title"])]
-		if bool(res.get("completed", false)):
-			line += "  (%d stars, best %s)" % [int(res.get("stars", 1)), GameManager.format_time(float(res.get("best_time", 0.0)))]
+		var unlocked: bool = GameManager.is_story_unlocked(i)
+		var completed: bool = bool(res.get("completed", false))
+		var line := "Level %d: %s" % [i + 1, String(s["title"])]
+		if completed:
+			line += " — Completed, %d stars" % int(res.get("stars", 1))
+		elif unlocked:
+			line += " — Unlocked"
+		else:
+			line += " — Locked; complete Level %d first" % i
 		var b := _button(line, _on_story_button.bind(i))
-		b.disabled = not GameManager.is_story_unlocked(i)
+		b.disabled = not unlocked
 		box.add_child(b)
 	box.add_child(HSeparator.new())
 	box.add_child(_head("Accessibility", 36, ACCENT))
 	var access_note := _label(23, Color(0.8, 0.95, 1.0))
 	access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
 	box.add_child(access_note)
-	_add_toggle(box, "High contrast", "high_contrast")
+	_add_toggle(box, "Game screen reader", "voice_enabled")
 	_add_toggle(box, "Read each scene aloud", "auto_read")
+	_add_toggle(box, "High contrast", "high_contrast")
 	_add_toggle(box, "Show 3D view (optional)", "view_3d")
 	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
 	_add_toggle(box, "Sound effects", "sound")
@@ -409,6 +490,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(eb)
 
 
+	call_deferred("_announce_screen_content")
 
 func show_accessibility_setup() -> void:
 	var box := _open_modal("accessibility_setup")
@@ -419,18 +501,112 @@ func show_accessibility_setup() -> void:
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
+	box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
+	box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
 	close_modal()
-	if not GameManager.has_selected_avatar():
+	if voice_on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+		_tutorial_return_to_setup = false
+		_tutorial_step = 0
+		show_screen_reader_tutorial()
+	elif not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
 	else:
 		show_menu(_in_story)
 
+
+
+func _open_tutorial_from_menu() -> void:
+	_tutorial_return_to_setup = false
+	_tutorial_step = 0
+	show_screen_reader_tutorial()
+
+
+func _open_tutorial_from_setup() -> void:
+	_tutorial_return_to_setup = true
+	_tutorial_step = 0
+	show_screen_reader_tutorial()
+
+
+func show_screen_reader_tutorial() -> void:
+	var box := _open_modal("screen_reader_tutorial")
+	var page: Dictionary = SCREEN_READER_TUTORIAL[_tutorial_step]
+	box.add_child(_head("SCREEN READER TUTORIAL", 40, ACCENT))
+	var progress := _label(24, Color(0.8, 0.95, 1.0))
+	progress.text = "Lesson %d of %d" % [_tutorial_step + 1, SCREEN_READER_TUTORIAL.size()]
+	box.add_child(progress)
+	box.add_child(_head(String(page["title"]), 34, GOOD))
+	var body := _label(28, Color.WHITE)
+	body.text = String(page["body"])
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(body)
+	box.add_child(_button("Read this lesson aloud", func(): speak(String(page["title"]) + ". " + String(page["body"])), 26, 84.0))
+	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 10)
+	box.add_child(navigation)
+	var previous := _button("Previous lesson", _tutorial_previous, 24, 88.0)
+	previous.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	previous.disabled = _tutorial_step == 0
+	navigation.add_child(previous)
+	var next := _button("Next lesson", _tutorial_next, 24, 88.0)
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.disabled = _tutorial_step >= SCREEN_READER_TUTORIAL.size() - 1
+	navigation.add_child(next)
+	box.add_child(_button("Close tutorial", _tutorial_back, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func _tutorial_previous() -> void:
+	_tutorial_step = maxi(0, _tutorial_step - 1)
+	show_screen_reader_tutorial()
+
+
+func _tutorial_next() -> void:
+	_tutorial_step = mini(SCREEN_READER_TUTORIAL.size() - 1, _tutorial_step + 1)
+	show_screen_reader_tutorial()
+
+
+func _tutorial_back() -> void:
+	GameManager.set_setting("screen_reader_intro_seen", true)
+	if _tutorial_return_to_setup:
+		show_accessibility_setup()
+	else:
+		show_menu(_in_story)
+
+
+func show_gameplay_tutorial(story_index: int) -> void:
+	var box := _open_modal("gameplay_tutorial")
+	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
+	var body := _label(30, Color.WHITE)
+	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Settings."
+	box.add_child(body)
+	box.add_child(_button("Read gameplay instructions aloud", func(): speak(body.text), 26, 84.0))
+	if story_index >= 0:
+		box.add_child(_button("Start game", func():
+			close_modal()
+			gameplay_tutorial_start_requested.emit(story_index)
+		, 28, 96.0))
+		box.add_child(_button("Close tutorial and start game", func():
+			close_modal()
+			gameplay_tutorial_start_requested.emit(story_index)
+		, 26, 84.0))
+	else:
+		box.add_child(_button("Close tutorial", func(): show_menu(_in_story), 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func _open_after_game_tutorial() -> void:
+	_open_tutorial_from_menu()
+
+
+func _open_gameplay_tutorial_from_menu() -> void:
+	show_gameplay_tutorial(-1)
 
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
@@ -443,12 +619,17 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	if GameManager.has_selected_avatar():
 		box.add_child(_button("Keep current character", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func _choose_avatar(value: String) -> void:
 	GameManager.set_setting("avatar", value)
 	close_modal()
 	avatar_selected.emit(value)
 	show_menu(_in_story)
+	if bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+		_tutorial_return_to_setup = false
+		_tutorial_step = 0
+		show_screen_reader_tutorial()
 
 
 func _on_story_button(index: int) -> void:
@@ -489,6 +670,7 @@ func show_summary(r: Dictionary) -> void:
 	box.add_child(_button("Replay this story", _on_replay))
 	box.add_child(_button("Menu", func(): show_menu(false)))
 
+	call_deferred("_announce_screen_content")
 
 func _on_next() -> void:
 	close_modal()
@@ -513,6 +695,7 @@ func _open_log() -> void:
 	box.add_child(l)
 	box.add_child(_button("Close", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func show_calm() -> void:
 	var box := _open_modal("calm")
@@ -527,6 +710,7 @@ func show_calm() -> void:
 		_calm_tween.tween_interval(4.0)
 	_calm_tween.tween_callback(func(): lbl.text = "Nicely done. Ready when you are.")
 
+	call_deferred("_announce_screen_content")
 
 func _toggle_view() -> void:
 	GameManager.set_setting("view_3d", not bool(GameManager.settings["view_3d"]))

@@ -1,6 +1,6 @@
 class_name StoryData
 extends RefCounted
-## Five text-first nature stories. No combat, no enemies to fight.
+## Six text-first nature stories. No combat, no enemies to fight.
 ## The only adversary is weather: the Grey Squall, a storm you outsmart by preparing well.
 ##
 ## Scene format:

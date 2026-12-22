@@ -5,6 +5,7 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var blind_gestures: Node
 
 
 func _ready() -> void:
@@ -17,9 +18,13 @@ func _ready() -> void:
 	hud = MobileHUD.new()
 	hud.name = "MobileHUD"
 	add_child(hud)
+	blind_gestures = load("res://scripts/BlindGestures.gd").new()
+	blind_gestures.name = "BlindGestures"
+	add_child(blind_gestures)
 	world = WorldCity.new()
 	world.name = "WorldCity"
 	hud.view_vp.add_child(world)
+	blind_gestures.setup(hud, world)
 
 	hud.view_container.gui_input.connect(world.on_view_input)
 	hud.choice_selected.connect(_on_choice)
@@ -29,6 +34,8 @@ func _ready() -> void:
 	hud.calm_requested.connect(_on_calm)
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
+	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
+	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -48,6 +55,8 @@ func _ready() -> void:
 		hud.show_accessibility_setup()
 	elif not GameManager.has_selected_avatar():
 		hud.show_avatar_setup(true)
+	elif bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+		hud.show_screen_reader_tutorial()
 
 
 func _notification(what: int) -> void:
@@ -61,12 +70,24 @@ func _apply_settings() -> void:
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
 
 
+func _on_accessibility_sound_requested(sound_name: String) -> void:
+	if bool(GameManager.settings.get("sound", true)):
+		audio.play_cue(sound_name)
+
+
 func _on_avatar_selected(_value: String) -> void:
 	world.refresh_avatar()
 	hud.show_feedback("Your ranger is ready. Welcome to the Guardian journey, " + GameManager.get_player_name() + ".", true)
 
 
 func _start_story(index: int) -> void:
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+		hud.show_gameplay_tutorial(index)
+		return
+	_begin_story(index)
+
+
+func _begin_story(index: int) -> void:
 	hud.hide_all_panels()
 	hud.set_in_story(true)
 	world.active = true

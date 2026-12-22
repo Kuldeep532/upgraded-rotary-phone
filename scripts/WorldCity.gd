@@ -52,6 +52,11 @@ var _angle: float = 0.0
 var _flash: float = 0.0
 var _flash_timer: float = 8.0
 var _base_ambient: float = 0.6
+var _avatar_body: MeshInstance3D
+var _avatar_head: MeshInstance3D
+var _player_position := Vector3.ZERO
+var _tree_positions: Array[Vector3] = []
+var _climb_in_progress: bool = false
 
 
 func _ready() -> void:
@@ -102,6 +107,7 @@ func show_setting(setting_name: String) -> void:
 	_flash_timer = 6.0
 
 	var rng := RandomNumberGenerator.new()
+	_tree_positions.clear()
 	rng.seed = hash(setting_name)
 	var has_river: bool = bool(_cfg["river"])
 	var has_fall: bool = bool(_cfg["fall"])
@@ -133,6 +139,12 @@ func show_setting(setting_name: String) -> void:
 			safety_post.height = 1.8
 			_mi(safety_post, Color(0.9, 0.72, 0.18), Vector3(6.0, 0.9, 0.0))
 	if has_fall:
+		# Two clearly marked stair routes make the high cliff reachable from either side.
+		for side in [-1.0, 1.0]:
+			for step in 10:
+				var stair := BoxMesh.new()
+				stair.size = Vector3(2.2, 0.35, 0.9)
+				_mi(stair, Color(0.42, 0.34, 0.25), Vector3(side * 7.0, 0.35 + float(step) * 0.82, -3.0 - float(step) * 0.62))
 		var cliff := BoxMesh.new()
 		cliff.size = Vector3(12.0, 9.0, 3.0)
 		_mi(cliff, Color(0.35, 0.33, 0.3), Vector3(0.0, 4.5, -9.0))
@@ -193,11 +205,12 @@ func show_setting(setting_name: String) -> void:
 	body.radius = 0.3
 	body.height = 1.4
 	var outfit := Color(0.12, 0.32, 0.58) if String(GameManager.settings.get("avatar", "")) == "male" else Color(0.05, 0.42, 0.36)
-	_mi(body, outfit, Vector3(avatar_x, 0.7, 3.0))
+	_player_position = Vector3(avatar_x, 0.0, 3.0)
+	_avatar_body = _mi(body, outfit, _player_position + Vector3(0.0, 0.7, 0.0))
 	var head := SphereMesh.new()
 	head.radius = 0.22
 	head.height = 0.44
-	_mi(head, Color(0.95, 0.8, 0.65), Vector3(avatar_x, 1.6, 3.0))
+	_avatar_head = _mi(head, Color(0.95, 0.8, 0.65), _player_position + Vector3(0.0, 1.6, 0.0))
 	var pack := BoxMesh.new()
 	pack.size = Vector3(0.42, 0.48, 0.2)
 	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(avatar_x, 0.78, 3.28))
@@ -227,6 +240,7 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 
 
 func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
+	_tree_positions.append(p)
 	var h: float = rng.randf_range(2.5, 5.0)
 	var tm := CylinderMesh.new()
 	tm.top_radius = 0.18
@@ -280,3 +294,135 @@ func _process(delta: float) -> void:
 			thunder.emit()
 	_flash = maxf(0.0, _flash - delta * 1.2)
 	_env.ambient_light_energy = _base_ambient + _flash * 0.9
+
+
+func move_with_direction(direction: Vector2) -> String:
+	if _avatar_body == null:
+		return "The path is not ready."
+	if _climb_in_progress:
+		return "The climb is already in progress. Please wait."
+	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
+	if bool(_cfg.get("river", false)):
+		if bool(_cfg.get("fall", false)):
+			if direction.y > 0.5 and _player_position.z < river_z and _player_position.z >= river_z - 7.0:
+				jump_player()
+				_player_position.z = river_z + 5.0
+				_sync_avatar()
+				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
+		else:
+			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
+			if absf(_player_position.z - river_z) <= 18.0 and direction.x * toward_river.x > 0.5:
+				jump_player()
+				_player_position.x = -5.0 if _player_position.x >= 0.0 else 5.0
+				_sync_avatar()
+				return "River on your " + ("left" if toward_river == Vector2.LEFT else "right") + ". You jumped in that direction and crossed to the far bank."
+			if absf(_player_position.z - river_z) <= 18.0:
+				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
+	if bool(_cfg.get("fall", false)) and direction.y < -0.5 and _player_position.z > -2.0:
+		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
+	return move_player(direction, 2.0 if absf(direction.x) > 0.5 else 3.0)
+
+
+func move_player(direction: Vector2, distance: float = 2.0) -> String:
+	if _avatar_body == null or _avatar_head == null:
+		return "The path is not ready."
+	if _climb_in_progress:
+		return "The climb is already in progress."
+	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+	var next := _player_position + move
+	next.x = clampf(next.x, -24.0, 24.0)
+	next.z = clampf(next.z, -24.0, 24.0)
+	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
+	if bool(_cfg.get("river", false)) and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
+		return "River ahead. Stop and choose a safe route."
+	if bool(_cfg.get("fall", false)) and _player_position.z < -2.0 and _player_position.z > -8.0 and absf(direction.x) > 0.1 and absf(next.x) >= 5.8 and absf(next.x) <= 9.0:
+		_player_position = next
+		return _climb_cliff(next)
+	if bool(_cfg.get("fall", false)) and next.z < -7.0 and _player_position.z >= -7.0:
+		if absf(_player_position.x) < 5.8:
+			return "Not available stairs. Move to the stairs on the left or right."
+		if absf(_player_position.x) > 9.0:
+			return "The stairs are not within reach. Move closer to the cliff-side stairs."
+		return _climb_cliff(next)
+	_player_position = next
+	_sync_avatar()
+	var guidance := get_movement_guidance()
+	return guidance if guidance != "" else describe_surroundings()
+
+
+func _sync_avatar() -> void:
+	_avatar_body.position = _player_position + Vector3(0.0, 0.7, 0.0)
+	_avatar_head.position = _player_position + Vector3(0.0, 1.6, 0.0)
+
+
+func _climb_cliff(destination: Vector3) -> String:
+	_climb_in_progress = true
+	var side := "right" if _player_position.x > 0.0 else "left"
+	var target := Vector3(_player_position.x, 9.0, -10.0)
+	var tween := create_tween()
+	tween.tween_property(_avatar_body, "position", target + Vector3(0.0, 0.7, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(_avatar_head, "position", target + Vector3(0.0, 1.6, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func():
+		_player_position = target
+		_climb_in_progress = false
+	)
+	return "Climbing the stairs on the " + side + ". You are moving up the cliff."
+
+
+func get_movement_guidance() -> String:
+	if not bool(_cfg.get("fall", false)):
+		return ""
+	if _player_position.z < -2.0 and _player_position.z > -8.0:
+		if absf(_player_position.x) < 5.8:
+			return "High cliff ahead. Move right toward the stairs." if _player_position.x >= 0.0 else "High cliff ahead. Move left toward the stairs."
+		if absf(_player_position.x) <= 9.0:
+			return "You are beside the stairs. Swipe up to move forward and climb."
+		return "Not available stairs. Move closer to the cliff."
+	return ""
+
+func jump_player() -> String:
+	if _avatar_body == null:
+		return "The path is not ready."
+	var body_start := _avatar_body.position
+	var head_start := _avatar_head.position
+	var tween := create_tween()
+	tween.tween_property(_avatar_body, "position:y", body_start.y + 1.0, 0.18)
+	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y + 1.0, 0.18)
+	tween.tween_property(_avatar_body, "position:y", body_start.y, 0.2)
+	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y, 0.2)
+	return "Jumping."
+
+func describe_surroundings() -> String:
+	var guidance := get_movement_guidance()
+	if guidance != "":
+		return guidance
+	var left := 0
+	var right := 0
+	var ahead := 0
+	for tree_pos in _tree_positions:
+		var relative := tree_pos - _player_position
+		if relative.length() > 13.0:
+			continue
+		if absf(relative.x) > absf(relative.z):
+			if relative.x < 0.0:
+				left += 1
+			else:
+				right += 1
+		elif relative.z < 0.0:
+			ahead += 1
+	var parts: Array[String] = []
+	if ahead > 0:
+		parts.append("Trees ahead")
+	if left > 0:
+		parts.append("Trees on the left")
+	if right > 0:
+		parts.append("Trees on the right")
+	if bool(_cfg.get("river", false)):
+		parts.append("River in this area")
+	if bool(_cfg.get("fall", false)):
+		parts.append("Waterfall in this area")
+	if bool(_cfg.get("rain", false)):
+		parts.append("Rain around you")
+	if parts.is_empty():
+		return "Nothing in the place."
+	return ". ".join(parts) + "."

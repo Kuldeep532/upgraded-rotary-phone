@@ -10,12 +10,20 @@ The first setup asks whether to enable voice and accessibility. Players can enab
 
 The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The current project uses scene/story context to estimate distant versus nearby water; it does not yet track a freely moving player in 3D space.
 
-## Voice
+## Game screen reader
 
-The current spoken-guidance path uses the device's English text-to-speech voices and attempts to match the selected ranger's gender. The KittenTTS ONNX model and voice profiles are stored under `assets/tts/kitten_tts_2_nano/en`, but the model is not yet running inside Godot. Connecting those weights requires the remaining phoneme/configuration files and a native Android ONNX Runtime bridge. The game must not claim offline KittenTTS playback until that bridge is included and verified.
+The game screen reader uses the phone's installed text-to-speech engine and available English voice. It does not bundle or download a separate speech model. Turn off Android TalkBack or any other phone screen reader before using the game's swipe controls; the game cannot switch the phone screen reader off automatically. To enable game speech, open the game menu and turn on **Game screen reader**. Enable **Read each scene aloud** to hear scene text and choices automatically. The **Listen** control repeats the current story and choices.
+
+On menus, swipe one finger left or right, or up and down, to move focus through available controls. The focused control is spoken, and gentle focus and click tones provide optional sound feedback. Tap to activate a control. During gameplay, swipe left or right to move sideways, up to move forward, and down to move back. Up and down never trigger a jump. When a river is beside the ranger, the game announces its direction; swipe in that direction to jump across. When a cliff blocks the route, follow the spoken direction to reach the stairs. A three-finger vertical swipe returns to the game menu.
+
+When game speech is enabled for the first time, a phone-screen-reader notice and a separate controls tutorial appear. The player can read it or close it; it will not appear again automatically after it has been closed. Both tutorials can be reopened from accessibility settings. A separate gameplay gesture lesson appears before each story starts and can be closed to begin playing immediately. It can also be reopened from settings. Completing a story ends normally without an extra tutorial. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
+
+## Voice model note
+
+The KittenTTS ONNX model and voice profiles are stored under `assets/tts/kitten_tts_2_nano/en`, but the model is not yet running inside Godot. The game must not claim offline KittenTTS playback until its remaining phoneme/configuration files and native Android ONNX Runtime bridge are included and verified.
 
 ## Accessibility
 
-Large text, high contrast, optional spoken scene reading and reduced motion are gated by the first-run accessibility choice. Story text and choices remain visible on screen, and the main menu remains usable regardless of that choice.
+Large text, high contrast, spoken scene reading, game screen reader navigation and reduced motion are available through the accessibility settings. Story text and choices remain visible on screen.
 
 Progress and preferences are saved locally on the device.

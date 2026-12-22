@@ -175,6 +175,10 @@ func play_cue(cue_name: String) -> void:
 		"success":
 			_play_natural("res://assets/sounds/mixkit-game-level-completed-2059.wav", 0.7)
 			_notes([[523.0, 0.12], [659.0, 0.12], [784.0, 0.12], [1047.0, 0.35]])
+		"focus":
+			_notes([[880.0, 0.045]], 0.16)
+		"click":
+			_notes([[620.0, 0.035], [820.0, 0.045]], 0.20)
 		"choice":
 			_notes([[440.0, 0.07], [554.0, 0.09]], 0.38)
 		"open":
