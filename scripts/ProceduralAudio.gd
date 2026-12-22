@@ -69,6 +69,10 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.26],
 				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.14]
 			]
+			if text_key.contains("rainforest") or text_key.contains("canopy") or text_key.contains("dense") or text_key.contains("deep forest"):
+				layers[0][1] = 0.72
+				layers[1][1] = 0.32
+				layers[2][1] = 0.18
 			if text_key.contains("stream") or text_key.contains("river") or text_key.contains("water"):
 				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.10]
 		"river":
