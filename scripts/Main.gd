@@ -34,6 +34,7 @@ func _ready() -> void:
 	hud.calm_requested.connect(_on_calm)
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
+	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -66,12 +67,21 @@ func _apply_settings() -> void:
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
 
 
+func _on_accessibility_sound_requested(sound_name: String) -> void:
+	if bool(GameManager.settings.get("sound", true)):
+		audio.play_cue(sound_name)
+
+
 func _on_avatar_selected(_value: String) -> void:
 	world.refresh_avatar()
 	hud.show_feedback("Your ranger is ready. Welcome to the Guardian journey, " + GameManager.get_player_name() + ".", true)
 
 
 func _start_story(index: int) -> void:
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("gameplay_tutorial_seen", false)):
+		GameManager.set_setting("gameplay_tutorial_seen", true)
+		hud.show_gameplay_tutorial(index)
+		return
 	hud.hide_all_panels()
 	hud.set_in_story(true)
 	world.active = true
