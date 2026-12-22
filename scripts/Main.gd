@@ -137,7 +137,8 @@ func _on_choice(index: int) -> void:
 
 func _on_scene(info: Dictionary) -> void:
 	# A new scene replaces any unfinished narration from the previous scene.
-	kitten_tts.stop()
+	if kitten_tts != null:
+		kitten_tts.stop()
 	hud.show_scene(info)
 	live_announcer.resume()
 	live_announcer.announce_scene(info)
@@ -181,7 +182,8 @@ func _on_calm() -> void:
 
 func _on_story_finished(result: Dictionary) -> void:
 	live_announcer.stop()
-	kitten_tts.stop()
+	if kitten_tts != null:
+		kitten_tts.stop()
 	hud.set_in_story(false)
 	world.active = false
 	audio.play_cue("discovery")
@@ -192,7 +194,7 @@ func _on_story_finished(result: Dictionary) -> void:
 func _on_blocking(blocked: bool) -> void:
 	mission.paused = blocked or _application_paused
 	live_announcer.set_paused(blocked or _application_paused)
-	if blocked or _application_paused:
+	if (blocked or _application_paused) and kitten_tts != null:
 		kitten_tts.stop()
 	world.active = (not blocked) and (not _application_paused) and mission.active
 	GameManager.set_clock_running((not blocked) and (not _application_paused) and mission.active)
