@@ -159,7 +159,7 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 func _process(delta: float) -> void:
 	if _ambient_player != null:
-		_ambient_player.volume_db = linear_to_db(maxf(0.01, volume * 0.45))
+		_ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.45))
 		if not enabled and _ambient_player.playing:
 			_ambient_player.stop()
 		elif enabled and _ambient_player.stream != null and not _ambient_player.playing:
