@@ -169,21 +169,73 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
      * guessed, so the model never receives fabricated phoneme IDs.
      */
     private fun phonemize(text: String): String {
-        val words = Regex("[A-Za-z]+(?:'[A-Za-z]+)?|[,.!?;:]").findAll(text).map { it.value }.toList()
+        val spokenText = expandNumbers(text)
+            .replace("&", " and ")
+            .replace(Regex("[-–—]"), " ")
+            .replace(Regex("[\\\"“”‘’()\\[\\]{}]"), " ")
+        val words = Regex("[A-Za-z]+(?:'[A-Za-z]+)?|[,.!?;:]").findAll(spokenText).map { it.value }.toList()
         val out = StringBuilder()
+        val letterNames = mapOf(
+            'a' to "ay", 'b' to "bee", 'c' to "see", 'd' to "dee",
+            'e' to "ee", 'f' to "ef", 'g' to "gee", 'h' to "aitch",
+            'i' to "eye", 'j' to "jay", 'k' to "kay", 'l' to "el",
+            'm' to "em", 'n' to "en", 'o' to "oh", 'p' to "pee",
+            'q' to "cue", 'r' to "are", 's' to "ess", 't' to "tee",
+            'u' to "you", 'v' to "vee", 'w' to "double you",
+            'x' to "ex", 'y' to "why", 'z' to "zee"
+        )
         for (word in words) {
             if (word.length == 1 && word[0] in ".,!?;:") {
                 val punctuation = if (word == ":" || word == ";") "," else word
                 if (vocab.containsKey(punctuation)) out.append(punctuation)
                 continue
             }
-            val pronunciation = pronunciations[word.lowercase(Locale.ROOT)] ?: return ""
-            for (symbol in pronunciation) {
-                if (vocab.containsKey(symbol.toString())) out.append(symbol)
+            val key = word.lowercase(Locale.ROOT)
+            val pronunciation = pronunciations[key]
+            if (pronunciation != null) {
+                for (symbol in pronunciation) {
+                    if (vocab.containsKey(symbol.toString())) out.append(symbol)
+                }
+                out.append(' ')
+            } else {
+                // The BART fallback is not packaged as an Android ONNX model.
+                // Spell an unknown name instead of silently dropping it.
+                for (letter in key.filter { it.isLetter() }) {
+                    val name = letterNames[letter] ?: continue
+                    val letterPronunciation = pronunciations[name] ?: continue
+                    for (symbol in letterPronunciation) {
+                        if (vocab.containsKey(symbol.toString())) out.append(symbol)
+                    }
+                    out.append(' ')
+                }
             }
-            out.append(' ')
         }
         return out.toString().trim()
+    }
+
+    private fun expandNumbers(text: String): String {
+        val withPercent = Regex("\\b(\\d{1,6})\\s*%").replace(text) {
+            numberToWords(it.groupValues[1].toInt()) + " percent"
+        }
+        return Regex("\\b\\d{1,6}\\b").replace(withPercent) {
+            numberToWords(it.value.toInt())
+        }
+    }
+
+    private fun numberToWords(value: Int): String {
+        val small = listOf(
+            "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+            "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+            "seventeen", "eighteen", "nineteen"
+        )
+        val tens = listOf("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+        if (value < 20) return small[value]
+        if (value < 100) return tens[value / 10] + if (value % 10 == 0) "" else " " + small[value % 10]
+        if (value < 1000) return small[value / 100] + " hundred" +
+            if (value % 100 == 0) "" else " " + numberToWords(value % 100)
+        if (value < 1_000_000) return numberToWords(value / 1000) + " thousand" +
+            if (value % 1000 == 0) "" else " " + numberToWords(value % 1000)
+        return value.toString()
     }
 
     private fun synthesizeChunk(phonemes: String, voice: String, speed: Float, keepStart: Boolean): FloatArray {
