@@ -1,5 +1,5 @@
 extends Node
-## Autoload "GameManager": offline campaign state, 1-hour pacing tracker,
+## Autoload "GameManager": offline campaign state, healthy play-time tracker,
 ## local JSON save/load in user://, accessibility settings, and a no-op online-sync stub.
 
 signal story_started(index: int)
@@ -16,9 +16,11 @@ const SAVE_VERSION := 1
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
 const REST_CUE_INTERVAL := 900.0
-const SAFETY_WARNING_SECONDS := 2700.0
-const SAFETY_LIMIT_SECONDS := 3600.0
-const SAFETY_BREAK_SECONDS := 900
+const SAFETY_WARNING_SECONDS := 2100.0
+const SAFETY_LIMIT_SECONDS := 2700.0
+const SAFETY_BREAK_SECONDS := 7200
+const SAFETY_MAX_SESSIONS := 3
+const SAFETY_WINDOW_SECONDS := 86400
 
 var current_story_index: int = 0
 var total_play_seconds: float = 0.0
@@ -27,6 +29,8 @@ var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
 var safety_break_until_unix: int = 0
+var safety_window_started_unix: int = 0
+var safety_sessions_completed: int = 0
 var _safety_warning_sent: bool = false
 var _safety_lock_was_active: bool = false
 
@@ -98,7 +102,10 @@ func _process(delta: float) -> void:
 		safety_warning.emit(int(SAFETY_LIMIT_SECONDS - session_play_seconds))
 	if session_play_seconds >= SAFETY_LIMIT_SECONDS:
 		clock_running = false
+		safety_sessions_completed += 1
 		safety_break_until_unix = int(Time.get_unix_time_from_system()) + SAFETY_BREAK_SECONDS
+		if safety_sessions_completed >= SAFETY_MAX_SESSIONS:
+			safety_break_until_unix = maxi(safety_break_until_unix, safety_window_started_unix + SAFETY_WINDOW_SECONDS)
 		_safety_lock_was_active = true
 		save_game()
 		safety_lock_started.emit(safety_break_until_unix)
@@ -114,7 +121,16 @@ func _process(delta: float) -> void:
 
 
 func get_safety_remaining() -> int:
-	var remaining: int = maxi(0, safety_break_until_unix - int(Time.get_unix_time_from_system()))
+	var now: int = int(Time.get_unix_time_from_system())
+	if safety_window_started_unix > 0 and now - safety_window_started_unix >= SAFETY_WINDOW_SECONDS:
+		safety_window_started_unix = 0
+		safety_sessions_completed = 0
+		session_play_seconds = 0.0
+		_safety_warning_sent = false
+		safety_break_until_unix = 0
+	if safety_sessions_completed >= SAFETY_MAX_SESSIONS and safety_window_started_unix > 0:
+		safety_break_until_unix = maxi(safety_break_until_unix, safety_window_started_unix + SAFETY_WINDOW_SECONDS)
+	var remaining: int = maxi(0, safety_break_until_unix - now)
 	if remaining > 0:
 		_safety_lock_was_active = true
 	return remaining
@@ -126,7 +142,15 @@ func _notification(what: int) -> void:
 
 
 func set_clock_running(value: bool) -> void:
-	clock_running = value and get_safety_remaining() <= 0
+	if not value:
+		clock_running = false
+		return
+	if get_safety_remaining() > 0:
+		clock_running = false
+		return
+	if safety_window_started_unix == 0:
+		safety_window_started_unix = int(Time.get_unix_time_from_system())
+	clock_running = safety_sessions_completed < SAFETY_MAX_SESSIONS
 
 
 # ---------------------------------------------------------------- campaign
@@ -246,6 +270,8 @@ func save_game() -> bool:
 		"total_play_seconds": total_play_seconds,
 		"session_play_seconds": session_play_seconds,
 		"safety_break_until_unix": safety_break_until_unix,
+		"safety_window_started_unix": safety_window_started_unix,
+		"safety_sessions_completed": safety_sessions_completed,
 		"story_results": story_results,
 		"settings": settings,
 	}
@@ -279,6 +305,8 @@ func load_game() -> bool:
 	total_play_seconds = maxf(0.0, float(d.get("total_play_seconds", 0.0)))
 	session_play_seconds = maxf(0.0, float(d.get("session_play_seconds", 0.0)))
 	safety_break_until_unix = maxi(0, int(d.get("safety_break_until_unix", 0)))
+	safety_window_started_unix = maxi(0, int(d.get("safety_window_started_unix", 0)))
+	safety_sessions_completed = clampi(int(d.get("safety_sessions_completed", 0)), 0, SAFETY_MAX_SESSIONS)
 	_safety_lock_was_active = get_safety_remaining() > 0
 	if not _safety_lock_was_active and session_play_seconds >= SAFETY_LIMIT_SECONDS:
 		session_play_seconds = 0.0
