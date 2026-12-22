@@ -434,6 +434,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
 	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
+	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 28, 92.0))
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
 	if not checkpoint.is_empty() and int(checkpoint.get("story_index", -1)) >= 0:
 		var saved_story: Dictionary = checkpoint.get("story", {})
@@ -698,6 +699,14 @@ func show_summary(r: Dictionary) -> void:
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
 	fact.text = "Nature note: " + String(r.get("fact", ""))
 	box.add_child(fact)
+	var unlocked: Array = r.get("new_achievements", [])
+	if not unlocked.is_empty():
+		var award := _label(28, GOOD)
+		award.text = "New achievement unlocked:\n" + "\n".join(PackedStringArray(unlocked))
+		box.add_child(award)
+	var journal_note := _label(24, Color(0.8, 0.95, 1.0))
+	journal_note.text = "Guardian journal entries saved: %d" % int(r.get("journal_entries", GameManager.guardian_journal.size()))
+	box.add_child(journal_note)
 	if bool(r.get("all_done", false)):
 		var fin := _label(32, GOOD)
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
@@ -720,6 +729,45 @@ func _on_replay() -> void:
 	close_modal()
 	replay_requested.emit()
 
+
+
+func _open_guardian_journal() -> void:
+	var box := _open_modal("guardian_journal")
+	box.add_child(_head("GUARDIAN JOURNAL", 42, ACCENT))
+	var intro := _label(24, Color(0.8, 0.95, 1.0))
+	intro.text = "Your completed journeys, learning scores and achievements are kept on this device."
+	box.add_child(intro)
+	var unlocked_names: Array[String] = []
+	var names := {
+		"first_journey": "First Guardian — completed your first journey",
+		"three_star": "Careful Guardian — earned three stars",
+		"halfway_guardian": "Forest Friend — completed three journeys",
+		"all_journeys": "Guardian of the Forest — completed every journey"
+	}
+	for key in names:
+		if bool(GameManager.achievements.get(key, false)):
+			unlocked_names.append(String(names[key]))
+	var awards := _label(26, Color.WHITE)
+	awards.text = "Achievements unlocked: %d of %d" % [unlocked_names.size(), names.size()]
+	if not unlocked_names.is_empty():
+		awards.text += "\n" + "\n".join(PackedStringArray(unlocked_names))
+	box.add_child(awards)
+	box.add_child(_head("Completed journeys", 32, ACCENT))
+	if GameManager.guardian_journal.is_empty():
+		var empty := _label(26, Color.WHITE)
+		empty.text = "Your journal is waiting. Complete a journey to add your first entry."
+		box.add_child(empty)
+	else:
+		for entry in GameManager.guardian_journal:
+			var item: Dictionary = entry
+			var line := _label(25, Color.WHITE)
+			line.text = "%s\nSafety mastery: %d%% | Stars: %d\nTime: %s | Gentle tips: %d" % [
+				String(item.get("title", "Forest journey")), int(item.get("score", 0)),
+				int(item.get("stars", 1)), GameManager.format_time(float(item.get("time", 0.0))),
+				int(item.get("tips", 0))]
+			box.add_child(line)
+	box.add_child(_button("Close journal", close_modal))
+	call_deferred("_announce_screen_content")
 
 func _open_log() -> void:
 	if _dim.visible and _modal_kind == "log":
