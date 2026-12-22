@@ -418,7 +418,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_head("JUNGLE GUARDIAN", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
-	var ranger_line := "Character: " + GameManager.get_player_name() + " (Male)" if String(GameManager.settings.get("avatar", "")) == "male" else ("Character: " + GameManager.get_player_name() + " (Female)" if GameManager.has_selected_avatar() else "Character not selected")
+	var ranger_line := "Character: " + GameManager.get_player_name() + " — " + GameManager.get_player_role() if GameManager.has_selected_avatar() else "Character not selected"
 	info.text = ranger_line + "\n" + "%s | Played %s of about %s | Stories done %d/%d | Stars %d | Saved only on this device" % [
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
@@ -614,15 +614,31 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Choose the playable character for your journey. Your choice is saved on this device and can be changed later in the menu."
 	box.add_child(intro)
-	box.add_child(_button("Male — Arjun, Junior Forest Ranger", _choose_avatar.bind("male"), 30, 112.0))
-	box.add_child(_button("Female — Aarohi, Junior Forest Ranger", _choose_avatar.bind("female"), 30, 112.0))
+	var name_label := _label(26, Color.WHITE)
+	name_label.text = "Your character name (optional)"
+	box.add_child(name_label)
+	var name_input := LineEdit.new()
+	name_input.placeholder_text = "Enter your own name or keep the suggested name"
+	name_input.text = String(GameManager.settings.get("player_name", ""))
+	name_input.custom_minimum_size = Vector2(0, 76)
+	name_input.add_theme_font_size_override("font_size", 28)
+	name_input.focus_mode = Control.FOCUS_ALL
+	box.add_child(name_input)
+	var note := _label(23, Color(0.8, 0.95, 1.0))
+	note.text = "Choose an avatar. The character's role and story lines will follow your choice. You can change both later."
+	box.add_child(note)
+	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input), 30, 112.0))
+	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input), 30, 112.0))
 	if GameManager.has_selected_avatar():
 		box.add_child(_button("Keep current character", close_modal))
 
 	call_deferred("_announce_screen_content")
 
-func _choose_avatar(value: String) -> void:
-	GameManager.set_setting("avatar", value)
+func _choose_avatar(value: String, name_input: LineEdit = null) -> void:
+	GameManager.set_setting("avatar", value, false)
+	if name_input != null:
+		GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
+	GameManager.save_game()
 	close_modal()
 	avatar_selected.emit(value)
 	show_menu(_in_story)
