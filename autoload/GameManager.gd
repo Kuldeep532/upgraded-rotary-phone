@@ -315,7 +315,7 @@ func load_game() -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var d: Dictionary = parsed
-	if int(d.get("version", 0)) != SAVE_VERSION:
+	if int(d.get("version", 0)) < 1 or int(d.get("version", 0)) > SAVE_VERSION:
 		return false
 	current_story_index = clampi(int(d.get("current_story_index", 0)), 0, StoryData.count() - 1)
 	total_play_seconds = maxf(0.0, float(d.get("total_play_seconds", 0.0)))
