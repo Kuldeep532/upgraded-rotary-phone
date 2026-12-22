@@ -1,5 +1,18 @@
-# Sound generation
+# Natural and procedural game audio
 
-This game currently generates its sound effects and ambience in code using Godot's AudioStreamGenerator. Do not upload large audio collections here for the current version.
+The game uses both natural recordings and sounds generated in code.
 
-The current procedural audio includes eight named sound-cue categories, plus generated ambience such as bird calls, water, rain and thunder. Keep external audio files out of the game unless a later design decision specifically requires them.
+Natural ambience:
+- Forest and jungle scenes: `soundreality-forest-ambience-540695.mp3`
+- River, waterfall and deep-river scenes: `loswin23-flowing-river-623417.mp3`
+- Storm and shelter scenes: `ribhavagrawal-heavy-rain-233883.mp3`
+
+Natural sound effects:
+- Thunder and lightning: `u_39xav15uou-lightning-237994.mp3`
+- Water entry: `mixkit-jump-into-the-water-1180.wav`
+- Crowd atmosphere: `mixkit-street-ambience-with-walking-people-375.wav`
+- Story completion: `mixkit-game-level-completed-2059.wav`
+
+Procedural sound remains active alongside these recordings for gentle cues, birds, water texture, crowd-like layers and clapping. The natural crowd file is an outdoor people ambience, not a dedicated applause recording; clapping is still generated in code.
+
+All sound is controlled by the in-game Sound effects setting and master volume. Natural ambience loops while its matching scene is active.
