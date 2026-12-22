@@ -145,7 +145,7 @@ func _finish() -> void:
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
 	GameManager.record_story_result(String(story["id"]), result)
 	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
-	GameManager.current_story_index = nxt if nxt >= 0 else story_index
+	GameManager.current_story_index = 0 if _free_adventure else (nxt if nxt >= 0 else story_index)
 	GameManager.set_clock_running(false)
 	GameManager.save_game()
 	if not _free_adventure:
