@@ -100,6 +100,9 @@ func _begin_story(index: int) -> void:
 
 func _on_choice(index: int) -> void:
 	audio.play_cue("choice")
+	if mission.current_scene_id() == "p4" and index == 0:
+		audio.play_cue("water")
+		await world.animate_swim_rescue()
 	mission.choose(index)
 
 
