@@ -78,5 +78,6 @@
     "g2p/g2p_bart_en_us/generation_config.json",
     "g2p/g2p_bart_en_us/model.safetensors"
   ],
-  "integration_status": "Nano_assets_present_game_bridge_updated_android_inference_and_G2P_pending"
+  "integration_status": "nano_android_inference_audio_backend_implemented_build_and_device_verification_pending",
+  "runtime_tts": "implementation_committed_not_device_verified"
 }
