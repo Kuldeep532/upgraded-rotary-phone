@@ -274,7 +274,9 @@ func speak(text: String) -> void:
 	var selected_voice := voices[0]
 	for voice_id in voices:
 		var voice_key := voice_id.to_lower()
-		if voice_key.contains(wanted_gender):
+		var is_female_voice := voice_key.contains("female")
+		var is_male_voice := voice_key.contains("male") and not is_female_voice
+		if (wanted_gender == "female" and is_female_voice) or (wanted_gender == "male" and is_male_voice):
 			selected_voice = voice_id
 			break
 	DisplayServer.tts_stop()
