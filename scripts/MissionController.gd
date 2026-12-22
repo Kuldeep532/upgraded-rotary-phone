@@ -191,7 +191,7 @@ func _finish() -> void:
 	_current = ""
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
-	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
+	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey"))}
 	var unlocked: Array = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
 	result["journal_entries"] = GameManager.guardian_journal.size()
