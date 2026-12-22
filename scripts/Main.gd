@@ -28,6 +28,7 @@ func _ready() -> void:
 	hud.replay_requested.connect(_on_replay)
 	hud.calm_requested.connect(_on_calm)
 	hud.blocking_changed.connect(_on_blocking)
+	hud.avatar_selected.connect(_on_avatar_selected)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -43,6 +44,8 @@ func _ready() -> void:
 	audio.set_ambience("jungle")
 	world.active = false
 	hud.show_menu(false)
+	if not GameManager.has_selected_avatar():
+		hud.show_avatar_setup(true)
 
 
 func _notification(what: int) -> void:
@@ -54,6 +57,10 @@ func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.enabled = bool(GameManager.settings["sound"])
 	world.reduce_motion = bool(GameManager.settings["reduce_motion"])
+
+
+func _on_avatar_selected(_value: String) -> void:
+	hud.show_feedback("Your ranger is ready. Welcome to the Guardian journey, " + GameManager.get_player_name() + ".", true)
 
 
 func _start_story(index: int) -> void:
