@@ -1,15 +1,18 @@
-name: Prepare uploaded game files
+name: Prepare game and audio uploads
 
 on:
-  push:
-    paths:
-      - "incoming/*.zip"
   workflow_dispatch:
     inputs:
-      archive:
-        description: "ZIP file already committed under incoming/"
+      game_archive:
+        description: "Game ZIP already uploaded inside incoming/"
         required: true
         default: "incoming/game-upload.zip"
+        type: string
+      audio_archive:
+        description: "Audio ZIP already uploaded inside incoming/"
+        required: true
+        default: "incoming/audio-upload.zip"
+        type: string
 
 permissions:
   contents: write
@@ -25,104 +28,118 @@ jobs:
       - name: Get uploaded files
         uses: actions/checkout@v4
 
-      - name: Select archive
-        id: archive
+      - name: Check the two uploads
         shell: bash
+        env:
+          GAME_ARCHIVE: ${{ inputs.game_archive }}
+          AUDIO_ARCHIVE: ${{ inputs.audio_archive }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            FILE="${{ inputs.archive }}"
-          else
-            FILE="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -E '^incoming/[^/]+\.zip$' | head -n 1)"
+          for file in "$GAME_ARCHIVE" "$AUDIO_ARCHIVE"; do
+            case "$file" in incoming/*.zip) ;; *) echo "Choose ZIP files inside incoming/."; exit 1 ;; esac
+            test -f "$file" || { echo "An upload is missing. Check both ZIP file names."; exit 1; }
+          done
+          if [ "$GAME_ARCHIVE" = "$AUDIO_ARCHIVE" ]; then
+            echo "Choose two different ZIP files."; exit 1
           fi
-          test -n "$FILE" && test -f "$FILE" || { echo "No uploaded ZIP was found in incoming/."; exit 1; }
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Extract safely
-        shell: bash
-        run: |
-          python3 - "${{ steps.archive.outputs.file }}" <<'PY'
-          import pathlib, sys, zipfile
-          archive = pathlib.Path(sys.argv[1])
-          root = pathlib.Path("prepared_upload").resolve()
-          root.mkdir(exist_ok=True)
-          with zipfile.ZipFile(archive) as z:
-              for item in z.infolist():
-                  target = (root / item.filename).resolve()
-                  if root != target and root not in target.parents:
-                      raise SystemExit("The ZIP contains an unsafe file path.")
-              z.extractall(root)
-          PY
-
-      - name: Install media tools
+      - name: Install audio tools
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Organize and optimize media
+      - name: Extract and organize the game and audio
         shell: bash
+        env:
+          GAME_ARCHIVE: ${{ inputs.game_archive }}
+          AUDIO_ARCHIVE: ${{ inputs.audio_archive }}
         run: |
-          mkdir -p assets/sounds assets/audio assets/video assets/images
           python3 <<'PY'
           from pathlib import Path
-          import shutil, subprocess
+          import shutil
+          import subprocess
+          import zipfile
 
-          root = Path("prepared_upload")
-          if not root.exists():
-              raise SystemExit("The uploaded archive could not be extracted.")
+          def safe_extract(archive_name: str, destination: Path) -> Path:
+              destination.mkdir(parents=True, exist_ok=True)
+              base = destination.resolve()
+              with zipfile.ZipFile(archive_name) as archive:
+                  for item in archive.infolist():
+                      target = (base / item.filename).resolve()
+                      if target != base and base not in target.parents:
+                          raise SystemExit("One ZIP contains an unsafe file path.")
+                  archive.extractall(base)
+              children = list(base.iterdir())
+              if len(children) == 1 and children[0].is_dir():
+                  return children[0]
+              return base
+
+          game_root = safe_extract(__import__("os").environ["GAME_ARCHIVE"], Path("prepared_game"))
+          audio_root = safe_extract(__import__("os").environ["AUDIO_ARCHIVE"], Path("prepared_audio"))
 
           audio_ext = {".wav", ".mp3", ".flac", ".m4a", ".aac", ".opus", ".ogg"}
-          video_ext = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
-          image_ext = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
+          image_ext = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
+          sounds = Path("assets/sounds")
+          images = Path("assets/images")
+          sounds.mkdir(parents=True, exist_ok=True)
+          images.mkdir(parents=True, exist_ok=True)
 
-          # Flatten a single enclosing project folder from common ZIP layouts.
-          children = [p for p in root.iterdir()]
-          source_root = children[0] if len(children) == 1 and children[0].is_dir() else root
-
-          for src in sorted(source_root.rglob("*")):
+          # Copy the complete game project. Images are optional; no video files are needed.
+          for src in sorted(game_root.rglob("*")):
               if not src.is_file():
                   continue
               ext = src.suffix.lower()
               if ext in audio_ext:
-                  # Keep all uploaded audio together so sound effects are easy to manage.
-                  dest = Path("assets/sounds") / src.name
-                  dest.parent.mkdir(parents=True, exist_ok=True)
-                  if ext == ".ogg":
-                      shutil.copy2(src, dest)
-                  else:
-                      dest = dest.with_suffix(".ogg")
-                      subprocess.run(["ffmpeg", "-y", "-i", str(src), "-vn", "-c:a", "libvorbis", "-q:a", "5", str(dest)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-              elif ext in video_ext:
-                  dest = Path("assets/video") / (src.stem + ".mp4")
-                  dest.parent.mkdir(parents=True, exist_ok=True)
-                  subprocess.run(["ffmpeg", "-y", "-i", str(src), "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dest)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-              elif ext in image_ext:
-                  dest = Path("assets/images") / src.name
-                  dest.parent.mkdir(parents=True, exist_ok=True)
-                  shutil.copy2(src, dest)
+                  continue
+              if ext in image_ext:
+                  dest = images / src.name
               else:
-                  # Keep project files and other resources in their original relative locations.
-                  rel = src.relative_to(source_root)
-                  dest = Path(rel)
-                  if dest.exists():
-                      continue
-                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest = Path(src.relative_to(game_root))
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              if not dest.exists():
                   shutil.copy2(src, dest)
+
+          # Convert every supported audio file to OGG Vorbis and keep it in one folder.
+          audio_files = [p for p in sorted(audio_root.rglob("*")) if p.is_file() and p.suffix.lower() in audio_ext]
+          if not audio_files:
+              raise SystemExit("The audio ZIP does not contain supported audio files.")
+          used_names = set()
+          for src in audio_files:
+              stem = src.stem
+              name = stem + ".ogg"
+              index = 2
+              while name.casefold() in used_names or (sounds / name).exists():
+                  name = f"{stem}_{index}.ogg"
+                  index += 1
+              used_names.add(name.casefold())
+              dest = sounds / name
+              subprocess.run(
+                  ["ffmpeg", "-nostdin", "-y", "-i", str(src), "-vn", "-c:a", "libvorbis", "-q:a", "5", str(dest)],
+                  check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+              )
+
+          # Remove empty optional image folder when the game contains no images.
+          if not any(p.is_file() for p in images.rglob("*")):
+              shutil.rmtree(images, ignore_errors=True)
           PY
 
-      - name: Remove uploaded archive and temporary files
+      - name: Remove uploaded ZIP files and temporary extraction
+        shell: bash
+        env:
+          GAME_ARCHIVE: ${{ inputs.game_archive }}
+          AUDIO_ARCHIVE: ${{ inputs.audio_archive }}
         run: |
-          rm -f "${{ steps.archive.outputs.file }}"
-          rm -rf prepared_upload
+          rm -f "$GAME_ARCHIVE" "$AUDIO_ARCHIVE"
+          rm -rf prepared_game prepared_audio
 
-      - name: Save prepared project
+      - name: Save organized files to the main branch
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to save."
+            echo "There are no new files to save."
           else
-            git commit -m "Organize and optimize uploaded game assets"
+            git commit -m "Add game project and optimized sound assets"
             git push
           fi
