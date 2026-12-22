@@ -20,12 +20,11 @@ A manual-only GitHub Actions workflow is available:
 1. Open the repository's Actions page.
 2. Select **Build Nano Android plugin (manual only)**.
 3. Choose **Run workflow** on the `accessibility-gesture-reader` branch.
-4. Download the `KittenTTSAndroid-AAR` artifact after the workflow finishes.
-5. Put `KittenTTSAndroid-debug.aar` in `addons/KittenTTSAndroid/bin/debug/`.
-6. Put `KittenTTSAndroid-release.aar` in `addons/KittenTTSAndroid/bin/release/`.
+4. Wait for the build to finish.
+
+When manually started, the workflow builds both AAR files, commits them into the expected plugin folders on the selected branch, and enables the Godot Android plugin. It also provides an artifact copy for seven days.
 
 This workflow is not triggered by pushes or commits. It runs only when manually started.
-
 ## Export and device verification
 
 The Godot Android export plugin must be enabled only after both AAR files are present. Export an Android build and test on a real device. A successful Gradle library build alone does not prove the model runs correctly on a phone.
