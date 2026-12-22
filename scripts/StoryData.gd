@@ -208,6 +208,33 @@ const STORIES: Array = [
 			{"id": "e10", "text": "Anaya hands you a small green badge: Forest Guardian. 'The Grey Squall will come again, as storms always do. Next time, we will be ready.' A hornbill calls from the canopy.",
 				"c": [["Add your name to the Guardians' log", "END", 3], ["Say your goodbyes", "END", 2]]},
 		],
+	},,
+
+	{
+		"id": "guardians_promise",
+		"title": "The Guardians' Promise",
+		"summary": "Bring the five journeys together, investigate the damaged rain gauge, and help the community prepare for the next storm.",
+		"target_seconds": 600.0,
+		"setting": "dawn",
+		"start": "f1",
+		"fact": "Community weather records and clear evacuation plans help people prepare for changing conditions.",
+		"scenes": [
+			{"id": "f1", "text": "Weeks have passed since the Grey Squall. {PLAYER} returns to the ranger station with Anaya. The five journey logs are spread across a table. Each one records a lesson about protecting people and nature.", "set": "dawn",
+				"c": [["Invite the whole team to review the five logs together", "f2", 3], ["Read the logs alone first", "f2", 2]]},
+			{"id": "f2", "text": "A new weather report shows that heavy rain may return. The old rain gauge has stopped recording, and its stand is bent.",
+				"c": [["Mark the gauge as unreliable and report it before using its readings", "f3", 3], ["Estimate the rainfall by looking at the clouds", "f3", 1], ["Keep using the broken gauge", "f3", 0]],
+				"tip": "A damaged instrument should be marked and checked, not trusted."},
+			{"id": "f3", "text": "The village team asks for a simple plan. Some residents live near the river, while others use the forest trail to reach the shelter.",
+				"c": [["Make a clear route plan, meeting point and check-in list for each group", "f4", 3], ["Tell everyone to follow the crowd", "f4", 1], ["Wait until rain begins to decide", "f4", 0]],
+				"tip": "A plan made calmly before an emergency is easier to follow."},
+			{"id": "f4", "text": "Tara, Veer and the younger volunteers want to help. Anaya reminds everyone that children should have simple, supervised tasks.",
+				"c": [["Give them safe jobs such as checking signs with an adult and sharing the contact list", "f5", 3], ["Let them inspect the riverbank alone", "f5", 0], ["Ask them to carry heavy equipment", "f5", 0]],
+				"tip": "Young volunteers can help with simple tasks while adults handle hazards."},
+			{"id": "f5", "text": "The team finishes the plan. The rain gauge is tagged for repair, the shelter routes are posted, and every family knows where to get updates.", "calm": true,
+				"c": [["Pause and thank everyone for preparing together", "f6", 3], ["Rush straight to the next task", "f6", 1]]},
+			{"id": "f6", "text": "At sunset, Anaya places a new badge beside the Forest Guardian badge. 'A guardian is not one person,' she says. 'It is a community that learns, prepares and cares for one another.' {PLAYER} signs the final page of the log. The Grey Squall is no longer a mystery to fear. It is a reminder to stay ready, together.", "set": "dawn",
+				"c": [["Sign the community pledge and close the Guardians' log", "END", 3], ["Thank the team and watch the sunset", "END", 2]]}
+		],
 	},
 ]
 
