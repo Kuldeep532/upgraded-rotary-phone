@@ -3,8 +3,6 @@ package com.kuldeep.kittentts
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -318,7 +316,9 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         track.play()
         var offset = 0
         while (offset < pcm.size && request == generation.get()) {
-            offset += track.write(pcm, offset, minOf(2048, pcm.size - offset))
+            val written = track.write(pcm, offset, minOf(2048, pcm.size - offset))
+            if (written <= 0) error("Android audio playback stopped unexpectedly.")
+            offset += written
         }
         if (request == generation.get()) {
             while (track.playState == AudioTrack.PLAYSTATE_PLAYING && track.playbackHeadPosition.toLong() < pcm.size.toLong()) {
