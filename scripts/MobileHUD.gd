@@ -612,6 +612,10 @@ func _choose_avatar(value: String) -> void:
 	close_modal()
 	avatar_selected.emit(value)
 	show_menu(_in_story)
+	if bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+		_tutorial_return_to_setup = false
+		_tutorial_step = 0
+		show_screen_reader_tutorial()
 
 
 func _on_story_button(index: int) -> void:
