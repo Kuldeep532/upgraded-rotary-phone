@@ -47,3 +47,11 @@ The healthy-play reminder now appears at 45 minutes and the mandatory two-hour b
 - Four persistent achievements recognise the first completed journey, a three-star result, three completed campaign stories and completion of all campaign stories.
 - The menu includes an accessible Guardian Journal screen, and newly earned achievements appear on the completion screen.
 - Journal history is limited to the latest 100 entries. Progress remains on the device; no account or network connection is required.
+
+### Replayable adventures
+- After completing a campaign story, players can immediately launch an Endless Forest Adventure instead of waiting for another chapter.
+- Endless adventures use the existing procedural encounter generator. Routes, animal encounters, wildlife clues and bird encounters are selected again for each fresh run.
+- Today’s Forest Challenge uses a date-based seed from the device, so the challenge remains consistent for that local calendar date and changes on a new date.
+- These repeatable modes do not replace or rewrite the six authored campaign stories. Their narration and dialogue assets remain untouched.
+- Accessibility-only tutorials and controls are hidden from the main menu when accessibility mode is off. The ordinary player interface does not display screen-reader tutorial content in that state.
+- The current procedural generator is an offline, rule-based system. It does not independently invent or publish new game code or story content in the background; future challenge packs should be generated and reviewed before being included in an update.
