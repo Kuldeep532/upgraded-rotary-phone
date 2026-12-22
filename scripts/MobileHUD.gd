@@ -77,6 +77,8 @@ func _btn_font() -> int:
 func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.tooltip_text = text
+	b.focus_mode = Control.FOCUS_ALL
 	b.custom_minimum_size = Vector2(0, height)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size", size if size > 0 else _btn_font())
@@ -271,6 +273,11 @@ func _announce_screen_content() -> void:
 		parts.append(_status.text.strip_edges())
 	if _text != null and _text.is_visible_in_tree() and _text.text.strip_edges() != "":
 		parts.append(_text.text.strip_edges())
+	if _modal_box != null and _dim.visible:
+		for node in _modal_box.find_children("*", "Label", true, false):
+			var modal_label := node as Label
+			if modal_label != null and modal_label.is_visible_in_tree() and modal_label.text.strip_edges() != "":
+				parts.append(modal_label.text.strip_edges())
 	var buttons: Array[String] = []
 	for node in find_children("*", "Button", true, false):
 		var button := node as Button
