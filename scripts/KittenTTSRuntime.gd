@@ -19,6 +19,16 @@ const VOICE_BY_ROLE := {
 	"female_alternate": "Iris",
 	"male_character": "Vincent",
 	"male_alternate": "Danny",
+	"martha": "Martha",
+	"grace": "Grace",
+	"edith": "Edith",
+	"otis": "Otis",
+	"max": "Max",
+	"eleanor": "Eleanor",
+	"serena": "Serena",
+	"iris": "Iris",
+	"vincent": "Vincent",
+	"danny": "Danny",
 }
 
 var _plugin: Object
@@ -36,7 +46,6 @@ func _ready() -> void:
 
 func _connect_plugin_signal(signal_name: String, callback: Callable) -> void:
 	if _plugin != null and _plugin.has_signal(signal_name):
-		var callable := Callable(_plugin, signal_name)
 		if not _plugin.is_connected(signal_name, callback):
 			_plugin.connect(signal_name, callback)
 
