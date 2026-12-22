@@ -58,7 +58,7 @@ func _notification(what: int) -> void:
 func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
-	world.reduce_motion = bool(GameManager.settings["reduce_motion"])
+	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
 
 
 func _on_avatar_selected(_value: String) -> void:
