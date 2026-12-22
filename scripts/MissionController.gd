@@ -192,7 +192,9 @@ func _finish() -> void:
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
-	GameManager.record_story_result(String(story["id"]), result)
+	var unlocked: Array = GameManager.record_story_result(String(story["id"]), result)
+	result["new_achievements"] = unlocked
+	result["journal_entries"] = GameManager.guardian_journal.size()
 	GameManager.clear_journey_checkpoint()
 	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
 	GameManager.current_story_index = 0 if _free_adventure else (nxt if nxt >= 0 else story_index)
