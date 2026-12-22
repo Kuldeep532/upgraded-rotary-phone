@@ -56,6 +56,7 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
+var _climb_in_progress: bool = false
 
 
 func _ready() -> void:
@@ -138,6 +139,12 @@ func show_setting(setting_name: String) -> void:
 			safety_post.height = 1.8
 			_mi(safety_post, Color(0.9, 0.72, 0.18), Vector3(6.0, 0.9, 0.0))
 	if has_fall:
+		# Two clearly marked stair routes make the high cliff reachable from either side.
+		for side in [-1.0, 1.0]:
+			for step in 10:
+				var stair := BoxMesh.new()
+				stair.size = Vector3(2.2, 0.35, 0.9)
+				_mi(stair, Color(0.42, 0.34, 0.25), Vector3(side * 7.0, 0.35 + float(step) * 0.82, -3.0 - float(step) * 0.62))
 		var cliff := BoxMesh.new()
 		cliff.size = Vector3(12.0, 9.0, 3.0)
 		_mi(cliff, Color(0.35, 0.33, 0.3), Vector3(0.0, 4.5, -9.0))
@@ -292,16 +299,54 @@ func _process(delta: float) -> void:
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _avatar_body == null or _avatar_head == null:
 		return "The path is not ready."
+	if _climb_in_progress:
+		return "The climb is already in progress."
 	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 	var next := _player_position + move
 	next.x = clampf(next.x, -24.0, 24.0)
 	next.z = clampf(next.z, -24.0, 24.0)
 	if bool(_cfg.get("river", false)) and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
 		return "River ahead. Stop and choose a safe route."
+	if bool(_cfg.get("fall", false)) and next.z < -7.0 and _player_position.z >= -7.0:
+		if absf(_player_position.x) < 5.8:
+			return "Not available stairs. Move to the stairs on the left or right."
+		if absf(_player_position.x) > 9.0:
+			return "The stairs are not within reach. Move closer to the cliff-side stairs."
+		return _climb_cliff(next)
 	_player_position = next
+	_sync_avatar()
+	return get_movement_guidance() if get_movement_guidance() != "" else describe_surroundings()
+
+
+func _sync_avatar() -> void:
 	_avatar_body.position = _player_position + Vector3(0.0, 0.7, 0.0)
 	_avatar_head.position = _player_position + Vector3(0.0, 1.6, 0.0)
-	return describe_surroundings()
+
+
+func _climb_cliff(destination: Vector3) -> String:
+	_climb_in_progress = true
+	var side := "right" if _player_position.x > 0.0 else "left"
+	var target := Vector3(_player_position.x, 9.0, -10.0)
+	var tween := create_tween()
+	tween.tween_property(_avatar_body, "position", target + Vector3(0.0, 0.7, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(_avatar_head, "position", target + Vector3(0.0, 1.6, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func():
+		_player_position = target
+		_climb_in_progress = false
+	)
+	return "Climbing the stairs on the " + side + ". You are moving up the cliff."
+
+
+func get_movement_guidance() -> String:
+	if not bool(_cfg.get("fall", false)):
+		return ""
+	if _player_position.z < -2.0 and _player_position.z > -8.0:
+		if absf(_player_position.x) < 5.8:
+			return "High cliff ahead. Jump up on right or move left to reach the stairs."
+		if absf(_player_position.x) <= 9.0:
+			return "Stairs available here. Move forward to climb up."
+		return "Not available stairs. Move closer to the cliff."
+	return ""
 
 func jump_player() -> String:
 	if _avatar_body == null:
@@ -316,6 +361,9 @@ func jump_player() -> String:
 	return "Jumping."
 
 func describe_surroundings() -> String:
+	var guidance := get_movement_guidance()
+	if guidance != "":
+		return guidance
 	var left := 0
 	var right := 0
 	var ahead := 0
