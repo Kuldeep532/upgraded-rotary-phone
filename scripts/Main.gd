@@ -5,6 +5,7 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var blind_gestures: Node
 
 
 func _ready() -> void:
@@ -17,6 +18,10 @@ func _ready() -> void:
 	hud = MobileHUD.new()
 	hud.name = "MobileHUD"
 	add_child(hud)
+	blind_gestures = load("res://scripts/BlindGestures.gd").new()
+	blind_gestures.name = "BlindGestures"
+	add_child(blind_gestures)
+	blind_gestures.setup(hud)
 	world = WorldCity.new()
 	world.name = "WorldCity"
 	hud.view_vp.add_child(world)
