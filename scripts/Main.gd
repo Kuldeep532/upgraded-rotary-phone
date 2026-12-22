@@ -68,6 +68,7 @@ func _start_story(index: int) -> void:
 	hud.hide_all_panels()
 	hud.set_in_story(true)
 	world.active = true
+	audio.play_cue("open")
 	mission.start_story(index)
 
 
@@ -80,6 +81,8 @@ func _on_scene(info: Dictionary) -> void:
 	hud.show_scene(info)
 	world.show_setting(String(info["setting"]))
 	audio.set_ambience(String(info["setting"]))
+	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall":
+		audio.play_cue("water")
 
 
 func _on_feedback(text: String, good: bool) -> void:
@@ -113,6 +116,7 @@ func _on_calm() -> void:
 func _on_story_finished(result: Dictionary) -> void:
 	hud.set_in_story(false)
 	world.active = false
+	audio.play_cue("discovery")
 	audio.play_cue("success")
 	hud.show_summary(result)
 
