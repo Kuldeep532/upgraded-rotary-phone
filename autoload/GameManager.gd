@@ -280,6 +280,9 @@ func load_game() -> bool:
 	session_play_seconds = maxf(0.0, float(d.get("session_play_seconds", 0.0)))
 	safety_break_until_unix = maxi(0, int(d.get("safety_break_until_unix", 0)))
 	_safety_lock_was_active = get_safety_remaining() > 0
+	if not _safety_lock_was_active and session_play_seconds >= SAFETY_LIMIT_SECONDS:
+		session_play_seconds = 0.0
+		_safety_warning_sent = false
 	var sr: Variant = d.get("story_results", {})
 	if typeof(sr) == TYPE_DICTIONARY:
 		story_results = sr
