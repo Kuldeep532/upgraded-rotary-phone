@@ -60,6 +60,9 @@ func _ready() -> void:
 
 	world.thunder.connect(_on_thunder)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
+	GameManager.safety_warning.connect(_on_safety_warning)
+	GameManager.safety_lock_started.connect(_on_safety_lock_started)
+	GameManager.safety_lock_expired.connect(_on_safety_lock_expired)
 	GameManager.settings_changed.connect(_apply_settings)
 	_apply_settings()
 
@@ -73,6 +76,8 @@ func _ready() -> void:
 		hud.show_avatar_setup(true)
 	elif bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
 		hud.show_screen_reader_tutorial()
+	if GameManager.get_safety_remaining() > 0:
+		hud.show_safety_break()
 
 
 func _notification(what: int) -> void:
@@ -121,6 +126,9 @@ func _on_avatar_selected(_value: String) -> void:
 
 
 func _start_story(index: int) -> void:
+	if GameManager.get_safety_remaining() > 0:
+		hud.show_safety_break()
+		return
 	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
 		hud.show_gameplay_tutorial(index)
 		return
@@ -128,6 +136,9 @@ func _start_story(index: int) -> void:
 
 
 func _begin_story(index: int) -> void:
+	if GameManager.get_safety_remaining() > 0:
+		hud.show_safety_break()
+		return
 	hud.hide_all_panels()
 	hud.set_in_story(true)
 	world.active = true
@@ -214,3 +225,21 @@ func _on_blocking(blocked: bool) -> void:
 		kitten_tts.stop()
 	world.active = (not blocked) and (not _application_paused) and mission.active
 	GameManager.set_clock_running((not blocked) and (not _application_paused) and mission.active)
+
+func _on_safety_warning(seconds_remaining: int) -> void:
+	hud.show_feedback("Play-time reminder: about %d minutes remain before your break.", true, 12.0)
+
+
+func _on_safety_lock_started(_until_unix: int) -> void:
+	mission.paused = true
+	world.active = false
+	live_announcer.set_paused(true)
+	if kitten_tts != null:
+		kitten_tts.stop()
+	hud.show_safety_break()
+
+
+func _on_safety_lock_expired() -> void:
+	if hud != null and hud._modal_kind == "safety_break":
+		hud.close_modal()
+		hud.show_menu(false)
