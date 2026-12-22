@@ -94,7 +94,7 @@ def main() -> None:
             print(f"Generated {filename}")
 
     (OUTPUT_DIR / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     print(f"Generated {len(manifest['clips'])} narration clips.")
