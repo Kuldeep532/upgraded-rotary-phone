@@ -11,9 +11,17 @@ https://huggingface.co/KittenML/kitten-tts-2-nano
 
 Choose the INT4 ONNX file, not the INT8 or PyTorch weights. Keep each uploaded file below GitHub's 25 MB per-file limit. Do not rename the files.
 
-Voice mapping planned for the game:
-- Male ranger: Danny or Otis.
-- Female ranger: Serena or Iris.
+Voice mapping for the game:
+- Female guide and female characters: Serena (primary) or Iris (alternate).
+- Male guide and male characters: Vincent (primary) or Danny (alternate).
+- There is no dedicated child voice in the English Nano voice pack. Child dialogue must use one of the two supported character voice groups; do not label it as a child voice.
+
+Integration status:
+- The model and voice pack are present, but they are not connected to Godot playback yet.
+- The current repository is missing the model's config, vocabulary and G2P language data.
+- A native Android ONNX Runtime and text/phoneme processing bridge is still required before story narration can use Kitten TTS offline.
+- The phone's speech service is reserved for game screen-reader guidance, not story narration.
+
 
 The model files are stored here, but they are not yet connected to Godot playback. The current game uses Godot's device-provided English TTS voices and selects a voice whose ID indicates the selected avatar's gender when the device exposes that information. A native Android ONNX Runtime and text/phoneme processing bridge is still required before KittenTTS can generate speech offline inside the Android game.
 
