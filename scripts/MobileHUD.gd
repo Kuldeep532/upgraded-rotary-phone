@@ -501,7 +501,7 @@ func show_accessibility_setup() -> void:
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
 	close_modal()
-	if voice_on:
+	if voice_on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
 		_tutorial_return_to_setup = false
 		_tutorial_step = 0
 		show_screen_reader_tutorial()
