@@ -52,6 +52,10 @@ var _angle: float = 0.0
 var _flash: float = 0.0
 var _flash_timer: float = 8.0
 var _base_ambient: float = 0.6
+var _avatar_body: MeshInstance3D
+var _avatar_head: MeshInstance3D
+var _player_position := Vector3.ZERO
+var _tree_positions: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -102,6 +106,7 @@ func show_setting(setting_name: String) -> void:
 	_flash_timer = 6.0
 
 	var rng := RandomNumberGenerator.new()
+	_tree_positions.clear()
 	rng.seed = hash(setting_name)
 	var has_river: bool = bool(_cfg["river"])
 	var has_fall: bool = bool(_cfg["fall"])
@@ -193,11 +198,12 @@ func show_setting(setting_name: String) -> void:
 	body.radius = 0.3
 	body.height = 1.4
 	var outfit := Color(0.12, 0.32, 0.58) if String(GameManager.settings.get("avatar", "")) == "male" else Color(0.05, 0.42, 0.36)
-	_mi(body, outfit, Vector3(avatar_x, 0.7, 3.0))
+	_player_position = Vector3(avatar_x, 0.0, 3.0)
+	_avatar_body = _mi(body, outfit, _player_position + Vector3(0.0, 0.7, 0.0))
 	var head := SphereMesh.new()
 	head.radius = 0.22
 	head.height = 0.44
-	_mi(head, Color(0.95, 0.8, 0.65), Vector3(avatar_x, 1.6, 3.0))
+	_avatar_head = _mi(head, Color(0.95, 0.8, 0.65), _player_position + Vector3(0.0, 1.6, 0.0))
 	var pack := BoxMesh.new()
 	pack.size = Vector3(0.42, 0.48, 0.2)
 	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(avatar_x, 0.78, 3.28))
@@ -227,6 +233,7 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 
 
 func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
+	_tree_positions.append(p)
 	var h: float = rng.randf_range(2.5, 5.0)
 	var tm := CylinderMesh.new()
 	tm.top_radius = 0.18
@@ -280,3 +287,62 @@ func _process(delta: float) -> void:
 			thunder.emit()
 	_flash = maxf(0.0, _flash - delta * 1.2)
 	_env.ambient_light_energy = _base_ambient + _flash * 0.9
+
+
+func move_player(direction: Vector2, distance: float = 2.0) -> String:
+	if _avatar_body == null or _avatar_head == null:
+		return "The path is not ready."
+	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+	var next := _player_position + move
+	next.x = clampf(next.x, -24.0, 24.0)
+	next.z = clampf(next.z, -24.0, 24.0)
+	if bool(_cfg.get("river", false)) and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
+		return "River ahead. Stop and choose a safe route."
+	_player_position = next
+	_avatar_body.position = _player_position + Vector3(0.0, 0.7, 0.0)
+	_avatar_head.position = _player_position + Vector3(0.0, 1.6, 0.0)
+	return describe_surroundings()
+
+func jump_player() -> String:
+	if _avatar_body == null:
+		return "The path is not ready."
+	var body_start := _avatar_body.position
+	var head_start := _avatar_head.position
+	var tween := create_tween()
+	tween.tween_property(_avatar_body, "position:y", body_start.y + 1.0, 0.18)
+	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y + 1.0, 0.18)
+	tween.tween_property(_avatar_body, "position:y", body_start.y, 0.2)
+	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y, 0.2)
+	return "Jumping."
+
+func describe_surroundings() -> String:
+	var left := 0
+	var right := 0
+	var ahead := 0
+	for tree_pos in _tree_positions:
+		var relative := tree_pos - _player_position
+		if relative.length() > 13.0:
+			continue
+		if absf(relative.x) > absf(relative.z):
+			if relative.x < 0.0:
+				left += 1
+			else:
+				right += 1
+		elif relative.z < 0.0:
+			ahead += 1
+	var parts: Array[String] = []
+	if ahead > 0:
+		parts.append("Trees ahead")
+	if left > 0:
+		parts.append("Trees on the left")
+	if right > 0:
+		parts.append("Trees on the right")
+	if bool(_cfg.get("river", false)):
+		parts.append("River in this area")
+	if bool(_cfg.get("fall", false)):
+		parts.append("Waterfall in this area")
+	if bool(_cfg.get("rain", false)):
+		parts.append("Rain around you")
+	if parts.is_empty():
+		return "Nothing in the place."
+	return ". ".join(parts) + "."
