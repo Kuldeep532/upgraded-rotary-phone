@@ -278,8 +278,6 @@ func _announce_screen_content() -> void:
 		return
 	if not bool(GameManager.settings.get("voice_enabled", false)) or not bool(GameManager.settings.get("auto_read", false)):
 		return
-	if _in_story and not _dim.visible:
-		return
 	var parts: Array[String] = []
 	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
 		parts.append(_title.text.strip_edges())
@@ -316,11 +314,9 @@ func speak(text: String) -> void:
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		show_feedback("Read-aloud is not available on this device.", false)
 		return
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
 	if voices.is_empty():
-		show_feedback("The game screen reader voice is not available. Check the phone's speech settings.", false)
 		return
 	DisplayServer.tts_stop()
 	DisplayServer.tts_speak(text, voices[0], int(float(GameManager.settings["volume"]) * 100.0))
