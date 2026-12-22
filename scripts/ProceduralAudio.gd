@@ -70,7 +70,7 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.14]
 			]
 			if text_key.contains("stream") or text_key.contains("river") or text_key.contains("water"):
-				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.08]
+				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.10]
 		"river":
 			layers = [
 				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.52],
@@ -128,7 +128,9 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				player.stream = null
 		if enabled and player.stream != null and not player.playing:
 			player.play()
-	_noise_target = 0.035 if kind == "jungle" else (0.055 if kind == "dawn" else (0.12 if kind == "river" else (0.18 if kind == "waterfall" else (0.16 if kind == "deep_river" else (0.12 if kind == "storm" else 0.035))))
+	_noise_target = 0.025 if kind == "jungle" else (0.045 if kind == "dawn" else (0.12 if kind == "river" else (0.18 if kind == "waterfall" else (0.16 if kind == "deep_river" else (0.12 if kind == "storm" else 0.035))))
+	if kind == "jungle" and (text_key.contains("stream") or text_key.contains("river") or text_key.contains("water")):
+		_noise_target = 0.065
 	_chirp_t = _rng.randf_range(2.0, 4.0)
 
 
