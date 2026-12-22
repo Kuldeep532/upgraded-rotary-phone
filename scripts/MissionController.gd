@@ -68,12 +68,16 @@ func _show(id: String) -> void:
 		_setting = String(s["set"])
 	_scene_count += 1
 	var opts: Array = []
+	var scene_text: String = String(s["text"]).replace("{PLAYER}", GameManager.get_player_name())
+	if _scene_count == 1:
+		var role_detail := "You lead explanations, guide visitors and teach safe choices." if String(GameManager.settings.get("avatar", "")) == "female" else "You plan routes, check field information and coordinate practical tasks."
+		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var ch: Array = s["c"]
 	for c in ch:
 		var ca: Array = c
 		opts.append(String(ca[0]).replace("{PLAYER}", GameManager.get_player_name()))
 	scene_shown.emit({
-		"text": String(s["text"]).replace("{PLAYER}", GameManager.get_player_name()),
+		"text": scene_text,
 		"choices": opts,
 		"calm": bool(s.get("calm", false)),
 		"setting": _setting,
