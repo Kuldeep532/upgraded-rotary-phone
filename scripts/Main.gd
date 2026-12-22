@@ -85,8 +85,10 @@ func _on_scene(info: Dictionary) -> void:
 	audio.set_ambience(String(info["setting"]))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
 		audio.play_cue("water")
-	if String(info["setting"]) == "deep_river":
+	if String(info.get("scene_id", "")) == "c12":
+		audio.play_cue("jump")
 		audio.play_cue("crowd")
+		audio.play_cue("clap")
 
 
 func _on_feedback(text: String, good: bool) -> void:
@@ -122,10 +124,7 @@ func _on_story_finished(result: Dictionary) -> void:
 	world.active = false
 	audio.play_cue("discovery")
 	audio.play_cue("success")
-	if String(mission.story.get("id", "")) == "river_crossing":
-		audio.play_cue("crowd")
-		audio.play_cue("clap")
-	hud.show_summary(result)
+		hud.show_summary(result)
 
 
 func _on_blocking(blocked: bool) -> void:
