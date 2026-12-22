@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 		close_modal()
 		show_menu(false)
 		return
-	_safety_label.text = "Your play break is still active.\nTime remaining: %d minutes %d seconds.\nThe saved journey will be available when the break ends." % [remaining / 60, remaining % 60]
+	_safety_label.text = "Your play break is still active.\nTime remaining: %d hours, %d minutes and %d seconds.\nThe saved journey will be available when the break ends." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
 
 
 # ------------------------------------------------------------ helpers
@@ -297,7 +297,7 @@ func show_safety_break() -> void:
 	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_safety_label)
 	var remaining: int = GameManager.get_safety_remaining()
-	_safety_label.text = "You have reached the play-time limit.\nPlease take a 15-minute break.\nTime remaining: %d minutes %d seconds.\nYour journey is saved on this device." % [remaining / 60, remaining % 60]
+	_safety_label.text = "You have reached the play-time limit.\nPlease take a two-hour break.\nTime remaining: %d hours, %d minutes and %d seconds.\nYour journey is saved on this device." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
 	call_deferred("_announce_screen_content")
 
 
