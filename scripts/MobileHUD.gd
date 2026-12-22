@@ -471,43 +471,44 @@ func show_menu(in_story: bool) -> void:
 		var b := _button(line, _on_story_button.bind(i))
 		b.disabled = not unlocked
 		box.add_child(b)
-	box.add_child(HSeparator.new())
-	box.add_child(_head("Accessibility", 36, ACCENT))
-	var access_note := _label(23, Color(0.8, 0.95, 1.0))
-	access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
-	box.add_child(access_note)
-	_add_toggle(box, "Game screen reader", "voice_enabled")
-	_add_toggle(box, "Read menus aloud", "auto_read")
-	_add_toggle(box, "High contrast", "high_contrast")
-	_add_toggle(box, "Show 3D view (optional)", "view_3d")
-	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
-	_add_toggle(box, "Sound effects", "sound")
-	_add_toggle(box, "Gentle rest reminders", "rest_cues")
-	var tl := _label(26, Color.WHITE)
-	tl.text = "Text size"
-	box.add_child(tl)
-	var ts := HSlider.new()
-	ts.min_value = 26.0
-	ts.max_value = 60.0
-	ts.step = 2.0
-	ts.value = float(GameManager.settings["text_size"])
-	ts.editable = bool(GameManager.settings.get("accessibility_enabled", false))
-	ts.custom_minimum_size = Vector2(0, 56)
-	ts.value_changed.connect(func(v: float): GameManager.set_setting("text_size", int(v), false))
-	ts.drag_ended.connect(func(_c: bool): GameManager.save_game())
-	box.add_child(ts)
-	var vl := _label(26, Color.WHITE)
-	vl.text = "Volume"
-	box.add_child(vl)
-	var vs := HSlider.new()
-	vs.min_value = 0.0
-	vs.max_value = 1.0
-	vs.step = 0.05
-	vs.value = float(GameManager.settings["volume"])
-	vs.custom_minimum_size = Vector2(0, 56)
-	vs.value_changed.connect(func(v: float): GameManager.set_setting("volume", v, false))
-	vs.drag_ended.connect(func(_c: bool): GameManager.save_game())
-	box.add_child(vs)
+	if bool(GameManager.settings.get("accessibility_enabled", false)):
+		box.add_child(HSeparator.new())
+		box.add_child(_head("Accessibility", 36, ACCENT))
+		var access_note := _label(23, Color(0.8, 0.95, 1.0))
+		access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
+		box.add_child(access_note)
+		_add_toggle(box, "Game screen reader", "voice_enabled")
+		_add_toggle(box, "Read menus aloud", "auto_read")
+		_add_toggle(box, "High contrast", "high_contrast")
+		_add_toggle(box, "Show 3D view (optional)", "view_3d")
+		_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
+		_add_toggle(box, "Sound effects", "sound")
+		_add_toggle(box, "Gentle rest reminders", "rest_cues")
+		var tl := _label(26, Color.WHITE)
+		tl.text = "Text size"
+		box.add_child(tl)
+		var ts := HSlider.new()
+		ts.min_value = 26.0
+		ts.max_value = 60.0
+		ts.step = 2.0
+		ts.value = float(GameManager.settings["text_size"])
+		ts.editable = bool(GameManager.settings.get("accessibility_enabled", false))
+		ts.custom_minimum_size = Vector2(0, 56)
+		ts.value_changed.connect(func(v: float): GameManager.set_setting("text_size", int(v), false))
+		ts.drag_ended.connect(func(_c: bool): GameManager.save_game())
+		box.add_child(ts)
+		var vl := _label(26, Color.WHITE)
+		vl.text = "Volume"
+		box.add_child(vl)
+		var vs := HSlider.new()
+		vs.min_value = 0.0
+		vs.max_value = 1.0
+		vs.step = 0.05
+		vs.value = float(GameManager.settings["volume"])
+		vs.custom_minimum_size = Vector2(0, 56)
+		vs.value_changed.connect(func(v: float): GameManager.set_setting("volume", v, false))
+		vs.drag_ended.connect(func(_c: bool): GameManager.save_game())
+		box.add_child(vs)
 	var eb := _button("Erase local progress", Callable(), 28)
 	eb.pressed.connect(_on_erase.bind(eb))
 	box.add_child(eb)
