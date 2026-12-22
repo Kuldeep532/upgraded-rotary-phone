@@ -432,8 +432,9 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(info)
 	box.add_child(_button("Choose or change your character", show_avatar_setup))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
-	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
-	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
+	if bool(GameManager.settings.get("accessibility_enabled", false)):
+		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
+		box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 28, 92.0))
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
 	if not checkpoint.is_empty() and int(checkpoint.get("story_index", -1)) >= 0:
@@ -445,6 +446,12 @@ func show_menu(in_story: bool) -> void:
 		box.add_child(_button("Resume saved journey", _resume_saved_journey, 30, 100.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
+	box.add_child(_head("REPLAYABLE ADVENTURES", 36, ACCENT))
+	box.add_child(_button("Endless Forest Adventure", func(): story_chosen.emit(-1), 28, 96.0))
+	box.add_child(_button("Today’s Forest Challenge", func(): story_chosen.emit(-2), 28, 96.0))
+	var replay_note := _label(23, Color(0.8, 0.95, 1.0))
+	replay_note.text = "Explore a newly mixed adventure whenever you like. The daily challenge uses the same challenge for everyone on the same date."
+	box.add_child(replay_note)
 	box.add_child(_head("STORY LEVELS", 36, ACCENT))
 	var level_note := _label(23, Color(0.8, 0.95, 1.0))
 	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
@@ -712,8 +719,10 @@ func show_summary(r: Dictionary) -> void:
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
 		box.add_child(fin)
 	if bool(r.get("fresh_adventure", false)):
-		box.add_child(_button("Start another fresh adventure", _on_replay))
-	elif int(r.get("next_index", -1)) >= 0:
+		box.add_child(_button("Start another fresh adventure", func(): story_chosen.emit(-1)))
+	else:
+		box.add_child(_button("Explore a fresh forest adventure", func(): story_chosen.emit(-1)))
+	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
 	box.add_child(_button("Menu", func(): show_menu(false)))
