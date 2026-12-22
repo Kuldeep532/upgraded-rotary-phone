@@ -429,14 +429,24 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
+	box.add_child(_head("STORY LEVELS", 36, ACCENT))
+	var level_note := _label(23, Color(0.8, 0.95, 1.0))
+	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
+	box.add_child(level_note)
 	for i in StoryData.count():
 		var s: Dictionary = StoryData.get_story(i)
 		var res: Dictionary = GameManager.story_results.get(String(s["id"]), {})
-		var line := "%d. %s" % [i + 1, String(s["title"])]
-		if bool(res.get("completed", false)):
-			line += "  (%d stars, best %s)" % [int(res.get("stars", 1)), GameManager.format_time(float(res.get("best_time", 0.0)))]
+		var unlocked: bool = GameManager.is_story_unlocked(i)
+		var completed: bool = bool(res.get("completed", false))
+		var line := "Level %d: %s" % [i + 1, String(s["title"])]
+		if completed:
+			line += " — Completed, %d stars" % int(res.get("stars", 1))
+		elif unlocked:
+			line += " — Unlocked"
+		else:
+			line += " — Locked; complete Level %d first" % i
 		var b := _button(line, _on_story_button.bind(i))
-		b.disabled = not GameManager.is_story_unlocked(i)
+		b.disabled = not unlocked
 		box.add_child(b)
 	box.add_child(HSeparator.new())
 	box.add_child(_head("Accessibility", 36, ACCENT))
