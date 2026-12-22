@@ -5,6 +5,7 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var live_announcer: LiveAnnouncer
 var blind_gestures: Node
 
 
@@ -12,6 +13,9 @@ func _ready() -> void:
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
+	live_announcer = LiveAnnouncer.new()
+	live_announcer.name = "LiveAnnouncer"
+	add_child(live_announcer)
 	mission = MissionController.new()
 	mission.name = "MissionController"
 	add_child(mission)
@@ -102,6 +106,7 @@ func _on_choice(index: int) -> void:
 
 func _on_scene(info: Dictionary) -> void:
 	hud.show_scene(info)
+	live_announcer.announce_scene(info)
 	world.show_setting(String(info["setting"]))
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
@@ -141,6 +146,7 @@ func _on_calm() -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	live_announcer.stop()
 	hud.set_in_story(false)
 	world.active = false
 	audio.play_cue("discovery")
@@ -150,5 +156,6 @@ func _on_story_finished(result: Dictionary) -> void:
 
 func _on_blocking(blocked: bool) -> void:
 	mission.paused = blocked
+	live_announcer.set_paused(blocked)
 	world.active = (not blocked) and mission.active
 	GameManager.set_clock_running((not blocked) and mission.active)
