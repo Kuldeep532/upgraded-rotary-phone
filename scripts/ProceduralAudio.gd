@@ -52,7 +52,15 @@ func play_cue(cue_name: String) -> void:
 		return
 	match cue_name:
 		"choice":
-			_notes([[440.0, 0.08], [554.0, 0.1]])
+			_notes([[440.0, 0.07], [554.0, 0.09]], 0.38)
+		"open":
+			_notes([[392.0, 0.09], [587.0, 0.12]], 0.32)
+		"discovery":
+			_notes([[659.0, 0.08], [784.0, 0.1], [988.0, 0.18]], 0.28)
+		"warning":
+			_notes([[220.0, 0.16], [196.0, 0.22]], 0.34)
+		"water":
+			_voice(520.0, 0.6, 0.12, 0.0, 1)
 		"good":
 			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
 		"tip":
@@ -129,9 +137,16 @@ func _process(delta: float) -> void:
 	_voices = _voices.filter(func(x): return float(x["t"]) < float(x["dur"]))
 	_noise_gain = lerpf(_noise_gain, _noise_target if enabled else 0.0, 0.03)
 	if _noise_gain > 0.002:
+		var filter_rate := 0.08 if _amb == "river" or _amb == "waterfall" else (0.035 if _amb == "storm" else 0.012)
 		for i in frames:
-			_lp = lerpf(_lp, _rng.randf_range(-1.0, 1.0), 0.25)
-			buf[i] += _lp * _noise_gain
+			var raw_noise := _rng.randf_range(-1.0, 1.0)
+			_lp = lerpf(_lp, raw_noise, filter_rate)
+			var texture := _lp
+			if _amb == "storm":
+				texture = _lp * 0.7 + raw_noise * 0.3
+			elif _amb == "waterfall" or _amb == "river":
+				texture = _lp * 1.4
+			buf[i] += texture * _noise_gain
 	for i in frames:
 		var s2 := clampf(buf[i] * volume, -1.0, 1.0)
 		_pb.push_frame(Vector2(s2, s2))
