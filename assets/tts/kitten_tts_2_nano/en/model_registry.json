@@ -39,5 +39,9 @@
     "g2p/g2p_bart_en_us/config.json",
     "g2p/g2p_bart_en_us/generation_config.json",
     "g2p/g2p_bart_en_us/model.safetensors"
-  ]
+  ],
+  "backend_contract": "res://scripts/tts/TTSBackend.gd",
+  "backend_selection": "res://scripts/tts/TTSConfig.gd",
+  "integration_status": "replaceable_backend_contract_added_nano_android_model_loader_present_synthesis_pipeline_pending",
+  "story_narration_enabled": false
 }
