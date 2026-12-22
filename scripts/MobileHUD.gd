@@ -381,6 +381,19 @@ func _add_voice_selector(box: Control, title: String, setting_key: String, role:
 		)
 	selector.disabled = selector.disabled or not bool(GameManager.settings.get("voice_enabled", false))
 	box.add_child(selector)
+	var test_button := _button("Test selected voice", func():
+		if selector.item_count > 0:
+			_test_tts_voice(String(selector.get_item_metadata(selector.selected)), title)
+	, 24, 72.0)
+	test_button.disabled = selector.disabled or selector.item_count == 0
+	box.add_child(test_button)
+
+
+func _test_tts_voice(voice_id: String, title: String) -> void:
+	if voice_id == "" or not bool(GameManager.settings.get("voice_enabled", false)):
+		return
+	DisplayServer.tts_stop()
+	DisplayServer.tts_speak("This is the selected voice for " + title + ".", voice_id, int(float(GameManager.settings["volume"]) * 100.0))
 
 
 func speak_current() -> void:
