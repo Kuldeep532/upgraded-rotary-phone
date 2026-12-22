@@ -8,6 +8,7 @@ var audio: ProceduralAudio
 var live_announcer: LiveAnnouncer
 var kitten_tts: KittenTTSRuntime
 var blind_gestures: Node
+var _application_paused: bool = false
 
 
 func _ready() -> void:
@@ -71,12 +72,24 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
 		hud.toggle_menu()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		_application_paused = true
+		kitten_tts.stop()
+		live_announcer.set_paused(true)
+		GameManager.set_clock_running(false)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_application_paused = false
+		var still_blocked := hud != null and hud._blocked
+		live_announcer.set_paused(still_blocked)
+		GameManager.set_clock_running(not still_blocked and mission != null and mission.active)
 
 
 func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		kitten_tts.stop()
 
 
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
@@ -114,6 +127,8 @@ func _on_choice(index: int) -> void:
 
 
 func _on_scene(info: Dictionary) -> void:
+	# A new scene replaces any unfinished narration from the previous scene.
+	kitten_tts.stop()
 	hud.show_scene(info)
 	live_announcer.resume()
 	live_announcer.announce_scene(info)
@@ -166,9 +181,9 @@ func _on_story_finished(result: Dictionary) -> void:
 
 
 func _on_blocking(blocked: bool) -> void:
-	mission.paused = blocked
-	live_announcer.set_paused(blocked)
-	if blocked:
+	mission.paused = blocked or _application_paused
+	live_announcer.set_paused(blocked or _application_paused)
+	if blocked or _application_paused:
 		kitten_tts.stop()
-	world.active = (not blocked) and mission.active
-	GameManager.set_clock_running((not blocked) and mission.active)
+	world.active = (not blocked) and (not _application_paused) and mission.active
+	GameManager.set_clock_running((not blocked) and (not _application_paused) and mission.active)
