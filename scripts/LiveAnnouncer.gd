@@ -39,7 +39,7 @@ func announce_event(message: String) -> void:
 func announce_character(message: String, character_role: String) -> void:
 	if not _can_announce():
 		return
-	var role := character_role if character_role in [NARRATOR_ROLE, FEMALE_ROLE, FEMALE_ALT_ROLE, MALE_ROLE, MALE_ALT_ROLE] else NARRATOR_ROLE
+	var role := character_role if character_role in [NARRATOR_ROLE, FEMALE_ROLE, FEMALE_ALT_ROLE, MALE_ROLE, MALE_ALT_ROLE, "martha", "grace", "edith", "otis", "max", "eleanor", "serena", "iris", "vincent", "danny"] else NARRATOR_ROLE
 	_request_speech(message, role)
 
 
