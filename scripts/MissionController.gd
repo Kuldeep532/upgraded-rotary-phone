@@ -104,6 +104,7 @@ func _show(id: String) -> void:
 		"header": String(story["title"]),
 		"status": status_text(),
 		"scene_id": id,
+		"child_line": String(s.get("child_line", "")),
 	})
 	log_changed.emit(get_log_lines())
 
