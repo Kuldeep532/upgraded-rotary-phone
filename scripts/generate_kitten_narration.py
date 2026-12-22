@@ -130,7 +130,7 @@ def main() -> None:
     voice_map = json.loads(VOICE_MAP_FILE.read_text(encoding="utf-8"))
     voice_map["story_narration_enabled"] = True
     voice_map["story_narration_mode"] = "pre_generated_dialogue_audio_only"
-    voice_map["integration_status"] = "dialogue_audio_assets_generated_runtime_playback_pending"
+    voice_map["integration_status"] = "dialogue_audio_assets_generated_runtime_playback_enabled"
     VOICE_MAP_FILE.write_text(
         json.dumps(voice_map, ensure_ascii=False, indent=2),
         encoding="utf-8",
