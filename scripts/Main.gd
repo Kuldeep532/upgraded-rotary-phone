@@ -57,7 +57,7 @@ func _notification(what: int) -> void:
 
 func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
-	audio.enabled = bool(GameManager.settings["sound"])
+	audio.set_enabled(bool(GameManager.settings["sound"]))
 	world.reduce_motion = bool(GameManager.settings["reduce_motion"])
 
 
