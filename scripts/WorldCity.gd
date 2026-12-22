@@ -315,7 +315,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return _climb_cliff(next)
 	_player_position = next
 	_sync_avatar()
-	return get_movement_guidance() if get_movement_guidance() != "" else describe_surroundings()
+	var guidance := get_movement_guidance()
+	return guidance if guidance != "" else describe_surroundings()
 
 
 func _sync_avatar() -> void:
@@ -342,7 +343,7 @@ func get_movement_guidance() -> String:
 		return ""
 	if _player_position.z < -2.0 and _player_position.z > -8.0:
 		if absf(_player_position.x) < 5.8:
-			return "High cliff ahead. Jump up on right or move left to reach the stairs."
+			return "High cliff ahead. Jump up on the right." if _player_position.x >= 0.0 else "High cliff ahead. Jump up on the left."
 		if absf(_player_position.x) <= 9.0:
 			return "Stairs available here. Move forward to climb up."
 		return "Not available stairs. Move closer to the cliff."
