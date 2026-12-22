@@ -40,6 +40,20 @@ var _calm_tween: Tween
 var _erase_armed: bool = false
 var _listen_button: Button
 var _last_accessibility_announcement: String = ""
+var _tutorial_step: int = 0
+var _tutorial_return_to_setup: bool = false
+
+const SCREEN_READER_TUTORIAL := [
+	{"title": "Welcome to the screen reader tutorial", "body": "This tutorial explains how to use your phone screen reader, such as Android TalkBack, and how to play Jungle Guardian with gestures. Move through these lessons at your own pace. Keep your phone screen reader on while learning its phone gestures. If it is off, turn it on in your phone Accessibility settings, or use the game's Listen button when game voice is enabled."},
+	{"title": "Turn on your phone screen reader", "body": "On most Android phones, open Settings, choose Accessibility, choose TalkBack, and turn on Use TalkBack. Names can differ by phone. You may also use an accessibility shortcut if configured. TalkBack speaks the item that has focus. To activate a focused item, double-tap anywhere on the screen."},
+	{"title": "Explore the phone screen", "body": "With TalkBack on, swipe one finger right to move to the next item, and swipe one finger left to move to the previous item. TalkBack reads the focused item aloud. Double-tap to activate it. To scroll a list or page, use a two-finger swipe. Your phone may also provide a TalkBack gesture practice with a complete gesture list."},
+	{"title": "Understand Jungle Guardian controls", "body": "The game provides spoken scene descriptions and clearly named buttons. Listen reads the current story text and choices again. Menu opens the game menu. Log opens the story log. Calm opens a breathing break. With TalkBack on, focus a button using TalkBack navigation, then double-tap to activate it."},
+	{"title": "Move with game gestures", "body": "During gameplay, swipe one finger left or right to move your ranger. Swipe one finger up to jump. Swipe one finger down to run forward. A short tap remains available for normal buttons. The game does not use two-finger gestures. When TalkBack is active, Android may interpret gestures first, so use the labelled on-screen buttons if a game gesture is not received."},
+	{"title": "Return to the game menu", "body": "During gameplay, swipe three fingers up or down to return to the game menu when the game's gesture handler receives the gesture. TalkBack may interpret multi-finger gestures itself. If that happens, open the Menu button using TalkBack navigation. You can also use the phone Back action where supported."},
+	{"title": "Voice and accessibility settings", "body": "In the game menu, open Voice and accessibility setup to change spoken guidance. Read each scene aloud controls automatic scene reading. High contrast and text size change the visual presentation. These settings do not turn Android TalkBack on or off. TalkBack is controlled separately in your phone Accessibility settings."},
+	{"title": "Practice and finish", "body": "Practice moving focus with one-finger left and right swipes, activating a button with a double-tap, and scrolling with two fingers while TalkBack is on. Then return to the game and try Listen and the labelled menu options. Reopen this tutorial any time from the game menu. There is no timer for learning."}
+]
+
 
 
 func _ready() -> void:
@@ -395,6 +409,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(info)
 	box.add_child(_button("Choose or change your character", show_avatar_setup))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
+	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
 	for i in StoryData.count():
@@ -458,6 +473,7 @@ func show_accessibility_setup() -> void:
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
+	box.add_child(_button("Learn the screen reader controls", _open_tutorial_from_setup, 28, 104.0))
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
@@ -468,6 +484,64 @@ func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void
 	close_modal()
 	if not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
+	else:
+		show_menu(_in_story)
+
+
+
+func _open_tutorial_from_menu() -> void:
+	_tutorial_return_to_setup = false
+	_tutorial_step = 0
+	show_screen_reader_tutorial()
+
+
+func _open_tutorial_from_setup() -> void:
+	_tutorial_return_to_setup = true
+	_tutorial_step = 0
+	show_screen_reader_tutorial()
+
+
+func show_screen_reader_tutorial() -> void:
+	var box := _open_modal("screen_reader_tutorial")
+	var page: Dictionary = SCREEN_READER_TUTORIAL[_tutorial_step]
+	box.add_child(_head("SCREEN READER TUTORIAL", 40, ACCENT))
+	var progress := _label(24, Color(0.8, 0.95, 1.0))
+	progress.text = "Lesson %d of %d" % [_tutorial_step + 1, SCREEN_READER_TUTORIAL.size()]
+	box.add_child(progress)
+	box.add_child(_head(String(page["title"]), 34, GOOD))
+	var body := _label(28, Color.WHITE)
+	body.text = String(page["body"])
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(body)
+	box.add_child(_button("Read this lesson aloud", func(): speak(String(page["title"]) + ". " + String(page["body"])), 26, 84.0))
+	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 10)
+	box.add_child(navigation)
+	var previous := _button("Previous lesson", _tutorial_previous, 24, 88.0)
+	previous.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	previous.disabled = _tutorial_step == 0
+	navigation.add_child(previous)
+	var next := _button("Next lesson", _tutorial_next, 24, 88.0)
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.disabled = _tutorial_step >= SCREEN_READER_TUTORIAL.size() - 1
+	navigation.add_child(next)
+	box.add_child(_button("Back to setup", _tutorial_back, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func _tutorial_previous() -> void:
+	_tutorial_step = maxi(0, _tutorial_step - 1)
+	show_screen_reader_tutorial()
+
+
+func _tutorial_next() -> void:
+	_tutorial_step = mini(SCREEN_READER_TUTORIAL.size() - 1, _tutorial_step + 1)
+	show_screen_reader_tutorial()
+
+
+func _tutorial_back() -> void:
+	if _tutorial_return_to_setup:
+		show_accessibility_setup()
 	else:
 		show_menu(_in_story)
 
