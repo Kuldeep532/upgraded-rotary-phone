@@ -335,7 +335,8 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_head("JUNGLE GUARDIAN", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
-	info.text = "%s | Played %s of about %s | Stories done %d/%d | Stars %d | Saved only on this device" % [
+	var ranger_line := "Character: " + GameManager.get_player_name() + " (Male)" if String(GameManager.settings.get("avatar", "")) == "male" else ("Character: " + GameManager.get_player_name() + " (Female)" if GameManager.has_selected_avatar() else "Character not selected")
+	info.text = ranger_line + "\n" + "%s | Played %s of about %s | Stories done %d/%d | Stars %d | Saved only on this device" % [
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
