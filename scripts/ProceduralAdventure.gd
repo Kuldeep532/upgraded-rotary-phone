@@ -54,3 +54,22 @@ static func create(seed_value: int = 0) -> Dictionary:
 		"fact":"Care for animals by observing calmly, alerting trained rescuers and using safe, appropriate help.",
 		"scenes":scenes
 	}
+
+static func append_to_story(base_story: Dictionary) -> Dictionary:
+	var combined: Dictionary = base_story.duplicate(true)
+	var generated: Dictionary = create()
+	var original_scenes: Array = combined["scenes"]
+	for scene_value in original_scenes:
+		var scene: Dictionary = scene_value
+		var choices: Array = scene["c"]
+		for i in range(choices.size()):
+			var choice: Array = choices[i]
+			if String(choice[1]) == "END":
+				choice[1] = "p2"
+				choices[i] = choice
+		scene["c"] = choices
+		combined["scenes"][combined["scenes"].find(scene_value)] = scene
+	for i in range(1, generated["scenes"].size()):
+		combined["scenes"].append(generated["scenes"][i].duplicate(true))
+	combined["summary"] = String(combined["summary"]) + " Every play also adds a newly generated forest, swimming and animal-care adventure."
+	return combined
