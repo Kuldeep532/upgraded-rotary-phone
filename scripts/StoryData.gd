@@ -208,7 +208,7 @@ const STORIES: Array = [
 			{"id": "e10", "text": "Anaya hands you a small green badge: Forest Guardian. 'The Grey Squall will come again, as storms always do. Next time, we will be ready.' A hornbill calls from the canopy.",
 				"c": [["Add your name to the Guardians' log", "END", 3], ["Say your goodbyes", "END", 2]]},
 		],
-	},,
+		},
 
 	{
 		"id": "guardians_promise",
