@@ -31,7 +31,7 @@ var _free_adventure: bool = false
 func start_story(index: int) -> void:
 	_free_adventure = false
 	story_index = clampi(index, 0, StoryData.count() - 1)
-	_begin_story_data(StoryData.get_story(story_index))
+	_begin_story_data(ProceduralAdventure.append_to_story(StoryData.get_story(story_index)))
 
 
 func start_free_adventure() -> void:
