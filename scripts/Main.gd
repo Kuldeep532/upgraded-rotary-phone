@@ -5,11 +5,15 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var kitten_narration: KittenNarration
 var blind_gestures: Node
 var _swim_action_busy: bool = false
 
 
 func _ready() -> void:
+	kitten_narration = KittenNarration.new()
+	kitten_narration.name = "KittenNarration"
+	add_child(kitten_narration)
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
@@ -115,6 +119,7 @@ func _on_choice(index: int) -> void:
 
 func _on_scene(info: Dictionary) -> void:
 	hud.show_scene(info)
+	kitten_narration.play_scene(info)
 	world.show_setting(String(info["setting"]))
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
@@ -150,6 +155,7 @@ func _on_calm() -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	kitten_narration.stop()
 	hud.set_in_story(false)
 	world.active = false
 	audio.play_cue("discovery")
@@ -159,5 +165,6 @@ func _on_story_finished(result: Dictionary) -> void:
 
 func _on_blocking(blocked: bool) -> void:
 	mission.paused = blocked
+	kitten_narration.set_paused(blocked)
 	world.active = (not blocked) and mission.active
 	GameManager.set_clock_running((not blocked) and mission.active)
