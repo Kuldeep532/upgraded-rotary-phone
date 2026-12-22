@@ -79,6 +79,7 @@ func _show(id: String) -> void:
 		"setting": _setting,
 		"header": String(story["title"]),
 		"status": status_text(),
+		"scene_id": id,
 	})
 	log_changed.emit(get_log_lines())
 
