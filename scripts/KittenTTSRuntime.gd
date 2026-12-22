@@ -37,6 +37,9 @@ const VOICE_BY_ROLE := {
 
 var _plugin: Object
 var _model_loading := false
+var _pending_text := ""
+var _pending_voice_role := "narrator"
+var _pending_speed := 1.0
 
 
 func _ready() -> void:
@@ -111,8 +114,10 @@ func speak(text: String, voice_role: String, speed: float = 1.0) -> bool:
 		runtime_unavailable.emit()
 		return false
 	if not _plugin.call("isModelReady"):
-		runtime_unavailable.emit()
-		return false
+		_pending_text = clean_text
+		_pending_voice_role = voice_role
+		_pending_speed = speed
+		return true
 
 	var voice_name: String = VOICE_BY_ROLE.get(voice_role, VOICE_BY_ROLE["narrator"])
 	var accepted: Variant = _plugin.call(
@@ -126,6 +131,7 @@ func speak(text: String, voice_role: String, speed: float = 1.0) -> bool:
 
 
 func stop() -> void:
+	_pending_text = ""
 	if _plugin != null and _plugin.has_method(STOP_METHOD):
 		_plugin.call(STOP_METHOD)
 
@@ -145,10 +151,17 @@ func is_available() -> bool:
 func _on_model_ready(description: String) -> void:
 	_model_loading = false
 	model_ready.emit(description)
+	if not _pending_text.is_empty():
+		var queued_text := _pending_text
+		var queued_role := _pending_voice_role
+		var queued_speed := _pending_speed
+		_pending_text = ""
+		speak(queued_text, queued_role, queued_speed)
 
 
 func _on_model_failed(message: String) -> void:
 	_model_loading = false
+	_pending_text = ""
 	model_failed.emit(message)
 
 
