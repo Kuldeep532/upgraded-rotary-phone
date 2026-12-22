@@ -305,7 +305,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	var next := _player_position + move
 	next.x = clampf(next.x, -24.0, 24.0)
 	next.z = clampf(next.z, -24.0, 24.0)
-	if bool(_cfg.get("river", false)) and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
+	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
+	if bool(_cfg.get("river", false)) and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
 		return "River ahead. Stop and choose a safe route."
 	if bool(_cfg.get("fall", false)) and _player_position.z < -2.0 and _player_position.z > -8.0 and absf(direction.x) > 0.1 and absf(next.x) >= 5.8 and absf(next.x) <= 9.0:
 		_player_position = next
