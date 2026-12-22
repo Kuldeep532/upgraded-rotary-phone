@@ -396,6 +396,7 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	cb.add_theme_font_size_override("font_size", 30)
 	cb.add_theme_color_override("font_color", Color.WHITE)
 	cb.toggled.connect(func(on: bool): GameManager.set_setting(key, on))
+	cb.focus_entered.connect(func(): announce_action(cb.text + (", on" if cb.button_pressed else ", off")))
 	box.add_child(cb)
 
 
