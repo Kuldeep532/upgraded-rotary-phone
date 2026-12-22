@@ -32,11 +32,11 @@ VOICE_MAP = {
 }
 
 SCENE_RE = re.compile(
-    r'\\{"id":\\s*"([^"]+)"\\s*,\\s*"text":\\s*"((?:\\\\.|[^"\\\\])*)"',
+    r'\{"id":\s*"([^"]+)"\s*,\s*"text":\s*"((?:\\.|[^"\\])*)"',
     re.MULTILINE,
 )
 LINE_RE = re.compile(
-    r'"(child_line|female_line|male_line)"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"',
+    r'"(child_line|female_line|male_line)"\s*:\s*"((?:\\.|[^"\\])*)"',
 )
 
 
