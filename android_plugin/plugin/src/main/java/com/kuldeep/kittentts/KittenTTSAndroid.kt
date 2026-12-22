@@ -157,10 +157,29 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         stopAudio()
     }
 
-    private fun splitSentences(text: String): List<String> =
-        text.replace(Regex("\\s+"), " ").trim()
+    private fun splitSentences(text: String): List<String> {
+        val sentences = text.replace(Regex("\\s+"), " ").trim()
             .split(Regex("(?<=[.!?])\\s+"))
             .map { it.trim() }.filter { it.isNotEmpty() }
+        val chunks = ArrayList<String>()
+        for (sentence in sentences) {
+            if (sentence.length <= 340) {
+                chunks.add(sentence)
+                continue
+            }
+            var current = StringBuilder()
+            for (word in sentence.split(" ")) {
+                if (current.isNotEmpty() && current.length + word.length + 1 > 340) {
+                    chunks.add(current.toString())
+                    current = StringBuilder()
+                }
+                if (current.isNotEmpty()) current.append(' ')
+                current.append(word)
+            }
+            if (current.isNotEmpty()) chunks.add(current.toString())
+        }
+        return chunks
+    }
 
     /**
      * Uses the bundled CMU/Misaki lexicon. Unknown words are reported rather than
