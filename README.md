@@ -12,7 +12,7 @@ The game mixes up to three natural recordings at once. Forest, river, deep river
 
 ## Game screen reader
 
-The game screen reader uses the phone's installed text-to-speech engine and available English voice. It does not bundle or download a separate speech model. Turn off Android TalkBack or any other phone screen reader before using the game's swipe controls; the game cannot switch the phone screen reader off automatically. To enable game speech, open the game menu and turn on **Game screen reader**. Enable **Read each scene aloud** to hear scene text and choices automatically. The **Listen** control repeats the current story and choices.
+The game screen reader uses the phone's installed text-to-speech engine and available English voice. It does not bundle or download a separate speech model. Turn off Android TalkBack or any other phone screen reader before using the game's swipe controls; the game cannot switch the phone screen reader off automatically. To enable game speech, open the game menu and turn on **Game screen reader**. Enable **Read each scene aloud** to hear scene text and choices automatically. Story text, choices, menus and controls are read by the game screen reader. Character dialogue uses only the pre-generated Kitten TTS Nano audio clips; there are no separate Listen or Play controls.
 
 On menus, swipe one finger left or right, or up and down, to move focus through available controls. The focused control is spoken, and gentle focus and click tones provide optional sound feedback. Tap to activate a control. During gameplay, swipe left or right to move sideways, up to move forward, and down to move back. Up and down never trigger a jump. When a river is beside the ranger, the game announces its direction; swipe in that direction to jump across. When a cliff blocks the route, follow the spoken direction to reach the stairs. A three-finger vertical swipe returns to the game menu.
 
@@ -20,7 +20,7 @@ When game speech is enabled for the first time, a phone-screen-reader notice and
 
 ## Live story narration
 
-The intended story narration engine is the bundled Kitten TTS 2 Nano English model, using its ten included voices. The game-side narration bridge selects a voice by narrator or character role and does not use Android/system TTS as a story-narration fallback. Android/system TTS is reserved for screen-reader guidance, menus, controls and tutorials. The Android inference plugin and complete pronunciation pipeline are not yet integrated, so Nano story narration must not be considered available until the Android plugin is built and verified on a device. The existing Nano model files are reused; the game must not download another model.
+The intended story narration engine is the bundled Kitten TTS 2 Nano English model, using its ten included voices. The game-side narration bridge selects a voice by narrator or character role and does not use Android/system TTS as a story-narration fallback. Android/system TTS is reserved for screen-reader guidance, menus, controls and tutorials. The manual audio-generation workflow reuses the existing Nano model files and must not download another model. Audio generation and Android playback still require a successful workflow run and device verification.
 
 ## Accessibility
 
