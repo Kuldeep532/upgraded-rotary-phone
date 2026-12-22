@@ -12,12 +12,12 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
 const REST_CUE_INTERVAL := 900.0
-const SAFETY_WARNING_SECONDS := 2100.0
-const SAFETY_LIMIT_SECONDS := 2700.0
+const SAFETY_WARNING_SECONDS := 2700.0
+const SAFETY_LIMIT_SECONDS := 3600.0
 const SAFETY_BREAK_SECONDS := 7200
 const SAFETY_MAX_SESSIONS := 3
 const SAFETY_WINDOW_SECONDS := 86400
@@ -25,6 +25,7 @@ const SAFETY_WINDOW_SECONDS := 86400
 var current_story_index: int = 0
 var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
+var journey_checkpoint: Dictionary = {}
 var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
@@ -189,6 +190,20 @@ func next_story_index_after(index: int) -> int:
 	return index + 1 if index + 1 < StoryData.count() else -1
 
 
+func save_journey_checkpoint(snapshot: Dictionary) -> void:
+	journey_checkpoint = snapshot.duplicate(true)
+	save_game()
+
+
+func get_journey_checkpoint() -> Dictionary:
+	return journey_checkpoint.duplicate(true)
+
+
+func clear_journey_checkpoint() -> void:
+	journey_checkpoint.clear()
+	save_game()
+
+
 func record_story_result(story_id: String, result: Dictionary) -> void:
 	var prev: Dictionary = story_results.get(story_id, {})
 	var t: float = float(result.get("time", 0.0))
@@ -273,6 +288,7 @@ func save_game() -> bool:
 		"safety_window_started_unix": safety_window_started_unix,
 		"safety_sessions_completed": safety_sessions_completed,
 		"story_results": story_results,
+		"journey_checkpoint": journey_checkpoint,
 		"settings": settings,
 	}
 	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
