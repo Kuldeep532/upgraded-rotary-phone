@@ -39,6 +39,7 @@ var _fb_tween: Tween
 var _calm_tween: Tween
 var _erase_armed: bool = false
 var _listen_button: Button
+var _last_accessibility_announcement: String = ""
 
 
 func _ready() -> void:
@@ -236,8 +237,7 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and bool(GameManager.settings["auto_read"]):
-		speak_current()
+	call_deferred("_announce_screen_content")
 
 
 func set_log(lines: Array) -> void:
@@ -257,6 +257,37 @@ func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> voi
 
 func show_rest_banner(message: String) -> void:
 	show_feedback(message + " Tap CALM for a breathing break.", true, 9.0)
+
+
+func _announce_screen_content() -> void:
+	if not bool(GameManager.settings.get("accessibility_enabled", false)):
+		return
+	if not bool(GameManager.settings.get("voice_enabled", false)) or not bool(GameManager.settings.get("auto_read", false)):
+		return
+	var parts: Array[String] = []
+	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
+		parts.append(_title.text.strip_edges())
+	if _status != null and _status.is_visible_in_tree() and _status.text.strip_edges() != "":
+		parts.append(_status.text.strip_edges())
+	if _text != null and _text.is_visible_in_tree() and _text.text.strip_edges() != "":
+		parts.append(_text.text.strip_edges())
+	var buttons: Array[String] = []
+	for node in find_children("*", "Button", true, false):
+		var button := node as Button
+		if button != null and button.is_visible_in_tree() and not button.disabled and button.text.strip_edges() != "":
+			buttons.append(button.text.strip_edges())
+	if not buttons.is_empty():
+		parts.append("Available actions. " + ". ".join(buttons))
+	var announcement := ". ".join(parts)
+	if announcement == "" or announcement == _last_accessibility_announcement:
+		return
+	_last_accessibility_announcement = announcement
+	speak(announcement)
+
+
+func announce_action(text: String) -> void:
+	_last_accessibility_announcement = ""
+	speak(text)
 
 
 func speak_current() -> void:
@@ -409,6 +440,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(eb)
 
 
+	call_deferred("_announce_screen_content")
 
 func show_accessibility_setup() -> void:
 	var box := _open_modal("accessibility_setup")
@@ -422,6 +454,7 @@ func show_accessibility_setup() -> void:
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
@@ -443,6 +476,7 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	if GameManager.has_selected_avatar():
 		box.add_child(_button("Keep current character", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func _choose_avatar(value: String) -> void:
 	GameManager.set_setting("avatar", value)
@@ -489,6 +523,7 @@ func show_summary(r: Dictionary) -> void:
 	box.add_child(_button("Replay this story", _on_replay))
 	box.add_child(_button("Menu", func(): show_menu(false)))
 
+	call_deferred("_announce_screen_content")
 
 func _on_next() -> void:
 	close_modal()
@@ -513,6 +548,7 @@ func _open_log() -> void:
 	box.add_child(l)
 	box.add_child(_button("Close", close_modal))
 
+	call_deferred("_announce_screen_content")
 
 func show_calm() -> void:
 	var box := _open_modal("calm")
@@ -527,6 +563,7 @@ func show_calm() -> void:
 		_calm_tween.tween_interval(4.0)
 	_calm_tween.tween_callback(func(): lbl.text = "Nicely done. Ready when you are.")
 
+	call_deferred("_announce_screen_content")
 
 func _toggle_view() -> void:
 	GameManager.set_setting("view_3d", not bool(GameManager.settings["view_3d"]))
