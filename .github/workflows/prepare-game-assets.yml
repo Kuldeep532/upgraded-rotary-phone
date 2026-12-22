@@ -83,8 +83,8 @@ jobs:
                   continue
               ext = src.suffix.lower()
               if ext in audio_ext:
-                  folder = Path("assets/sounds") if any(x in src.name.lower() for x in ("sfx", "sound", "effect")) else Path("assets/audio")
-                  dest = folder / src.name
+                  # Keep all uploaded audio together so sound effects are easy to manage.
+                  dest = Path("assets/sounds") / src.name
                   dest.parent.mkdir(parents=True, exist_ok=True)
                   if ext == ".ogg":
                       shutil.copy2(src, dest)
