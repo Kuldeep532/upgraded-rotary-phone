@@ -76,11 +76,12 @@ The bundled CMU/Misaki lexicon can support known words, but the official pipelin
 - [x] Add asynchronous Nano ONNX session loading and report actual graph input/output metadata.
 - [x] Copy the bundled Nano ONNX graph from the game resources into app-private storage without a network download.
 - [ ] Build the AAR and confirm the Godot Android export includes it.
+- [x] Add a stable game-facing TTS backend contract and factory so a different engine can replace Nano without changing gameplay.
 - [ ] Implement official text normalization and G2P, including unknown words.
 - [ ] Decode all ten speaker embeddings from voices_en.npz.
 - [ ] Feed the exact model inputs and implement 24 kHz playback, queueing and cancellation.
 
-The current Android plugin can load and inspect the Nano ONNX graph after a successful Android export. It does not yet synthesize speech. The GDScript bridge intentionally reports the runtime as unavailable until the graph is ready.
+The current Android plugin can load and inspect the Nano ONNX graph after a successful Android export. It does not yet synthesize speech. The GDScript bridge intentionally reports the runtime as unavailable until the graph is ready. The game now uses a replaceable TTS backend contract (`scripts/tts/TTSBackend.gd`) and a single backend selection file (`scripts/tts/TTSConfig.gd`). This separates the game from the Nano-specific implementation, but does not change the unfinished synthesis status.
 
 ## Verification required before calling this finished
 
