@@ -25,7 +25,7 @@ jobs:
       - name: Install Kitten TTS
         run: |
           python -m pip install --upgrade pip
-          python -m pip install kittenml misaki transformers torch num2words soundfile
+          python -m pip install kittenml
 
       - name: Generate offline story voices
         run: python scripts/generate_kitten_narration.py
