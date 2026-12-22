@@ -6,6 +6,9 @@ signal story_started(index: int)
 signal story_completed(index: int, result: Dictionary)
 signal settings_changed
 signal rest_cue(message: String)
+signal safety_warning(seconds_remaining: int)
+signal safety_lock_started(until_unix: int)
+signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
@@ -13,12 +16,19 @@ const SAVE_VERSION := 1
 const TOTAL_TARGET_SECONDS := 4200.0
 const AUTOSAVE_INTERVAL := 30.0
 const REST_CUE_INTERVAL := 900.0
+const SAFETY_WARNING_SECONDS := 2700.0
+const SAFETY_LIMIT_SECONDS := 3600.0
+const SAFETY_BREAK_SECONDS := 900
 
 var current_story_index: int = 0
 var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
 var settings: Dictionary = {}
 var clock_running: bool = false
+var session_play_seconds: float = 0.0
+var safety_break_until_unix: int = 0
+var _safety_warning_sent: bool = false
+var _safety_lock_was_active: bool = false
 
 var _autosave_t: float = 0.0
 var _rest_t: float = 0.0
@@ -71,10 +81,28 @@ func has_selected_avatar() -> bool:
 
 
 func _process(delta: float) -> void:
+	if get_safety_remaining() > 0:
+		return
+	if _safety_lock_was_active:
+		_safety_lock_was_active = false
+		session_play_seconds = 0.0
+		_safety_warning_sent = false
+		safety_lock_expired.emit()
 	if not clock_running:
 		return
 	total_play_seconds += delta
+	session_play_seconds += delta
 	_autosave_t += delta
+	if not _safety_warning_sent and session_play_seconds >= SAFETY_WARNING_SECONDS:
+		_safety_warning_sent = true
+		safety_warning.emit(int(SAFETY_LIMIT_SECONDS - session_play_seconds))
+	if session_play_seconds >= SAFETY_LIMIT_SECONDS:
+		clock_running = false
+		safety_break_until_unix = int(Time.get_unix_time_from_system()) + SAFETY_BREAK_SECONDS
+		_safety_lock_was_active = true
+		save_game()
+		safety_lock_started.emit(safety_break_until_unix)
+		return
 	if _autosave_t >= AUTOSAVE_INTERVAL:
 		_autosave_t = 0.0
 		save_game()
@@ -85,13 +113,20 @@ func _process(delta: float) -> void:
 			rest_cue.emit("You have been playing a while. A stretch and a sip of water could feel nice. There is no rush.")
 
 
+func get_safety_remaining() -> int:
+	var remaining: int = maxi(0, safety_break_until_unix - int(Time.get_unix_time_from_system()))
+	if remaining > 0:
+		_safety_lock_was_active = true
+	return remaining
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
 
 
 func set_clock_running(value: bool) -> void:
-	clock_running = value
+	clock_running = value and get_safety_remaining() <= 0
 
 
 # ---------------------------------------------------------------- campaign
@@ -209,6 +244,8 @@ func save_game() -> bool:
 		"saved_unix": Time.get_unix_time_from_system(),
 		"current_story_index": current_story_index,
 		"total_play_seconds": total_play_seconds,
+		"session_play_seconds": session_play_seconds,
+		"safety_break_until_unix": safety_break_until_unix,
 		"story_results": story_results,
 		"settings": settings,
 	}
@@ -240,6 +277,9 @@ func load_game() -> bool:
 		return false
 	current_story_index = clampi(int(d.get("current_story_index", 0)), 0, StoryData.count() - 1)
 	total_play_seconds = maxf(0.0, float(d.get("total_play_seconds", 0.0)))
+	session_play_seconds = maxf(0.0, float(d.get("session_play_seconds", 0.0)))
+	safety_break_until_unix = maxi(0, int(d.get("safety_break_until_unix", 0)))
+	_safety_lock_was_active = get_safety_remaining() > 0
 	var sr: Variant = d.get("story_results", {})
 	if typeof(sr) == TYPE_DICTIONARY:
 		story_results = sr
