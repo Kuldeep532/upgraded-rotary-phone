@@ -44,7 +44,9 @@ func _ready() -> void:
 	audio.set_ambience("jungle")
 	world.active = false
 	hud.show_menu(false)
-	if not GameManager.has_selected_avatar():
+	if not bool(GameManager.settings.get("setup_completed", false)):
+		hud.show_accessibility_setup()
+	elif not GameManager.has_selected_avatar():
 		hud.show_avatar_setup(true)
 
 
