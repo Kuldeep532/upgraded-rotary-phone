@@ -113,6 +113,7 @@ func _on_scene(info: Dictionary) -> void:
 
 func _on_feedback(text: String, good: bool) -> void:
 	hud.show_feedback(text, good)
+	live_announcer.announce_event(text)
 	audio.play_cue("good" if good else "tip")
 
 
