@@ -64,17 +64,6 @@ jobs:
               target.parent.mkdir(parents=True, exist_ok=True)
               target.write_bytes(item.read_bytes())
 
-          # Keep the optional image folder only when the game archive contains images.
-          image_ext = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
-          image_files = [p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in image_ext]
-          image_dir = Path("assets/images")
-          if image_files:
-              image_dir.mkdir(parents=True, exist_ok=True)
-              for item in image_files:
-                  target = image_dir / item.name
-                  target.write_bytes(item.read_bytes())
-          elif image_dir.exists() and not any(image_dir.iterdir()):
-              image_dir.rmdir()
           PY
 
       - name: Remove uploaded ZIP and temporary files
