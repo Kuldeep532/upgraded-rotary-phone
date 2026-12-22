@@ -64,6 +64,10 @@ func _begin_story_data(data: Dictionary) -> void:
 	_show(String(story["start"]))
 
 
+func current_scene_id() -> String:
+	return _current
+
+
 func mastery() -> int:
 	if _possible <= 0:
 		return 100
