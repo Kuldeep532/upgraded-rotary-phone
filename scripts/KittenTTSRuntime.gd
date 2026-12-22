@@ -1,14 +1,7 @@
 class_name KittenTTSRuntime
-extends Node
+extends TTSBackend
 ## Sends story narration to the offline Kitten TTS 2 Nano Android plugin.
 ## Android/system TTS remains reserved for screen-reader guidance and menus.
-
-signal runtime_unavailable
-signal model_ready(description: String)
-signal model_failed(message: String)
-signal speech_started
-signal speech_finished
-signal speech_failed(message: String)
 
 const ANDROID_PLUGIN_NAME := "KittenTTSAndroid"
 const SYNTHESIZE_METHOD := "synthesizeText"
@@ -124,6 +117,10 @@ func speak(text: String, voice_role: String, speed: float = 1.0) -> bool:
 func stop() -> void:
 	if _plugin != null and _plugin.has_method(STOP_METHOD):
 		_plugin.call(STOP_METHOD)
+
+
+func backend_name() -> String:
+	return "kitten_nano_android"
 
 
 func is_available() -> bool:
