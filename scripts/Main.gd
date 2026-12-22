@@ -60,6 +60,7 @@ func _apply_settings() -> void:
 
 
 func _on_avatar_selected(_value: String) -> void:
+	world.refresh_avatar()
 	hud.show_feedback("Your ranger is ready. Welcome to the Guardian journey, " + GameManager.get_player_name() + ".", true)
 
 
