@@ -106,9 +106,6 @@ func _on_scene(info: Dictionary) -> void:
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
 		audio.play_cue("water")
-	if String(info.get("scene_id", "")) == "c12":
-		audio.play_cue("jump")
-		audio.play_cue("clap")
 
 
 func _on_feedback(text: String, good: bool) -> void:
