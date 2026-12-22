@@ -307,8 +307,7 @@ func _announce_screen_content() -> void:
 
 
 func announce_action(text: String) -> void:
-	if _in_story and not _dim.visible:
-		return
+	# Phone TTS reads focused gameplay controls, but never reads story paragraphs.
 	_last_accessibility_announcement = ""
 	speak(text)
 
