@@ -1,0 +1,124 @@
+name: Prepare uploaded game files
+
+on:
+  push:
+    paths:
+      - "incoming/*.zip"
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: "ZIP file already committed under incoming/"
+        required: true
+        default: "incoming/game-upload.zip"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-game-files
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get uploaded files
+        uses: actions/checkout@v4
+
+      - name: Select archive
+        id: archive
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            FILE="${{ inputs.archive }}"
+          else
+            FILE="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -E '^incoming/[^/]+\.zip$' | head -n 1)"
+          fi
+          test -n "$FILE" && test -f "$FILE" || { echo "No uploaded ZIP was found in incoming/."; exit 1; }
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Extract safely
+        shell: bash
+        run: |
+          python3 - "${{ steps.archive.outputs.file }}" <<'PY'
+          import pathlib, sys, zipfile
+          archive = pathlib.Path(sys.argv[1])
+          root = pathlib.Path("prepared_upload").resolve()
+          root.mkdir(exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  target = (root / item.filename).resolve()
+                  if root != target and root not in target.parents:
+                      raise SystemExit("The ZIP contains an unsafe file path.")
+              z.extractall(root)
+          PY
+
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Organize and optimize media
+        shell: bash
+        run: |
+          mkdir -p assets/sounds assets/audio assets/video assets/images
+          python3 <<'PY'
+          from pathlib import Path
+          import shutil, subprocess
+
+          root = Path("prepared_upload")
+          if not root.exists():
+              raise SystemExit("The uploaded archive could not be extracted.")
+
+          audio_ext = {".wav", ".mp3", ".flac", ".m4a", ".aac", ".opus", ".ogg"}
+          video_ext = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
+          image_ext = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
+
+          for src in sorted(root.rglob("*")):
+              if not src.is_file():
+                  continue
+              ext = src.suffix.lower()
+              if ext in audio_ext:
+                  folder = Path("assets/sounds") if any(x in src.name.lower() for x in ("sfx", "sound", "effect")) else Path("assets/audio")
+                  dest = folder / src.name
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  if ext == ".ogg":
+                      shutil.copy2(src, dest)
+                  else:
+                      dest = dest.with_suffix(".ogg")
+                      subprocess.run(["ffmpeg", "-y", "-i", str(src), "-vn", "-c:a", "libvorbis", "-q:a", "5", str(dest)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              elif ext in video_ext:
+                  dest = Path("assets/video") / (src.stem + ".mp4")
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  subprocess.run(["ffmpeg", "-y", "-i", str(src), "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dest)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              elif ext in image_ext:
+                  dest = Path("assets/images") / src.name
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, dest)
+              else:
+                  # Keep project files and other resources in their original relative locations.
+                  rel = src.relative_to(root)
+                  dest = Path(rel)
+                  if dest.exists():
+                      continue
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, dest)
+          PY
+
+      - name: Remove uploaded archive and temporary files
+        run: |
+          rm -f "${{ steps.archive.outputs.file }}"
+          rm -rf prepared_upload
+
+      - name: Save prepared project
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to save."
+          else
+            git commit -m "Organize and optimize uploaded game assets"
+            git push
+          fi
