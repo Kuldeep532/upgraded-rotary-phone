@@ -107,6 +107,8 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.18],
 				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]
 			]
+			if text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team"):
+				layers[2] = ["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.18]
 		_:
 			layers = []
 	for i in _ambient_players.size():
