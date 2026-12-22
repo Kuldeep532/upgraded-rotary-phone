@@ -330,6 +330,9 @@ func load_game() -> bool:
 	var sr: Variant = d.get("story_results", {})
 	if typeof(sr) == TYPE_DICTIONARY:
 		story_results = sr
+	var cp: Variant = d.get("journey_checkpoint", {})
+	if typeof(cp) == TYPE_DICTIONARY:
+		journey_checkpoint = cp
 	var st: Variant = d.get("settings", {})
 	if typeof(st) == TYPE_DICTIONARY:
 		for k in st:
