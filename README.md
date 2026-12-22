@@ -6,6 +6,16 @@ A story-led, text-first forest safety game with optional 3D scenes, large contro
 
 The first setup asks whether to enable voice and accessibility. Players can enable both, enable accessibility without spoken guidance, or continue without either. The choice is stored on the device and can be changed later from the menu. Ordinary menus and story choices remain available when accessibility is off.
 
+## Healthy play-time limit
+
+The safety break is enabled by default and has no in-game off switch. After 45 minutes of active gameplay, the game gives a spoken and on-screen reminder. At 60 minutes, gameplay pauses and a 15-minute break screen appears. The saved journey remains available after the break. The timer counts active gameplay, not time spent away from the game or in menus.
+
+The break deadline is stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
+
+## Expanded campaign
+
+The six journeys now each have seven additional story scenes, bringing new nature observation, wildlife care, water science, route-finding, visitor communication, rescue preparation, weather learning, environmental restoration, evidence checking and a continuing Northwatch mystery. Forest and river settings recur throughout the journeys. Each journey has a planning target of 3 hours 20 minutes, for a 20-hour campaign target. This is a pacing target, not a verified playtime measurement; actual duration depends on how long players explore and engage with the activities.
+
 ## Audio
 
 The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The current project uses scene/story context to estimate distant versus nearby water; it does not yet track a freely moving player in 3D space.
