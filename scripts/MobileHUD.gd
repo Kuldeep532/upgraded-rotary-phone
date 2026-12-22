@@ -1,0 +1,499 @@
+class_name MobileHUD
+extends CanvasLayer
+## Text-first, thumb-friendly UI: large choice buttons at the bottom, adjustable text size,
+## high-contrast theme, read-aloud (text-to-speech), optional 3D panel, menus and story log.
+## Keyboard: 1-4 choose, M menu, L log, C calm, R read aloud, V toggle 3D.
+
+signal choice_selected(index: int)
+signal story_chosen(index: int)
+signal next_story_requested
+signal replay_requested
+signal calm_requested
+signal blocking_changed(blocked: bool)
+
+const ACCENT := Color(1.0, 0.86, 0.1)
+const GOOD := Color(0.45, 1.0, 0.65)
+
+var view_container: SubViewportContainer
+var view_vp: SubViewport
+
+var _bg: ColorRect
+var _title: Label
+var _status: Label
+var _scroll: ScrollContainer
+var _text: Label
+var _feedback: Label
+var _choices: VBoxContainer
+var _btn_view: Button
+var _dim: ColorRect
+var _modal_box: VBoxContainer
+var _modal_kind: String = ""
+var _blocked: bool = false
+var _in_story: bool = false
+var _choice_count: int = 0
+var _current_text: String = ""
+var _current_options: Array = []
+var _log_lines: Array = []
+var _fb_tween: Tween
+var _calm_tween: Tween
+var _erase_armed: bool = false
+
+
+func _ready() -> void:
+	layer = 10
+	_build()
+	GameManager.settings_changed.connect(apply_style)
+	apply_style()
+
+
+# ------------------------------------------------------------ helpers
+
+func _box(bg: Color, border: Color, bw: int, radius: int, margin: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
+func _label(size: int, col: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _btn_font() -> int:
+	return clampi(int(GameManager.settings["text_size"]) - 4, 24, 52)
+
+
+func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, height)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override("font_size", size if size > 0 else _btn_font())
+	b.add_theme_stylebox_override("normal", _box(Color(0.08, 0.08, 0.1), Color.WHITE, 3, 14, 12))
+	b.add_theme_stylebox_override("hover", _box(Color(0.2, 0.2, 0.0), ACCENT, 4, 14, 12))
+	b.add_theme_stylebox_override("pressed", _box(ACCENT, Color.WHITE, 4, 14, 12))
+	b.add_theme_stylebox_override("focus", _box(Color(0.2, 0.2, 0.0), ACCENT, 5, 14, 12))
+	b.add_theme_stylebox_override("disabled", _box(Color(0.1, 0.1, 0.1), Color(0.4, 0.4, 0.4), 2, 14, 12))
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", ACCENT)
+	b.add_theme_color_override("font_pressed_color", Color.BLACK)
+	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
+	b.pressed.connect(cb)
+	return b
+
+
+func _clear(box: Control) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+
+
+# ------------------------------------------------------------ build
+
+func _build() -> void:
+	_bg = ColorRect.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 56)
+	margin.add_theme_constant_override("margin_bottom", 40)
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	margin.add_child(vb)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	vb.add_child(top)
+	_title = _label(32, ACCENT)
+	_title.text = "Jungle Guardian"
+	top.add_child(_title)
+	var log_btn := _button("LOG", _open_log, 26, 72.0)
+	log_btn.custom_minimum_size = Vector2(130, 72)
+	top.add_child(log_btn)
+	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
+	menu_btn.custom_minimum_size = Vector2(150, 72)
+	top.add_child(menu_btn)
+
+	_status = _label(22, Color(0.8, 0.95, 1.0))
+	vb.add_child(_status)
+
+	view_container = SubViewportContainer.new()
+	view_container.stretch = true
+	view_container.custom_minimum_size = Vector2(0, 480)
+	view_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	view_container.visible = false
+	view_vp = SubViewport.new()
+	view_vp.own_world_3d = true
+	view_vp.size = Vector2i(1032, 480)
+	view_container.add_child(view_vp)
+	vb.add_child(view_container)
+
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(_scroll)
+	_text = _label(36, Color.WHITE)
+	_text.text = "Welcome, guardian. Open the MENU and choose a story to begin. Everything is text first, and every sound has a written caption."
+	_scroll.add_child(_text)
+
+	_feedback = _label(28, Color.WHITE)
+	_feedback.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.9), ACCENT, 3, 14, 14))
+	_feedback.visible = false
+	vb.add_child(_feedback)
+
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 10)
+	vb.add_child(_choices)
+
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 10)
+	vb.add_child(bottom)
+	var listen := _button("LISTEN", speak_current, 24, 76.0)
+	listen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(listen)
+	_btn_view = _button("3D VIEW: OFF", _toggle_view, 24, 76.0)
+	_btn_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(_btn_view)
+	var calm := _button("CALM", func(): calm_requested.emit(), 24, 76.0)
+	calm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(calm)
+
+	_dim = ColorRect.new()
+	_dim.color = Color(0, 0, 0, 0.88)
+	_dim.visible = false
+	add_child(_dim)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var mm := MarginContainer.new()
+	mm.add_theme_constant_override("margin_left", 24)
+	mm.add_theme_constant_override("margin_right", 24)
+	mm.add_theme_constant_override("margin_top", 64)
+	mm.add_theme_constant_override("margin_bottom", 48)
+	_dim.add_child(mm)
+	mm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", _box(Color(0.02, 0.03, 0.03), ACCENT, 5, 20, 24))
+	mm.add_child(pc)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pc.add_child(sc)
+	_modal_box = VBoxContainer.new()
+	_modal_box.add_theme_constant_override("separation", 14)
+	_modal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_modal_box)
+
+
+func apply_style() -> void:
+	if _bg == null:
+		return
+	var hc: bool = bool(GameManager.settings["high_contrast"])
+	_bg.color = Color.BLACK if hc else Color(0.07, 0.15, 0.13)
+	var sz: int = int(GameManager.settings["text_size"])
+	_text.add_theme_font_size_override("font_size", sz)
+	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
+	for b in _choices.get_children():
+		(b as Button).add_theme_font_size_override("font_size", _btn_font())
+	var on: bool = bool(GameManager.settings["view_3d"])
+	view_container.visible = on
+	_btn_view.text = "3D VIEW: ON" if on else "3D VIEW: OFF"
+
+
+# ------------------------------------------------------------ public API
+
+func set_in_story(value: bool) -> void:
+	_in_story = value
+
+
+func show_scene(info: Dictionary) -> void:
+	_current_text = String(info["text"])
+	_text.text = _current_text
+	_scroll.scroll_vertical = 0
+	_title.text = String(info.get("header", ""))
+	_status.text = String(info.get("status", ""))
+	_clear(_choices)
+	_current_options = info["choices"]
+	_choice_count = _current_options.size()
+	for i in _choice_count:
+		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_choices.add_child(b)
+	if bool(GameManager.settings["auto_read"]):
+		speak_current()
+
+
+func set_log(lines: Array) -> void:
+	_log_lines = lines
+
+
+func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
+	_feedback.text = text
+	_feedback.add_theme_color_override("font_color", GOOD if good else ACCENT)
+	_feedback.visible = true
+	if _fb_tween != null and _fb_tween.is_valid():
+		_fb_tween.kill()
+	_fb_tween = create_tween()
+	_fb_tween.tween_interval(seconds)
+	_fb_tween.tween_callback(func(): _feedback.visible = false)
+
+
+func show_rest_banner(message: String) -> void:
+	show_feedback(message + " Tap CALM for a breathing break.", true, 9.0)
+
+
+func speak_current() -> void:
+	var s := _current_text
+	for i in _current_options.size():
+		s += " Option %d. %s." % [i + 1, String(_current_options[i])]
+	speak(s)
+
+
+func speak(text: String) -> void:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		show_feedback("Read-aloud is not available on this device.", false)
+		return
+	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
+	if voices.is_empty():
+		return
+	DisplayServer.tts_stop()
+	DisplayServer.tts_speak(text, voices[0], int(float(GameManager.settings["volume"]) * 100.0))
+
+
+func toggle_menu() -> void:
+	if _dim.visible and _modal_kind == "menu" and _in_story:
+		close_modal()
+	elif not _dim.visible:
+		show_menu(_in_story)
+
+
+func hide_all_panels() -> void:
+	close_modal()
+
+
+# ------------------------------------------------------------ modal
+
+func _open_modal(kind: String) -> VBoxContainer:
+	_modal_kind = kind
+	_clear(_modal_box)
+	_dim.visible = true
+	_update_blocked()
+	return _modal_box
+
+
+func close_modal() -> void:
+	if _calm_tween != null and _calm_tween.is_valid():
+		_calm_tween.kill()
+	_dim.visible = false
+	_modal_kind = ""
+	_update_blocked()
+
+
+func _update_blocked() -> void:
+	var b: bool = _dim.visible
+	if b != _blocked:
+		_blocked = b
+		blocking_changed.emit(_blocked)
+
+
+func _head(text: String, size: int, col: Color) -> Label:
+	var l := _label(size, col)
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _add_toggle(box: Control, text: String, key: String) -> void:
+	var cb := CheckButton.new()
+	cb.text = text
+	cb.button_pressed = bool(GameManager.settings[key])
+	cb.custom_minimum_size = Vector2(0, 72)
+	cb.add_theme_font_size_override("font_size", 30)
+	cb.add_theme_color_override("font_color", Color.WHITE)
+	cb.toggled.connect(func(on: bool): GameManager.set_setting(key, on))
+	box.add_child(cb)
+
+
+func show_menu(in_story: bool) -> void:
+	_in_story = in_story
+	_erase_armed = false
+	var box := _open_modal("menu")
+	box.add_child(_head("JUNGLE GUARDIAN", 48, ACCENT))
+	var rep: Dictionary = GameManager.get_pacing_report()
+	var info := _label(26, Color.WHITE)
+	info.text = "%s | Played %s of about %s | Stories done %d/%d | Stars %d | Saved only on this device" % [
+		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
+		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
+	box.add_child(info)
+	if in_story:
+		box.add_child(_button("Resume", close_modal))
+	for i in StoryData.count():
+		var s: Dictionary = StoryData.get_story(i)
+		var res: Dictionary = GameManager.story_results.get(String(s["id"]), {})
+		var line := "%d. %s" % [i + 1, String(s["title"])]
+		if bool(res.get("completed", false)):
+			line += "  (%d stars, best %s)" % [int(res.get("stars", 1)), GameManager.format_time(float(res.get("best_time", 0.0)))]
+		var b := _button(line, _on_story_button.bind(i))
+		b.disabled = not GameManager.is_story_unlocked(i)
+		box.add_child(b)
+	box.add_child(HSeparator.new())
+	box.add_child(_head("Accessibility", 36, ACCENT))
+	_add_toggle(box, "High contrast", "high_contrast")
+	_add_toggle(box, "Read each scene aloud", "auto_read")
+	_add_toggle(box, "Show 3D view (optional)", "view_3d")
+	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
+	_add_toggle(box, "Sound effects", "sound")
+	_add_toggle(box, "Gentle rest reminders", "rest_cues")
+	var tl := _label(26, Color.WHITE)
+	tl.text = "Text size"
+	box.add_child(tl)
+	var ts := HSlider.new()
+	ts.min_value = 26.0
+	ts.max_value = 60.0
+	ts.step = 2.0
+	ts.value = float(GameManager.settings["text_size"])
+	ts.custom_minimum_size = Vector2(0, 56)
+	ts.value_changed.connect(func(v: float): GameManager.set_setting("text_size", int(v), false))
+	ts.drag_ended.connect(func(_c: bool): GameManager.save_game())
+	box.add_child(ts)
+	var vl := _label(26, Color.WHITE)
+	vl.text = "Volume"
+	box.add_child(vl)
+	var vs := HSlider.new()
+	vs.min_value = 0.0
+	vs.max_value = 1.0
+	vs.step = 0.05
+	vs.value = float(GameManager.settings["volume"])
+	vs.custom_minimum_size = Vector2(0, 56)
+	vs.value_changed.connect(func(v: float): GameManager.set_setting("volume", v, false))
+	vs.drag_ended.connect(func(_c: bool): GameManager.save_game())
+	box.add_child(vs)
+	var eb := _button("Erase local progress", Callable(), 28)
+	eb.pressed.connect(_on_erase.bind(eb))
+	box.add_child(eb)
+
+
+func _on_story_button(index: int) -> void:
+	close_modal()
+	story_chosen.emit(index)
+
+
+func _on_erase(btn: Button) -> void:
+	if not _erase_armed:
+		_erase_armed = true
+		btn.text = "Tap again to erase saved progress"
+		return
+	GameManager.reset_progress()
+	show_menu(_in_story)
+
+
+func show_summary(r: Dictionary) -> void:
+	_in_story = false
+	var box := _open_modal("summary")
+	box.add_child(_head("Story complete!", 46, GOOD))
+	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
+	var stars: int = int(r.get("stars", 1))
+	var body := _label(30, Color.WHITE)
+	body.text = "Safety mastery: %d%%  (%s%s)\nTime: %s (story target about %s)\nGentle tips used: %d\nSaved on this device." % [
+		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
+		GameManager.format_time(float(r.get("time", 0.0))), GameManager.format_time(float(r.get("target_seconds", 0.0))),
+		int(r.get("tips", 0))]
+	box.add_child(body)
+	var fact := _label(28, Color(0.8, 0.95, 1.0))
+	fact.text = "Nature note: " + String(r.get("fact", ""))
+	box.add_child(fact)
+	if bool(r.get("all_done", false)):
+		var fin := _label(32, GOOD)
+		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
+		box.add_child(fin)
+	if int(r.get("next_index", -1)) >= 0:
+		box.add_child(_button("Next story", _on_next))
+	box.add_child(_button("Replay this story", _on_replay))
+	box.add_child(_button("Menu", func(): show_menu(false)))
+
+
+func _on_next() -> void:
+	close_modal()
+	next_story_requested.emit()
+
+
+func _on_replay() -> void:
+	close_modal()
+	replay_requested.emit()
+
+
+func _open_log() -> void:
+	if _dim.visible and _modal_kind == "log":
+		close_modal()
+		return
+	if _dim.visible or not _in_story:
+		return
+	var box := _open_modal("log")
+	box.add_child(_head("STORY LOG", 40, ACCENT))
+	var l := _label(28, Color.WHITE)
+	l.text = "\n".join(PackedStringArray(_log_lines))
+	box.add_child(l)
+	box.add_child(_button("Close", close_modal))
+
+
+func show_calm() -> void:
+	var box := _open_modal("calm")
+	var lbl := _head("Take a calm moment", 46, GOOD)
+	box.add_child(lbl)
+	box.add_child(_button("I feel ready", close_modal))
+	_calm_tween = create_tween()
+	for n in 3:
+		_calm_tween.tween_callback(func(): lbl.text = "Breathe in...")
+		_calm_tween.tween_interval(4.0)
+		_calm_tween.tween_callback(func(): lbl.text = "Breathe out...")
+		_calm_tween.tween_interval(4.0)
+	_calm_tween.tween_callback(func(): lbl.text = "Nicely done. Ready when you are.")
+
+
+func _toggle_view() -> void:
+	GameManager.set_setting("view_3d", not bool(GameManager.settings["view_3d"]))
+
+
+func _on_choice(index: int) -> void:
+	if _blocked:
+		return
+	choice_selected.emit(index)
+
+
+# ------------------------------------------------------------ keyboard fallback
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var k: InputEventKey = event
+	if not k.pressed or k.echo:
+		return
+	match k.keycode:
+		KEY_1, KEY_2, KEY_3, KEY_4:
+			var idx: int = int(k.keycode) - int(KEY_1)
+			if not _blocked and idx < _choice_count:
+				_on_choice(idx)
+		KEY_M, KEY_ESCAPE:
+			toggle_menu()
+		KEY_L:
+			_open_log()
+		KEY_C:
+			if not _blocked and _in_story:
+				calm_requested.emit()
+		KEY_R:
+			speak_current()
+		KEY_V:
+			_toggle_view()

@@ -1,0 +1,150 @@
+class_name MissionController
+extends Node
+## Scene flow, branching, safety-mastery scoring (skill points, never punishment),
+## story log, and story transitions.
+
+signal scene_shown(info: Dictionary)
+signal feedback(text: String, good: bool)
+signal log_changed(lines: Array)
+signal story_finished(result: Dictionary)
+
+const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
+const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
+
+var story: Dictionary = {}
+var story_index: int = -1
+var active: bool = false
+var paused: bool = false
+
+var _scenes: Dictionary = {}
+var _current: String = ""
+var _setting: String = "jungle"
+var _earned: int = 0
+var _possible: int = 0
+var _tips: int = 0
+var _scene_count: int = 0
+var _elapsed: float = 0.0
+var _log: Array = []
+
+
+func start_story(index: int) -> void:
+	story_index = clampi(index, 0, StoryData.count() - 1)
+	story = StoryData.get_story(story_index)
+	_scenes.clear()
+	for s in story["scenes"]:
+		var sd: Dictionary = s
+		_scenes[String(sd["id"])] = sd
+	_earned = 0
+	_possible = 0
+	_tips = 0
+	_scene_count = 0
+	_elapsed = 0.0
+	_log.clear()
+	_setting = String(story["setting"])
+	paused = false
+	active = true
+	GameManager.current_story_index = story_index
+	GameManager.set_clock_running(true)
+	GameManager.story_started.emit(story_index)
+	feedback.emit(String(story["summary"]), true)
+	_show(String(story["start"]))
+
+
+func mastery() -> int:
+	if _possible <= 0:
+		return 100
+	return int(round(100.0 * float(_earned) / float(_possible)))
+
+
+func status_text() -> String:
+	return "Story %d of %d | Scene %d | Safety mastery %d%% | Place: %s" % [
+		story_index + 1, StoryData.count(), _scene_count, mastery(), _setting]
+
+
+func _show(id: String) -> void:
+	_current = id
+	var s: Dictionary = _scenes[id]
+	if s.has("set"):
+		_setting = String(s["set"])
+	_scene_count += 1
+	var opts: Array = []
+	var ch: Array = s["c"]
+	for c in ch:
+		var ca: Array = c
+		opts.append(String(ca[0]))
+	scene_shown.emit({
+		"text": String(s["text"]),
+		"choices": opts,
+		"calm": bool(s.get("calm", false)),
+		"setting": _setting,
+		"header": String(story["title"]),
+		"status": status_text(),
+	})
+	log_changed.emit(get_log_lines())
+
+
+func choose(index: int) -> void:
+	if not active or paused or _current == "":
+		return
+	var s: Dictionary = _scenes[_current]
+	var ch: Array = s["c"]
+	if index < 0 or index >= ch.size():
+		return
+	var c: Array = ch[index]
+	var best := 0
+	for x in ch:
+		var xa: Array = x
+		best = maxi(best, int(xa[2]))
+	var pts: int = int(c[2])
+	if ch.size() > 1:
+		_earned += pts
+		_possible += best
+		if pts >= best:
+			feedback.emit(String(PRAISE[_scene_count % PRAISE.size()]), true)
+		else:
+			_tips += 1
+			feedback.emit("Tip: " + String(s.get("tip", DEFAULT_TIP)), false)
+	_log.append("> " + String(c[0]))
+	var nxt: String = String(c[1])
+	if nxt == "END":
+		_finish()
+	else:
+		_show(nxt)
+
+
+func _finish() -> void:
+	active = false
+	_current = ""
+	var pct: int = mastery()
+	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
+	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
+	GameManager.record_story_result(String(story["id"]), result)
+	var nxt: int = GameManager.next_story_index_after(story_index)
+	GameManager.current_story_index = nxt if nxt >= 0 else story_index
+	GameManager.set_clock_running(false)
+	GameManager.save_game()
+	GameManager.story_completed.emit(story_index, result)
+	var out: Dictionary = result.duplicate()
+	out["title"] = story["title"]
+	out["fact"] = story["fact"]
+	out["target_seconds"] = story["target_seconds"]
+	out["next_index"] = nxt
+	out["all_done"] = GameManager.completed_count() >= StoryData.count()
+	story_finished.emit(out)
+
+
+func _process(delta: float) -> void:
+	if active and not paused:
+		_elapsed += delta
+
+
+func get_log_lines() -> Array:
+	var lines: Array = []
+	if story.is_empty():
+		return lines
+	lines.append(String(story["title"]))
+	lines.append("Safety mastery: %d%%" % mastery())
+	lines.append("")
+	for l in _log:
+		lines.append(String(l))
+	return lines

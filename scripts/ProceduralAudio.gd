@@ -1,0 +1,137 @@
+class_name ProceduralAudio
+extends Node
+## Procedural audio through AudioStreamGenerator. No audio files.
+## Ambience: bird chirps (jungle/dawn), filtered-noise water and rain, soft thunder.
+## Every important sound is also shown as a written caption by the HUD.
+
+const MIX_RATE := 22050.0
+
+var enabled: bool = true
+var volume: float = 0.7
+
+var _player: AudioStreamPlayer
+var _pb: AudioStreamGeneratorPlayback
+var _voices: Array = []
+var _amb: String = "none"
+var _noise_target: float = 0.0
+var _noise_gain: float = 0.0
+var _lp: float = 0.0
+var _chirp_t: float = 2.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = MIX_RATE
+	gen.buffer_length = 0.12
+	_player = AudioStreamPlayer.new()
+	_player.stream = gen
+	add_child(_player)
+	_player.play()
+	_pb = _player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+
+func set_ambience(kind: String) -> void:
+	_amb = kind
+	match kind:
+		"waterfall":
+			_noise_target = 0.16
+		"river":
+			_noise_target = 0.08
+		"storm":
+			_noise_target = 0.12
+		"hut":
+			_noise_target = 0.06
+		_:
+			_noise_target = 0.0
+
+
+func play_cue(cue_name: String) -> void:
+	if not enabled:
+		return
+	match cue_name:
+		"choice":
+			_notes([[440.0, 0.08], [554.0, 0.1]])
+		"good":
+			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
+		"tip":
+			_notes([[330.0, 0.14], [294.0, 0.2]], 0.4)
+		"success":
+			_notes([[523.0, 0.12], [659.0, 0.12], [784.0, 0.12], [1047.0, 0.35]])
+		"thunder":
+			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.9, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
+		"calm":
+			_voice(220.0, 3.0, 0.22, 0.0, 1)
+			_voice(277.0, 3.0, 0.16, 0.2, 1)
+			_voice(330.0, 3.0, 0.14, 0.4, 1)
+
+
+func _notes(list: Array, vol: float = 0.6) -> void:
+	var d := 0.0
+	for n in list:
+		var nn: Array = n
+		_voice(float(nn[0]), float(nn[1]), vol, d, 0)
+		d += float(nn[1]) + 0.02
+
+
+func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
+	if _voices.size() > 24:
+		return
+	_voices.append({"f": f, "dur": dur, "vol": vol, "delay": delay, "t": 0.0, "ph": 0.0, "kind": kind, "n": 0.0})
+
+
+func _process(delta: float) -> void:
+	if _pb == null:
+		return
+	var frames: int = _pb.get_frames_available()
+	if frames <= 0:
+		return
+	if enabled and (_amb == "jungle" or _amb == "dawn" or _amb == "waterfall"):
+		_chirp_t -= delta
+		if _chirp_t <= 0.0:
+			_chirp_t = _rng.randf_range(3.0, 7.0)
+			_notes([[2400.0, 0.05], [3000.0, 0.06], [2600.0, 0.05]], 0.1)
+	var dt := 1.0 / MIX_RATE
+	var buf := PackedFloat32Array()
+	buf.resize(frames)
+	for v in _voices:
+		var d: float = v["delay"]
+		var t: float = v["t"]
+		var ph: float = v["ph"]
+		var f: float = v["f"]
+		var dur: float = v["dur"]
+		var vol: float = v["vol"]
+		var kind: int = v["kind"]
+		var nz: float = v["n"]
+		var w := TAU * f / MIX_RATE
+		for i in frames:
+			if d > 0.0:
+				d -= dt
+				continue
+			if t >= dur:
+				break
+			var s := 0.0
+			if kind == 1:
+				s = sin(ph) * sin(PI * t / dur)
+			elif kind == 2:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.04)
+				s = (sin(ph) * 0.6 + nz * 1.6) * exp(-t * 1.5) * minf(t / 0.05, 1.0)
+			else:
+				s = sin(ph) * minf(minf(t / 0.008, 1.0), (dur - t) / 0.03)
+			buf[i] += s * vol
+			ph += w
+			t += dt
+		v["delay"] = d
+		v["t"] = t
+		v["ph"] = ph
+		v["n"] = nz
+	_voices = _voices.filter(func(x): return float(x["t"]) < float(x["dur"]))
+	_noise_gain = lerpf(_noise_gain, _noise_target if enabled else 0.0, 0.03)
+	if _noise_gain > 0.002:
+		for i in frames:
+			_lp = lerpf(_lp, _rng.randf_range(-1.0, 1.0), 0.25)
+			buf[i] += _lp * _noise_gain
+	for i in frames:
+		var s2 := clampf(buf[i] * volume, -1.0, 1.0)
+		_pb.push_frame(Vector2(s2, s2))

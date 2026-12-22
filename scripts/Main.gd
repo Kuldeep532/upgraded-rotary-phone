@@ -1,0 +1,115 @@
+extends Node
+## Builds and wires HUD, 3D view, mission flow and audio. Everything is created in code.
+
+var world: WorldCity
+var mission: MissionController
+var hud: MobileHUD
+var audio: ProceduralAudio
+
+
+func _ready() -> void:
+	audio = ProceduralAudio.new()
+	audio.name = "ProceduralAudio"
+	add_child(audio)
+	mission = MissionController.new()
+	mission.name = "MissionController"
+	add_child(mission)
+	hud = MobileHUD.new()
+	hud.name = "MobileHUD"
+	add_child(hud)
+	world = WorldCity.new()
+	world.name = "WorldCity"
+	hud.view_vp.add_child(world)
+
+	hud.view_container.gui_input.connect(world.on_view_input)
+	hud.choice_selected.connect(_on_choice)
+	hud.story_chosen.connect(_start_story)
+	hud.next_story_requested.connect(_on_next_story)
+	hud.replay_requested.connect(_on_replay)
+	hud.calm_requested.connect(_on_calm)
+	hud.blocking_changed.connect(_on_blocking)
+
+	mission.scene_shown.connect(_on_scene)
+	mission.feedback.connect(_on_feedback)
+	mission.log_changed.connect(hud.set_log)
+	mission.story_finished.connect(_on_story_finished)
+
+	world.thunder.connect(_on_thunder)
+	GameManager.rest_cue.connect(hud.show_rest_banner)
+	GameManager.settings_changed.connect(_apply_settings)
+	_apply_settings()
+
+	world.show_setting("jungle")
+	audio.set_ambience("jungle")
+	world.active = false
+	hud.show_menu(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
+		hud.toggle_menu()
+
+
+func _apply_settings() -> void:
+	audio.volume = float(GameManager.settings["volume"])
+	audio.enabled = bool(GameManager.settings["sound"])
+	world.reduce_motion = bool(GameManager.settings["reduce_motion"])
+
+
+func _start_story(index: int) -> void:
+	hud.hide_all_panels()
+	hud.set_in_story(true)
+	world.active = true
+	mission.start_story(index)
+
+
+func _on_choice(index: int) -> void:
+	audio.play_cue("choice")
+	mission.choose(index)
+
+
+func _on_scene(info: Dictionary) -> void:
+	hud.show_scene(info)
+	world.show_setting(String(info["setting"]))
+	audio.set_ambience(String(info["setting"]))
+
+
+func _on_feedback(text: String, good: bool) -> void:
+	hud.show_feedback(text, good)
+	audio.play_cue("good" if good else "tip")
+
+
+func _on_thunder() -> void:
+	audio.play_cue("thunder")
+	if mission.active:
+		hud.show_feedback("[Sound: distant thunder rumbles]", true, 4.0)
+
+
+func _on_next_story() -> void:
+	var n: int = GameManager.next_story_index_after(mission.story_index)
+	if n >= 0:
+		_start_story(n)
+	else:
+		hud.show_menu(false)
+
+
+func _on_replay() -> void:
+	_start_story(mission.story_index)
+
+
+func _on_calm() -> void:
+	hud.show_calm()
+	audio.play_cue("calm")
+
+
+func _on_story_finished(result: Dictionary) -> void:
+	hud.set_in_story(false)
+	world.active = false
+	audio.play_cue("success")
+	hud.show_summary(result)
+
+
+func _on_blocking(blocked: bool) -> void:
+	mission.paused = blocked
+	world.active = (not blocked) and mission.active
+	GameManager.set_clock_running((not blocked) and mission.active)

@@ -1,0 +1,239 @@
+extends Node
+## Autoload "GameManager": offline campaign state, 1-hour pacing tracker,
+## local JSON save/load in user://, accessibility settings, and a no-op online-sync stub.
+
+signal story_started(index: int)
+signal story_completed(index: int, result: Dictionary)
+signal settings_changed
+signal rest_cue(message: String)
+
+const SAVE_PATH := "user://jungle_guardian_save.json"
+const SAVE_TMP := "user://jungle_guardian_save.tmp"
+const SAVE_VERSION := 1
+const TOTAL_TARGET_SECONDS := 3600.0
+const AUTOSAVE_INTERVAL := 30.0
+const REST_CUE_INTERVAL := 900.0
+
+var current_story_index: int = 0
+var total_play_seconds: float = 0.0
+var story_results: Dictionary = {}
+var settings: Dictionary = {}
+var clock_running: bool = false
+
+var _autosave_t: float = 0.0
+var _rest_t: float = 0.0
+var _sync_provider: RefCounted = null
+
+
+func _ready() -> void:
+	settings = _default_settings()
+	load_game()
+
+
+func _default_settings() -> Dictionary:
+	return {
+		"high_contrast": true,
+		"rest_cues": true,
+		"sound": true,
+		"volume": 0.7,
+		"text_size": 36,
+		"auto_read": false,
+		"view_3d": false,
+		"reduce_motion": false,
+	}
+
+
+func _process(delta: float) -> void:
+	if not clock_running:
+		return
+	total_play_seconds += delta
+	_autosave_t += delta
+	if _autosave_t >= AUTOSAVE_INTERVAL:
+		_autosave_t = 0.0
+		save_game()
+	if bool(settings.get("rest_cues", true)):
+		_rest_t += delta
+		if _rest_t >= REST_CUE_INTERVAL:
+			_rest_t = 0.0
+			rest_cue.emit("You have been playing a while. A stretch and a sip of water could feel nice. There is no rush.")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		save_game()
+
+
+func set_clock_running(value: bool) -> void:
+	clock_running = value
+
+
+# ---------------------------------------------------------------- campaign
+
+func get_story_count() -> int:
+	return StoryData.count()
+
+
+func is_story_completed(index: int) -> bool:
+	var s: Dictionary = StoryData.get_story(index)
+	var res: Dictionary = story_results.get(String(s["id"]), {})
+	return bool(res.get("completed", false))
+
+
+func is_story_unlocked(index: int) -> bool:
+	return index == 0 or is_story_completed(index - 1) or is_story_completed(index)
+
+
+func completed_count() -> int:
+	var n := 0
+	for i in StoryData.count():
+		if is_story_completed(i):
+			n += 1
+	return n
+
+
+func total_stars() -> int:
+	var n := 0
+	for k in story_results:
+		var r: Dictionary = story_results[k]
+		n += int(r.get("stars", 0))
+	return n
+
+
+func next_story_index_after(index: int) -> int:
+	return index + 1 if index + 1 < StoryData.count() else -1
+
+
+func record_story_result(story_id: String, result: Dictionary) -> void:
+	var prev: Dictionary = story_results.get(story_id, {})
+	var t: float = float(result.get("time", 0.0))
+	var prev_t: float = float(prev.get("best_time", 0.0))
+	var best_time: float = t
+	if prev_t > 0.0:
+		best_time = minf(prev_t, t) if t > 0.0 else prev_t
+	story_results[story_id] = {
+		"completed": true,
+		"best_score": maxi(int(prev.get("best_score", 0)), int(result.get("score", 0))),
+		"stars": maxi(int(prev.get("stars", 0)), int(result.get("stars", 0))),
+		"best_time": best_time,
+		"runs": int(prev.get("runs", 0)) + 1,
+		"last_tips": int(result.get("tips", 0)),
+	}
+
+
+func get_chapter_label() -> String:
+	var ch: int = mini(completed_count() + 1, StoryData.count())
+	return "Chapter %d of %d" % [ch, StoryData.count()]
+
+
+func get_pacing_report() -> Dictionary:
+	var done_target := 0.0
+	for i in StoryData.count():
+		if is_story_completed(i):
+			var s: Dictionary = StoryData.get_story(i)
+			done_target += float(s["target_seconds"])
+	return {
+		"chapter": mini(completed_count() + 1, StoryData.count()),
+		"chapters": StoryData.count(),
+		"played": total_play_seconds,
+		"target": TOTAL_TARGET_SECONDS,
+		"percent": clampf(done_target / TOTAL_TARGET_SECONDS, 0.0, 1.0) * 100.0,
+	}
+
+
+func format_time(seconds: float) -> String:
+	var s: int = maxi(0, int(seconds))
+	return "%02d:%02d" % [s / 60, s % 60]
+
+
+# ---------------------------------------------------------------- settings
+
+func set_setting(key: String, value: Variant, save: bool = true) -> void:
+	settings[key] = value
+	settings_changed.emit()
+	if save:
+		save_game()
+
+
+func reset_progress() -> void:
+	story_results.clear()
+	total_play_seconds = 0.0
+	current_story_index = 0
+	save_game()
+
+
+# ---------------------------------------------------------------- local save
+
+func save_game() -> bool:
+	var data := {
+		"version": SAVE_VERSION,
+		"saved_unix": Time.get_unix_time_from_system(),
+		"current_story_index": current_story_index,
+		"total_play_seconds": total_play_seconds,
+		"story_results": story_results,
+		"settings": settings,
+	}
+	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return false
+	if dir.file_exists(SAVE_PATH.get_file()):
+		dir.remove(SAVE_PATH.get_file())
+	return dir.rename(SAVE_TMP.get_file(), SAVE_PATH.get_file()) == OK
+
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = parsed
+	if int(d.get("version", 0)) != SAVE_VERSION:
+		return false
+	current_story_index = clampi(int(d.get("current_story_index", 0)), 0, StoryData.count() - 1)
+	total_play_seconds = maxf(0.0, float(d.get("total_play_seconds", 0.0)))
+	var sr: Variant = d.get("story_results", {})
+	if typeof(sr) == TYPE_DICTIONARY:
+		story_results = sr
+	var st: Variant = d.get("settings", {})
+	if typeof(st) == TYPE_DICTIONARY:
+		for k in st:
+			if settings.has(k):
+				settings[k] = st[k]
+	settings_changed.emit()
+	return true
+
+
+# ------------------------------------------- future online sync (STUB ONLY)
+# No networking exists in this build. These methods only define the seam.
+
+func register_sync_provider(provider: RefCounted) -> void:
+	_sync_provider = provider
+
+
+func is_sync_available() -> bool:
+	return false
+
+
+func build_sync_snapshot() -> Dictionary:
+	return {
+		"schema": SAVE_VERSION,
+		"story_results": story_results.duplicate(true),
+		"total_play_seconds": total_play_seconds,
+	}
+
+
+func request_sync() -> Dictionary:
+	return {"ok": false, "status": "offline_build", "message": "Progress stays on this device."}
+
+
+func apply_sync_snapshot(_snapshot: Dictionary) -> bool:
+	return false

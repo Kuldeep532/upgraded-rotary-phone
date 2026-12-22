@@ -1,0 +1,253 @@
+class_name WorldCity
+extends Node3D
+## Optional 3D nature view (for players who want visuals). Text is the main game.
+## Fully procedural: primitive meshes, two tiny shaders, CPU rain. No image files.
+## Drag on the 3D panel to rotate. "Reduce motion" stops the orbit and the lightning glow.
+
+signal thunder
+
+const SETTINGS := {
+	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
+	"waterfall": {"sky": Color(0.62, 0.82, 0.88), "ground": Color(0.14, 0.4, 0.2), "trees": 32, "river": true, "fall": true, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.98, 0.9)},
+	"river": {"sky": Color(0.6, 0.8, 0.9), "ground": Color(0.16, 0.42, 0.2), "trees": 26, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.88)},
+	"storm": {"sky": Color(0.12, 0.14, 0.2), "ground": Color(0.07, 0.2, 0.11), "trees": 38, "river": false, "fall": false, "rain": true, "hut": false, "flash": true, "light": 0.35, "sun": Color(0.7, 0.75, 0.9)},
+	"hut": {"sky": Color(0.14, 0.16, 0.22), "ground": Color(0.07, 0.2, 0.11), "trees": 22, "river": false, "fall": false, "rain": true, "hut": true, "flash": false, "light": 0.4, "sun": Color(0.7, 0.75, 0.9)},
+	"dawn": {"sky": Color(0.98, 0.72, 0.55), "ground": Color(0.18, 0.5, 0.22), "trees": 32, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.1, "sun": Color(1.0, 0.8, 0.6)},
+}
+
+const WATER_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform vec3 col = vec3(0.12, 0.45, 0.7);
+void fragment() {
+	float w = sin(UV.x * 24.0 + TIME * 1.8) * 0.5 + sin(UV.y * 18.0 - TIME * 1.2) * 0.5;
+	ALBEDO = col + vec3(0.08) * w;
+	ALPHA = 0.85;
+	ROUGHNESS = 0.15;
+}
+"""
+
+const FALL_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, unshaded;
+void fragment() {
+	float s = fract(UV.y * 5.0 - TIME * 1.2 + sin(UV.x * 30.0) * 0.2);
+	vec3 c = mix(vec3(0.55, 0.8, 0.95), vec3(1.0), smoothstep(0.55, 1.0, s));
+	ALBEDO = c;
+	ALPHA = 0.9;
+}
+"""
+
+var active: bool = true
+var reduce_motion: bool = false
+var current: String = ""
+
+var _stage: Node3D = null
+var _cam: Camera3D
+var _env: Environment
+var _sun: DirectionalLight3D
+var _cfg: Dictionary = {}
+var _angle: float = 0.0
+var _flash: float = 0.0
+var _flash_timer: float = 8.0
+var _base_ambient: float = 0.6
+
+
+func _ready() -> void:
+	var we := WorldEnvironment.new()
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_COLOR
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color(1, 1, 1)
+	we.environment = _env
+	add_child(we)
+	_sun = DirectionalLight3D.new()
+	_sun.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
+	add_child(_sun)
+	_cam = Camera3D.new()
+	_cam.fov = 60.0
+	add_child(_cam)
+	_cam.current = true
+	show_setting("jungle")
+
+
+func on_view_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var m: InputEventMouseMotion = event
+		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_angle -= m.relative.x * 0.01
+
+
+func show_setting(setting_name: String) -> void:
+	if setting_name == current and _stage != null:
+		return
+	current = setting_name
+	_cfg = SETTINGS.get(setting_name, SETTINGS["jungle"])
+	if _stage != null:
+		_stage.queue_free()
+	_stage = Node3D.new()
+	add_child(_stage)
+	_env.background_color = _cfg["sky"]
+	_sun.light_color = _cfg["sun"]
+	_sun.light_energy = float(_cfg["light"])
+	_base_ambient = 0.3 + 0.4 * float(_cfg["light"])
+	_env.ambient_light_energy = _base_ambient
+	_flash_timer = 6.0
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(setting_name)
+	var has_river: bool = bool(_cfg["river"])
+	var has_fall: bool = bool(_cfg["fall"])
+	var has_hut: bool = bool(_cfg["hut"])
+
+	var ground := PlaneMesh.new()
+	ground.size = Vector2(90.0, 90.0)
+	_mi(ground, _cfg["ground"], Vector3.ZERO)
+
+	if has_river:
+		var rm := PlaneMesh.new()
+		rm.size = Vector2(4.5, 40.0)
+		var water := _mi(rm, Color.WHITE, Vector3(0.0, 0.05, 14.0 if has_fall else 0.0))
+		water.material_override = _water_mat()
+	if has_fall:
+		var cliff := BoxMesh.new()
+		cliff.size = Vector3(12.0, 9.0, 3.0)
+		_mi(cliff, Color(0.35, 0.33, 0.3), Vector3(0.0, 4.5, -9.0))
+		var fm := PlaneMesh.new()
+		fm.size = Vector2(3.2, 8.5)
+		var fall := _mi(fm, Color.WHITE, Vector3(0.0, 4.4, -7.45))
+		fall.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		var fs := Shader.new()
+		fs.code = FALL_SHADER
+		var fmat := ShaderMaterial.new()
+		fmat.shader = fs
+		fall.material_override = fmat
+		var pool := CylinderMesh.new()
+		pool.top_radius = 4.5
+		pool.bottom_radius = 4.5
+		pool.height = 0.1
+		var pm := _mi(pool, Color.WHITE, Vector3(0.0, 0.06, -5.5))
+		pm.material_override = _water_mat()
+
+	var count: int = int(_cfg["trees"])
+	var placed := 0
+	var tries := 0
+	while placed < count and tries < 500:
+		tries += 1
+		var a: float = rng.randf() * TAU
+		var r: float = rng.randf_range(6.0, 30.0)
+		var p := Vector3(cos(a) * r, 0.0, sin(a) * r)
+		if has_river and absf(p.x) < 4.0:
+			continue
+		if has_fall and p.z < -6.0 and absf(p.x) < 9.0:
+			continue
+		if has_hut and Vector2(p.x - 5.0, p.z + 2.0).length() < 4.0:
+			continue
+		_tree(p, rng)
+		placed += 1
+
+	if has_hut:
+		var hb := BoxMesh.new()
+		hb.size = Vector3(3.0, 2.0, 3.0)
+		_mi(hb, Color(0.45, 0.3, 0.18), Vector3(5.0, 1.0, -2.0))
+		var roof := PrismMesh.new()
+		roof.size = Vector3(3.6, 1.2, 3.6)
+		_mi(roof, Color(0.55, 0.2, 0.15), Vector3(5.0, 2.6, -2.0))
+		var lamp := SphereMesh.new()
+		lamp.radius = 0.18
+		lamp.height = 0.36
+		var lm := _mi(lamp, Color(1.0, 0.85, 0.4), Vector3(3.4, 1.3, -0.4))
+		(lm.material_override as StandardMaterial3D).emission_enabled = true
+		(lm.material_override as StandardMaterial3D).emission = Color(1.0, 0.8, 0.3)
+		var ol := OmniLight3D.new()
+		ol.light_color = Color(1.0, 0.85, 0.5)
+		ol.omni_range = 7.0
+		ol.position = Vector3(3.4, 1.4, -0.4)
+		_stage.add_child(ol)
+
+	var body := CapsuleMesh.new()
+	body.radius = 0.3
+	body.height = 1.4
+	_mi(body, Color(1.0, 0.55, 0.1), Vector3(1.5, 0.7, 3.0))
+	var head := SphereMesh.new()
+	head.radius = 0.22
+	head.height = 0.44
+	_mi(head, Color(0.95, 0.8, 0.65), Vector3(1.5, 1.6, 3.0))
+
+	if bool(_cfg["rain"]):
+		_make_rain()
+
+
+func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	m.material_override = mat
+	m.position = pos
+	_stage.add_child(m)
+	return m
+
+
+func _water_mat() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = WATER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	return mat
+
+
+func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
+	var h: float = rng.randf_range(2.5, 5.0)
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.18
+	tm.bottom_radius = 0.3
+	tm.height = h
+	_mi(tm, Color(0.35, 0.22, 0.12), p + Vector3(0.0, h * 0.5, 0.0))
+	var cm := SphereMesh.new()
+	var rad: float = rng.randf_range(1.2, 2.0)
+	cm.radius = rad
+	cm.height = rad * 2.0
+	var g: float = rng.randf_range(0.35, 0.6)
+	_mi(cm, Color(0.08, g, 0.2), p + Vector3(0.0, h + rad * 0.5, 0.0))
+
+
+func _make_rain() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 400
+	p.lifetime = 1.1
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(14.0, 0.2, 14.0)
+	p.direction = Vector3(0.0, -1.0, 0.0)
+	p.spread = 3.0
+	p.initial_velocity_min = 14.0
+	p.initial_velocity_max = 16.0
+	p.gravity = Vector3.ZERO
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.025, 0.55, 0.025)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.7, 0.85, 1.0, 0.6)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.material = mat
+	p.mesh = bm
+	p.position = Vector3(0.0, 14.0, 0.0)
+	_stage.add_child(p)
+
+
+func _process(delta: float) -> void:
+	if _cam == null or not is_inside_tree():
+		return
+	if not reduce_motion:
+		_angle += delta * 0.1
+	_cam.position = Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
+	_cam.look_at(Vector3(0.0, 2.0, 0.0))
+	if active and bool(_cfg.get("flash", false)):
+		_flash_timer -= delta
+		if _flash_timer <= 0.0:
+			_flash_timer = randf_range(9.0, 16.0)
+			if not reduce_motion:
+				_flash = 1.0
+			thunder.emit()
+	_flash = maxf(0.0, _flash - delta * 1.2)
+	_env.ambient_light_energy = _base_ambient + _flash * 0.9
