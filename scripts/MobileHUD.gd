@@ -569,6 +569,26 @@ func _tutorial_back() -> void:
 		show_menu(_in_story)
 
 
+func show_gameplay_tutorial(story_index: int) -> void:
+	var box := _open_modal("gameplay_tutorial")
+	box.add_child(_head("BEFORE YOU START", 42, ACCENT))
+	var body := _label(30, Color.WHITE)
+	body.text = "Gameplay movement lesson. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never jump. When a cliff blocks the route, listen for the direction of the safe stairs and move that way. When the river is beside you, listen for left or right and swipe in that direction to jump across. The game will speak the direction before you move."
+	box.add_child(body)
+	box.add_child(_button("Read gameplay instructions", func(): speak(body.text), 26, 84.0))
+	box.add_child(_button("Start gameplay", func():
+		close_modal()
+		story_chosen.emit(story_index)
+	, 28, 96.0))
+	call_deferred("_announce_screen_content")
+
+
+func _open_after_game_tutorial() -> void:
+	_tutorial_return_to_setup = false
+	_tutorial_step = SCREEN_READER_TUTORIAL.size() - 1
+	show_screen_reader_tutorial()
+
+
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
 	box.add_child(_head("Choose your ranger", 46, ACCENT))
@@ -625,7 +645,7 @@ func show_summary(r: Dictionary) -> void:
 	if int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
-	box.add_child(_button("Gameplay help", _open_tutorial_from_menu))
+	box.add_child(_button("After-game and TalkBack help", _open_after_game_tutorial))
 	box.add_child(_button("Menu", func(): show_menu(false)))
 
 	call_deferred("_announce_screen_content")
