@@ -76,11 +76,17 @@ func _notification(what: int) -> void:
 		_application_paused = true
 		kitten_tts.stop()
 		live_announcer.set_paused(true)
+		if mission != null:
+			mission.paused = true
+		world.active = false
 		GameManager.set_clock_running(false)
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_application_paused = false
 		var still_blocked := hud != null and hud._blocked
 		live_announcer.set_paused(still_blocked)
+		if mission != null:
+			mission.paused = still_blocked
+		world.active = not still_blocked and mission != null and mission.active
 		GameManager.set_clock_running(not still_blocked and mission != null and mission.active)
 
 
