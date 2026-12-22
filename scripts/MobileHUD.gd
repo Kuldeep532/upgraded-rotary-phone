@@ -528,7 +528,6 @@ func show_screen_reader_tutorial() -> void:
 	body.text = String(page["body"])
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(body)
-	box.add_child(_button("Read this lesson aloud", func(): speak(String(page["title"]) + ". " + String(page["body"])), 26, 84.0))
 	var navigation := HBoxContainer.new()
 	navigation.add_theme_constant_override("separation", 10)
 	box.add_child(navigation)
@@ -568,7 +567,6 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var body := _label(30, Color.WHITE)
 	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Settings."
 	box.add_child(body)
-	box.add_child(_button("Read gameplay instructions aloud", func(): speak(body.text), 26, 84.0))
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
 			close_modal()
