@@ -45,10 +45,19 @@ def decode_gd_string(value: str) -> str:
 
 
 def main() -> None:
-    if not STORY_FILE.is_file() or not MODEL_DIR.joinpath("config.json").is_file():
-        raise SystemExit("Story text or Kitten TTS model files are missing.")
-    if not MODEL_DIR.joinpath("g2p/g2p_bart_en_us/config.json").is_file():
-        raise SystemExit("The English G2P model folder is incomplete.")
+    required_files = [
+        "config.json",
+        "vocab.json",
+        "kitten_tts_2_nano_en_int4.onnx",
+        "voices_en.npz",
+        "g2p/cmu_misaki_us.json",
+        "g2p/g2p_bart_en_us/config.json",
+        "g2p/g2p_bart_en_us/generation_config.json",
+        "g2p/g2p_bart_en_us/model.safetensors",
+    ]
+    missing = [name for name in required_files if not (MODEL_DIR / name).is_file()]
+    if not STORY_FILE.is_file() or missing:
+        raise SystemExit("Required story or Kitten TTS files are missing: " + ", ".join(missing))
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     source = STORY_FILE.read_text(encoding="utf-8")
@@ -95,6 +104,15 @@ def main() -> None:
 
     (OUTPUT_DIR / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    voice_map_path = MODEL_DIR / "kitten_voice_map.json"
+    voice_map = json.loads(voice_map_path.read_text(encoding="utf-8"))
+    voice_map["story_narration_enabled"] = True
+    voice_map["story_narration_mode"] = "pre_generated_offline_audio"
+    voice_map["integration_status"] = "offline_story_audio_generated_for_authored_levels"
+    voice_map_path.write_text(
+        json.dumps(voice_map, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     print(f"Generated {len(manifest['clips'])} narration clips.")
