@@ -4,15 +4,67 @@
   "language": "en",
   "sample_rate_hz": 24000,
   "weights": "int4",
+  "available_voices": [
+    {
+      "name": "Eleanor",
+      "gender": "female",
+      "description": "Somber narrator"
+    },
+    {
+      "name": "Martha",
+      "gender": "female",
+      "description": "Radio journalist"
+    },
+    {
+      "name": "Serena",
+      "gender": "female",
+      "description": "Gentle voice"
+    },
+    {
+      "name": "Iris",
+      "gender": "female",
+      "description": "Hushed guide"
+    },
+    {
+      "name": "Grace",
+      "gender": "female",
+      "description": "Soothing voice"
+    },
+    {
+      "name": "Edith",
+      "gender": "female",
+      "description": "Soft elderly voice"
+    },
+    {
+      "name": "Otis",
+      "gender": "male",
+      "description": "Rumbling voice"
+    },
+    {
+      "name": "Vincent",
+      "gender": "male",
+      "description": "Hushed guide"
+    },
+    {
+      "name": "Max",
+      "gender": "male",
+      "description": "Energetic announcer"
+    },
+    {
+      "name": "Danny",
+      "gender": "male",
+      "description": "Cheerful host"
+    }
+  ],
   "default_voices": {
+    "narrator": "Eleanor",
     "female_character": "Serena",
     "female_alternate": "Iris",
     "male_character": "Vincent",
-    "male_alternate": "Danny",
-    "child_character_fallback": "Serena"
+    "male_alternate": "Danny"
   },
   "child_voice_available": false,
-  "child_voice_note": "There is no dedicated child voice in the English Nano voice list. The fallback is an ordinary supported adult voice and must not be labelled as a child voice.",
+  "child_voice_note": "No dedicated child voice is available in this English model. Do not label an adult voice as a child voice.",
   "system_tts_usage": "screen_reader_guidance_menus_controls_only",
   "story_narration_engine": "kitten_tts_2_nano",
   "story_narration_enabled": false,
@@ -26,5 +78,5 @@
     "g2p/g2p_bart_en_us/generation_config.json",
     "g2p/g2p_bart_en_us/model.safetensors"
   ],
-  "integration_status": "assets_and_android_godot_bridge_not_yet_verified"
+  "integration_status": "Nano_assets_present_game_bridge_updated_android_inference_and_G2P_pending"
 }
