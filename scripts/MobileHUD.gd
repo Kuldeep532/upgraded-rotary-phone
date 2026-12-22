@@ -270,8 +270,15 @@ func speak(text: String) -> void:
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
 	if voices.is_empty():
 		return
+	var wanted_gender := "male" if String(GameManager.settings.get("avatar", "")) == "male" else "female"
+	var selected_voice := voices[0]
+	for voice_id in voices:
+		var voice_key := voice_id.to_lower()
+		if voice_key.contains(wanted_gender):
+			selected_voice = voice_id
+			break
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, voices[0], int(float(GameManager.settings["volume"]) * 100.0))
+	DisplayServer.tts_speak(text, selected_voice, int(float(GameManager.settings["volume"]) * 100.0))
 
 
 func toggle_menu() -> void:
