@@ -41,3 +41,9 @@ Progress and preferences are saved locally on the device.
 ## Gameplay continuity update
 
 The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. The six authored story scripts and the existing pre-generated character-dialogue audio are intentionally unchanged. The saved-journey system stores the generated scene sequence as well as the player's current scene, so the random supplementary adventure does not get regenerated when a journey is resumed.
+
+### Guardian journal and achievements
+- Completed journeys are recorded locally with their title, safety mastery, stars, completion time and gentle-tip count.
+- Four persistent achievements recognise the first completed journey, a three-star result, three completed campaign stories and completion of all campaign stories.
+- The menu includes an accessible Guardian Journal screen, and newly earned achievements appear on the completion screen.
+- Journal history is limited to the latest 100 entries. Progress remains on the device; no account or network connection is required.
