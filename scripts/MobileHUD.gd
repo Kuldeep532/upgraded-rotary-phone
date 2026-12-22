@@ -486,9 +486,6 @@ func show_accessibility_setup() -> void:
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Would you like spoken guidance and accessibility features while playing? Your choice is saved on this device. Menus, tabs and ordinary settings remain available either way."
 	box.add_child(intro)
-	var phone_notice := _label(25, ACCENT)
-	phone_notice.text = "For game screen reader use: turn TalkBack off with the Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings. Keep the shortcut available so you can turn TalkBack back on after leaving the game."
-	box.add_child(phone_notice)
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
