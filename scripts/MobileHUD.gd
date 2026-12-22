@@ -422,6 +422,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Choose or change your character", show_avatar_setup))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
+	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
 	for i in StoryData.count():
@@ -486,7 +487,8 @@ func show_accessibility_setup() -> void:
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
-	box.add_child(_button("Learn the screen reader controls", _open_tutorial_from_setup, 28, 104.0))
+	box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
+	box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
@@ -571,19 +573,26 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Settings."
 	box.add_child(body)
 	box.add_child(_button("Read gameplay instructions aloud", func(): speak(body.text), 26, 84.0))
-	box.add_child(_button("Start game", func():
-		close_modal()
-		gameplay_tutorial_start_requested.emit(story_index)
-	, 28, 96.0))
-	box.add_child(_button("Close tutorial and start game", func():
-		close_modal()
-		gameplay_tutorial_start_requested.emit(story_index)
-	, 26, 84.0))
+	if story_index >= 0:
+		box.add_child(_button("Start game", func():
+			close_modal()
+			gameplay_tutorial_start_requested.emit(story_index)
+		, 28, 96.0))
+		box.add_child(_button("Close tutorial and start game", func():
+			close_modal()
+			gameplay_tutorial_start_requested.emit(story_index)
+		, 26, 84.0))
+	else:
+		box.add_child(_button("Close tutorial", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
 func _open_after_game_tutorial() -> void:
 	_open_tutorial_from_menu()
+
+
+func _open_gameplay_tutorial_from_menu() -> void:
+	show_gameplay_tutorial(-1)
 
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
