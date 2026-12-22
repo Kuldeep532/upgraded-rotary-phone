@@ -124,7 +124,7 @@ func _on_story_finished(result: Dictionary) -> void:
 	world.active = false
 	audio.play_cue("discovery")
 	audio.play_cue("success")
-		hud.show_summary(result)
+	hud.show_summary(result)
 
 
 func _on_blocking(blocked: bool) -> void:
