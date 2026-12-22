@@ -32,7 +32,7 @@ static func create(seed_value: int = 0) -> Dictionary:
 		{"id":"p3","text":"The trail opens beside a calm training pool connected to the ranger station. The water team has checked the depth, current and exit points. A qualified swimming guide is present, and a fitted life jacket is ready. This is a supervised swimming adventure, not a test of bravery. Would you like to practise?" ,
 			"set":"river","c":[["Put on the life jacket, listen to the guide and enter at the marked shallow steps","p4",3],["Ask to watch the guide demonstrate first","p4",3],["Jump into an unverified part of the water","p4",0]],"tip":"Swim only in a checked area with trained supervision and suitable safety equipment."},
 		{"id":"p4","text":"A sudden splash comes from the calm rescue-training channel. %s has slipped into the water. The animal is frightened. The bank is reachable from the marked rescue platform, and the trained water-rescue guide is beside you. What is your first response?" % animal["name"].capitalize(),
-			"set":"deep_river","c":[["Alert the rescue guide, take the approved flotation aid and follow the supervised rescue plan","p5",3],["Call for help and extend the rescue pole from the secure platform","p5",3],["Leap into unknown moving water without telling anyone","p5",0]],"tip":"Protect the rescuer too: alert trained help and use approved rescue equipment. Never enter unknown or fast water."},
+			"set":"deep_river","c":[["With the guide’s signal, jump into the checked training channel with the rescue buoy and tether, then swim toward the animal","p5",3],["Call for help and extend the rescue pole from the secure platform","p5",3],["Leap into unknown moving water without telling anyone","p5",0]],"tip":"Protect the rescuer too: alert trained help and use approved rescue equipment. Never enter unknown or fast water."},
 		{"id":"p5","text":"The rescue guide directs the safe approach. %s You and the team bring %s to a warm, quiet place and check that it is breathing comfortably. The animal's frightened sounds slowly fade. A child nearby whispers, 'I thought nobody would come.' You kneel beside the child and explain that every living creature deserves care." % [animal["detail"],animal["name"]],
 			"set":"dawn","c":[["Keep the animal warm and quiet, then contact the local veterinary or wildlife rescue team","p6",3],["Ask the trained responder to assess it before anyone handles it more","p6",3],["Offer food or medicine without knowing what it needs","p6",0]],"tip":"After rescue, warmth, calm and professional veterinary or wildlife care matter."},
 		{"id":"p6","text":"A little further along the trail, you hear %s from above. You discover %s. It cannot fly properly, and the branch is high above the ground. Kavya reminds you that caring does not mean taking a dangerous risk or handling wildlife without training." % [bird.get("detail","a faint bird call"),bird["name"]],
@@ -59,16 +59,17 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 	var combined: Dictionary = base_story.duplicate(true)
 	var generated: Dictionary = create()
 	var original_scenes: Array = combined["scenes"]
-	for scene_value in original_scenes:
-		var scene: Dictionary = scene_value
+	for scene_index in range(original_scenes.size()):
+		var scene: Dictionary = original_scenes[scene_index]
 		var choices: Array = scene["c"]
-		for i in range(choices.size()):
-			var choice: Array = choices[i]
+		for choice_index in range(choices.size()):
+			var choice: Array = choices[choice_index]
 			if String(choice[1]) == "END":
 				choice[1] = "p2"
-				choices[i] = choice
+				choices[choice_index] = choice
 		scene["c"] = choices
-		combined["scenes"][combined["scenes"].find(scene_value)] = scene
+		original_scenes[scene_index] = scene
+	combined["scenes"] = original_scenes
 	for i in range(1, generated["scenes"].size()):
 		combined["scenes"].append(generated["scenes"][i].duplicate(true))
 	combined["summary"] = String(combined["summary"]) + " Every play also adds a newly generated forest, swimming and animal-care adventure."
