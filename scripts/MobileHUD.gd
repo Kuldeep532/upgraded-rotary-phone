@@ -11,6 +11,7 @@ signal replay_requested
 signal calm_requested
 signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
+signal accessibility_sound_requested(sound_name: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -44,15 +45,14 @@ var _tutorial_step: int = 0
 var _tutorial_return_to_setup: bool = false
 
 const SCREEN_READER_TUTORIAL := [
-	{"title": "Welcome to the game screen reader", "body": "Jungle Guardian has its own screen reader. It speaks game buttons, story scenes, choices and movement feedback using the speech voices installed on your phone. Before using the game screen reader, turn off your phone screen reader, such as Android TalkBack. The game cannot switch TalkBack off for you. You can return to these lessons whenever you need."},
-	{"title": "Turn off the phone screen reader first", "body": "If TalkBack or another phone screen reader is running, turn it off before using the game screen reader. On most Android phones, open Settings, choose Accessibility, choose TalkBack, and switch Use TalkBack off. You can also use the TalkBack shortcut if you have configured one. Menu names can differ by phone. Return to Jungle Guardian after TalkBack is off. The game does not change your phone accessibility settings."},
-	{"title": "Turn on the game screen reader", "body": "Open the game menu and find the Accessibility section. Turn on Game screen reader. You can also open Voice and accessibility setup and choose Enable voice and accessibility. The game uses your phone's installed text-to-speech engine and selected language voice. No separate speech model download is required. If your phone has no available English speech voice, install or enable one in your phone's text-to-speech settings."},
-	{"title": "Move through game controls", "body": "On menus and setup pages, swipe one finger left or right to move focus between available buttons. Swipe up or down to move through the same controls. The game speaks the focused button. Tap the focused button to activate it. Disabled controls are skipped. You can also tap any visible button directly."},
-	{"title": "Use the gameplay gestures", "body": "While a story is active, swipe one finger left or right to move your ranger in that direction. Swipe one finger up to jump. Swipe one finger down to run forward. The game speaks the movement result and nearby surroundings. Swipe with three fingers up or down to return to the game menu. Do not use the phone screen reader at the same time because it can intercept these gestures."},
-	{"title": "Listen to stories and choices", "body": "When a scene appears, the game can read its title, scene information, story text and available choices automatically. Turn on Read each scene aloud in the Accessibility section for automatic reading. Choose Listen to hear the current story text and choices again. After a choice, the next scene is announced when automatic reading is enabled."},
-	{"title": "Use the other game controls", "body": "Menu opens the game menu. Log reads the story log when you open it. Calm opens a guided breathing break. The 3D View button switches the optional visual scene on or off. Story choices are spoken when the scene is announced. You can move focus through the controls with one-finger swipes and tap the control you want."},
-	{"title": "Change voice and accessibility settings", "body": "In the game menu, you can turn the game screen reader and automatic scene reading on or off. High contrast and text size change the visual presentation. Reduce motion limits movement effects and flashes. Voice volume follows the game's Volume setting. These settings are saved on your phone."},
-	{"title": "Finish and switch back to TalkBack", "body": "When you finish playing, leave the game and turn TalkBack back on from your phone's Accessibility settings or your configured accessibility shortcut if you want to use your phone screen reader again. TalkBack and the game screen reader are separate. Keep TalkBack off while using the game's swipe controls. You can reopen this tutorial from the game menu at any time."}
+	{"title": "Important phone screen reader notice", "body": "Before using Jungle Guardian spoken controls, turn off TalkBack with your phone shortcut: press and hold Volume Up and Volume Down together for about three seconds, if this shortcut is enabled on your phone. Do not turn TalkBack off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. Phone shortcuts can vary by device."},
+	{"title": "Welcome to the game screen reader", "body": "Jungle Guardian has a separate game screen reader. It reads game controls, story scenes, choices and movement feedback using the speech voice installed on your phone. The game cannot switch TalkBack off or reliably detect every phone shortcut. Turn TalkBack off with the configured volume shortcut, then return to the game."},
+	{"title": "Turn on game speech", "body": "Enable Game screen reader in Voice and accessibility setup or in the game menu. The game uses your phone's installed text-to-speech voice. No separate speech model download is required. If speech is unavailable, check that an English voice is installed in your phone's text-to-speech settings."},
+	{"title": "Menu and setup gestures", "body": "On menus and setup pages, swipe one finger left or right to move focus between available controls. Swipe up or down to move through controls. The focused control is spoken. Tap to activate it. Disabled controls are skipped. Short focus and click beeps provide extra feedback when sound effects are enabled."},
+	{"title": "Gameplay movement", "body": "During gameplay, swipe left to move left and swipe right to move right. Swipe up to move forward and swipe down to move back. Up and down never trigger a jump. When a mountain or cliff blocks the route, follow the spoken direction to reach the stairs or safe climbing path. Move in the direction the game announces."},
+	{"title": "Jump across a river", "body": "When the river is beside your ranger, the game announces which side the river is on. Swipe in that announced direction to jump toward and cross the river. A swipe in another direction will move normally. Do not swipe up or down to jump. Listen to the direction announcement before moving."},
+	{"title": "Story and choice controls", "body": "A new scene can read its title, story text and choices aloud automatically. Choose Listen to hear them again. Swipe through the choice buttons and tap the choice you want. The next scene is announced when automatic reading is enabled."},
+	{"title": "After a gameplay session", "body": "The story summary includes a separate gameplay help lesson. When you leave Jungle Guardian, press and hold Volume Up and Volume Down together for about three seconds to turn TalkBack back on, if your phone shortcut is configured. This lets you use your phone screen reader outside the game."}
 ]
 
 
@@ -106,7 +106,11 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	b.add_theme_color_override("font_pressed_color", Color.BLACK)
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
 	b.pressed.connect(cb)
-	b.focus_entered.connect(func(): announce_action(b.text))
+	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
+	b.focus_entered.connect(func():
+		announce_action(b.text)
+		accessibility_sound_requested.emit("focus")
+	)
 	return b
 
 
@@ -395,8 +399,14 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	cb.custom_minimum_size = Vector2(0, 72)
 	cb.add_theme_font_size_override("font_size", 30)
 	cb.add_theme_color_override("font_color", Color.WHITE)
-	cb.toggled.connect(func(on: bool): GameManager.set_setting(key, on))
-	cb.focus_entered.connect(func(): announce_action(cb.text + (", on" if cb.button_pressed else ", off")))
+	cb.toggled.connect(func(on: bool):
+		GameManager.set_setting(key, on)
+		accessibility_sound_requested.emit("click")
+	)
+	cb.focus_entered.connect(func():
+		announce_action(cb.text + (", on" if cb.button_pressed else ", off"))
+		accessibility_sound_requested.emit("focus")
+	)
 	box.add_child(cb)
 
 
@@ -476,6 +486,9 @@ func show_accessibility_setup() -> void:
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Would you like spoken guidance and accessibility features while playing? Your choice is saved on this device. Menus, tabs and ordinary settings remain available either way."
 	box.add_child(intro)
+	var phone_notice := _label(25, ACCENT)
+	phone_notice.text = "For game screen reader use: turn TalkBack off with the Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings. Keep the shortcut available so you can turn TalkBack back on after leaving the game."
+	box.add_child(phone_notice)
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
@@ -488,7 +501,11 @@ func show_accessibility_setup() -> void:
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
 	close_modal()
-	if not GameManager.has_selected_avatar():
+	if voice_on:
+		_tutorial_return_to_setup = false
+		_tutorial_step = 0
+		show_screen_reader_tutorial()
+	elif not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
 	else:
 		show_menu(_in_story)
@@ -608,6 +625,7 @@ func show_summary(r: Dictionary) -> void:
 	if int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
+	box.add_child(_button("Gameplay help", _open_tutorial_from_menu))
 	box.add_child(_button("Menu", func(): show_menu(false)))
 
 	call_deferred("_announce_screen_content")
