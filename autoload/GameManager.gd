@@ -222,7 +222,11 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		"runs": int(prev.get("runs", 0)) + 1,
 		"last_tips": int(result.get("tips", 0)),
 	}
-	var title := String(StoryData.get_story(current_story_index).get("title", "Forest journey")) if current_story_index >= 0 and current_story_index < StoryData.count() else "Forest journey"
+	var title := String(result.get("title", ""))
+	if title == "" and current_story_index >= 0 and current_story_index < StoryData.count():
+		title = String(StoryData.get_story(current_story_index).get("title", "Forest journey"))
+	if title == "":
+		title = "Forest journey"
 	guardian_journal.append({
 		"story_id": story_id,
 		"title": title,
