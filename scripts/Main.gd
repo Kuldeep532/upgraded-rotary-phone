@@ -6,7 +6,7 @@ var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
 var live_announcer: LiveAnnouncer
-var kitten_tts: KittenTTSRuntime
+var kitten_tts: TTSBackend
 var blind_gestures: Node
 var _application_paused: bool = false
 
@@ -15,9 +15,10 @@ func _ready() -> void:
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
-	kitten_tts = KittenTTSRuntime.new()
-	kitten_tts.name = "KittenTTSRuntime"
-	add_child(kitten_tts)
+	kitten_tts = TTSBackendFactory.create_backend()
+	if kitten_tts != null:
+		kitten_tts.name = "StoryTTSBackend"
+		add_child(kitten_tts)
 	live_announcer = LiveAnnouncer.new()
 	live_announcer.name = "LiveAnnouncer"
 	add_child(live_announcer)
@@ -74,7 +75,8 @@ func _notification(what: int) -> void:
 		hud.toggle_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
-		kitten_tts.stop()
+		if kitten_tts != null:
+			kitten_tts.stop()
 		live_announcer.set_paused(true)
 		if mission != null:
 			mission.paused = true
@@ -94,12 +96,13 @@ func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
 	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
-	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+	if not bool(GameManager.settings.get("live_narration_enabled", true)) and kitten_tts != null:
 		kitten_tts.stop()
 
 
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
-	kitten_tts.speak(text, voice_role, speed)
+	if kitten_tts != null:
+		kitten_tts.speak(text, voice_role, speed)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
