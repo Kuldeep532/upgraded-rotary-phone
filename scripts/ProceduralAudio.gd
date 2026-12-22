@@ -44,6 +44,15 @@ func _ready() -> void:
 		_effect_players.append(effect_player)
 
 
+func set_enabled(value: bool) -> void:
+	enabled = value
+	if not enabled:
+		if _ambient_player != null:
+			_ambient_player.stop()
+		for player in _effect_players:
+			player.stop()
+
+
 func set_ambience(kind: String) -> void:
 	_amb = kind
 	match kind:
