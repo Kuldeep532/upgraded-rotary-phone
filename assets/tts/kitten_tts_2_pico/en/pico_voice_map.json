@@ -1,0 +1,28 @@
+{
+  "format_version": 1,
+  "model": "KittenML/kitten-tts-2-pico",
+  "language": "en",
+  "weights": "int4",
+  "sample_rate_hz": 24000,
+  "model_file": "kitten_tts_2_pico_en_int4.onnx",
+  "voices": {
+    "narrator": "Eleanor",
+    "female_character": "Edith",
+    "female_alternate": "Eleanor",
+    "male_character": "Otis",
+    "male_alternate": "Frank"
+  },
+  "voice_cloning": false,
+  "system_tts_usage": "screen_reader_only",
+  "story_narration_engine": "kitten_tts_2_pico",
+  "runtime_status": "model_uploaded_android_onnx_runtime_and_g2p_bridge_pending",
+  "required_companion_files": [
+    "config.json",
+    "vocab.json",
+    "voices_en.npz",
+    "g2p/cmu_misaki_us.json",
+    "g2p/g2p_bart_en_us/config.json",
+    "g2p/g2p_bart_en_us/generation_config.json",
+    "g2p/g2p_bart_en_us/model.safetensors"
+  ]
+}

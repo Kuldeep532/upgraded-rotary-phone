@@ -1,28 +1,21 @@
 class_name LiveAnnouncer
 extends Node
-## Speaks story text and event announcements through the phone's installed TTS voice.
-## No generated narration files or bundled speech model are required.
+## Prepares live story announcements for the Kitten TTS runtime.
+## Android system TTS is intentionally not used here; it is reserved for screen-reader guidance.
 
-var _voice_id: String = ""
+signal narration_requested(text: String, voice: String, speed: float)
+
 var _paused: bool = false
+var _active: bool = true
 
-
-func _ready() -> void:
-	_refresh_voice()
-	GameManager.settings_changed.connect(_refresh_voice)
-
-
-func _refresh_voice() -> void:
-	_voice_id = ""
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		return
-	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
-	if not voices.is_empty():
-		_voice_id = voices[0]
+const NARRATOR_VOICE := "Eleanor"
+const FEMALE_VOICE := "Edith"
+const MALE_VOICE := "Otis"
+const ALTERNATE_MALE_VOICE := "Frank"
 
 
 func announce_scene(info: Dictionary) -> void:
-	if not _can_speak():
+	if not _can_announce():
 		return
 	var parts: Array[String] = []
 	var story_text := String(info.get("text", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
@@ -34,32 +27,41 @@ func announce_scene(info: Dictionary) -> void:
 		for i in choices.size():
 			spoken_choices.append("Option %d. %s" % [i + 1, String(choices[i])])
 		parts.append("Available choices. " + ". ".join(spoken_choices))
-	_speak(". ".join(parts))
+	_request_speech(". ".join(parts), NARRATOR_VOICE)
 
 
 func announce_event(message: String) -> void:
-	if _can_speak():
-		_speak(message)
+	if _can_announce():
+		_request_speech(message, NARRATOR_VOICE)
 
 
-func _can_speak() -> bool:
-	return not _paused and bool(GameManager.settings.get("live_narration_enabled", true)) and not _voice_id.is_empty()
+func announce_character(message: String, character_voice: String) -> void:
+	if _can_announce():
+		var selected_voice := character_voice
+		if selected_voice not in [NARRATOR_VOICE, FEMALE_VOICE, MALE_VOICE, ALTERNATE_MALE_VOICE]:
+			selected_voice = NARRATOR_VOICE
+		_request_speech(message, selected_voice)
 
 
-func _speak(message: String) -> void:
+func _can_announce() -> bool:
+	return _active and not _paused and bool(GameManager.settings.get("live_narration_enabled", true))
+
+
+func _request_speech(message: String, voice: String) -> void:
 	var clean := message.strip_edges()
-	if clean.is_empty() or not _can_speak():
+	if clean.is_empty() or not _can_announce():
 		return
-	DisplayServer.tts_stop()
-	var volume := int(round(clampf(float(GameManager.settings.get("volume", 0.7)), 0.0, 1.0) * 100.0))
-	DisplayServer.tts_speak(clean, _voice_id, volume, 1.0, 1.0)
+	# The Android Kitten Pico runtime will consume this signal once its native bridge is installed.
+	narration_requested.emit(clean, voice, 1.0)
 
 
 func set_paused(value: bool) -> void:
 	_paused = value
-	if value:
-		DisplayServer.tts_stop()
 
 
 func stop() -> void:
-	DisplayServer.tts_stop()
+	_active = false
+
+
+func resume() -> void:
+	_active = true

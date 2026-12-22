@@ -1,26 +1,45 @@
-# Kitten TTS 2 Pico — English model
+# Kitten TTS 2 Pico — English
 
-This folder is reserved for the small English Kitten TTS 2 Pico ONNX model. Existing Kitten TTS 2 Nano files are kept separately and must not be deleted or overwritten.
+The INT4 ONNX model has been uploaded to this folder:
 
-## Download this one model file
+`kitten_tts_2_pico_en_int4.onnx` (3,969,655 bytes).
 
-Download the **INT4 ONNX** file only:
+## Voice map
 
-https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/main/kitten_tts_2_pico_en_int4.onnx
+See `pico_voice_map.json`. Current English voice choices:
+- Eleanor — female, somber narrator
+- Edith — female, soft elderly voice
+- Otis — male, low/rumbly voice
+- Frank — male, gravelly voice
 
-Save it in this exact folder with this exact filename:
+The model outputs 24 kHz audio and supports speed adjustment. Voice cloning is not supported by Pico.
 
-`assets/tts/kitten_tts_2_pico/en/kitten_tts_2_pico_en_int4.onnx`
+## Important: model file is not the complete runtime
 
-Do not download the INT8, Safetensors, Hindi, or other language model files for the current English-only game build.
+The model file alone cannot generate audio. The official Kitten TTS 2 small-model documentation specifies the matching config, vocabulary, voice pack, and English G2P resources. The English text front end also documents a spaCy English model dependency in the Python package. Those resources and an Android-compatible inference bridge must be provided before the game can synthesize speech.
 
-## Important
+Required model-side companion files:
+- `config.json`
+- `vocab.json`
+- `voices_en.npz`
+- `g2p/cmu_misaki_us.json`
+- `g2p/g2p_bart_en_us/config.json`
+- `g2p/g2p_bart_en_us/generation_config.json`
+- `g2p/g2p_bart_en_us/model.safetensors`
 
-The model file is approximately 3.97 MB. This is the model weight file only, not the complete speech-generation runtime. Kitten TTS 2 Pico also uses its matching English voice pack and text-processing resources. The Android/Godot inference bridge must be integrated and verified separately before this model can generate in-game audio.
+Do not copy the Nano voice pack or Nano G2P files into this folder: Pico must use its matching resources.
 
-The current task stages the model alongside the existing Nano assets. It does not remove, replace, or modify the old Nano voice model, and it does not enable phone TTS for story narration.
+## Integration status
 
-## Source and license
+- [x] Pico English INT4 ONNX model uploaded.
+- [x] Existing Nano model files preserved separately.
+- [ ] Matching Pico companion resources added.
+- [ ] Android ONNX Runtime bridge integrated.
+- [ ] English phoneme/token preprocessing integrated.
+- [ ] Runtime audio playback and Android device test completed.
 
-Model: https://huggingface.co/KittenML/kitten-tts-2-pico
-License: Apache-2.0 (check the upstream model card for the exact terms and included resource licenses).
+Story narration must use Kitten TTS. Android system TTS is reserved for the screen reader only. Do not treat the current model upload as a completed speech engine.
+
+Official documentation: https://github.com/KittenML/KittenTTS/blob/main/docs/kitten-tts-2-tiny.md
+Model card: https://huggingface.co/KittenML/kitten-tts-2-pico
+License: Apache-2.0 for model, voice packs and bundled G2P files, per the upstream model card.
