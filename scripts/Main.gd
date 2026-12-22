@@ -82,7 +82,7 @@ func _on_choice(index: int) -> void:
 func _on_scene(info: Dictionary) -> void:
 	hud.show_scene(info)
 	world.show_setting(String(info["setting"]))
-	audio.set_ambience(String(info["setting"]))
+	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
 		audio.play_cue("water")
 	if String(info.get("scene_id", "")) == "c12":
