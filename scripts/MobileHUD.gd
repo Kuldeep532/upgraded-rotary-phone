@@ -525,7 +525,7 @@ func show_screen_reader_tutorial() -> void:
 	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	next.disabled = _tutorial_step >= SCREEN_READER_TUTORIAL.size() - 1
 	navigation.add_child(next)
-	box.add_child(_button("Back to setup", _tutorial_back, 26, 84.0))
+	box.add_child(_button("Back to setup" if _tutorial_return_to_setup else "Back to menu", _tutorial_back, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
