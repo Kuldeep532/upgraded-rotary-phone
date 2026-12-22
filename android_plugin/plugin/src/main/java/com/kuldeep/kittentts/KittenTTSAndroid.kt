@@ -13,6 +13,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipInputStream
+import org.json.JSONObject
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -330,15 +331,25 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
     }
 
     private fun readStringLongMap(json: String): Map<String, Long> {
-        val pattern = Regex("\"((?:\\\\.|[^\"])*)\"\\s*:\\s*(\\d+)")
-        return pattern.findAll(json).associate { it.groupValues[1] to it.groupValues[2].toLong() }
+        val objectValue = JSONObject(json)
+        val result = HashMap<String, Long>()
+        val keys = objectValue.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            result[key] = objectValue.getLong(key)
+        }
+        return result
     }
 
     private fun readStringStringMap(json: String): Map<String, String> {
-        val pattern = Regex("\"((?:\\\\.|[^\"])*)\"\\s*:\\s*\"((?:\\\\.|[^\"])*)\"")
-        return pattern.findAll(json).associate {
-            it.groupValues[1].lowercase(Locale.ROOT) to it.groupValues[2]
+        val objectValue = JSONObject(json)
+        val result = HashMap<String, String>()
+        val keys = objectValue.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            result[key.lowercase(Locale.ROOT)] = objectValue.getString(key)
         }
+        return result
     }
 
     private fun flattenFloats(value: Any?): FloatArray = when (value) {
