@@ -41,6 +41,9 @@ func _default_settings() -> Dictionary:
 		"view_3d": false,
 		"reduce_motion": false,
 		"avatar": "",
+		"setup_completed": false,
+		"accessibility_enabled": false,
+		"voice_enabled": false,
 	}
 
 
@@ -165,6 +168,15 @@ func set_setting(key: String, value: Variant, save: bool = true) -> void:
 	settings_changed.emit()
 	if save:
 		save_game()
+
+
+func complete_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
+	settings["setup_completed"] = true
+	settings["accessibility_enabled"] = accessibility_on
+	settings["voice_enabled"] = voice_on
+	settings["auto_read"] = accessibility_on and voice_on
+	settings_changed.emit()
+	save_game()
 
 
 func reset_progress() -> void:
