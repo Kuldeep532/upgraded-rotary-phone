@@ -26,12 +26,55 @@ var _scene_count: int = 0
 var _elapsed: float = 0.0
 var _log: Array = []
 var _free_adventure: bool = false
+var _checkpoint_elapsed: float = 0.0
 
 
 func start_story(index: int) -> void:
 	_free_adventure = false
 	story_index = clampi(index, 0, StoryData.count() - 1)
+	var saved: Dictionary = GameManager.get_journey_checkpoint()
+	if not saved.is_empty() and int(saved.get("story_index", -2)) == story_index and typeof(saved.get("story", null)) == TYPE_DICTIONARY:
+		_restore_checkpoint(saved)
+		return
 	_begin_story_data(ProceduralAdventure.append_to_story(StoryData.get_story(story_index)))
+
+
+func _restore_checkpoint(saved: Dictionary) -> void:
+	story = (saved["story"] as Dictionary).duplicate(true)
+	_scenes.clear()
+	for item in story.get("scenes", []):
+		_scenes[String(item.get("id", ""))] = item
+	_earned = int(saved.get("earned", 0))
+	_possible = int(saved.get("possible", 0))
+	_tips = int(saved.get("tips", 0))
+	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
+	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
+	_log = (saved.get("log", []) as Array).duplicate()
+	_current = String(saved.get("current", story.get("start", "")))
+	_setting = String(saved.get("setting", story.get("setting", "jungle")))
+	paused = false
+	active = true
+	GameManager.current_story_index = story_index
+	GameManager.set_clock_running(true)
+	_show(_current)
+	feedback.emit("Your saved journey has been restored. Continue from where you stopped.", true)
+
+
+func _save_checkpoint() -> void:
+	if not active or _free_adventure or _current == "":
+		return
+	GameManager.save_journey_checkpoint({
+		"story_index": story_index,
+		"story": story.duplicate(true),
+		"current": _current,
+		"setting": _setting,
+		"earned": _earned,
+		"possible": _possible,
+		"tips": _tips,
+		"scene_count": _scene_count,
+		"elapsed": _elapsed,
+		"log": _log.duplicate(true)
+	})
 
 
 func start_free_adventure() -> void:
@@ -109,6 +152,7 @@ func _show(id: String) -> void:
 		"male_line": String(s.get("male_line", "")),
 	})
 	log_changed.emit(get_log_lines())
+	_save_checkpoint()
 
 
 func choose(index: int) -> void:
@@ -147,6 +191,7 @@ func _finish() -> void:
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips}
 	GameManager.record_story_result(String(story["id"]), result)
+	GameManager.clear_journey_checkpoint()
 	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
 	GameManager.current_story_index = 0 if _free_adventure else (nxt if nxt >= 0 else story_index)
 	GameManager.set_clock_running(false)
@@ -166,6 +211,10 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	if active and not paused:
 		_elapsed += delta
+		_checkpoint_elapsed += delta
+		if _checkpoint_elapsed >= 15.0:
+			_checkpoint_elapsed = 0.0
+			_save_checkpoint()
 
 
 func get_log_lines() -> Array:
