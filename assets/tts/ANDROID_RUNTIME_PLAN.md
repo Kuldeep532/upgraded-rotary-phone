@@ -64,9 +64,25 @@ https://docs.godotengine.org/en/4.3/tutorials/platform/android/android_plugin.ht
 7. Convert the 24 kHz waveform into playable Android audio.
 8. Stream playback and release temporary buffers when complete or stopped.
 
+## Confirmed Nano ONNX tensor contract
+
+The official Kitten TTS 2 Nano documentation specifies the ONNX graph inputs and outputs:
+
+- `input_ids`: `[1, T]`, int64 phoneme token IDs.
+- `style`: `[1, 256]`, float32 speaker embedding.
+- `speed`: `[1]`, float32.
+- Outputs: waveform `[N]` float32 and durations `[T]` int64.
+- Audio sample rate: 24,000 Hz; each duration frame corresponds to 600 samples.
+
+Each voice in `voices_en.npz` is stored as a float32 `[510, 256]` pack under its lowercase voice key. The runtime must select the correct speaker style row/segment exactly as the official implementation does; do not guess the indexing.
+
 ## Important G2P implementation blocker
 
-The bundled CMU/Misaki lexicon can support known words, but the official pipeline also uses a BART G2P fallback for unknown words. The fallback currently exists as `model.safetensors`; that file is not itself an ONNX graph and cannot be passed directly to ONNX Runtime. Do not silently replace it with a tiny hand-written pronunciation dictionary or claim full coverage. A compatible on-device execution path for the official fallback must be implemented before dynamic arbitrary dialogue is considered complete.
+The official English frontend normalizes text, then uses the Misaki lexicon, CMUdict, and a BART grapheme-to-phoneme fallback for words neither dictionary knows. The official package also downloads spaCy's `en_core_web_sm` on first use. The fallback currently exists in this project as `model.safetensors`; that file is not itself an ONNX graph and cannot be passed directly to ONNX Runtime.
+
+For this game, the authored story and choice text is fixed. The preferred no-download approach is to preprocess all shipped story strings into verified Nano phoneme token IDs before packaging, then bundle only the small token data. Any words not covered by the bundled lexicons must be explicitly reviewed and given verified pronunciations during preprocessing. This avoids requiring the BART fallback and spaCy model at runtime for the fixed story corpus. Dynamic user-entered narration would still need a full compatible G2P path.
+
+Do not silently replace the official pipeline with a tiny hand-written pronunciation dictionary or claim full coverage.
 
 ## Current implementation progress
 
