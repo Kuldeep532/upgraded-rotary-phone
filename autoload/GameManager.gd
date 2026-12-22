@@ -45,6 +45,9 @@ func _default_settings() -> Dictionary:
 		"setup_completed": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
+		"tts_voice_male": "",
+		"tts_voice_female": "",
+		"tts_voice_child": "",
 		"gameplay_tutorial_seen": false,
 		"screen_reader_intro_seen": false,
 	}
