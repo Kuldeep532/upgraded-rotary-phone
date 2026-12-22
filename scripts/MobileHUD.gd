@@ -48,7 +48,7 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
 	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
 	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
-	{"title": "Story voices and screen reader", "body": "The phone speech service is used for menu, control and gesture guidance. Story narration is reserved for the built-in Kitten TTS voices. The English model has male and female voices, but no dedicated child voice. Gameplay movement has a separate tutorial before each story begins."}
+	{"title": "Story voices and screen reader", "body": "The phone speech service is used for menu, control and gesture guidance. Story narration uses offline audio generated with the built-in Kitten TTS model. The English model has male and female voices, but no dedicated child voice. Gameplay movement has a separate tutorial before each story begins."}
 ]
 
 
