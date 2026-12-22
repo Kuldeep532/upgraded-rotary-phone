@@ -434,6 +434,14 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
 	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
+	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
+	if not checkpoint.is_empty() and int(checkpoint.get("story_index", -1)) >= 0:
+		var saved_story: Dictionary = checkpoint.get("story", {})
+		var saved_title: String = String(saved_story.get("title", "Saved journey"))
+		var resume_note := _label(24, Color(0.8, 0.95, 1.0))
+		resume_note.text = "A journey is waiting at your last saved scene: " + saved_title
+		box.add_child(resume_note)
+		box.add_child(_button("Resume saved journey", _resume_saved_journey, 30, 100.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
 	box.add_child(_head("STORY LEVELS", 36, ACCENT))
@@ -608,6 +616,14 @@ func show_gameplay_tutorial(story_index: int) -> void:
 
 func _open_after_game_tutorial() -> void:
 	_open_tutorial_from_menu()
+
+
+func _resume_saved_journey() -> void:
+	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
+	var index: int = int(checkpoint.get("story_index", -1))
+	if index >= 0 and index < StoryData.count():
+		close_modal()
+		story_chosen.emit(index)
 
 
 func _open_gameplay_tutorial_from_menu() -> void:
