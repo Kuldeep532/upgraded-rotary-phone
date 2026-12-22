@@ -227,7 +227,7 @@ func _on_blocking(blocked: bool) -> void:
 	GameManager.set_clock_running((not blocked) and (not _application_paused) and mission.active)
 
 func _on_safety_warning(seconds_remaining: int) -> void:
-	hud.show_feedback("Play-time reminder: about %d minutes remain before your break.", true, 12.0)
+	hud.show_feedback("Play-time reminder: about " + str(maxi(1, int(ceil(float(seconds_remaining) / 60.0)))) + " minutes remain before your break.", true, 12.0)
 
 
 func _on_safety_lock_started(_until_unix: int) -> void:
