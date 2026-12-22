@@ -91,8 +91,6 @@ func refresh_avatar() -> void:
 
 
 func show_setting(setting_name: String) -> void:
-	if setting_name == current and _stage != null:
-		return
 	current = setting_name
 	_cfg = SETTINGS.get(setting_name, SETTINGS["jungle"])
 	if _stage != null:
@@ -107,8 +105,8 @@ func show_setting(setting_name: String) -> void:
 	_flash_timer = 6.0
 
 	var rng := RandomNumberGenerator.new()
+	rng.randomize()
 	_tree_positions.clear()
-	rng.seed = hash(setting_name)
 	var has_river: bool = bool(_cfg["river"])
 	var has_fall: bool = bool(_cfg["fall"])
 	var has_hut: bool = bool(_cfg["hut"])
