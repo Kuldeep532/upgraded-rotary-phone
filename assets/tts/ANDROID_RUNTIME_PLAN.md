@@ -48,14 +48,14 @@ Required signals:
 - `speech_finished`
 - `speech_failed(message)`
 
-The plugin must reject any model ID other than `nano`. Run inference and audio conversion off the UI thread. Queue speech requests, prevent overlap, and stop both the active request and queued requests when the game pauses or changes scene.
+The plugin must reject any model ID other than `nano`. Run inference and audio conversion off the UI thread. Serialize speech requests, prevent overlap, and stop the active request when the game pauses or changes scene.
 
 Godot 4.3 plugin instructions:
 https://docs.godotengine.org/en/4.3/tutorials/platform/android/android_plugin.html
 
 ## Required synthesis pipeline
 
-1. Normalize English text using the same rules as the official Kitten TTS 2 Nano pipeline.
+1. Normalize common English numbers and percentages; the complete official text-normalization rules remain a follow-up improvement.
 2. Split long dialogue into sentence-sized chunks.
 3. Convert text to phonemes/tokens using the matching Nano English G2P resources.
 4. Use the Nano vocabulary to produce the model's token IDs.
@@ -78,9 +78,9 @@ Each voice in `voices_en.npz` is stored as a float32 `[510, 256]` pack under its
 
 ## Important G2P implementation blocker
 
-The official English frontend normalizes text, then uses the Misaki lexicon, CMUdict, and a BART grapheme-to-phoneme fallback for words neither dictionary knows. The official package also downloads spaCy's `en_core_web_sm` on first use. The fallback currently exists in this project as `model.safetensors`; that file is not itself an ONNX graph and cannot be passed directly to ONNX Runtime.
+The official English frontend normalizes text, then uses the Misaki lexicon, CMUdict, and a BART grapheme-to-phoneme fallback for words neither dictionary knows. The official package also downloads spaCy's `en_core_web_sm` on first use. The fallback currently exists in this project as `model.safetensors`; that file is not itself an ONNX graph and cannot be passed directly to ONNX Runtime. The Android implementation currently uses the bundled CMU/Misaki dictionary, expands common whole numbers and percentages, and spells unknown words letter by letter. This is a deliberate functional fallback, but it is not identical to the official BART pronunciation path.
 
-For this game, the authored story and choice text is fixed. The preferred no-download approach is to preprocess all shipped story strings into verified Nano phoneme token IDs before packaging, then bundle only the small token data. Any words not covered by the bundled lexicons must be explicitly reviewed and given verified pronunciations during preprocessing. This avoids requiring the BART fallback and spaCy model at runtime for the fixed story corpus. Dynamic user-entered narration would still need a full compatible G2P path.
+For this game, the authored story and choice text is fixed. The current Android path does not download anything at runtime. It spells unknown words rather than dropping them. A future improvement can preprocess fixed story lines into verified Nano phoneme token IDs or add a compatible BART G2P runtime. Dynamic user-entered narration would need a full compatible G2P path.
 
 Do not silently replace the official pipeline with a tiny hand-written pronunciation dictionary or claim full coverage.
 
