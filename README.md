@@ -18,9 +18,9 @@ On menus, swipe one finger left or right, or up and down, to move focus through 
 
 When game speech is enabled for the first time, a phone-screen-reader notice and a separate controls tutorial appear. The player can read it or close it; it will not appear again automatically after it has been closed. Both tutorials can be reopened from accessibility settings. A separate gameplay gesture lesson appears before each story starts and can be closed to begin playing immediately. It can also be reopened from settings. Completing a story ends normally without an extra tutorial. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
 
-## Voice model note
+## Live story narration
 
-The KittenTTS ONNX model and voice profiles are stored under `assets/tts/kitten_tts_2_nano/en`, but the model is not yet running inside Godot. The game must not claim offline KittenTTS playback until its remaining phoneme/configuration files and native Android ONNX Runtime bridge are included and verified.
+Story text and event announcements are spoken at runtime through the phone's installed Text-to-Speech voice. No pre-generated story recordings or bundled speech model are needed. Live story narration has its own menu setting and is separate from the game screen reader setting. The phone must have a compatible English TTS voice installed. This keeps narration assets out of the game package; it does not guarantee that every device has the same voice quality or language support.
 
 ## Accessibility
 
