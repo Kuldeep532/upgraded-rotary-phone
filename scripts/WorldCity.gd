@@ -426,3 +426,22 @@ func describe_surroundings() -> String:
 	if parts.is_empty():
 		return "Nothing in the place."
 	return ". ".join(parts) + "."
+
+
+func animate_swim_rescue() -> void:
+	if _avatar_body == null or _avatar_head == null:
+		return
+	var bank_position := _player_position
+	var water_entry := Vector3(0.0, 0.0, bank_position.z)
+	var swim_position := Vector3(0.0, 0.0, bank_position.z - 3.5)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.tween_property(_avatar_body, "position", water_entry + Vector3(0.0, 0.7, 0.0), 0.55)
+	tween.parallel().tween_property(_avatar_head, "position", water_entry + Vector3(0.0, 1.6, 0.0), 0.55)
+	tween.tween_property(_avatar_body, "position", swim_position + Vector3(0.0, 0.7, 0.0), 0.75)
+	tween.parallel().tween_property(_avatar_head, "position", swim_position + Vector3(0.0, 1.6, 0.0), 0.75)
+	tween.tween_property(_avatar_body, "position", bank_position + Vector3(0.0, 0.7, 0.0), 0.75)
+	tween.parallel().tween_property(_avatar_head, "position", bank_position + Vector3(0.0, 1.6, 0.0), 0.75)
+	await tween.finished
+	_player_position = bank_position
+	_sync_avatar()
