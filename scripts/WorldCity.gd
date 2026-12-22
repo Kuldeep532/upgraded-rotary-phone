@@ -10,6 +10,7 @@ const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
 	"waterfall": {"sky": Color(0.62, 0.82, 0.88), "ground": Color(0.14, 0.4, 0.2), "trees": 32, "river": true, "fall": true, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.98, 0.9)},
 	"river": {"sky": Color(0.6, 0.8, 0.9), "ground": Color(0.16, 0.42, 0.2), "trees": 26, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.88)},
+	"deep_river": {"sky": Color(0.32, 0.48, 0.58), "ground": Color(0.12, 0.25, 0.19), "trees": 20, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.82, "sun": Color(0.78, 0.86, 0.9)},
 	"storm": {"sky": Color(0.12, 0.14, 0.2), "ground": Color(0.07, 0.2, 0.11), "trees": 38, "river": false, "fall": false, "rain": true, "hut": false, "flash": true, "light": 0.35, "sun": Color(0.7, 0.75, 0.9)},
 	"hut": {"sky": Color(0.14, 0.16, 0.22), "ground": Color(0.07, 0.2, 0.11), "trees": 22, "river": false, "fall": false, "rain": true, "hut": true, "flash": false, "light": 0.4, "sun": Color(0.7, 0.75, 0.9)},
 	"dawn": {"sky": Color(0.98, 0.72, 0.55), "ground": Color(0.18, 0.5, 0.22), "trees": 32, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.1, "sun": Color(1.0, 0.8, 0.6)},
@@ -112,9 +113,25 @@ func show_setting(setting_name: String) -> void:
 
 	if has_river:
 		var rm := PlaneMesh.new()
-		rm.size = Vector2(4.5, 40.0)
+		var deep_channel := setting_name == "deep_river"
+		rm.size = Vector2(12.0 if deep_channel else 4.5, 48.0 if deep_channel else 40.0)
 		var water := _mi(rm, Color.WHITE, Vector3(0.0, 0.05, 14.0 if has_fall else 0.0))
-		water.material_override = _water_mat()
+		water.material_override = _water_mat(Color(0.025, 0.12, 0.19) if deep_channel else Color(0.12, 0.45, 0.7))
+		if deep_channel:
+			for side in [-1.0, 1.0]:
+				for n in 8:
+					var bank_rock := SphereMesh.new()
+					bank_rock.radius = rng.randf_range(0.45, 0.9)
+					bank_rock.height = bank_rock.radius * 0.7
+					_mi(bank_rock, Color(0.28, 0.3, 0.27), Vector3(side * rng.randf_range(6.1, 7.3), 0.25, -18.0 + float(n) * 5.0))
+			var launch_bank := BoxMesh.new()
+			launch_bank.size = Vector3(3.2, 0.7, 4.0)
+			_mi(launch_bank, Color(0.35, 0.3, 0.22), Vector3(7.2, 0.2, 2.0))
+			var safety_post := CylinderMesh.new()
+			safety_post.top_radius = 0.08
+			safety_post.bottom_radius = 0.08
+			safety_post.height = 1.8
+			_mi(safety_post, Color(0.9, 0.72, 0.18), Vector3(6.0, 0.9, 0.0))
 	if has_fall:
 		var cliff := BoxMesh.new()
 		cliff.size = Vector3(12.0, 9.0, 3.0)
@@ -143,7 +160,7 @@ func show_setting(setting_name: String) -> void:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(6.0, 30.0)
 		var p := Vector3(cos(a) * r, 0.0, sin(a) * r)
-		if has_river and absf(p.x) < 4.0:
+		if has_river and absf(p.x) < (7.5 if setting_name == "deep_river" else 4.0):
 			continue
 		if has_fall and p.z < -6.0 and absf(p.x) < 9.0:
 			continue
@@ -199,11 +216,12 @@ func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
 	return m
 
 
-func _water_mat() -> ShaderMaterial:
+func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = WATER_SHADER
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
+	mat.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
 	return mat
 
 
