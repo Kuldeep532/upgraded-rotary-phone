@@ -11,7 +11,8 @@ var volume: float = 0.7
 
 var _player: AudioStreamPlayer
 var _ambient_player: AudioStreamPlayer
-var _effect_player: AudioStreamPlayer
+var _effect_players: Array[AudioStreamPlayer] = []
+var _effect_index: int = 0
 var _ambient_path: String = ""
 var _pb: AudioStreamGeneratorPlayback
 var _voices: Array = []
@@ -36,9 +37,11 @@ func _ready() -> void:
 	_ambient_player = AudioStreamPlayer.new()
 	_ambient_player.name = "NaturalAmbience"
 	add_child(_ambient_player)
-	_effect_player = AudioStreamPlayer.new()
-	_effect_player.name = "NaturalEffects"
-	add_child(_effect_player)
+	for i in 4:
+		var effect_player := AudioStreamPlayer.new()
+		effect_player.name = "NaturalEffect%d" % i
+		add_child(effect_player)
+		_effect_players.append(effect_player)
 
 
 func set_ambience(kind: String) -> void:
@@ -70,7 +73,7 @@ func set_ambience(kind: String) -> void:
 			if stream != null:
 				stream.loop = true
 				_ambient_player.stream = stream
-				_ambient_player.volume_db = linear_to_db(maxf(0.01, volume * 0.45))
+				_ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.45))
 				if enabled:
 					_ambient_player.play()
 			else:
@@ -83,10 +86,12 @@ func _play_natural(path: String, gain: float = 1.0) -> void:
 	var stream := load(path) as AudioStream
 	if stream == null:
 		return
-	_effect_player.stop()
-	_effect_player.stream = stream
-	_effect_player.volume_db = linear_to_db(maxf(0.01, volume * gain))
-	_effect_player.play()
+	var player: AudioStreamPlayer = _effect_players[_effect_index]
+	_effect_index = (_effect_index + 1) % _effect_players.size()
+	player.stop()
+	player.stream = stream
+	player.volume_db = linear_to_db(maxf(0.0001, volume * gain))
+	player.play()
 
 
 func play_cue(cue_name: String) -> void:
