@@ -1,7 +1,7 @@
 class_name ProceduralAudio
 extends Node
-## Procedural audio through AudioStreamGenerator. No audio files.
-## Ambience: bird chirps (jungle/dawn), filtered-noise water and rain, soft thunder.
+## Combines natural recordings with AudioStreamGenerator effects and ambience.
+## Procedural bird calls, filtered water and rain, soft cues and crowd/clap layers remain active.
 ## Every important sound is also shown as a written caption by the HUD.
 
 const MIX_RATE := 22050.0
