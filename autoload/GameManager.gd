@@ -40,7 +40,20 @@ func _default_settings() -> Dictionary:
 		"auto_read": false,
 		"view_3d": false,
 		"reduce_motion": false,
+		"avatar": "",
 	}
+
+
+func get_player_name() -> String:
+	return "Arjun" if String(settings.get("avatar", "")) == "male" else "Aarohi"
+
+
+func get_player_role() -> String:
+	return "Ranger" if String(settings.get("avatar", "")) in ["male", "female"] else "New Guardian"
+
+
+func has_selected_avatar() -> bool:
+	return String(settings.get("avatar", "")) in ["male", "female"]
 
 
 func _process(delta: float) -> void:
