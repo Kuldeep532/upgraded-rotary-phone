@@ -10,6 +10,7 @@ var _finger_count := 0
 var _threshold := 76.0
 var _announce_timer := 0.0
 var _move_timer := 0.0
+var _last_surroundings := ""
 
 func setup(target: MobileHUD, world_target: WorldCity) -> void:
 	hud = target
@@ -26,7 +27,10 @@ func _process(delta: float) -> void:
 	_announce_timer += delta
 	if _announce_timer >= 4.0:
 		_announce_timer = 0.0
-		hud.speak(world.describe_surroundings())
+		var surroundings := world.describe_surroundings()
+		if surroundings != _last_surroundings and not DisplayServer.tts_is_speaking():
+			_last_surroundings = surroundings
+			hud.speak(surroundings)
 
 func _input(event: InputEvent) -> void:
 	if hud == null or not bool(GameManager.settings.get("accessibility_enabled", false)):
@@ -82,6 +86,7 @@ func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 		direction = Vector2(0.0, -1.0) if delta.y < 0.0 else Vector2(0.0, 1.0)
 		direction_name = "forward" if delta.y < 0.0 else "back"
 	var report := world.move_with_direction(direction)
+	_last_surroundings = world.describe_surroundings()
 	hud.speak("Moving " + direction_name + ". " + report)
 
 func _handle_menu_gesture(delta: Vector2, fingers: int) -> void:
