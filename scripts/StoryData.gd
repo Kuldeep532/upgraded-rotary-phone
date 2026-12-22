@@ -1,7 +1,7 @@
 class_name StoryData
 extends RefCounted
-## Six text-first nature stories. No combat, no enemies to fight.
-## The only adversary is weather: the Grey Squall, a storm you outsmart by preparing well.
+## Six text-first discovery stories. No combat, enemies, fighting or violent outcomes.
+## Tension comes from mysteries, difficult choices, natural hazards and knowledge that helps a community.
 ##
 ## Scene format:
 ##   "id", "text", "c": [[choice text, next scene id or "END", mastery points 0-3], ...]
@@ -96,7 +96,7 @@ const STORIES: Array = [
 		"target_seconds": 700.0,
 		"setting": "river",
 		"start": "c1",
-		"fact": "Smooth dark water in a river is often deep, while wide gravel bars are usually shallow.",
+		"fact": "A good field record includes a measurement, date, location and method. Estimates should be labelled as estimates.",
 		"scenes": [
 			{"id": "c1", "text": "A wide brown river separates the village from the clinic path. A family needs to cross for a health camp: Grandmother Sita, her daughter Meera, and two children. Kavya gives you a rope bag and a depth stick.",
 				"c": [["Look upstream and downstream for the safest crossing spot", "c2", 3], ["Ask a villager who knows the river", "c2", 2], ["Pick the narrowest-looking spot", "c2", 1]],
@@ -126,14 +126,14 @@ const STORIES: Array = [
 				"tip": "Match the slowest walker's pace."},
 			{"id": "c9", "text": "Everyone crosses safely. There are dry socks, warm tea, and a clinic camp waiting. Kavya asks you to write down what you learned for the river log.",
 				"c": [["Record the water level, the safe gravel line and the loose bridge", "c10", 3], ["Say it was easy", "c10", 1]]},
-			{"id": "c10", "text": "A heron steps through the shallows, calm as a statue. The river keeps flowing, neither friend nor foe, only water. Kavya radios that the rescue team is preparing a supervised deep-water training demonstration at the marked ranger site. You are invited to take part only after the safety briefing.", "set": "dawn",
-				"c": [["Join the ranger team for the supervised drill", "c11", 3], ["Ask Kavya to explain the safety line first", "c11", 2]],
-				"tip": "A deep-water exercise is never attempted alone or without trained supervision."},
-			{"id": "c11", "text": "At the deep river training site, the current moves dark and fast. The rescue crew checks your fitted life jacket, helmet, quick-release safety harness and tether. A trained rescue swimmer waits beside the safety boat. Kavya says, 'This is a controlled demonstration, not something to copy in an ordinary river. When the instructor gives the signal, make the short training jump into the marked deep-water zone. The tether and rescue team are ready.'", "set": "deep_river",
-				"c": [["Wait for the instructor's signal, then complete the tethered training jump", "c12", 3], ["Ask the rescue swimmer to demonstrate first, then complete the jump with the team", "c12", 2]],
-				"tip": "Never jump into unknown or moving water. This scene is a supervised, controlled training exercise only."},
-			{"id": "c12", "text": "You enter the marked water under the instructor's direction. The safety team guides you back to the platform. The crowd applauds as you climb out safely. Kavya smiles: 'Bravery is following the plan and trusting the team.' You hang the rope and jackets to dry for the next group.", "set": "dawn",
-				"c": [["Record the drill, inspect the equipment and thank the rescue team", "END", 3], ["Help the team pack away the training gear", "END", 2]]},
+			{"id": "c10", "text": "A heron steps through the shallows, calm as a statue. Kavya opens the river observation notebook. Three records disagree: yesterday's water mark, today's depth-stick reading and a resident's memory. She asks you to decide what counts as reliable evidence. The river is not a puzzle to conquer; it is a living system to understand.", "set": "dawn",
+				"c": [["Record the date, location and measured depth, and label the memory as an estimate", "c11", 3], ["Choose the most confident-sounding account", "c11", 0], ["Average all three without checking how they were collected", "c11", 1]],
+				"tip": "Separate direct measurements from estimates, and always record when and where evidence was collected."},
+			{"id": "c11", "text": "The team compares the notes and discovers that the old water mark was measured after rainfall upstream, while today's reading was taken before the current settled. The apparent contradiction has a reason. Kavya asks you to teach the children how to check a claim.",
+				"c": [["Ask what was measured, when it was measured and whether the method was consistent", "c12", 3], ["Tell them the newest number must always be correct", "c12", 1], ["Ignore the difference", "c12", 0]],
+				"tip": "Good investigators check the source, timing and method before drawing a conclusion."},
+			{"id": "c12", "text": "The notebook now contains a clear record, a safe crossing map and a note that the damaged footbridge needs trained repair. The family reaches the health camp by the approved route. Kavya says, 'Knowledge is useful when it is careful, shared and honest.'",
+				"c": [["Share the verified river guide with the village and save the observations for future comparison", "END", 3], ["Keep the notes in your own bag", "END", 1]]},
 		],
 	},
 	{
@@ -222,16 +222,16 @@ const STORIES: Array = [
 		"target_seconds": 600.0,
 		"setting": "dawn",
 		"start": "f1",
-		"fact": "Community weather records and clear evacuation plans help people prepare for changing conditions.",
+		"fact": "Reliable observations need a working instrument, a consistent method, a time and place, and comparison with trusted sources.",
 		"scenes": [
 			{"id": "f1", "text": "Weeks have passed since the Grey Squall. {PLAYER} returns to the ranger station with Kavya. The five journey logs are spread across a table. Each one records a lesson about protecting people and nature.", "set": "dawn",
 				"c": [["Invite the whole team to review the five logs together", "f2", 3], ["Read the logs alone first", "f2", 2]]},
-			{"id": "f2", "text": "A new weather report shows that heavy rain may return. The old rain gauge has stopped recording, and its stand is bent.",
-				"c": [["Mark the gauge as unreliable and report it before using its readings", "f3", 3], ["Estimate the rainfall by looking at the clouds", "f3", 1], ["Keep using the broken gauge", "f3", 0]],
-				"tip": "A damaged instrument should be marked and checked, not trusted."},
-			{"id": "f3", "text": "The village team asks for a simple plan. Some residents live near the river, while others use the forest trail to reach the shelter.",
-				"c": [["Make a clear route plan, meeting point and check-in list for each group", "f4", 3], ["Tell everyone to follow the crowd", "f4", 1], ["Wait until rain begins to decide", "f4", 0]],
-				"tip": "A plan made calmly before an emergency is easier to follow."},
+			{"id": "f2", "text": "A strange pattern appears in the rain-gauge notebook: the gauge recorded heavy rain on a clear afternoon, then almost nothing during a storm. The stand is bent, but the pages also contain a faint muddy ring and a tiny leaf pressed beneath the funnel. Kavya asks you to investigate without guessing.",
+				"c": [["Photograph the gauge, note the time and preserve the notebook before touching anything", "f3", 3], ["Straighten the gauge and trust its next reading", "f3", 0], ["Decide that someone deliberately changed the records", "f3", 0]],
+				"tip": "Preserve evidence first. Do not assume a cause before checking it."},
+			{"id": "f3", "text": "You inspect the gauge from a safe position. A small leaf and mud have partly blocked the funnel, and the bent stand means the container was not level. The strange readings now have a practical explanation. Kavya asks how you will verify the repair.",
+				"c": [["Ask a trained adult to clear and level it, then compare readings with a nearby official weather station", "f4", 3], ["Clear it yourself during the storm", "f4", 0], ["Erase the unusual readings from the notebook", "f4", 0]],
+				"tip": "Use trained help, keep the original record and compare instruments before trusting a repair."},
 			{"id": "f4", "text": "Tara, Veer and the younger volunteers want to help. Kavya reminds everyone that children should have simple, supervised tasks.",
 				"c": [["Give them safe jobs such as checking signs with an adult and sharing the contact list", "f5", 3], ["Let them inspect the riverbank alone", "f5", 0], ["Ask them to carry heavy equipment", "f5", 0]],
 				"tip": "Young volunteers can help with simple tasks while adults handle hazards."},
