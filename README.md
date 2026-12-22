@@ -16,7 +16,7 @@ The game screen reader uses the phone's installed text-to-speech engine and avai
 
 On menus, swipe one finger left or right, or up and down, to move focus through available controls. The focused control is spoken, and gentle focus and click tones provide optional sound feedback. Tap to activate a control. During gameplay, swipe left or right to move sideways, up to move forward, and down to move back. Up and down never trigger a jump. When a river is beside the ranger, the game announces its direction; swipe in that direction to jump across. When a cliff blocks the route, follow the spoken direction to reach the stairs. A three-finger vertical swipe returns to the game menu.
 
-When game speech is enabled during setup, a dedicated phone-screen-reader notice and tutorial appear. The tutorial explains the configured Volume Up plus Volume Down shortcut for switching TalkBack off and back on. Shortcut availability varies by phone. A separate gameplay lesson appears before the first story, and after-game help is available from the story summary. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
+When game speech is enabled for the first time, a phone-screen-reader notice and a separate controls tutorial appear. The player can read it or close it; it will not appear again automatically after it has been closed. Both tutorials can be reopened from accessibility settings. A separate gameplay gesture lesson appears before each story starts and can be closed to begin playing immediately. It can also be reopened from settings. Completing a story ends normally without an extra tutorial. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
 
 ## Voice model note
 
