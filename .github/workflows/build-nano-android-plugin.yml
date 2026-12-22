@@ -43,7 +43,7 @@ jobs:
           if "[editor_plugins]" not in text:
               text = text.rstrip() + "\n\n" + block
           elif "res://addons/KittenTTSAndroid/plugin.cfg" not in text:
-              text = text.replace("[editor_plugins]\n", "[editor_plugins]\nenabled=PackedStringArray("res://addons/KittenTTSAndroid/plugin.cfg")\n")
+              text = text.replace("[editor_plugins]\n", "[editor_plugins]\n" + 'enabled=PackedStringArray("res://addons/KittenTTSAndroid/plugin.cfg")\n')
           path.write_text(text)
           PY
 
