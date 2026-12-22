@@ -399,6 +399,10 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	cb.toggled.connect(func(on: bool):
 		GameManager.set_setting(key, on)
 		accessibility_sound_requested.emit("click")
+		if key == "voice_enabled" and on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
+			_tutorial_return_to_setup = false
+			_tutorial_step = 0
+			call_deferred("show_screen_reader_tutorial")
 	)
 	cb.focus_entered.connect(func():
 		announce_action(cb.text + (", on" if cb.button_pressed else ", off"))
