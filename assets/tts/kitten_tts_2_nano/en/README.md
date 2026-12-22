@@ -1,29 +1,31 @@
-# Kitten TTS 2 Nano — English assets
+# Kitten TTS 2 Nano — English story narration
 
-This folder is reserved for offline English story narration. The phone's built-in speech service remains reserved for screen-reader guidance, menus, controls and accessibility instructions.
+The official English Nano model, voice pack and required English G2P files are stored in this folder.
 
-## Official English voice choices
+## Voices
 
-The English model provides ten supported voices:
+Female: Eleanor, Martha, Serena, Iris, Grace and Edith.
+Male: Otis, Vincent, Max and Danny.
+There is no dedicated child voice. The story audio uses Serena for the narrator and female lines, and Vincent for male lines. If a child line is ever generated, it uses Serena as an ordinary supported voice, not as a child voice.
 
-- Female: Eleanor, Martha, Serena, Iris, Grace, Edith.
-- Male: Otis, Vincent, Max, Danny.
-- A dedicated child voice is not included. Child characters must use an existing supported male or female voice; the selected voice must not be described as a child voice.
+## Game playback
 
-The game's default voice map is stored in `kitten_voice_map.json`.
+The game uses Kitten TTS to create voice audio for the authored story scenes. A manual GitHub Actions workflow generates 24 kHz WAV files in `assets/tts/narration/`. The game plays those clips offline in story scenes. This keeps the model's output independent of the phone's system speech service.
 
-## Important: assets currently missing
+The workflow is manual-only. Open the repository's Actions tab, select **Generate Kitten TTS Story Narration**, and choose **Run workflow**. When it finishes, the generated WAV files and voice manifest are committed to `main`.
 
-The current GitHub folder contains this README only. The model, voice pack and supporting files must be downloaded from the official model repository before they can be used.
+The player's custom name is spoken as “Ranger” in these pre-generated clips so the same narration can be reused for every local profile.
 
-Open `DOWNLOADS.md` in this folder for the exact official download links and required folder structure.
+## Speech service separation
 
-## Android / Godot integration status
+The phone's built-in speech service is used only for screen-reader guidance, menus, controls and navigation. It is not used for story paragraphs.
 
-The official model is an ONNX model. Its model files alone do not provide a ready-made Godot Android speech engine. The game still needs a compatible Android ONNX Runtime integration and the English text-to-phoneme processing pipeline. Do not enable story narration through the phone's system TTS as a substitute.
+## Runtime limitation
 
-Until that Android integration is implemented and tested, Kitten story narration is not active.
+The model runs during manual narration generation, not directly inside the Android game. The Android game plays the generated Kitten voice recordings offline. A future native Android ONNX integration would be required for live, on-device generation of arbitrary text and randomly generated procedural dialogue.
 
-Official model: https://huggingface.co/KittenML/kitten-tts-2-nano
+## Official source and license
 
-License shown by the model publisher: Apache-2.0. Keep the upstream license and notices with redistributed assets.
+Model: https://huggingface.co/KittenML/kitten-tts-2-nano
+G2P fallback: https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us
+The model and G2P assets are Apache-2.0. Retain upstream notices when redistributing.
