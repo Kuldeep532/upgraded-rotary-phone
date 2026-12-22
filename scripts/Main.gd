@@ -92,7 +92,10 @@ func _begin_story(index: int) -> void:
 	hud.set_in_story(true)
 	world.active = true
 	audio.play_cue("open")
-	mission.start_story(index)
+	if index < 0:
+		mission.start_free_adventure()
+	else:
+		mission.start_story(index)
 
 
 func _on_choice(index: int) -> void:
