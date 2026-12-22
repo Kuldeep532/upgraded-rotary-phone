@@ -6,6 +6,7 @@ var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
 var blind_gestures: Node
+var _swim_action_busy: bool = false
 
 
 func _ready() -> void:
@@ -99,10 +100,16 @@ func _begin_story(index: int) -> void:
 
 
 func _on_choice(index: int) -> void:
+	if _swim_action_busy:
+		return
 	audio.play_cue("choice")
 	if mission.current_scene_id() == "p4" and index == 0:
+		_swim_action_busy = true
+		mission.paused = true
 		audio.play_cue("water")
 		await world.animate_swim_rescue()
+		mission.paused = false
+		_swim_action_busy = false
 	mission.choose(index)
 
 
