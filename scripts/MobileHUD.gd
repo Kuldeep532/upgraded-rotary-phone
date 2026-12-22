@@ -428,6 +428,8 @@ func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void
 	close_modal()
 	if not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
+	else:
+		show_menu(_in_story)
 
 
 func show_avatar_setup(_first_time: bool = false) -> void:
