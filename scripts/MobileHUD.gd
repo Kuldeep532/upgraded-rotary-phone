@@ -36,6 +36,7 @@ var _in_story: bool = false
 var _choice_count: int = 0
 var _current_text: String = ""
 var _current_options: Array = []
+var _current_child_line: String = ""
 var _log_lines: Array = []
 var _fb_tween: Tween
 var _calm_tween: Tween
@@ -252,6 +253,7 @@ func show_scene(info: Dictionary) -> void:
 	_status.text = String(info.get("status", ""))
 	_clear(_choices)
 	_current_options = info["choices"]
+	_current_child_line = String(info.get("child_line", ""))
 	_choice_count = _current_options.size()
 	for i in _choice_count:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
@@ -308,6 +310,8 @@ func _announce_screen_content() -> void:
 		return
 	_last_accessibility_announcement = announcement
 	speak(announcement)
+	if _current_child_line != "":
+		speak(_current_child_line, "child", false)
 
 
 func announce_action(text: String) -> void:
@@ -315,34 +319,107 @@ func announce_action(text: String) -> void:
 	speak(text)
 
 
+func _available_tts_voices() -> Array[Dictionary]:
+	var all_voices: Array[Dictionary] = DisplayServer.tts_get_voices()
+	var english: Array[Dictionary] = []
+	for voice_info in all_voices:
+		if String(voice_info.get("language", "")).to_lower().begins_with("en"):
+			english.append(voice_info)
+	return english if not english.is_empty() else all_voices
+
+
+func _default_voice_for_role(voices: Array[Dictionary], role: String) -> String:
+	for voice_info in voices:
+		var identity := (String(voice_info.get("name", "")) + " " + String(voice_info.get("id", ""))).to_lower()
+		var matches := false
+		if role == "female":
+			matches = identity.contains("female") or identity.contains("woman") or identity.contains("feminine")
+		elif role == "male":
+			matches = (identity.contains("male") and not identity.contains("female")) or identity.contains("masculine")
+		elif role == "child":
+			matches = identity.contains("child") or identity.contains("kid") or identity.contains("young")
+		if matches:
+			return String(voice_info.get("id", ""))
+	return String(voices[0].get("id", "")) if not voices.is_empty() else ""
+
+
+func _add_voice_selector(box: Control, title: String, setting_key: String, role: String) -> void:
+	var label := _label(24, Color.WHITE)
+	label.text = title
+	box.add_child(label)
+	var selector := OptionButton.new()
+	selector.custom_minimum_size = Vector2(0, 76)
+	selector.add_theme_font_size_override("font_size", 24)
+	var voices := _available_tts_voices()
+	var chosen := String(GameManager.settings.get(setting_key, ""))
+	if voices.is_empty():
+		selector.add_item("No installed voices found")
+		selector.disabled = true
+	else:
+		var chosen_index := -1
+		for voice_info in voices:
+			var voice_id := String(voice_info.get("id", ""))
+			var voice_name := String(voice_info.get("name", voice_id))
+			var language := String(voice_info.get("language", ""))
+			selector.add_item(voice_name + " (" + language + ")")
+			selector.set_item_metadata(selector.item_count - 1, voice_id)
+			if voice_id == chosen:
+				chosen_index = selector.item_count - 1
+		if chosen_index < 0:
+			var default_id := _default_voice_for_role(voices, role)
+			for item_index in selector.item_count:
+				if String(selector.get_item_metadata(item_index)) == default_id:
+					chosen_index = item_index
+					break
+		if chosen_index >= 0:
+			selector.select(chosen_index)
+			if chosen == "":
+				GameManager.set_setting(setting_key, String(selector.get_item_metadata(chosen_index)))
+		selector.item_selected.connect(func(item_index: int):
+			GameManager.set_setting(setting_key, String(selector.get_item_metadata(item_index)))
+			announce_action(title + ": " + selector.get_item_text(item_index))
+		)
+	selector.disabled = selector.disabled or not bool(GameManager.settings.get("voice_enabled", false))
+	box.add_child(selector)
+
+
 func speak_current() -> void:
 	var s := _current_text
 	for i in _current_options.size():
 		s += " Option %d. %s." % [i + 1, String(_current_options[i])]
 	speak(s)
+	if _current_child_line != "":
+		speak(_current_child_line, "child", false)
 
 
-func speak(text: String) -> void:
+func speak(text: String, voice_role: String = "", interrupt: bool = true) -> void:
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		show_feedback("Read-aloud is not available on this device.", false)
 		return
-	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
+	var voices: Array[Dictionary] = _available_tts_voices()
 	if voices.is_empty():
-		show_feedback("No English speech voice is available. Check your phone text-to-speech settings.", false)
+		show_feedback("No speech voice is installed on this device. Open your phone's text-to-speech settings and install a voice.", false)
 		return
-	var wanted_gender := "male" if String(GameManager.settings.get("avatar", "")) == "male" else "female"
-	var selected_voice := voices[0]
-	for voice_id in voices:
-		var voice_key := voice_id.to_lower()
-		var is_female_voice := voice_key.contains("female")
-		var is_male_voice := voice_key.contains("male") and not is_female_voice
-		if (wanted_gender == "female" and is_female_voice) or (wanted_gender == "male" and is_male_voice):
-			selected_voice = voice_id
+	var wanted_role := voice_role
+	if wanted_role == "":
+		wanted_role = "male" if String(GameManager.settings.get("avatar", "")) == "male" else "female"
+	var voice_key := "tts_voice_" + wanted_role
+	var selected_voice := String(GameManager.settings.get(voice_key, ""))
+	var voice_exists := false
+	for voice_info in voices:
+		if String(voice_info.get("id", "")) == selected_voice:
+			voice_exists = true
 			break
-	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, selected_voice, int(float(GameManager.settings["volume"]) * 100.0))
+	if not voice_exists:
+		selected_voice = _default_voice_for_role(voices, wanted_role)
+	if selected_voice == "":
+		show_feedback("No compatible speech voice is available. Check your phone's text-to-speech settings.", false)
+		return
+	if interrupt:
+		DisplayServer.tts_stop()
+	DisplayServer.tts_speak(text, selected_voice, int(float(GameManager.settings["volume"]) * 100.0), 1.0, 1.0, 0, interrupt)
 
 
 func toggle_menu() -> void:
@@ -429,10 +506,6 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
-	box.add_child(_button("Start a fresh adventure — new events every time", func(): story_chosen.emit(-1), 28, 112.0))
-	var adventure_note := _label(22, Color(0.8, 0.95, 1.0))
-	adventure_note.text = "Explore changing forest trails, enjoy supervised swimming, and help animals with trained rescue teams. Your original story levels remain below."
-	box.add_child(adventure_note)
 	box.add_child(_head("STORY LEVELS", 36, ACCENT))
 	var level_note := _label(23, Color(0.8, 0.95, 1.0))
 	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
@@ -464,6 +537,13 @@ func show_menu(in_story: bool) -> void:
 	_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
 	_add_toggle(box, "Sound effects", "sound")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
+	box.add_child(_head("Speech voice matching", 30, ACCENT))
+	var voice_note := _label(21, Color(0.8, 0.95, 1.0))
+	voice_note.text = "Choose an installed phone voice for each character type. Voice names do not always reveal gender or age, so you can select the closest voice yourself. A child voice is available only if your phone has one installed."
+	box.add_child(voice_note)
+	_add_voice_selector(box, "Male characters and male guide", "tts_voice_male", "male")
+	_add_voice_selector(box, "Female characters and female guide", "tts_voice_female", "female")
+	_add_voice_selector(box, "Child characters", "tts_voice_child", "child")
 	var tl := _label(26, Color.WHITE)
 	tl.text = "Text size"
 	box.add_child(tl)
