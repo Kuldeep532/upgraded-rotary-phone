@@ -46,7 +46,7 @@ static func create(seed_value: int = 0) -> Dictionary:
 		{"id":"p8","text":"On the return walk, a child from the ranger station says that the rescue made them feel hopeful. The rescued animal is resting with the care team, and the bird is being assessed. Kavya asks what made today's adventure meaningful.",
 			"set":"dawn","c":[["Explain that courage means caring wisely, asking for help and not leaving a living creature unnoticed","p9",3],["Tell the child that small acts of care can change a whole day","p9",3],["Say the rescue was only important because people watched","p9",0]],"tip":"Kindness is strongest when it is paired with good judgement and responsible action."},
 		{"id":"p9","text":"At sunset, you add today's discoveries to the field journal: a new forest route, a safe swimming practice, an animal rescue and a wildlife-care lesson. Kavya smiles. 'The forest is full of stories. We do not need to force them. We need to notice, learn and care.' The child leaves a small drawing of the rescued animal beside your name, %s. You have made the forest feel a little safer for everyone." % "{PLAYER}",
-			"set":"dawn","c":[["Save the field notes and begin another fresh adventure","END",3],["Thank the rescue team and enjoy the quiet forest evening","END",3]],"tip":"Record what you learned so the next visitor can benefit too."}
+			"set":"dawn","c":[["Save the field notes and prepare for the next trail","END",3],["Thank the rescue team and enjoy the quiet forest evening","END",3]],"tip":"Record what you learned so the next visitor can benefit too."}
 	]
 	return {
 		"id":"free_adventure",
