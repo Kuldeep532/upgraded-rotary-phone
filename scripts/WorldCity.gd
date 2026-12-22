@@ -188,18 +188,19 @@ func show_setting(setting_name: String) -> void:
 		ol.position = Vector3(3.4, 1.4, -0.4)
 		_stage.add_child(ol)
 
+	var avatar_x := 8.1 if setting_name == "deep_river" else 1.5
 	var body := CapsuleMesh.new()
 	body.radius = 0.3
 	body.height = 1.4
 	var outfit := Color(0.12, 0.32, 0.58) if String(GameManager.settings.get("avatar", "")) == "male" else Color(0.05, 0.42, 0.36)
-	_mi(body, outfit, Vector3(1.5, 0.7, 3.0))
+	_mi(body, outfit, Vector3(avatar_x, 0.7, 3.0))
 	var head := SphereMesh.new()
 	head.radius = 0.22
 	head.height = 0.44
-	_mi(head, Color(0.95, 0.8, 0.65), Vector3(1.5, 1.6, 3.0))
+	_mi(head, Color(0.95, 0.8, 0.65), Vector3(avatar_x, 1.6, 3.0))
 	var pack := BoxMesh.new()
 	pack.size = Vector3(0.42, 0.48, 0.2)
-	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(1.5, 0.78, 3.28))
+	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(avatar_x, 0.78, 3.28))
 
 	if bool(_cfg["rain"]):
 		_make_rain()
