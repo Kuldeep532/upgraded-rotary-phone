@@ -44,6 +44,7 @@ func _default_settings() -> Dictionary:
 		"setup_completed": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
+		"live_narration_enabled": true,
 		"gameplay_tutorial_seen": false,
 		"screen_reader_intro_seen": false,
 	}
