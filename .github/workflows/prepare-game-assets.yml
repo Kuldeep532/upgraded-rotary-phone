@@ -74,7 +74,11 @@ jobs:
           video_ext = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
           image_ext = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
 
-          for src in sorted(root.rglob("*")):
+          # Flatten a single enclosing project folder from common ZIP layouts.
+          children = [p for p in root.iterdir()]
+          source_root = children[0] if len(children) == 1 and children[0].is_dir() else root
+
+          for src in sorted(source_root.rglob("*")):
               if not src.is_file():
                   continue
               ext = src.suffix.lower()
@@ -97,7 +101,7 @@ jobs:
                   shutil.copy2(src, dest)
               else:
                   # Keep project files and other resources in their original relative locations.
-                  rel = src.relative_to(root)
+                  rel = src.relative_to(source_root)
                   dest = Path(rel)
                   if dest.exists():
                       continue
