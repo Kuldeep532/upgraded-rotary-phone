@@ -296,6 +296,33 @@ func _process(delta: float) -> void:
 	_env.ambient_light_energy = _base_ambient + _flash * 0.9
 
 
+func move_with_direction(direction: Vector2) -> String:
+	if _avatar_body == null:
+		return "The path is not ready."
+	if _climb_in_progress:
+		return "The climb is already in progress. Please wait."
+	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
+	if bool(_cfg.get("river", false)):
+		if bool(_cfg.get("fall", false)):
+			if direction.y > 0.5 and _player_position.z < river_z and _player_position.z >= river_z - 7.0:
+				jump_player()
+				_player_position.z = river_z + 5.0
+				_sync_avatar()
+				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
+		else:
+			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
+			if absf(_player_position.z - river_z) <= 18.0 and direction.x * toward_river.x > 0.5:
+				jump_player()
+				_player_position.x = -5.0 if _player_position.x >= 0.0 else 5.0
+				_sync_avatar()
+				return "River on your " + ("left" if toward_river == Vector2.LEFT else "right") + ". You jumped in that direction and crossed to the far bank."
+			if absf(_player_position.z - river_z) <= 18.0:
+				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
+	if bool(_cfg.get("fall", false)) and direction.y < -0.5 and _player_position.z > -2.0:
+		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
+	return move_player(direction, 2.0 if absf(direction.x) > 0.5 else 3.0)
+
+
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _avatar_body == null or _avatar_head == null:
 		return "The path is not ready."
