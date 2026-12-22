@@ -38,6 +38,7 @@ var _log_lines: Array = []
 var _fb_tween: Tween
 var _calm_tween: Tween
 var _erase_armed: bool = false
+var _listen_button: Button
 
 
 func _ready() -> void:
@@ -165,9 +166,9 @@ func _build() -> void:
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	vb.add_child(bottom)
-	var listen := _button("LISTEN", speak_current, 24, 76.0)
-	listen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom.add_child(listen)
+	_listen_button = _button("LISTEN", speak_current, 24, 76.0)
+	_listen_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(_listen_button)
 	_btn_view = _button("3D VIEW: OFF", _toggle_view, 24, 76.0)
 	_btn_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_btn_view)
@@ -212,6 +213,8 @@ func apply_style() -> void:
 	var on: bool = bool(GameManager.settings["view_3d"])
 	view_container.visible = on
 	_btn_view.text = "3D VIEW: ON" if on else "3D VIEW: OFF"
+	if _listen_button != null:
+		_listen_button.disabled = not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
 
 
 # ------------------------------------------------------------ public API
@@ -233,7 +236,7 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	if bool(GameManager.settings["auto_read"]):
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and bool(GameManager.settings["auto_read"]):
 		speak_current()
 
 
@@ -264,6 +267,8 @@ func speak_current() -> void:
 
 
 func speak(text: String) -> void:
+	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
+		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		show_feedback("Read-aloud is not available on this device.", false)
 		return
@@ -330,6 +335,7 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	var cb := CheckButton.new()
 	cb.text = text
 	cb.button_pressed = bool(GameManager.settings[key])
+	cb.disabled = key in ["high_contrast", "auto_read", "reduce_motion"] and not bool(GameManager.settings.get("accessibility_enabled", false))
 	cb.custom_minimum_size = Vector2(0, 72)
 	cb.add_theme_font_size_override("font_size", 30)
 	cb.add_theme_color_override("font_color", Color.WHITE)
@@ -350,6 +356,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
 	box.add_child(_button("Choose or change your character", show_avatar_setup))
+	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
 	for i in StoryData.count():
@@ -363,6 +370,9 @@ func show_menu(in_story: bool) -> void:
 		box.add_child(b)
 	box.add_child(HSeparator.new())
 	box.add_child(_head("Accessibility", 36, ACCENT))
+	var access_note := _label(23, Color(0.8, 0.95, 1.0))
+	access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
+	box.add_child(access_note)
 	_add_toggle(box, "High contrast", "high_contrast")
 	_add_toggle(box, "Read each scene aloud", "auto_read")
 	_add_toggle(box, "Show 3D view (optional)", "view_3d")
@@ -377,6 +387,7 @@ func show_menu(in_story: bool) -> void:
 	ts.max_value = 60.0
 	ts.step = 2.0
 	ts.value = float(GameManager.settings["text_size"])
+	ts.editable = bool(GameManager.settings.get("accessibility_enabled", false))
 	ts.custom_minimum_size = Vector2(0, 56)
 	ts.value_changed.connect(func(v: float): GameManager.set_setting("text_size", int(v), false))
 	ts.drag_ended.connect(func(_c: bool): GameManager.save_game())
@@ -396,6 +407,27 @@ func show_menu(in_story: bool) -> void:
 	var eb := _button("Erase local progress", Callable(), 28)
 	eb.pressed.connect(_on_erase.bind(eb))
 	box.add_child(eb)
+
+
+
+func show_accessibility_setup() -> void:
+	var box := _open_modal("accessibility_setup")
+	box.add_child(_head("Voice and accessibility", 44, ACCENT))
+	var intro := _label(28, Color.WHITE)
+	intro.text = "Would you like spoken guidance and accessibility features while playing? Your choice is saved on this device. Menus, tabs and ordinary settings remain available either way."
+	box.add_child(intro)
+	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
+	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
+	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
+	if bool(GameManager.settings.get("setup_completed", false)):
+		box.add_child(_button("Cancel", close_modal))
+
+
+func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
+	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
+	close_modal()
+	if not GameManager.has_selected_avatar():
+		show_avatar_setup(true)
 
 
 func show_avatar_setup(_first_time: bool = false) -> void:
@@ -524,6 +556,7 @@ func _input(event: InputEvent) -> void:
 			if not _blocked and _in_story:
 				calm_requested.emit()
 		KEY_R:
-			speak_current()
+			if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+				speak_current()
 		KEY_V:
 			_toggle_view()
