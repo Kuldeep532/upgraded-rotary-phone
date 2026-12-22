@@ -10,7 +10,10 @@ var enabled: bool = true
 var volume: float = 0.7
 
 var _player: AudioStreamPlayer
-var _ambient_player: AudioStreamPlayer
+var _ambient_players: Array[AudioStreamPlayer] = []
+var _ambient_gains: Array[float] = [0.0, 0.0, 0.0]
+var _ambient_targets: Array[float] = [0.0, 0.0, 0.0]
+var _ambient_paths: Array[String] = ["", "", ""]
 var _effect_players: Array[AudioStreamPlayer] = []
 var _effect_index: int = 0
 var _ambient_path: String = ""
@@ -34,9 +37,11 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_pb = _player.get_stream_playback() as AudioStreamGeneratorPlayback
-	_ambient_player = AudioStreamPlayer.new()
-	_ambient_player.name = "NaturalAmbience"
-	add_child(_ambient_player)
+	for i in 3:
+		var ambient_player := AudioStreamPlayer.new()
+		ambient_player.name = "NaturalAmbience%d" % i
+		add_child(ambient_player)
+		_ambient_players.append(ambient_player)
 	for i in 4:
 		var effect_player := AudioStreamPlayer.new()
 		effect_player.name = "NaturalEffect%d" % i
@@ -47,46 +52,84 @@ func _ready() -> void:
 func set_enabled(value: bool) -> void:
 	enabled = value
 	if not enabled:
-		if _ambient_player != null:
-			_ambient_player.stop()
+		for player in _ambient_players:
+			player.stop()
 		for player in _effect_players:
 			player.stop()
 
 
-func set_ambience(kind: String) -> void:
+func set_ambience(kind: String, scene_text: String = "") -> void:
 	_amb = kind
+	var layers: Array = []
+	var text_key := scene_text.to_lower()
 	match kind:
+		"jungle":
+			layers = [
+				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.62],
+				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.26],
+				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.14]
+			]
+			if text_key.contains("stream") or text_key.contains("river") or text_key.contains("water"):
+				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.08]
+		"river":
+			layers = [
+				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.52],
+				["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.24],
+				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]
+			]
+		"deep_river":
+			layers = [
+				["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.66],
+				["res://assets/sounds/nickype-river-flow_nature-sound-151039.mp3", 0.28],
+				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]
+			]
 		"waterfall":
-			_noise_target = 0.16
-		"river", "deep_river":
-			_noise_target = 0.08
+			layers = [
+				["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.60],
+				["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.28],
+				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.16]
+			]
 		"storm":
-			_noise_target = 0.12
+			layers = [
+				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.58],
+				["res://assets/sounds/mixkit-light-rain-atmosphere-2474.wav", 0.24],
+				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.20]
+			]
 		"hut":
-			_noise_target = 0.06
+			layers = [
+				["res://assets/sounds/mixkit-light-rain-atmosphere-2474.wav", 0.44],
+				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.28],
+				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]
+			]
+		"dawn":
+			layers = [
+				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.46],
+				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.18],
+				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]
+			]
 		_:
-			_noise_target = 0.0
-	var path := ""
-	match kind:
-		"jungle", "dawn":
-			path = "res://assets/sounds/soundreality-forest-ambience-540695.mp3"
-		"river", "deep_river", "waterfall":
-			path = "res://assets/sounds/loswin23-flowing-river-623417.mp3"
-		"storm", "hut":
-			path = "res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3"
-	if path != _ambient_path:
-		_ambient_path = path
-		_ambient_player.stop()
-		if path != "" and ResourceLoader.exists(path):
-			var stream := load(path) as AudioStreamMP3
-			if stream != null:
-				stream.loop = true
-				_ambient_player.stream = stream
-				_ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.45))
-				if enabled:
-					_ambient_player.play()
+			layers = []
+	for i in _ambient_players.size():
+		var player: AudioStreamPlayer = _ambient_players[i]
+		var path := String(layers[i][0]) if i < layers.size() else ""
+		var gain := float(layers[i][1]) if i < layers.size() else 0.0
+		_ambient_targets[i] = gain
+		if path != _ambient_paths[i]:
+			player.stop()
+			_ambient_paths[i] = path
+			if path != "" and ResourceLoader.exists(path):
+				var stream := load(path)
+				if stream is AudioStreamMP3:
+					(stream as AudioStreamMP3).loop = true
+				elif stream is AudioStreamWAV:
+					(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+				player.stream = stream
 			else:
-				_ambient_player.stream = null
+				player.stream = null
+		if enabled and player.stream != null and not player.playing:
+			player.play()
+	_noise_target = 0.035 if kind == "jungle" else (0.055 if kind == "dawn" else (0.12 if kind == "river" else (0.18 if kind == "waterfall" else (0.16 if kind == "deep_river" else (0.12 if kind == "storm" else 0.035))))
+	_chirp_t = _rng.randf_range(2.0, 4.0)
 
 
 func _play_natural(path: String, gain: float = 1.0) -> void:
@@ -158,12 +201,16 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _ambient_player != null:
-		_ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.45))
-		if not enabled and _ambient_player.playing:
-			_ambient_player.stop()
-		elif enabled and _ambient_player.stream != null and not _ambient_player.playing:
-			_ambient_player.play()
+	for i in _ambient_players.size():
+		var ambient_player: AudioStreamPlayer = _ambient_players[i]
+		_ambient_gains[i] = lerpf(_ambient_gains[i], _ambient_targets[i] if enabled else 0.0, minf(1.0, delta * 1.8))
+		ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * _ambient_gains[i]))
+		if not enabled and ambient_player.playing:
+			ambient_player.stop()
+		elif enabled and ambient_player.stream != null and not ambient_player.playing:
+			ambient_player.play()
+		if _ambient_targets[i] <= 0.0 and _ambient_gains[i] < 0.002 and ambient_player.playing:
+			ambient_player.stop()
 	if _pb == null:
 		return
 	var frames: int = _pb.get_frames_available()
