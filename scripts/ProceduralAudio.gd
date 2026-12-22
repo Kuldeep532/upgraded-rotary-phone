@@ -10,6 +10,9 @@ var enabled: bool = true
 var volume: float = 0.7
 
 var _player: AudioStreamPlayer
+var _ambient_player: AudioStreamPlayer
+var _effect_player: AudioStreamPlayer
+var _ambient_path: String = ""
 var _pb: AudioStreamGeneratorPlayback
 var _voices: Array = []
 var _amb: String = "none"
@@ -30,6 +33,12 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_pb = _player.get_stream_playback() as AudioStreamGeneratorPlayback
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.name = "NaturalAmbience"
+	add_child(_ambient_player)
+	_effect_player = AudioStreamPlayer.new()
+	_effect_player.name = "NaturalEffects"
+	add_child(_effect_player)
 
 
 func set_ambience(kind: String) -> void:
@@ -37,7 +46,7 @@ func set_ambience(kind: String) -> void:
 	match kind:
 		"waterfall":
 			_noise_target = 0.16
-		"river":
+		"river", "deep_river":
 			_noise_target = 0.08
 		"storm":
 			_noise_target = 0.12
@@ -45,12 +54,62 @@ func set_ambience(kind: String) -> void:
 			_noise_target = 0.06
 		_:
 			_noise_target = 0.0
+	var path := ""
+	match kind:
+		"jungle", "dawn":
+			path = "res://assets/sounds/soundreality-forest-ambience-540695.mp3"
+		"river", "deep_river", "waterfall":
+			path = "res://assets/sounds/loswin23-flowing-river-623417.mp3"
+		"storm", "hut":
+			path = "res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3"
+	if path != _ambient_path:
+		_ambient_path = path
+		_ambient_player.stop()
+		if path != "" and ResourceLoader.exists(path):
+			var stream := load(path) as AudioStreamMP3
+			if stream != null:
+				stream.loop = true
+				_ambient_player.stream = stream
+				_ambient_player.volume_db = linear_to_db(maxf(0.01, volume * 0.45))
+				if enabled:
+					_ambient_player.play()
+			else:
+				_ambient_player.stream = null
+
+
+func _play_natural(path: String, gain: float = 1.0) -> void:
+	if not enabled or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	_effect_player.stop()
+	_effect_player.stream = stream
+	_effect_player.volume_db = linear_to_db(maxf(0.01, volume * gain))
+	_effect_player.play()
 
 
 func play_cue(cue_name: String) -> void:
 	if not enabled:
 		return
 	match cue_name:
+		"thunder":
+			_play_natural("res://assets/sounds/u_39xav15uou-lightning-237994.mp3", 0.75)
+			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.55, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
+		"jump":
+			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
+		"crowd":
+			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
+			for i in 12:
+				var base := _rng.randf_range(105.0, 245.0)
+				_voice(base, _rng.randf_range(1.8, 3.2), _rng.randf_range(0.025, 0.055), _rng.randf_range(0.0, 0.45), 3)
+		"clap":
+			for i in 18:
+				_voice(_rng.randf_range(900.0, 2400.0), _rng.randf_range(0.025, 0.07), _rng.randf_range(0.035, 0.09), _rng.randf_range(0.0, 0.75), 4)
+		"success":
+			_play_natural("res://assets/sounds/mixkit-game-level-completed-2059.wav", 0.7)
+			_notes([[523.0, 0.12], [659.0, 0.12], [784.0, 0.12], [1047.0, 0.35]])
+		"choice":
 		"choice":
 			_notes([[440.0, 0.07], [554.0, 0.09]], 0.38)
 		"open":
@@ -61,13 +120,6 @@ func play_cue(cue_name: String) -> void:
 			_notes([[220.0, 0.16], [196.0, 0.22]], 0.34)
 		"water":
 			_voice(520.0, 0.6, 0.12, 0.0, 1)
-		"crowd":
-			for i in 12:
-				var base := _rng.randf_range(105.0, 245.0)
-				_voice(base, _rng.randf_range(1.8, 3.2), _rng.randf_range(0.025, 0.055), _rng.randf_range(0.0, 0.45), 3)
-		"clap":
-			for i in 18:
-				_voice(_rng.randf_range(900.0, 2400.0), _rng.randf_range(0.025, 0.07), _rng.randf_range(0.035, 0.09), _rng.randf_range(0.0, 0.75), 4)
 		"good":
 			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
 		"tip":
@@ -97,6 +149,12 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _ambient_player != null:
+		_ambient_player.volume_db = linear_to_db(maxf(0.01, volume * 0.45))
+		if not enabled and _ambient_player.playing:
+			_ambient_player.stop()
+		elif enabled and _ambient_player.stream != null and not _ambient_player.playing:
+			_ambient_player.play()
 	if _pb == null:
 		return
 	var frames: int = _pb.get_frames_available()
