@@ -61,6 +61,13 @@ func play_cue(cue_name: String) -> void:
 			_notes([[220.0, 0.16], [196.0, 0.22]], 0.34)
 		"water":
 			_voice(520.0, 0.6, 0.12, 0.0, 1)
+		"crowd":
+			for i in 12:
+				var base := _rng.randf_range(105.0, 245.0)
+				_voice(base, _rng.randf_range(1.8, 3.2), _rng.randf_range(0.025, 0.055), _rng.randf_range(0.0, 0.45), 3)
+		"clap":
+			for i in 18:
+				_voice(_rng.randf_range(900.0, 2400.0), _rng.randf_range(0.025, 0.07), _rng.randf_range(0.035, 0.09), _rng.randf_range(0.0, 0.75), 4)
 		"good":
 			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
 		"tip":
@@ -122,6 +129,13 @@ func _process(delta: float) -> void:
 			var s := 0.0
 			if kind == 1:
 				s = sin(ph) * sin(PI * t / dur)
+			elif kind == 3:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.035)
+				var syllable := sin(ph) * 0.55 + sin(ph * 2.7) * 0.2 + nz * 0.35
+				s = syllable * (0.65 + 0.35 * sin(TAU * t * 2.1)) * minf(t / 0.12, 1.0) * minf((dur - t) / 0.2, 1.0)
+			elif kind == 4:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.55)
+				s = nz * exp(-t * 34.0) * minf(t / 0.002, 1.0)
 			elif kind == 2:
 				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.04)
 				s = (sin(ph) * 0.6 + nz * 1.6) * exp(-t * 1.5) * minf(t / 0.05, 1.0)
