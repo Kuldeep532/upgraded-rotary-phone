@@ -21,10 +21,10 @@ func _ready() -> void:
 	blind_gestures = load("res://scripts/BlindGestures.gd").new()
 	blind_gestures.name = "BlindGestures"
 	add_child(blind_gestures)
-	blind_gestures.setup(hud)
 	world = WorldCity.new()
 	world.name = "WorldCity"
 	hud.view_vp.add_child(world)
+	blind_gestures.setup(hud, world)
 
 	hud.view_container.gui_input.connect(world.on_view_input)
 	hud.choice_selected.connect(_on_choice)
