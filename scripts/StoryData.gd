@@ -19,7 +19,7 @@ const STORIES: Array = [
 		"start": "a1",
 		"fact": "Tall rainforest trees catch rain in their leaves, so the forest floor stays cool and damp.",
 		"scenes": [
-			{"id": "a1", "text": "Dawn lifts over the rainforest. Ranger Anaya hands you a trail kit: a whistle, a map, a water bottle and a small first-aid pouch. Far to the west, a grey smudge of cloud hangs low and still. Locals call it the Grey Squall.",
+			{"id": "a1", "text": "Dawn lifts over the rainforest. {PLAYER}, the new junior ranger, meets Ranger Anaya at the trail station. She hands you a trail kit: a whistle, a map, a water bottle and a small first-aid pouch. Far to the west, a grey smudge of cloud hangs low and still. Locals call it the Grey Squall.",
 				"c": [["Check the map and the weather board first", "a2", 3], ["Ask Anaya how each item helps", "a2", 2], ["Grab the kit and set off quickly", "a2", 1]],
 				"tip": "Rangers check the map and the weather before every walk."},
 			{"id": "a2", "text": "At the first fork, a trail marker lies face-down in the leaves. Blue arrows lead to the Waterfall Basin. Green arrows loop back to camp.",
