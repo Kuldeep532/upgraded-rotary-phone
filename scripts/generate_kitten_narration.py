@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import soundfile as sf
@@ -73,9 +74,12 @@ def main() -> None:
         raise SystemExit("No authored character dialogue was found; no audio was generated.")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for old_file in OUTPUT_DIR.glob("*.wav"):
-        old_file.unlink()
+    staging_dir = OUTPUT_DIR / ".staging"
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir)
+    staging_dir.mkdir(parents=True, exist_ok=True)
 
+    print(f"Found {len(scenes)} story scenes and {len(tasks)} authored dialogue lines.")
     tts = KittenTTS(str(MODEL_DIR), weights="int4")
     manifest = {
         "model": "KittenML/kitten-tts-2-nano",
@@ -91,7 +95,12 @@ def main() -> None:
     for scene_id, role, spoken_text, voice in tasks:
         filename = f"{scene_id}_{role}_line.wav"
         samples = tts.generate(spoken_text, voice=voice, speed=1.0)
-        sf.write(OUTPUT_DIR / filename, samples, SAMPLE_RATE, subtype="PCM_16")
+        if samples is None or len(samples) == 0:
+            raise RuntimeError(f"Speech generation returned no audio for {filename}.")
+        staged_file = staging_dir / filename
+        sf.write(staged_file, samples, SAMPLE_RATE, subtype="PCM_16")
+        if not staged_file.is_file() or staged_file.stat().st_size <= 44:
+            raise RuntimeError(f"Generated audio file is empty or invalid: {filename}.")
         manifest["clips"].append({
             "scene_id": scene_id,
             "kind": "dialogue",
@@ -101,10 +110,23 @@ def main() -> None:
         })
         print(f"Generated dialogue: {filename}")
 
-    (OUTPUT_DIR / "manifest.json").write_text(
+    (staging_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    generated_files = list(staging_dir.glob("*.wav"))
+    if len(generated_files) != len(tasks):
+        raise RuntimeError(
+            f"Expected {len(tasks)} WAV files but found {len(generated_files)}."
+        )
+
+    # Replace old clips only after every new clip has been generated and checked.
+    for old_file in OUTPUT_DIR.glob("*.wav"):
+        old_file.unlink()
+    for staged_file in staging_dir.iterdir():
+        staged_file.replace(OUTPUT_DIR / staged_file.name)
+    staging_dir.rmdir()
+
     voice_map = json.loads(VOICE_MAP_FILE.read_text(encoding="utf-8"))
     voice_map["story_narration_enabled"] = True
     voice_map["story_narration_mode"] = "pre_generated_dialogue_audio_only"
