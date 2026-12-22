@@ -78,6 +78,12 @@ func on_view_input(event: InputEvent) -> void:
 			_angle -= m.relative.x * 0.01
 
 
+func refresh_avatar() -> void:
+	var active_setting := current if current != "" else "jungle"
+	current = ""
+	show_setting(active_setting)
+
+
 func show_setting(setting_name: String) -> void:
 	if setting_name == current and _stage != null:
 		return
