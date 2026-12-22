@@ -73,14 +73,16 @@ func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 		return
 	if fingers != 1:
 		return
+	var direction := Vector2.ZERO
+	var direction_name := ""
 	if absf(delta.x) >= absf(delta.y):
-		var direction := Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
-		var report := world.move_player(direction, 2.0)
-		hud.speak(("Moving left. " if direction == Vector2.LEFT else "Moving right. ") + report)
-	elif delta.y < -_threshold:
-		hud.speak("Checking ahead. " + world.describe_surroundings() + " Jumping now. " + world.jump_player())
+		direction = Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
+		direction_name = "left" if delta.x < 0.0 else "right"
 	else:
-		hud.speak("Running forward. " + world.move_player(Vector2(0.0, -1.0), 4.0))
+		direction = Vector2(0.0, -1.0) if delta.y < 0.0 else Vector2(0.0, 1.0)
+		direction_name = "forward" if delta.y < 0.0 else "back"
+	var report := world.move_with_direction(direction)
+	hud.speak("Moving " + direction_name + ". " + report)
 
 func _handle_menu_gesture(delta: Vector2, fingers: int) -> void:
 	if fingers >= 3 and absf(delta.y) > _threshold:
