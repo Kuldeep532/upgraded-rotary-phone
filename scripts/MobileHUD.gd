@@ -429,6 +429,10 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume", close_modal))
+	box.add_child(_button("Start a fresh adventure — new events every time", func(): story_chosen.emit(-1), 28, 112.0))
+	var adventure_note := _label(22, Color(0.8, 0.95, 1.0))
+	adventure_note.text = "Explore changing forest trails, enjoy supervised swimming, and help animals with trained rescue teams. Your original story levels remain below."
+	box.add_child(adventure_note)
 	box.add_child(_head("STORY LEVELS", 36, ACCENT))
 	var level_note := _label(23, Color(0.8, 0.95, 1.0))
 	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
@@ -681,7 +685,9 @@ func show_summary(r: Dictionary) -> void:
 		var fin := _label(32, GOOD)
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
 		box.add_child(fin)
-	if int(r.get("next_index", -1)) >= 0:
+	if bool(r.get("fresh_adventure", false)):
+		box.add_child(_button("Start another fresh adventure", _on_replay))
+	elif int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
 	box.add_child(_button("Menu", func(): show_menu(false)))
