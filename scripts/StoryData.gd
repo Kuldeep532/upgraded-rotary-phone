@@ -14,7 +14,7 @@ const STORIES: Array = [
 		"id": "canopy_trail",
 		"title": "Whispering Canopy Trail",
 		"summary": "Walk the rainforest trail with Ranger Kavya and guide a school group safely.",
-		"target_seconds": 660.0,
+		"target_seconds": 12000.0,
 		"setting": "jungle",
 		"start": "a1",
 		"fact": "Tall rainforest trees catch rain in their leaves, so the forest floor stays cool and damp.",
@@ -48,14 +48,14 @@ const STORIES: Array = [
 				"c": [["Ask the group to wait, and blow two short whistle calls for Kavya", "a10", 3], ["Ask the group to help you lift it carefully together", "a10", 2], ["Squeeze underneath it", "a10", 0]],
 				"tip": "Call for help with the whistle. Never squeeze under heavy branches."},
 			{"id": "a10", "text": "Kavya and a helper arrive and move the branch. Everyone reaches the shelter just as the rain drums down. Tara hands you a leaf shaped like a heart. 'For our trail helper.'", "female_line": "सब सुरक्षित पहुँच गए। अब रास्ते के गिरे संकेत और टूटी शाखा की जानकारी दर्ज करते हैं।", "male_line": "आज सबने मिलकर अच्छा काम किया। मैं घटना का विवरण लॉग में लिख देता हूँ।",
-				"c": [["Sign the trail log: note the fallen marker and the branch", "END", 3], ["Sit down and share tea", "END", 2]]},
+				"c": [["Sign the trail log: note the fallen marker and the branch", "a11", 3], ["Sit down and share tea", "a11", 2]]},
 		],
 	},
 	{
 		"id": "waterfall_basin",
 		"title": "Waterfall Basin Watch",
 		"summary": "Look after the waterfall viewing deck and keep visitors safe as the water rises.",
-		"target_seconds": 690.0,
+		"target_seconds": 12000.0,
 		"setting": "waterfall",
 		"start": "b1",
 		"fact": "Water below a waterfall can swirl and pull strongly, so it is never safe for swimming.",
@@ -86,14 +86,14 @@ const STORIES: Array = [
 				"c": [["Wait for Kavya's all clear before anyone goes down", "b10", 3], ["Ask everyone to stay a little longer, just to be sure", "b10", 2], ["Lead the group down right now", "b10", 0]],
 				"tip": "Wait for the all clear. Water can stay high after the peak."},
 			{"id": "b10", "text": "The all clear comes. A rainbow arcs across the mist. Visitors cheer. Leela gives you the rescued hat to wear for the rest of the day.", "female_line": "अब अनुमति मिल गई है। पहले जलस्तर और सुरक्षा संकेतों का रिकॉर्ड पूरा करते हैं।", "male_line": "मैं मंच की जाँच करूँगा और अगली बार के लिए जलस्तर की जानकारी दर्ज करूँगा।", "set": "dawn",
-				"c": [["Log the water level, clean the deck signs, and note the rise for next time", "END", 3], ["Enjoy the rainbow", "END", 2]]},
+				"c": [["Log the water level, clean the deck signs, and note the rise for next time", "b11", 3], ["Enjoy the rainbow", "b11", 2]]},
 		],
 	},
 	{
 		"id": "river_crossing",
 		"title": "River Crossing Day",
 		"summary": "Help a family cross a wide river using a safe route, a rope line and a calm plan.",
-		"target_seconds": 700.0,
+		"target_seconds": 12000.0,
 		"setting": "river",
 		"start": "c1",
 		"fact": "A good field record includes a measurement, date, location and method. Estimates should be labelled as estimates.",
@@ -133,14 +133,14 @@ const STORIES: Array = [
 				"c": [["Ask what was measured, when it was measured and whether the method was consistent", "c12", 3], ["Tell them the newest number must always be correct", "c12", 1], ["Ignore the difference", "c12", 0]],
 				"tip": "Good investigators check the source, timing and method before drawing a conclusion."},
 			{"id": "c12", "text": "The notebook now contains a clear record, a safe crossing map and a note that the damaged footbridge needs trained repair. The family reaches the health camp by the approved route. Kavya says, 'Knowledge is useful when it is careful, shared and honest.'", "female_line": "सही जानकारी तभी उपयोगी है जब हम उसे ईमानदारी से साझा करें और सुरक्षित रास्ता अपनाएँ।", "male_line": "मैं नदी का सत्यापित मार्गदर्शक गाँव के साथ साझा करूँगा।",
-				"c": [["Share the verified river guide with the village and save the observations for future comparison", "END", 3], ["Keep the notes in your own bag", "END", 1]]},
+				"c": [["Share the verified river guide with the village and save the observations for future comparison", "c13", 3], ["Keep the notes in your own bag", "c13", 1]]},
 		],
 	},
 	{
 		"id": "storm_shelter",
 		"title": "Thunderstorm Shelter",
 		"summary": "The Grey Squall arrives. Lead a camp party to shelter, calmly and in good order.",
-		"target_seconds": 690.0,
+		"target_seconds": 12000.0,
 		"setting": "storm",
 		"start": "d1",
 		"fact": "Count seconds from lightning flash to thunder. If it is under thirty, go indoors and wait thirty minutes after the last thunder.",
@@ -172,7 +172,7 @@ const STORIES: Array = [
 				"c": [["Wait the full thirty minutes after the last thunder", "d10", 3], ["Peek out every few minutes", "d10", 1], ["Leave as soon as the rain softens", "d10", 0]],
 				"tip": "Wait thirty minutes after the last thunder."},
 			{"id": "d10", "text": "Sun threads through the clouds. The meadow gleams. A double rainbow stands over the river.", "female_line": "बारिश थम गई है, लेकिन बाहर निकलने से पहले रास्ते और गिरी शाखाओं की जाँच करेंगे।", "male_line": "मैं समूह को साथ लेकर सुरक्षित रास्ते से बाहर चलूँगा।", "set": "dawn",
-				"c": [["Check for puddles, fallen branches and slippery ground, then walk out together", "END", 3], ["Run ahead onto the meadow", "END", 1]],
+				"c": [["Check for puddles, fallen branches and slippery ground, then walk out together", "d11", 3], ["Run ahead onto the meadow", "d11", 1]],
 				"tip": "Check the path after a storm. Walk together."},
 		],
 	},
@@ -180,7 +180,7 @@ const STORIES: Array = [
 		"id": "dawn_renewal",
 		"title": "Dawn After the Storm",
 		"summary": "Help the forest heal: mark hazards, plant native saplings and clear the stream.",
-		"target_seconds": 690.0,
+		"target_seconds": 12000.0,
 		"setting": "dawn",
 		"start": "e1",
 		"fact": "Native plants support local insects, birds and soil, so they help a forest recover faster.",
@@ -211,7 +211,7 @@ const STORIES: Array = [
 			{"id": "e9", "text": "By noon, twenty saplings stand in the ground, the stream runs clear and the trail is marked. Friends from all your journeys gather: Tara, Veer, Mr. Rao, Sita and the camp party.", "female_line": "आज सबने मिलकर बहुत अच्छा काम किया। अब हम सबकी मेहनत और सीख को दर्ज करेंगे।", "male_line": "मैं सभी स्वयंसेवकों के नाम और लगाए गए पौधों की संख्या लिखता हूँ।",
 				"c": [["Thank everyone and write the Guardian pledge together", "e10", 3], ["Rest alone for a bit", "e10", 2]]},
 			{"id": "e10", "text": "Kavya hands you a small green badge: Forest Guardian. 'The Grey Squall will come again, as storms always do. Next time, we will be ready.' A hornbill calls from the canopy.", "female_line": "यह बैज सिर्फ़ सम्मान नहीं, जंगल की देखभाल का वादा है।", "male_line": "मैं भी इस वादे को निभाऊँगा और अगली पीढ़ी को इसकी सीख दूँगा।",
-				"c": [["Add your name to the Guardians' log", "END", 3], ["Say your goodbyes", "END", 2]]},
+				"c": [["Add your name to the Guardians' log", "e11", 3], ["Say your goodbyes", "e11", 2]]},
 		],
 		},
 
@@ -219,7 +219,7 @@ const STORIES: Array = [
 		"id": "guardians_promise",
 		"title": "The Guardians' Promise: The Unanswered Signal",
 		"summary": "The team solves the rain-gauge mystery, but a hidden mark, an impossible signal and a message from an unknown ranger reveal that the Grey Squall was only the beginning.",
-		"target_seconds": 720.0,
+		"target_seconds": 12000.0,
 		"setting": "dawn",
 		"start": "f1",
 		"fact": "Reliable observations need a working instrument, a consistent method, a time and place, and comparison with trusted sources.",
@@ -250,11 +250,68 @@ const STORIES: Array = [
 			{"id": "f6", "text": "The team records the signal and secures the notebook. Kavya places the Forest Guardian badge beside the new community badge. Just then, the radio crackles one final time. The unknown voice returns, clearer than before: 'If you are listening, the first six marks have been found. Do not follow the seventh until the bell rings at Northwatch. And Kavya... ask her what happened on the night the station went silent.' Kavya goes completely still. The male ranger looks at her, waiting for an answer. She slowly turns the old map over. On its back, written in fresh ink, are the words: 'SHE KNOWS.' The screen fades before Kavya can speak. The mystery is not solved. The next journey has only just begun.", "set": "dawn",
 				"female_line": "Kavya says, I... I thought that station had been forgotten. How does that voice know my name?",
 				"male_line": "The male ranger says, The signal is gone. Kavya, what happened at Northwatch? Who was there with you?",
-				"c": [["Save the evidence, report the message and wait for the authorised investigation", "END", 3], ["Close the notebook and promise to return when the next signal comes", "END", 2]]}
+				"c": [["Save the evidence, report the message and wait for the authorised investigation", "f7", 3], ["Close the notebook and promise to return when the next signal comes", "f7", 2]]}
 		],
 	},
 ]
 
+
+const EXPANSIONS: Array = [
+	[
+		{"id":"a11","text":"The morning trail opens into a quiet forest loop beside the river. Kavya asks you to lead a nature detective walk. The group hears three bird calls and finds fresh tracks in damp soil.","female_line":"कव्या कहती हैं: Observe from the marked trail, note the clues, and compare them with the ranger guide.","male_line":"मैं कहता हूँ: Ask Kavya to explain how tracks and calls help identify wildlife.","set":"jungle","c":[["Observe from the marked trail, note the clues, and compare them with the ranger guide.","a12",3],["Ask Kavya to explain how tracks and calls help identify wildlife.","a12",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a12","text":"A wooden footbridge has a loose plank. A school group is approaching from the other side.","female_line":"कव्या कहती हैं: Close the bridge, place a warning marker, and report it to Kavya.","male_line":"मैं कहता हूँ: Keep everyone back while Kavya checks the bridge from safe ground.","set":"river","c":[["Close the bridge, place a warning marker, and report it to Kavya.","a13",3],["Keep everyone back while Kavya checks the bridge from safe ground.","a13",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a13","text":"The map shows two paths, but one trail marker is missing. Tara thinks the shorter path must be better.","female_line":"कव्या कहती हैं: Return to the last known marker and check the official route map together.","male_line":"मैं कहता हूँ: Ask the group to wait while you confirm the route with the ranger station.","set":"jungle","c":[["Return to the last known marker and check the official route map together.","a14",3],["Ask the group to wait while you confirm the route with the ranger station.","a14",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a14","text":"A deer appears between the trees. Tara wants to follow it to see where it goes.","female_line":"कव्या कहती हैं: Watch quietly from a distance and let the deer choose its own path.","male_line":"मैं कहता हूँ: Record the sighting without approaching the animal.","set":"jungle","c":[["Watch quietly from a distance and let the deer choose its own path.","a15",3],["Record the sighting without approaching the animal.","a15",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a15","text":"At a river bend, the water is cloudy after overnight rain. Veer asks whether it is safe to drink.","female_line":"कव्या कहती हैं: Explain that clear or cloudy appearance cannot prove water is safe; use the treated supply.","male_line":"मैं कहता हूँ: Ask Kavya to show the group how to check an approved drinking-water source.","set":"river","c":[["Explain that clear or cloudy appearance cannot prove water is safe; use the treated supply.","a16",3],["Ask Kavya to show the group how to check an approved drinking-water source.","a16",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a16","text":"The walk has taken longer than expected. Some students are tired, and the return route is still ahead.","female_line":"कव्या कहती हैं: Plan a rest in shade, check water supplies, and agree on a safe return time.","male_line":"मैं कहता हूँ: Ask each person how they are feeling before choosing the pace.","set":"dawn","c":[["Plan a rest in shade, check water supplies, and agree on a safe return time.","a17",3],["Ask each person how they are feeling before choosing the pace.","a17",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"a17","text":"Back at the ranger station, Tara adds a new page to the nature journal. She calls it 'Things we noticed by slowing down.'","female_line":"कव्या कहती हैं: Add the group's observations and one question for the next nature walk.","male_line":"मैं कहता हूँ: Share one discovery with the group and thank everyone for helping.","set":"dawn","c":[["Add the group's observations and one question for the next nature walk.","END",3],["Share one discovery with the group and thank everyone for helping.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	],
+	[
+		{"id":"b11","text":"Kavya leads the team along a forest path above the river. The waterfall sounds different today, and the viewing deck is quieter than usual.","female_line":"कव्या कहती हैं: Compare the sound and water level from the approved viewing point and record the change.","male_line":"मैं कहता हूँ: Ask the ranger to explain how rainfall upstream affects the waterfall.","set":"jungle","c":[["Compare the sound and water level from the approved viewing point and record the change.","b12",3],["Ask the ranger to explain how rainfall upstream affects the waterfall.","b12",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b12","text":"A small stream joins the river below the falls. Veer notices that leaves gather where the two flows meet.","female_line":"कव्या कहती हैं: Trace the stream on the map and observe the meeting point from firm ground.","male_line":"मैं कहता हूँ: Ask Kavya how small streams feed a larger river.","set":"river","c":[["Trace the stream on the map and observe the meeting point from firm ground.","b13",3],["Ask Kavya how small streams feed a larger river.","b13",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b13","text":"A visitor sign has faded. The arrow could lead people towards a closed slippery ledge.","female_line":"कव्या कहती हैं: Replace it with a clear temporary notice and request a permanent sign.","male_line":"मैं कहता हूँ: Guide visitors verbally and ask the ranger team to repair the sign.","set":"waterfall","c":[["Replace it with a clear temporary notice and request a permanent sign.","b14",3],["Guide visitors verbally and ask the ranger team to repair the sign.","b14",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b14","text":"A family has brought snacks, and wrappers are beginning to collect near the forest edge.","female_line":"कव्या कहती हैं: Sort clean waste into the correct bins and explain why litter harms wildlife.","male_line":"मैं कहता हूँ: Invite the family to join a short clean-up from the marked path.","set":"jungle","c":[["Sort clean waste into the correct bins and explain why litter harms wildlife.","b15",3],["Invite the family to join a short clean-up from the marked path.","b15",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b15","text":"The water gauge is higher than yesterday. The team needs a reliable reading without approaching the water.","female_line":"कव्या कहती हैं: Read the gauge from its safe platform and record the time and date.","male_line":"मैं कहता हूँ: Ask Kavya to verify the reading before updating the visitor notice.","set":"river","c":[["Read the gauge from its safe platform and record the time and date.","b16",3],["Ask Kavya to verify the reading before updating the visitor notice.","b16",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b16","text":"A visitor is upset because the lower pool is closed. They say the water looks calm.","female_line":"कव्या कहती हैं: Explain the reason kindly and suggest the upper viewing deck as an alternative.","male_line":"मैं कहता हूँ: Listen to the concern, then ask the ranger to answer any further questions.","set":"waterfall","c":[["Explain the reason kindly and suggest the upper viewing deck as an alternative.","b17",3],["Listen to the concern, then ask the ranger to answer any further questions.","b17",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"b17","text":"At dusk, the team hears birds settling in the trees. Kavya asks what makes the waterfall area a habitat, not just a view.","female_line":"कव्या कहती हैं: Describe how water, plants, insects, and birds depend on one another.","male_line":"मैं कहता हूँ: Listen quietly and record one thing you want to learn next.","set":"dawn","c":[["Describe how water, plants, insects, and birds depend on one another.","END",3],["Listen quietly and record one thing you want to learn next.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	],
+	[
+		{"id":"c13","text":"The rescue team begins a new training day with a walk along the forest ridge above the river. Kavya says every rescue begins with preparation.","female_line":"कव्या कहती हैं: Check the route, team roles, communication plan, and meeting point.","male_line":"मैं कहता हूँ: Ask the rescue leader to review the plan before anyone moves.","set":"jungle","c":[["Check the route, team roles, communication plan, and meeting point.","c14",3],["Ask the rescue leader to review the plan before anyone moves.","c14",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c14","text":"A small bird calls from reeds on the far bank. It may be separated from its nest, but the reeds are difficult to reach.","female_line":"कव्या कहती हैं: Observe from a distance and inform the wildlife volunteer.","male_line":"मैं कहता हूँ: Keep the area quiet and wait for trained help to assess the situation.","set":"river","c":[["Observe from a distance and inform the wildlife volunteer.","c15",3],["Keep the area quiet and wait for trained help to assess the situation.","c15",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c15","text":"Two river maps show different channels. Their dates are several years apart.","female_line":"कव्या कहती हैं: Check the dates and compare both maps with current ranger information.","male_line":"मैं कहता हूँ: Ask the local ranger which map is approved for today's conditions.","set":"river","c":[["Check the dates and compare both maps with current ranger information.","c16",3],["Ask the local ranger which map is approved for today's conditions.","c16",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c16","text":"A branch has cracked above the forest trail. The path is still open, but the team can hear it creaking.","female_line":"कव्या कहती हैं: Move everyone away, close the path, and report the location.","male_line":"मैं कहता हूँ: Wait at a safe distance for the ranger team to assess the tree.","set":"jungle","c":[["Move everyone away, close the path, and report the location.","c17",3],["Wait at a safe distance for the ranger team to assess the tree.","c17",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c17","text":"A trainee asks whether courage means attempting a rescue without help.","female_line":"कव्या कहती हैं: Explain that trained teams, equipment, communication, and knowing your limits are essential.","male_line":"मैं कहता हूँ: Tell them that asking for help is a responsible decision.","set":"river","c":[["Explain that trained teams, equipment, communication, and knowing your limits are essential.","c18",3],["Tell them that asking for help is a responsible decision.","c18",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c18","text":"Grandmother Sita joins the training group. She asks whether the plan will work for people who walk more slowly or need spoken directions.","female_line":"कव्या कहती हैं: Add rest points, accessible routes, clear spoken directions, and support contacts.","male_line":"मैं कहता हूँ: Ask each person what help or information would make the route easier.","set":"jungle","c":[["Add rest points, accessible routes, clear spoken directions, and support contacts.","c19",3],["Ask each person what help or information would make the route easier.","c19",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"c19","text":"The river becomes quiet in the evening. The team reviews the exercise and notices that one observation is still uncertain.","female_line":"कव्या कहती हैं: Keep the uncertainty in the report and plan a safe follow-up check.","male_line":"मैं कहता हूँ: Ask Kavya to review the notes before the report is shared.","set":"dawn","c":[["Keep the uncertainty in the report and plan a safe follow-up check.","END",3],["Ask Kavya to review the notes before the report is shared.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	],
+	[
+		{"id":"d11","text":"The storm has passed, but the forest trail is wet. Kavya asks you to guide the group back without rushing.","female_line":"कव्या कहती हैं: Check the route and use firm marked ground while staying together.","male_line":"मैं कहता हूँ: Ask the ranger to inspect the trail before the group moves.","set":"jungle","c":[["Check the route and use firm marked ground while staying together.","d12",3],["Ask the ranger to inspect the trail before the group moves.","d12",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d12","text":"A stream has spread across a low section of the path. The water looks shallow, but the ground beneath it is hidden.","female_line":"कव्या कहती हैं: Close the flooded section and use the signed upper route.","male_line":"मैं कहता हूँ: Wait for a ranger to confirm the alternative route.","set":"river","c":[["Close the flooded section and use the signed upper route.","d13",3],["Wait for a ranger to confirm the alternative route.","d13",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d13","text":"Two families speak different languages. Both need to understand the return plan.","female_line":"कव्या कहती हैं: Use a simple map, short sentences, and gestures, then check that each family understands.","male_line":"मैं कहता हूँ: Ask a trusted interpreter to help explain the plan.","set":"jungle","c":[["Use a simple map, short sentences, and gestures, then check that each family understands.","d14",3],["Ask a trusted interpreter to help explain the plan.","d14",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d14","text":"A child asks why lightning is seen before thunder is heard.","female_line":"कव्या कहती हैं: Explain that light travels much faster than sound, then invite the child to count the delay from a safe shelter.","male_line":"मैं कहता हूँ: Ask the child what they noticed and explain the science together.","set":"storm","c":[["Explain that light travels much faster than sound, then invite the child to count the delay from a safe shelter.","d15",3],["Ask the child what they noticed and explain the science together.","d15",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d15","text":"A dry patch beneath a tree looks comfortable, but the designated sturdy shelter is nearby.","female_line":"कव्या कहती हैं: Continue to the official shelter and keep the group together.","male_line":"मैं कहता हूँ: Ask the ranger to guide everyone to the shelter.","set":"jungle","c":[["Continue to the official shelter and keep the group together.","d16",3],["Ask the ranger to guide everyone to the shelter.","d16",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d16","text":"A floating branch is caught against a river marker. The team needs to report it without approaching the water.","female_line":"कव्या कहती हैं: Record the location from shore and notify the river team.","male_line":"मैं कहता हूँ: Ask Kavya to inspect it from the marked platform.","set":"river","c":[["Record the location from shore and notify the river team.","d17",3],["Ask Kavya to inspect it from the marked platform.","d17",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"d17","text":"Mini worries that another storm will come. Her father asks how to help her feel prepared without making promises.","female_line":"कव्या कहती हैं: Explain the family plan and let Mini ask questions.","male_line":"मैं कहता हूँ: Practise finding the family meeting point together.","set":"hut","c":[["Explain the family plan and let Mini ask questions.","END",3],["Practise finding the family meeting point together.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	],
+	[
+		{"id":"e11","text":"Kavya takes you along a quiet river trail to study how the forest is recovering after the storm.","female_line":"कव्या कहती हैं: Observe the bank from firm ground and note where soil has moved.","male_line":"मैं कहता हूँ: Ask the ranger to show the approved observation points.","set":"river","c":[["Observe the bank from firm ground and note where soil has moved.","e12",3],["Ask the ranger to show the approved observation points.","e12",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e12","text":"Young plants grow beside older trees. The group wonders why a forest needs different kinds of plants.","female_line":"कव्या कहती हैं: Discuss shade, soil protection, food, and shelter for wildlife.","male_line":"मैं कहता हूँ: Compare leaf shapes and ask the forest guide about local species.","set":"jungle","c":[["Discuss shade, soil protection, food, and shelter for wildlife.","e13",3],["Compare leaf shapes and ask the forest guide about local species.","e13",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e13","text":"A stream looks clear after the rain. Arun asks whether it is safe to drink.","female_line":"कव्या कहती हैं: Explain that appearance alone cannot show whether water is safe; use an approved treated supply.","male_line":"मैं कहता हूँ: Ask Kavya to explain safe water treatment and storage.","set":"river","c":[["Explain that appearance alone cannot show whether water is safe; use an approved treated supply.","e14",3],["Ask Kavya to explain safe water treatment and storage.","e14",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e14","text":"Volunteers want to plant every sapling in a straight line beside the river.","female_line":"कव्या कहती हैं: Follow local forest guidance and keep planting away from unstable banks.","male_line":"मैं कहता हूँ: Ask the forest team to mark suitable planting places.","set":"jungle","c":[["Follow local forest guidance and keep planting away from unstable banks.","e15",3],["Ask the forest team to mark suitable planting places.","e15",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e15","text":"Fresh animal tracks cross the mud. Arun wants to follow them into the bushes.","female_line":"कव्या कहती हैं: Photograph or sketch the tracks from the path and ask a wildlife expert.","male_line":"मैं कहता हूँ: Compare the tracks with a ranger field guide without following them.","set":"jungle","c":[["Photograph or sketch the tracks from the path and ask a wildlife expert.","e16",3],["Compare the tracks with a ranger field guide without following them.","e16",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e16","text":"Some collected waste is sharp, dirty, or unidentified.","female_line":"कव्या कहती हैं: Leave unknown and sharp items for trained staff; sort only clean known recyclables.","male_line":"मैं कहता हूँ: Mark the location and ask the clean-up lead to arrange safe collection.","set":"river","c":[["Leave unknown and sharp items for trained staff; sort only clean known recyclables.","e17",3],["Mark the location and ask the clean-up lead to arrange safe collection.","e17",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"e17","text":"Two volunteers remember the same event differently. Their notes do not agree.","female_line":"कव्या कहती हैं: Keep both notes and arrange a careful recheck instead of choosing a favourite story.","male_line":"मैं कहता हूँ: Ask another team to verify the location and time.","set":"dawn","c":[["Keep both notes and arrange a careful recheck instead of choosing a favourite story.","END",3],["Ask another team to verify the location and time.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	],
+	[
+		{"id":"f7","text":"The radio message has left the team with one question: who knows about Northwatch? Kavya asks you to review the six marks before anyone travels.","female_line":"कव्या कहती हैं: Compare the marks with the archived map and write down every difference.","male_line":"मैं कहता हूँ: Ask the archive keeper to verify the marks against the original register.","set":"jungle","c":[["Compare the marks with the archived map and write down every difference.","f8",3],["Ask the archive keeper to verify the marks against the original register.","f8",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f8","text":"A new message arrives, but the signal is weak. Only a few words are clear: 'river... bell... north path'.","female_line":"कव्या कहती हैं: Record only the words actually heard and request a second verified transmission.","male_line":"मैं कहता हूँ: Ask the radio operator to check the equipment and signal log.","set":"river","c":[["Record only the words actually heard and request a second verified transmission.","f9",3],["Ask the radio operator to check the equipment and signal log.","f9",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f9","text":"The team walks a familiar forest loop to check whether any new marker has appeared. A bird call repeats three times near a wooden post.","female_line":"कव्या कहती हैं: Observe from the marked path and compare the post with the official trail map.","male_line":"मैं कहता हूँ: Ask Kavya to photograph the marker and send it to the ranger office.","set":"jungle","c":[["Observe from the marked path and compare the post with the official trail map.","f10",3],["Ask Kavya to photograph the marker and send it to the ranger office.","f10",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f10","text":"At the river station, the bell rope is dry, but the bell has a fresh mark matching the symbol in the old notebook.","female_line":"कव्या कहती हैं: Photograph the mark, note the time, and leave the bell untouched until the ranger team arrives.","male_line":"मैं कहता हूँ: Ask the station keeper to confirm who last inspected the bell.","set":"river","c":[["Photograph the mark, note the time, and leave the bell untouched until the ranger team arrives.","f11",3],["Ask the station keeper to confirm who last inspected the bell.","f11",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f11","text":"Kavya finally explains that she visited Northwatch as a trainee, but she does not remember the station keeper's name.","female_line":"कव्या कहती हैं: Listen without interrupting and record what she remembers as her account, not as confirmed fact.","male_line":"मैं कहता हूँ: Ask whether she is comfortable sharing the memory with the authorised investigator.","set":"hut","c":[["Listen without interrupting and record what she remembers as her account, not as confirmed fact.","f12",3],["Ask whether she is comfortable sharing the memory with the authorised investigator.","f12",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f12","text":"The regional ranger office confirms that the seventh mark is real, but warns the team not to approach Northwatch until the route is checked.","female_line":"कव्या कहती हैं: Prepare a daylight visit plan with trained rangers, a verified route, and clear communication.","male_line":"मैं कहता हूँ: Ask the regional team what information must be checked before travel.","set":"jungle","c":[["Prepare a daylight visit plan with trained rangers, a verified route, and clear communication.","f13",3],["Ask the regional team what information must be checked before travel.","f13",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"},
+		{"id":"f13","text":"At sunrise, the radio speaks once more: 'You found the bell. Now find the person who kept it silent.' Kavya looks at the empty name field in the old register.","female_line":"कव्या कहती हैं: Save the evidence and wait for the authorised team; the next clue must be checked safely.","male_line":"मैं कहता हूँ: Write the exact message in the log and ask the ranger office to arrange the next investigation.","set":"dawn","c":[["Save the evidence and wait for the authorised team; the next clue must be checked safely.","END",3],["Write the exact message in the log and ask the ranger office to arrange the next investigation.","END",2]],"tip":"रुककर जानकारी जाँचें, समूह को सुरक्षित रखें और जरूरत पड़ने पर प्रशिक्षित रेंजर से मदद लें।"}
+	]
+]
 
 static func count() -> int:
 	return STORIES.size()
@@ -262,8 +319,10 @@ static func count() -> int:
 
 static func get_story(index: int) -> Dictionary:
 	var i: int = clampi(index, 0, STORIES.size() - 1)
-	var s: Dictionary = STORIES[i]
-	return s.duplicate(true)
+	var s: Dictionary = STORIES[i].duplicate(true)
+	s["scenes"] = s["scenes"].duplicate(true)
+	s["scenes"].append_array(EXPANSIONS[i])
+	return s
 
 
 static func get_all() -> Array:
