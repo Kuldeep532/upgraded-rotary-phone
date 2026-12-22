@@ -1,7 +1,6 @@
 class_name KittenNarration
 extends Node
-## Plays pre-generated offline story narration made with the official Kitten TTS 2 Nano model.
-## Phone system TTS remains reserved for screen-reader guidance and interface controls.
+## Plays only pre-generated character dialogue. The game screen reader speaks all interface and scene guidance.
 
 const AUDIO_ROOT := "res://assets/tts/narration/"
 
@@ -25,22 +24,18 @@ func play_scene(info: Dictionary) -> void:
 	if scene_id.is_empty():
 		return
 
-	_enqueue(scene_id + "_narration.wav")
-	_enqueue_optional(scene_id + "_child.wav", String(info.get("child_line", "")))
-	_enqueue_optional(scene_id + "_female.wav", String(info.get("female_line", "")))
-	_enqueue_optional(scene_id + "_male.wav", String(info.get("male_line", "")))
+	_enqueue_optional(scene_id + "_child_line.wav", String(info.get("child_line", "")))
+	_enqueue_optional(scene_id + "_female_line.wav", String(info.get("female_line", "")))
+	_enqueue_optional(scene_id + "_male_line.wav", String(info.get("male_line", "")))
 	_play_next()
 
 
-func _enqueue(filename: String) -> void:
+func _enqueue_optional(filename: String, line: String) -> void:
+	if line.strip_edges().is_empty():
+		return
 	var path := AUDIO_ROOT + filename
 	if ResourceLoader.exists(path):
 		_queue.append(path)
-
-
-func _enqueue_optional(filename: String, line: String) -> void:
-	if not line.strip_edges().is_empty():
-		_enqueue(filename)
 
 
 func _play_next() -> void:
