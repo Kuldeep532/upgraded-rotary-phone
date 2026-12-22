@@ -10,7 +10,7 @@ signal rest_cue(message: String)
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_VERSION := 1
-const TOTAL_TARGET_SECONDS := 4200.0
+const TOTAL_TARGET_SECONDS := 54000.0
 const AUTOSAVE_INTERVAL := 30.0
 const REST_CUE_INTERVAL := 900.0
 
