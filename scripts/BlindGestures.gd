@@ -114,7 +114,6 @@ func _move_focus(direction: int) -> void:
 			break
 	var next := 0 if current == -1 and direction > 0 else (buttons.size() - 1 if current == -1 else posmod(current + direction, buttons.size()))
 	buttons[next].grab_focus()
-	hud.speak(String(buttons[next].text))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
