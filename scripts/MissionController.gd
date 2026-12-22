@@ -79,10 +79,12 @@ func _save_checkpoint() -> void:
 	})
 
 
-func start_free_adventure() -> void:
+func start_free_adventure(seed_value: int = 0) -> void:
 	_free_adventure = true
 	story_index = -1
-	var fresh: Dictionary = ProceduralAdventure.create()
+	var fresh: Dictionary = ProceduralAdventure.create(seed_value)
+	if seed_value != 0:
+		fresh["title"] = "Today’s Forest Challenge"
 	_begin_story_data(fresh)
 
 
