@@ -10,7 +10,7 @@ The first setup asks whether to enable voice and accessibility. Players can enab
 
 The six original journeys remain in place and now continue into additional story chapters. Each journey has a planning target of about 2 hours 30 minutes, for a 15-hour campaign target. The extra chapters add forest walks, river observation, wildlife respect, environmental care, communication, teamwork, accessible planning, weather awareness, and community problem-solving. Every journey returns to both forest and river settings.
 
-Challenges are judgement and learning challenges, not dangerous stunts or combat. Unsafe options lead to a calm explanation and a safer lesson; they do not cause harm to characters. Story dialogue is written in short, clear sentences so it can be read aloud comfortably. Players can take breaks and return to the campaign later; the current build saves completed journey results and preferences locally.
+Challenges are judgement and learning challenges, not dangerous stunts or combat. Unsafe options lead to a calm explanation and a safer lesson; they do not cause harm to characters. Story dialogue is written in short, clear sentences so it can be read aloud comfortably. Players may leave a journey whenever they wish. Completed journey results and preferences are saved locally; the current build does not yet restore the exact scene after leaving a journey.
 
 ## Audio
 
