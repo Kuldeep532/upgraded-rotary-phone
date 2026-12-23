@@ -14,6 +14,10 @@ const SETTINGS := {
 	"storm": {"sky": Color(0.12, 0.14, 0.2), "ground": Color(0.07, 0.2, 0.11), "trees": 38, "river": false, "fall": false, "rain": true, "hut": false, "flash": true, "light": 0.35, "sun": Color(0.7, 0.75, 0.9)},
 	"hut": {"sky": Color(0.14, 0.16, 0.22), "ground": Color(0.07, 0.2, 0.11), "trees": 22, "river": false, "fall": false, "rain": true, "hut": true, "flash": false, "light": 0.4, "sun": Color(0.7, 0.75, 0.9)},
 	"dawn": {"sky": Color(0.98, 0.72, 0.55), "ground": Color(0.18, 0.5, 0.22), "trees": 32, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.1, "sun": Color(1.0, 0.8, 0.6)},
+	"mountain": {"sky": Color(0.48, 0.72, 0.88), "ground": Color(0.25, 0.34, 0.25), "trees": 18, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.96, 0.86)},
+	"meadow": {"sky": Color(0.62, 0.82, 0.92), "ground": Color(0.24, 0.48, 0.18), "trees": 12, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.12, "sun": Color(1.0, 0.98, 0.84)},
+	"forest_night": {"sky": Color(0.035, 0.07, 0.15), "ground": Color(0.035, 0.16, 0.09), "trees": 42, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.28, "sun": Color(0.35, 0.48, 0.82)},
+	"lakeside": {"sky": Color(0.5, 0.72, 0.82), "ground": Color(0.18, 0.38, 0.2), "trees": 24, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.92, "sun": Color(0.92, 0.94, 0.88)},
 }
 
 const WATER_SHADER := """
@@ -179,6 +183,22 @@ func show_setting(setting_name: String) -> void:
 		_tree(p, rng)
 		placed += 1
 
+	_build_mountains(rng, setting_name)
+	_build_ground_details(rng, setting_name)
+
+	if has_river and setting_name != "deep_river":
+		var bridge_deck := BoxMesh.new()
+		bridge_deck.size = Vector3(9.0, 0.28, 1.7)
+		_mi(bridge_deck, Color(0.42, 0.27, 0.14), Vector3(0.0, 0.48, 0.0))
+		for side in [-1.0, 1.0]:
+			var rail := BoxMesh.new()
+			rail.size = Vector3(9.0, 0.16, 0.16)
+			var rail_instance := _mi(rail, Color(0.3, 0.2, 0.12), Vector3(0.0, 1.05, side * 0.72))
+			for post_index in range(7):
+				var post := BoxMesh.new()
+				post.size = Vector3(0.16, 0.8, 0.16)
+				_mi(post, Color(0.34, 0.22, 0.13), Vector3(-4.0 + float(post_index) * 1.33, 0.85, side * 0.72))
+
 	if has_hut:
 		var hb := BoxMesh.new()
 		hb.size = Vector3(3.0, 2.0, 3.0)
@@ -251,6 +271,77 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	cm.height = rad * 2.0
 	var g: float = rng.randf_range(0.35, 0.6)
 	_mi(cm, Color(0.08, g, 0.2), p + Vector3(0.0, h + rad * 0.5, 0.0))
+	for offset in [Vector3(-rad * 0.55, h + rad * 0.3, 0.0), Vector3(rad * 0.55, h + rad * 0.28, 0.08), Vector3(0.0, h + rad * 0.65, -rad * 0.42)]:
+		var cluster := SphereMesh.new()
+		cluster.radius = rad * 0.62
+		cluster.height = rad * 1.2
+		_mi(cluster, Color(0.07, minf(0.72, g + 0.08), 0.18), p + offset)
+
+
+func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
+	var peak_count := 8 if setting_name != "meadow" else 5
+	for i in range(peak_count):
+		var height := rng.randf_range(12.0, 23.0)
+		var radius := rng.randf_range(6.0, 11.0)
+		var peak := CylinderMesh.new()
+		peak.top_radius = 0.0
+		peak.bottom_radius = radius
+		peak.height = height
+		var x := -34.0 + float(i) * (68.0 / float(maxi(1, peak_count - 1)))
+		var z := -34.0 - rng.randf_range(0.0, 7.0)
+		_mi(peak, Color(0.25, 0.34, 0.34) if setting_name == "mountain" else Color(0.19, 0.29, 0.22), Vector3(x, height * 0.5 - 1.0, z))
+		if setting_name == "mountain" or setting_name == "dawn":
+			var snow := CylinderMesh.new()
+			snow.top_radius = 0.0
+			snow.bottom_radius = radius * 0.34
+			snow.height = height * 0.3
+			_mi(snow, Color(0.88, 0.92, 0.9), Vector3(x, height * 0.82, z + 0.1))
+
+
+func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> void:
+	var flower_count := 34 if setting_name == "meadow" else 12
+	for i in range(24):
+		var p := Vector3(rng.randf_range(-28.0, 28.0), 0.0, rng.randf_range(-25.0, 28.0))
+		if bool(_cfg.get("river", false)) and absf(p.x) < 4.0:
+			continue
+		var rock := SphereMesh.new()
+		var size := rng.randf_range(0.25, 0.8)
+		rock.radius = size
+		rock.height = size * 0.7
+		_mi(rock, Color(0.28, 0.31, 0.29), p + Vector3(0.0, size * 0.25, 0.0))
+	for i in range(28):
+		var p := Vector3(rng.randf_range(-27.0, 27.0), 0.0, rng.randf_range(-25.0, 28.0))
+		if bool(_cfg.get("river", false)) and absf(p.x) < 4.5:
+			continue
+		var bush := SphereMesh.new()
+		var radius := rng.randf_range(0.45, 0.95)
+		bush.radius = radius
+		bush.height = radius * 1.5
+		var green := rng.randf_range(0.28, 0.52)
+		_mi(bush, Color(0.06, green, 0.13), p + Vector3(0.0, radius * 0.5, 0.0))
+	for i in range(flower_count):
+		var p := Vector3(rng.randf_range(-25.0, 25.0), 0.0, rng.randf_range(-24.0, 25.0))
+		if bool(_cfg.get("river", false)) and absf(p.x) < 5.0:
+			continue
+		var stem := CylinderMesh.new()
+		stem.top_radius = 0.025
+		stem.bottom_radius = 0.035
+		stem.height = 0.42
+		_mi(stem, Color(0.12, 0.38, 0.12), p + Vector3(0.0, 0.21, 0.0))
+		var bloom := SphereMesh.new()
+		bloom.radius = 0.14
+		bloom.height = 0.18
+		var flower_color := [Color(0.95, 0.72, 0.2), Color(0.9, 0.35, 0.48), Color(0.86, 0.84, 0.95)][rng.randi_range(0, 2)]
+		_mi(bloom, flower_color, p + Vector3(0.0, 0.46, 0.0))
+	if setting_name == "forest_night":
+		for i in range(18):
+			var glow := SphereMesh.new()
+			glow.radius = 0.09
+			glow.height = 0.09
+			var firefly := _mi(glow, Color(0.65, 0.95, 0.42), Vector3(rng.randf_range(-18.0, 18.0), rng.randf_range(0.8, 3.5), rng.randf_range(-18.0, 18.0)))
+			var glow_material := firefly.material_override as StandardMaterial3D
+			glow_material.emission_enabled = true
+			glow_material.emission = Color(0.55, 0.9, 0.28)
 
 
 func _make_rain() -> void:
