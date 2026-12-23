@@ -277,12 +277,14 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	cm.radius = rad
 	cm.height = rad * 2.0
 	var g: float = rng.randf_range(0.35, 0.6)
-	_mi(cm, Color(0.08, g, 0.2), p + Vector3(0.0, h + rad * 0.5, 0.0))
+	var canopy_color := Color(0.72, rng.randf_range(0.25, 0.48), 0.08) if current == "autumn_forest" else Color(0.08, g, 0.2)
+	_mi(cm, canopy_color, p + Vector3(0.0, h + rad * 0.5, 0.0))
 	for offset in [Vector3(-rad * 0.55, h + rad * 0.3, 0.0), Vector3(rad * 0.55, h + rad * 0.28, 0.08), Vector3(0.0, h + rad * 0.65, -rad * 0.42)]:
 		var cluster := SphereMesh.new()
 		cluster.radius = rad * 0.62
 		cluster.height = rad * 1.2
-		_mi(cluster, Color(0.07, minf(0.72, g + 0.08), 0.18), p + offset)
+		var cluster_color := Color(0.82, rng.randf_range(0.3, 0.52), 0.06) if current == "autumn_forest" else Color(0.07, minf(0.72, g + 0.08), 0.18)
+		_mi(cluster, cluster_color, p + offset)
 
 
 func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
