@@ -13,6 +13,7 @@ signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
 signal accessibility_sound_requested(sound_name: String)
 signal gameplay_tutorial_start_requested(story_index: int)
+signal environment_selected(setting: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -50,7 +51,7 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
 	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
 	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
-	{"title": "Story voices and screen reader", "body": "The phone speech service is used for menu, control and gesture guidance. Story narration uses offline audio generated with the built-in Kitten TTS model. The English model has male and female voices, but no dedicated child voice. Gameplay movement has a separate tutorial before each story begins."}
+	{"title": "Story voices and screen reader", "body": "Spoken guidance helps you move through menus, controls and story choices. Character voices bring the story to life. You can change speech, sound and movement settings whenever you like."}
 ]
 
 
@@ -160,7 +161,7 @@ func _build() -> void:
 	_title = _label(32, ACCENT)
 	_title.text = "Jungle Guardian"
 	top.add_child(_title)
-	var log_btn := _button("LOG", _open_log, 26, 72.0)
+	var log_btn := _button("JOURNAL", _open_log, 24, 72.0)
 	log_btn.custom_minimum_size = Vector2(130, 72)
 	top.add_child(log_btn)
 	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
@@ -186,7 +187,7 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vb.add_child(_scroll)
 	_text = _label(36, Color.WHITE)
-	_text.text = "Welcome, guardian. Open the MENU and choose a story to begin. Everything is text first, and every sound has a written caption."
+	_text.text = "Welcome to the forest. Choose a journey, explore beautiful places and help protect the wildlife."
 	_scroll.add_child(_text)
 
 	_feedback = _label(28, Color.WHITE)
@@ -201,10 +202,10 @@ func _build() -> void:
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	vb.add_child(bottom)
-	_btn_view = _button("3D VIEW: OFF", _toggle_view, 24, 76.0)
+	_btn_view = _button("WORLD VIEW: OFF", _toggle_view, 22, 76.0)
 	_btn_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_btn_view)
-	var calm := _button("CALM", func(): calm_requested.emit(), 24, 76.0)
+	var calm := _button("PAUSE & BREATHE", func(): calm_requested.emit(), 21, 76.0)
 	calm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(calm)
 
@@ -244,7 +245,7 @@ func apply_style() -> void:
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
 	var on: bool = bool(GameManager.settings["view_3d"])
 	view_container.visible = on
-	_btn_view.text = "3D VIEW: ON" if on else "3D VIEW: OFF"
+	_btn_view.text = "WORLD VIEW: ON" if on else "WORLD VIEW: OFF"
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		DisplayServer.tts_stop()
 
@@ -287,7 +288,7 @@ func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> voi
 
 
 func show_rest_banner(message: String) -> void:
-	show_feedback(message + " Tap CALM for a breathing break.", true, 9.0)
+	show_feedback(message + " Choose Pause and Breathe for a quiet moment.", true, 9.0)
 
 
 func show_safety_break() -> void:
@@ -430,7 +431,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
-	box.add_child(_button("Choose or change your character", show_avatar_setup))
+	box.add_child(_button("Choose or change your character", show_avatar_setup))\n\tbox.add_child(_button("Explore natural places", show_nature_explorer, 28, 92.0))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
@@ -450,7 +451,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Endless Forest Adventure", func(): story_chosen.emit(-1), 28, 96.0))
 	box.add_child(_button("Today’s Forest Challenge", func(): story_chosen.emit(-2), 28, 96.0))
 	var replay_note := _label(23, Color(0.8, 0.95, 1.0))
-	replay_note.text = "Explore a newly mixed adventure whenever you like. The daily challenge uses the same challenge for everyone on the same date."
+	replay_note.text = "Discover new trails, wildlife encounters and nature activities each time you play."
 	box.add_child(replay_note)
 	box.add_child(_head("STORY LEVELS", 36, ACCENT))
 	var level_note := _label(23, Color(0.8, 0.95, 1.0))
@@ -515,6 +516,32 @@ func show_menu(in_story: bool) -> void:
 
 
 	call_deferred("_announce_screen_content")
+
+func show_nature_explorer() -> void:
+	var box := _open_modal("nature_explorer")
+	box.add_child(_head("Explore the natural world", 42, ACCENT))
+	var intro := _label(27, Color.WHITE)
+	intro.text = "Choose a place to visit. Each landscape has its own scenery, plants, water and sounds."
+	box.add_child(intro)
+	var places := [
+		["Deep forest", "jungle"],
+		["River crossing", "river"],
+		["Waterfall valley", "waterfall"],
+		["Mountain trail", "mountain"],
+		["Flower meadow", "meadow"],
+		["Moonlit woodland", "forest_night"],
+		["Quiet lakeside", "lakeside"],
+		["Storm shelter", "hut"]
+	]
+	for place in places:
+		var setting: String = String(place[1])
+		box.add_child(_button(String(place[0]), func():
+			close_modal()
+			environment_selected.emit(setting)
+		, 28, 88.0))
+	box.add_child(_button("Back to menu", func(): show_menu(_in_story), 26, 84.0))
+	call_deferred("_announce_screen_content")
+
 
 func show_accessibility_setup() -> void:
 	var box := _open_modal("accessibility_setup")
