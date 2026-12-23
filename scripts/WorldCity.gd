@@ -18,6 +18,10 @@ const SETTINGS := {
 	"meadow": {"sky": Color(0.62, 0.82, 0.92), "ground": Color(0.24, 0.48, 0.18), "trees": 12, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.12, "sun": Color(1.0, 0.98, 0.84)},
 	"forest_night": {"sky": Color(0.035, 0.07, 0.15), "ground": Color(0.035, 0.16, 0.09), "trees": 42, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.28, "sun": Color(0.35, 0.48, 0.82)},
 	"lakeside": {"sky": Color(0.5, 0.72, 0.82), "ground": Color(0.18, 0.38, 0.2), "trees": 24, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.92, "sun": Color(0.92, 0.94, 0.88)},
+	"bamboo_grove": {"sky": Color(0.58, 0.78, 0.7), "ground": Color(0.12, 0.32, 0.14), "trees": 42, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.96, "sun": Color(0.95, 0.98, 0.82)},
+	"sunset_ridge": {"sky": Color(0.96, 0.48, 0.32), "ground": Color(0.28, 0.28, 0.2), "trees": 10, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.88, "sun": Color(1.0, 0.62, 0.36)},
+	"crystal_lake": {"sky": Color(0.45, 0.78, 0.88), "ground": Color(0.16, 0.34, 0.24), "trees": 18, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.04, "sun": Color(0.88, 0.98, 1.0)},
+	"autumn_forest": {"sky": Color(0.78, 0.65, 0.48), "ground": Color(0.32, 0.25, 0.14), "trees": 34, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.9, "sun": Color(1.0, 0.78, 0.5)},
 }
 
 const WATER_SHADER := """
