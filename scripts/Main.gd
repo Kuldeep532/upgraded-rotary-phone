@@ -243,7 +243,7 @@ func _on_story_failed(result: Dictionary) -> void:
 		kitten_tts.stop()
 	hud.set_in_story(false)
 	world.active = false
-	audio.play_cue("failure")
+	audio.play_cue("warning")
 	hud.show_failure(result)
 
 
