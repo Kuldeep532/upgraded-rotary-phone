@@ -557,6 +557,7 @@ func show_accessibility_setup() -> void:
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Would you like spoken guidance and accessibility features while playing? Your choice is saved on this device. Menus, tabs and ordinary settings remain available either way."
 	box.add_child(intro)
+	box.add_child(_button("Test story voice", func(): story_voice_test_requested.emit(), 28, 88.0))
 	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
