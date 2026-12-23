@@ -246,6 +246,16 @@ func _on_calm() -> void:
 	audio.play_cue("calm")
 
 
+func _on_story_failed(result: Dictionary) -> void:
+	live_announcer.stop()
+	if kitten_tts != null:
+		kitten_tts.stop()
+	hud.set_in_story(false)
+	world.active = false
+	audio.play_cue("failure")
+	hud.show_failure(result)
+
+
 func _on_story_finished(result: Dictionary) -> void:
 	live_announcer.stop()
 	if kitten_tts != null:
