@@ -190,6 +190,8 @@ func show_setting(setting_name: String) -> void:
 
 	_build_mountains(rng, setting_name)
 	_build_ground_details(rng, setting_name)
+	if setting_name == "bamboo_grove":
+		_build_bamboo_grove(rng)
 
 	if has_river and setting_name != "deep_river":
 		var bridge_deck := BoxMesh.new()
