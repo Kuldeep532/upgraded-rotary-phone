@@ -5,6 +5,7 @@ extends Node
 ## Every important sound is also shown as a written caption by the HUD.
 
 const MIX_RATE := 22050.0
+const BASE_MUSIC_PATH := "res://assets/sounds/sunlight_through_the_canopy.mp3"
 
 var enabled: bool = true
 var volume: float = 0.7
