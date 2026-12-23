@@ -558,38 +558,6 @@ func _show_contact() -> void:
 	_show_information_page("contact", "CONTACT US",
 		"Need help, want to report a problem or share a suggestion? Contact the game support address or open the project's support page. Please do not include passwords or private personal information in a support message.")
 
-func show_nature_explorer() -> void:
-	var box := _open_modal("nature_explorer")
-	box.add_child(_head("Explore the natural world", 42, ACCENT))
-	var intro := _label(27, Color.WHITE)
-	intro.text = "Choose a place to visit. Each landscape has its own scenery, plants, water and sounds."
-	box.add_child(intro)
-	var places := [
-		["Deep forest", "jungle"],
-		["River crossing", "river"],
-		["Waterfall valley", "waterfall"],
-		["Mountain trail", "mountain"],
-		["Flower meadow", "meadow"],
-		["Moonlit woodland", "forest_night"],
-		["Quiet lakeside", "lakeside"],
-		["Bamboo grove", "bamboo_grove"],
-		["Sunset ridge", "sunset_ridge"],
-		["Crystal lake", "crystal_lake"],
-		["Autumn woodland", "autumn_forest"],
-		["Storm shelter", "hut"]
-	]
-	for place in places:
-		var setting: String = String(place[1])
-		box.add_child(_button(String(place[0]), _select_environment.bind(setting), 28, 88.0))
-	box.add_child(_button("Back to menu", func(): show_menu(_in_story), 26, 84.0))
-	call_deferred("_announce_screen_content")
-
-
-func _select_environment(setting: String) -> void:
-	close_modal()
-	environment_selected.emit(setting)
-
-
 func show_accessibility_setup() -> void:
 	var box := _open_modal("accessibility_setup")
 	box.add_child(_head("Voice and accessibility", 44, ACCENT))
