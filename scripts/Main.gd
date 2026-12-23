@@ -234,7 +234,6 @@ func _on_calm() -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
-	kitten_narration.stop()
 	live_announcer.stop()
 	if kitten_tts != null:
 		kitten_tts.stop()
