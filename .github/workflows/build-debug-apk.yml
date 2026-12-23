@@ -1,0 +1,108 @@
+name: Build Debug Android APK (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jungle-guardian-debug-apk
+  cancel-in-progress: false
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Get the main game project
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build the Kitten TTS Android add-on
+        working-directory: android_plugin
+        run: gradle :plugin:assembleDebug :plugin:assembleRelease
+
+      - name: Add the voice add-on to this build
+        shell: bash
+        run: |
+          test -f android_plugin/plugin/build/outputs/aar/plugin-debug.aar
+          test -f android_plugin/plugin/build/outputs/aar/plugin-release.aar
+          mkdir -p addons/KittenTTSAndroid/bin/debug addons/KittenTTSAndroid/bin/release
+          cp android_plugin/plugin/build/outputs/aar/plugin-debug.aar addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
+          cp android_plugin/plugin/build/outputs/aar/plugin-release.aar addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("project.godot")
+          content = path.read_text()
+          plugin = 'res://addons/KittenTTSAndroid/plugin.cfg'
+          if "[editor_plugins]" not in content:
+              content = content.rstrip() + '\n\n[editor_plugins]\nenabled=PackedStringArray("' + plugin + '")\n'
+          elif plugin not in content:
+              content = content.replace("[editor_plugins]\n", '[editor_plugins]\nenabled=PackedStringArray("' + plugin + '")\n')
+          path.write_text(content)
+          PY
+
+      - name: Download Godot 4.3 and Android export templates
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          sudo install -m 0755 Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          curl -L --fail --retry 3 -o godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          mkdir -p /tmp/godot-export-templates
+          unzip -q godot-templates.tpz -d /tmp/godot-export-templates
+          cp -R /tmp/godot-export-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Configure Android paths for Godot
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Import the game and prepare the Android export
+        run: |
+          godot --version
+          godot --headless --editor --path . --quit
+
+      - name: Create the debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk
+          test -s build/JungleGuardian-debug.apk
+
+      - name: Share the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JungleGuardian-debug-APK
+          path: build/JungleGuardian-debug.apk
+          if-no-files-found: error
+          retention-days: 7
