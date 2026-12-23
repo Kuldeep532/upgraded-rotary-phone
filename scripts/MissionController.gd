@@ -185,7 +185,6 @@ func choose(index: int) -> void:
 		elif pts == 2:
 			_tips += 1
 			feedback.emit("A balanced choice. You can continue, but remember this lesson: " + String(s.get("tip", DEFAULT_TIP)), false)
-	_log.append("> " + String(c[0]))
 	var nxt: String = String(c[1])
 	if nxt == "END":
 		_finish()
