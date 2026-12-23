@@ -82,24 +82,6 @@ jobs:
           mkdir -p addons/KittenTTSAndroid/bin/debug addons/KittenTTSAndroid/bin/release
           cp android_plugin/plugin/build/outputs/aar/plugin-debug.aar addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
           cp android_plugin/plugin/build/outputs/aar/plugin-release.aar addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("project.godot")
-          content = path.read_text(encoding="utf-8")
-          plugin = 'res://addons/KittenTTSAndroid/plugin.cfg'
-
-          if "[editor_plugins]" not in content:
-              content = content.rstrip() + '\n\n[editor_plugins]\nenabled=PackedStringArray("' + plugin + '")\n'
-          elif plugin not in content:
-              content = content.replace(
-                  "[editor_plugins]\n",
-                  '[editor_plugins]\nenabled=PackedStringArray("' + plugin + '")\n',
-              )
-
-          path.write_text(content, encoding="utf-8")
-          PY
-
       - name: Download Godot 4.3 and Android export templates
         shell: bash
         run: |
@@ -124,15 +106,37 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
-      - name: Import the game and prepare the Android export
+      - name: Import and validate the game without Android editor extensions
+        shell: bash
         run: |
           godot --version
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit --audio-driver Dummy --rendering-method gl_compatibility --verbose
 
-      - name: Create the debug APK
+      - name: Enable the Android voice export extension
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("project.godot")
+          content = path.read_text(encoding="utf-8")
+          plugin = 'res://addons/KittenTTSAndroid/plugin.cfg'
+          section = "[editor_plugins]"
+          entry = 'enabled=PackedStringArray("' + plugin + '")'
+
+          if section not in content:
+              content = content.rstrip() + "\n\n" + section + "\n" + entry + "\n"
+          elif plugin not in content:
+              content = content.replace(section + "\n", section + "\n" + entry + "\n", 1)
+
+          path.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Create the debug APK with the Android voice extension
+        shell: bash
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk
+          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose
           test -s build/JungleGuardian-debug.apk
 
       - name: Share the debug APK
