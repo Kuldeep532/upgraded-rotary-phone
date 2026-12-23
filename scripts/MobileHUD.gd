@@ -826,10 +826,6 @@ func show_summary(r: Dictionary) -> void:
 		var fin := _label(32, GOOD)
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
 		box.add_child(fin)
-	if bool(r.get("fresh_adventure", false)):
-		box.add_child(_button("Start another fresh adventure", func(): story_chosen.emit(-1)))
-	else:
-		box.add_child(_button("Explore a fresh forest adventure", func(): story_chosen.emit(-1)))
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
 		box.add_child(_button("Next story", _on_next))
 	box.add_child(_button("Replay this story", _on_replay))
