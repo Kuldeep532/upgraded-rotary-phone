@@ -13,9 +13,6 @@ var _application_paused: bool = false
 
 
 func _ready() -> void:
-	kitten_narration = KittenNarration.new()
-	kitten_narration.name = "KittenNarration"
-	add_child(kitten_narration)
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
