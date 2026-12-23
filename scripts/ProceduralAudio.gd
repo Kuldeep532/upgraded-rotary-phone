@@ -80,7 +80,7 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 	var layers: Array = []
 	var text_key := scene_text.to_lower()
 	match kind:
-		"jungle":
+		"jungle", "bamboo_grove", "autumn_forest":
 			layers = [
 				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.62],
 				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.26],
