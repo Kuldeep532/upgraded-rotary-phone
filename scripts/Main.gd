@@ -169,6 +169,8 @@ func _begin_story(index: int) -> void:
 		hud.show_safety_break()
 		return
 	hud.hide_all_panels()
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+		GameManager.set_setting("gameplay_tutorial_seen", true)
 	hud.set_in_story(true)
 	world.active = true
 	audio.play_cue("open")
