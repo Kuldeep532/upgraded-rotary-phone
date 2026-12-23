@@ -51,7 +51,8 @@ func _ready() -> void:
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
-	hud.gameplay_tutorial_start_requested.connect(_begin_story)\n\thud.environment_selected.connect(_on_environment_selected)
+	hud.gameplay_tutorial_start_requested.connect(_begin_story)
+	hud.environment_selected.connect(_on_environment_selected)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
