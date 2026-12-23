@@ -541,7 +541,7 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Jungle Guardian keeps game progress and preferences on this device. This includes your chosen character name, character selection, settings, completed levels, journal entries and saved journey.\\n\\nThis offline version does not require an account and does not send this game information to a game server. The game does not need access to your contacts, camera or location for its normal play.\\n\\nYour saved information can be removed by clearing the app's storage or uninstalling the game. This also removes saved progress. If a future version adds online services, its privacy information will be updated before those services are introduced.\\n\\nFor questions about privacy, use Contact Us.")
+		"Jungle Guardian keeps game progress and preferences on this device. This includes your chosen character name, character selection, settings, completed levels, journal entries and saved journey.\n\nThis offline version does not require an account and does not send this game information to a game server. The game does not need access to your contacts, camera or location for its normal play.\n\nYour saved information can be removed by clearing the app's storage or uninstalling the game. This also removes saved progress. If a future version adds online services, its privacy information will be updated before those services are introduced.\n\nFor questions about privacy, use Contact Us.")
 
 
 func _show_terms() -> void:
