@@ -773,6 +773,32 @@ func _on_erase(btn: Button) -> void:
 	show_menu(_in_story)
 
 
+func show_failure(result: Dictionary) -> void:
+	_in_story = false
+	var box := _open_modal("decision_failure")
+	var dead_end := bool(result.get("first_level_dead_end", false))
+	var setback := String(result.get("failure_kind", "critical")) == "setback"
+	var heading := "LEVEL 1 DEAD END" if dead_end else ("CAMPAIGN SETBACK" if setback else "GAME OVER")
+	box.add_child(_head(heading, 44, ACCENT))
+	box.add_child(_head(String(result.get("title", "Forest journey")), 32, GOOD))
+	var decision := _label(27, Color.WHITE)
+	decision.text = "Your decision: " + String(result.get("decision", ""))
+	box.add_child(decision)
+	var consequence := _label(27, Color.WHITE)
+	consequence.text = String(result.get("consequence", "Your decision changed the journey."))
+	box.add_child(consequence)
+	var lesson := _label(28, Color(0.8, 0.95, 1.0))
+	lesson.text = "REAL-LIFE LESSON\n" + String(result.get("lesson", "Pause, check the situation and ask trained people for help."))
+	box.add_child(lesson)
+	var restart := _button("Restart from Level 1", func():
+		close_modal()
+		story_chosen.emit(0)
+	, 28, 96.0)
+	box.add_child(restart)
+	box.add_child(_button("Main menu", func(): show_menu(false), 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
 func show_summary(r: Dictionary) -> void:
 	_in_story = false
 	var box := _open_modal("summary")
