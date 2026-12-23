@@ -664,10 +664,6 @@ func show_gameplay_tutorial(story_index: int) -> void:
 			gameplay_tutorial_start_requested.emit(story_index)
 		, 26, 84.0))
 	else:
-		box.add_child(_button("Start adventure", func():
-			close_modal()
-			gameplay_tutorial_start_requested.emit(story_index)
-		, 28, 96.0))
 		box.add_child(_button("Close tutorial", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
