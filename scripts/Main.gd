@@ -151,6 +151,7 @@ func _on_accessibility_sound_requested(sound_name: String) -> void:
 
 func _on_environment_selected(setting: String) -> void:
 	world.show_setting(setting)
+	audio.set_ambience(setting)
 	world.active = false
 	GameManager.set_setting("view_3d", true)
 	hud.show_feedback("A new landscape is ready to explore.", true)
