@@ -307,6 +307,29 @@ func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
 			_mi(snow, Color(0.88, 0.92, 0.9), Vector3(x, height * 0.82, z + 0.1))
 
 
+func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
+	for i in range(34):
+		var x := rng.randf_range(-25.0, 25.0)
+		var z := rng.randf_range(-24.0, 25.0)
+		var height := rng.randf_range(5.0, 9.0)
+		var stalk := CylinderMesh.new()
+		stalk.top_radius = 0.07
+		stalk.bottom_radius = 0.13
+		stalk.height = height
+		_mi(stalk, Color(0.18, 0.48, 0.2), Vector3(x, height * 0.5, z))
+		for level in range(1, 4):
+			var node_ring := TorusMesh.new()
+			node_ring.inner_radius = 0.105
+			node_ring.outer_radius = 0.14
+			_mi(node_ring, Color(0.65, 0.72, 0.3), Vector3(x, height * float(level) * 0.25, z))
+		for side in [-1.0, 1.0]:
+			var leaf := SphereMesh.new()
+			leaf.radius = 0.55
+			leaf.height = 0.16
+			var leaf_node := _mi(leaf, Color(0.12, 0.42, 0.16), Vector3(x + side * 0.38, height * 0.72, z))
+			leaf_node.rotation_degrees.z = side * -24.0
+
+
 func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> void:
 	var flower_count := 34 if setting_name == "meadow" else 12
 	for i in range(24):
