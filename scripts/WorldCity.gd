@@ -193,7 +193,7 @@ func show_setting(setting_name: String) -> void:
 		for side in [-1.0, 1.0]:
 			var rail := BoxMesh.new()
 			rail.size = Vector3(9.0, 0.16, 0.16)
-			var rail_instance := _mi(rail, Color(0.3, 0.2, 0.12), Vector3(0.0, 1.05, side * 0.72))
+			_mi(rail, Color(0.3, 0.2, 0.12), Vector3(0.0, 1.05, side * 0.72))
 			for post_index in range(7):
 				var post := BoxMesh.new()
 				post.size = Vector3(0.16, 0.8, 0.16)
@@ -331,7 +331,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		var bloom := SphereMesh.new()
 		bloom.radius = 0.14
 		bloom.height = 0.18
-		var flower_color := [Color(0.95, 0.72, 0.2), Color(0.9, 0.35, 0.48), Color(0.86, 0.84, 0.95)][rng.randi_range(0, 2)]
+		var flower_colors: Array[Color] = [Color(0.95, 0.72, 0.2), Color(0.9, 0.35, 0.48), Color(0.86, 0.84, 0.95)]
+		var flower_color: Color = flower_colors[rng.randi_range(0, 2)]
 		_mi(bloom, flower_color, p + Vector3(0.0, 0.46, 0.0))
 	if setting_name == "forest_night":
 		for i in range(18):
