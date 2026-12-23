@@ -432,92 +432,132 @@ func show_menu(in_story: bool) -> void:
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
-	box.add_child(_button("Choose or change your character", show_avatar_setup))
-	box.add_child(_button("Explore natural places", show_nature_explorer, 28, 92.0))
-	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
-	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
-		box.add_child(_button("Gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 92.0))
-	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 28, 92.0))
+	box.add_child(_button("Continue campaign", _continue_campaign, 30, 100.0))
+	box.add_child(_button("Settings", show_settings, 28, 92.0))
+	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
+	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
+	if in_story:
+		box.add_child(_button("Resume current level", close_modal, 28, 88.0))
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
 	if not checkpoint.is_empty() and int(checkpoint.get("story_index", -1)) >= 0:
 		var saved_story: Dictionary = checkpoint.get("story", {})
 		var saved_title: String = String(saved_story.get("title", "Saved journey"))
 		var resume_note := _label(24, Color(0.8, 0.95, 1.0))
-		resume_note.text = "A journey is waiting at your last saved scene: " + saved_title
+		resume_note.text = "Saved journey: " + saved_title
 		box.add_child(resume_note)
-		box.add_child(_button("Resume saved journey", _resume_saved_journey, 30, 100.0))
-	if in_story:
-		box.add_child(_button("Resume", close_modal))
-	box.add_child(_head("REPLAYABLE ADVENTURES", 36, ACCENT))
-	box.add_child(_button("Endless Forest Adventure", func(): story_chosen.emit(-1), 28, 96.0))
-	box.add_child(_button("Today’s Forest Challenge", func(): story_chosen.emit(-2), 28, 96.0))
-	var replay_note := _label(23, Color(0.8, 0.95, 1.0))
-	replay_note.text = "Discover new trails, wildlife encounters and nature activities each time you play."
-	box.add_child(replay_note)
-	box.add_child(_head("STORY LEVELS", 36, ACCENT))
-	var level_note := _label(23, Color(0.8, 0.95, 1.0))
-	level_note.text = "Complete each level to unlock the next one. Completed levels stay available for replay."
-	box.add_child(level_note)
+		box.add_child(_button("Resume saved journey", _resume_saved_journey, 28, 92.0))
+	box.add_child(_head("CAMPAIGN LEVELS", 34, ACCENT))
 	for i in StoryData.count():
-		var s: Dictionary = StoryData.get_story(i)
-		var res: Dictionary = GameManager.story_results.get(String(s["id"]), {})
+		var story_data: Dictionary = StoryData.get_story(i)
+		var result: Dictionary = GameManager.story_results.get(String(story_data["id"]), {})
 		var unlocked: bool = GameManager.is_story_unlocked(i)
-		var completed: bool = bool(res.get("completed", false))
-		var line := "Level %d: %s" % [i + 1, String(s["title"])]
+		var completed: bool = bool(result.get("completed", false))
+		var line := "Level %d: %s" % [i + 1, String(story_data["title"])]
 		if completed:
-			line += " — Completed, %d stars" % int(res.get("stars", 1))
+			line += " — Completed, %d stars" % int(result.get("stars", 1))
 		elif unlocked:
-			line += " — Unlocked"
+			line += " — Ready"
 		else:
-			line += " — Locked; complete Level %d first" % i
-		var b := _button(line, _on_story_button.bind(i))
-		b.disabled = not unlocked
-		box.add_child(b)
+			line += " — Locked"
+		var level_button := _button(line, _on_story_button.bind(i), 26, 88.0)
+		level_button.disabled = not unlocked
+		box.add_child(level_button)
+	call_deferred("_announce_screen_content")
+
+
+func _continue_campaign() -> void:
+	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
+	var saved_index := int(checkpoint.get("story_index", -1))
+	if saved_index >= 0 and saved_index < StoryData.count():
+		_resume_saved_journey()
+		return
+	for i in StoryData.count():
+		if GameManager.is_story_unlocked(i) and not GameManager.is_story_completed(i):
+			close_modal()
+			story_chosen.emit(i)
+			return
+	show_feedback("You have completed every campaign level. Choose a level above to replay it.", true, 8.0)
+
+
+func show_settings() -> void:
+	var box := _open_modal("settings")
+	box.add_child(_head("SETTINGS", 44, ACCENT))
+	box.add_child(_button("Voice and accessibility", show_accessibility_setup, 27, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		box.add_child(HSeparator.new())
-		box.add_child(_head("Accessibility", 36, ACCENT))
-		var access_note := _label(23, Color(0.8, 0.95, 1.0))
-		access_note.text = "Accessibility controls are " + ("enabled." if bool(GameManager.settings.get("accessibility_enabled", false)) else "off. Reopen Voice and accessibility setup to enable them.")
-		box.add_child(access_note)
 		_add_toggle(box, "Game screen reader", "voice_enabled")
 		_add_toggle(box, "Read menus aloud", "auto_read")
 		_add_toggle(box, "High contrast", "high_contrast")
-		_add_toggle(box, "Show 3D view (optional)", "view_3d")
 		_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
-		_add_toggle(box, "Sound effects", "sound")
+		_add_toggle(box, "Show optional 3D world view", "view_3d")
 		_add_toggle(box, "Gentle rest reminders", "rest_cues")
-		var tl := _label(26, Color.WHITE)
-		tl.text = "Text size"
-		box.add_child(tl)
-		var ts := HSlider.new()
-		ts.min_value = 26.0
-		ts.max_value = 60.0
-		ts.step = 2.0
-		ts.value = float(GameManager.settings["text_size"])
-		ts.editable = bool(GameManager.settings.get("accessibility_enabled", false))
-		ts.custom_minimum_size = Vector2(0, 56)
-		ts.value_changed.connect(func(v: float): GameManager.set_setting("text_size", int(v), false))
-		ts.drag_ended.connect(func(_c: bool): GameManager.save_game())
-		box.add_child(ts)
-		var vl := _label(26, Color.WHITE)
-		vl.text = "Volume"
-		box.add_child(vl)
-		var vs := HSlider.new()
-		vs.min_value = 0.0
-		vs.max_value = 1.0
-		vs.step = 0.05
-		vs.value = float(GameManager.settings["volume"])
-		vs.custom_minimum_size = Vector2(0, 56)
-		vs.value_changed.connect(func(v: float): GameManager.set_setting("volume", v, false))
-		vs.drag_ended.connect(func(_c: bool): GameManager.save_game())
-		box.add_child(vs)
-	var eb := _button("Erase local progress", Callable(), 28)
-	eb.pressed.connect(_on_erase.bind(eb))
-	box.add_child(eb)
-
-
+		var text_label := _label(25, Color.WHITE)
+		text_label.text = "Text size"
+		box.add_child(text_label)
+		var text_slider := HSlider.new()
+		text_slider.min_value = 26.0
+		text_slider.max_value = 60.0
+		text_slider.step = 2.0
+		text_slider.value = float(GameManager.settings["text_size"])
+		text_slider.custom_minimum_size = Vector2(0, 56)
+		text_slider.value_changed.connect(func(value: float): GameManager.set_setting("text_size", int(value), false))
+		text_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
+		box.add_child(text_slider)
+	_add_toggle(box, "Sound and background music", "sound")
+	var volume_label := _label(25, Color.WHITE)
+	volume_label.text = "Sound volume"
+	box.add_child(volume_label)
+	var volume_slider := HSlider.new()
+	volume_slider.min_value = 0.0
+	volume_slider.max_value = 1.0
+	volume_slider.step = 0.05
+	volume_slider.value = float(GameManager.settings["volume"])
+	volume_slider.custom_minimum_size = Vector2(0, 56)
+	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
+	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
+	box.add_child(volume_slider)
+	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
+	box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
+	box.add_child(HSeparator.new())
+	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
+	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
+	box.add_child(_button("About Us", _show_about, 26, 84.0))
+	box.add_child(_button("Contact Us", _show_contact, 26, 84.0))
+	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
+
+
+func _show_information_page(page: String, heading: String, content: String) -> void:
+	var box := _open_modal(page)
+	box.add_child(_head(heading, 42, ACCENT))
+	var body := _label(27, Color.WHITE)
+	body.text = content
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(body)
+	if page == "contact":
+		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Guardian%20Support"), 26, 84.0))
+		box.add_child(_button("Open GitHub support page", func(): OS.shell_open("https://github.com/Kuldeep532/upgraded-rotary-phone/issues"), 26, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func _show_privacy_policy() -> void:
+	_show_information_page("privacy", "PRIVACY POLICY",
+		"Jungle Guardian keeps game progress and preferences on this device. This includes your chosen character name, character selection, settings, completed levels, journal entries and saved journey.\\n\\nThis offline version does not require an account and does not send this game information to a game server. The game does not need access to your contacts, camera or location for its normal play.\\n\\nYour saved information can be removed by clearing the app's storage or uninstalling the game. This also removes saved progress. If a future version adds online services, its privacy information will be updated before those services are introduced.\\n\\nFor questions about privacy, use Contact Us.")
+
+
+func _show_terms() -> void:
+	_show_information_page("terms", "TERMS AND CONDITIONS",
+		"Jungle Guardian is an educational adventure game. You may play its stories, explore the included environments and use the learning activities for personal entertainment and general awareness.\\n\\nThe game is not a substitute for professional training, emergency services, medical advice or instructions from local authorities. In a real emergency, contact the appropriate local emergency service and follow trained responders. Never attempt a dangerous rescue because a game scene appears to make it possible.\\n\\nPlease use the game respectfully, do not interfere with other people's devices or saved progress, and keep the game updated when an update is provided. The game is provided as-is, and availability of features may vary by device.")
+
+
+func _show_about() -> void:
+	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
+		"Jungle Guardian is a story-driven forest adventure about exploration, wildlife care, teamwork, responsible choices and practical safety.\\n\\nTravel through six connected campaign levels. Each decision can change what happens next, and every challenge is designed to leave you with a lesson you can use in everyday life.\\n\\nThe game includes optional 3D environments, offline progress, sound, spoken guidance and accessibility settings.")
+
+
+func _show_contact() -> void:
+	_show_information_page("contact", "CONTACT US",
+		"Need help, want to report a problem or share a suggestion? Contact the game support address or open the project's support page. Please do not include passwords or private personal information in a support message.")
 
 func show_nature_explorer() -> void:
 	var box := _open_modal("nature_explorer")
