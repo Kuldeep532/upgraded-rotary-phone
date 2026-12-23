@@ -119,6 +119,16 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 		kitten_tts.speak(text, voice_role, speed)
 
 
+func _on_story_voice_test_requested() -> void:
+	if kitten_tts == null or not kitten_tts.is_available():
+		hud.show_feedback("The Kitten story voice add-on is not included in this build yet.", false, 8.0)
+		return
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		hud.show_feedback("Turn on spoken story narration in settings before testing the voice.", false, 8.0)
+		return
+	kitten_tts.speak("Welcome to Jungle Guardian. This is a test of the offline story voice.", "narrator", 1.0)
+
+
 func _on_tts_unavailable() -> void:
 	if hud != null:
 		hud.show_feedback("Kitten story voices need the Android voice add-on in the installed game. Story text remains available.", false, 10.0)
