@@ -138,6 +138,16 @@ func _show(id: String) -> void:
 	var opts: Array = []
 	var scene_text: String = String(s["text"]).replace("{PLAYER}", GameManager.get_player_name())
 	if _scene_count == 1:
+		var opening_hooks := [
+			"A sharp whistle cuts through the canopy. A school group is waiting at the first fork, and storm clouds are moving in. Your first decision starts the adventure.",
+			"A visitor calls from the waterfall deck. The safety inspection begins now, before the rising mist hides the warning signs.",
+			"The river route has changed overnight. A family needs the clinic path, and the current is already moving faster.",
+			"A lightning warning crackles over the radio. Visitors are still on the open ridge, and the storm is closing in.",
+			"After the storm, a cracked riverbank and a damaged wildlife habitat need attention before the volunteers arrive.",
+			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery."
+		]
+		if story_index >= 0 and story_index < opening_hooks.size():
+			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You lead explanations, guide visitors and teach safe choices." if String(GameManager.settings.get("avatar", "")) == "female" else "You plan routes, check field information and coordinate practical tasks."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var ch: Array = s["c"]
