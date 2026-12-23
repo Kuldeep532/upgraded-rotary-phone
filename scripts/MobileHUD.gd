@@ -514,8 +514,9 @@ func show_settings() -> void:
 	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
 	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 	box.add_child(volume_slider)
-	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
-	box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
+	if bool(GameManager.settings.get("accessibility_enabled", false)):
+		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
+		box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
 	box.add_child(HSeparator.new())
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
