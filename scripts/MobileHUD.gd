@@ -536,12 +536,14 @@ func show_nature_explorer() -> void:
 	]
 	for place in places:
 		var setting: String = String(place[1])
-		box.add_child(_button(String(place[0]), func():
-			close_modal()
-			environment_selected.emit(setting)
-		, 28, 88.0))
+		box.add_child(_button(String(place[0]), _select_environment.bind(setting), 28, 88.0))
 	box.add_child(_button("Back to menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
+
+
+func _select_environment(setting: String) -> void:
+	close_modal()
+	environment_selected.emit(setting)
 
 
 func show_accessibility_setup() -> void:
