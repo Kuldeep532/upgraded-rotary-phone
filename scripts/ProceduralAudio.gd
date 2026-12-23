@@ -31,6 +31,16 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	_music_player = AudioStreamPlayer.new()
+	_music_player.name = "BaseForestMusic"
+	var base_music := load(BASE_MUSIC_PATH) as AudioStreamMP3
+	if base_music != null:
+		base_music.loop = true
+		_music_player.stream = base_music
+	_music_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.24))
+	add_child(_music_player)
+	if enabled and _music_player.stream != null:
+		_music_player.play()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = MIX_RATE
 	gen.buffer_length = 0.12
