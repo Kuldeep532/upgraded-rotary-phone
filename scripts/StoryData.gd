@@ -4,10 +4,10 @@ extends RefCounted
 ## Tension comes from mysteries, difficult choices, natural hazards and knowledge that helps a community.
 ##
 ## Scene format:
-##   "id", "text", "c": [[choice text, next scene id or "END", mastery points 0-3], ...]
-##   optional: "tip" (gentle hint shown after a less-safe choice), "calm" (true = breathing moment),
-##             "set" (3D backdrop: jungle | waterfall | river | storm | hut | dawn)
-## Wrong choices never hurt anyone. They only earn fewer mastery points and show a kind tip.
+##   "id", "text", "c": [[choice text, next scene id or "END", decision rating 0-3], ...]
+##   3 = safest response, 2 = balanced response, 1 = serious setback, 0 = critical failure.
+##   optional: "tip" (real-life lesson), "calm" (optional breathing moment), "set" (world backdrop).
+## Critical failures end the run; serious setbacks restart the campaign at Level 1.
 
 const STORIES: Array = [
 	{
