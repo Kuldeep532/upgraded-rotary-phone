@@ -149,14 +149,6 @@ func _on_accessibility_sound_requested(sound_name: String) -> void:
 		audio.play_cue(sound_name)
 
 
-func _on_environment_selected(setting: String) -> void:
-	world.show_setting(setting)
-	audio.set_ambience(setting)
-	world.active = false
-	GameManager.set_setting("view_3d", true)
-	hud.show_feedback("A new landscape is ready to explore.", true)
-
-
 func _on_avatar_selected(_value: String) -> void:
 	world.refresh_avatar()
 	hud.show_feedback("Your ranger is ready. Welcome to the Guardian journey, " + GameManager.get_player_name() + ".", true)
