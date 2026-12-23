@@ -546,12 +546,12 @@ func _show_privacy_policy() -> void:
 
 func _show_terms() -> void:
 	_show_information_page("terms", "TERMS AND CONDITIONS",
-		"Jungle Guardian is an educational adventure game. You may play its stories, explore the included environments and use the learning activities for personal entertainment and general awareness.\\n\\nThe game is not a substitute for professional training, emergency services, medical advice or instructions from local authorities. In a real emergency, contact the appropriate local emergency service and follow trained responders. Never attempt a dangerous rescue because a game scene appears to make it possible.\\n\\nPlease use the game respectfully, do not interfere with other people's devices or saved progress, and keep the game updated when an update is provided. The game is provided as-is, and availability of features may vary by device.")
+		"Jungle Guardian is an educational adventure game. You may play its stories, explore the included environments and use the learning activities for personal entertainment and general awareness.\n\nThe game is not a substitute for professional training, emergency services, medical advice or instructions from local authorities. In a real emergency, contact the appropriate local emergency service and follow trained responders. Never attempt a dangerous rescue because a game scene appears to make it possible.\n\nPlease use the game respectfully, do not interfere with other people's devices or saved progress, and keep the game updated when an update is provided. The game is provided as-is, and availability of features may vary by device.")
 
 
 func _show_about() -> void:
 	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
-		"Jungle Guardian is a story-driven forest adventure about exploration, wildlife care, teamwork, responsible choices and practical safety.\\n\\nTravel through six connected campaign levels. Each decision can change what happens next, and every challenge is designed to leave you with a lesson you can use in everyday life.\\n\\nThe game includes optional 3D environments, offline progress, sound, spoken guidance and accessibility settings.")
+		"Jungle Guardian is a story-driven forest adventure about exploration, wildlife care, teamwork, responsible choices and practical safety.\n\nTravel through six connected campaign levels. Each decision can change what happens next, and every challenge is designed to leave you with a lesson you can use in everyday life.\n\nThe game includes optional 3D environments, offline progress, sound, spoken guidance and accessibility settings.")
 
 
 func _show_contact() -> void:
