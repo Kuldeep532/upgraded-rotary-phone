@@ -173,20 +173,57 @@ func choose(index: int) -> void:
 		var xa: Array = x
 		best = maxi(best, int(xa[2]))
 	var pts: int = int(c[2])
+	_log.append("> " + String(c[0]))
+	if pts <= 1:
+		_fail_decision(s, c, pts)
+		return
 	if ch.size() > 1:
 		_earned += pts
 		_possible += best
 		if pts >= best:
 			feedback.emit("Learning point: " + String(s.get("tip", "Good decisions are based on careful observation and clear communication.")), true)
-		else:
+		elif pts == 2:
 			_tips += 1
-			feedback.emit("Learning point: " + String(s.get("tip", DEFAULT_TIP)), false)
+			feedback.emit("A balanced choice. You can continue, but remember this lesson: " + String(s.get("tip", DEFAULT_TIP)), false)
 	_log.append("> " + String(c[0]))
 	var nxt: String = String(c[1])
 	if nxt == "END":
 		_finish()
 	else:
 		_show(nxt)
+
+
+func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
+	active = false
+	paused = false
+	var failed_scene_id := _current
+	_current = ""
+	GameManager.set_clock_running(false)
+	GameManager.clear_journey_checkpoint()
+	var decision := String(choice[0])
+	var lesson := String(scene.get("tip", DEFAULT_TIP))
+	var first_level_dead_end := story_index == 0 and failed_scene_id == "a2" and points == 0
+	var failure_kind := "critical" if points == 0 else "setback"
+	var consequence := "This choice could put people or wildlife at risk, delay help, or make the route unsafe. The mission stops here."
+	if first_level_dead_end:
+		consequence = "The trail marker stays reversed. The group can be sent along the wrong route, and Level 1 reaches a dead end. The route to Level 2 is blocked until you restart Level 1 and correct the marker."
+	elif points == 1:
+		consequence = "This decision creates a serious setback. The current level ends, and your campaign returns to Level 1. You must rebuild the team's trust and make safer choices before moving forward."
+	if failed_scene_id in ["b6", "c3", "c4", "c7"] or String(scene.get("text", "")).to_lower().contains("water"):
+		consequence += " In real moving water, a person may remain in danger and an untrained rescuer can become another casualty. Call emergency services and trained rescuers; use a safe reach-or-throw aid if available. Do not enter dangerous water yourself."
+	var result := {
+		"title": String(story.get("title", "Forest journey")),
+		"decision": decision,
+		"lesson": lesson,
+		"consequence": consequence,
+		"failure_kind": failure_kind,
+		"first_level_dead_end": first_level_dead_end,
+		"level_number": story_index + 1,
+		"time": _elapsed,
+		"score": mastery(),
+		"tips": _tips + 1
+	}
+	story_failed.emit(result)
 
 
 func _finish() -> void:
