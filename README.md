@@ -11,9 +11,16 @@ The first setup asks whether to enable voice and accessibility. Players can enab
 The safety break is enabled by default and has no in-game off switch. After 45 minutes of active gameplay, the game gives a spoken and on-screen reminder. At 60 minutes, gameplay pauses and a two-hour break screen appears. A player may complete at most three 60-minute play sessions in a rolling 24-hour period. After the third session, the game remains unavailable until the 24-hour window ends. Menus and time away from active gameplay do not count toward a session. The saved journey remains available after a break. The game saves the current story, scene, choices already made, score, learning tips and elapsed story time, then offers a clear Resume saved journey action. The story resumes at the last saved scene instead of restarting from the beginning.
 
 The break deadline, session count and journey checkpoint are stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
-## Expanded campaign
+## Campaign and gameplay
 
-The six journeys now each have seven additional story scenes, bringing new nature observation, wildlife care, water science, route-finding, visitor communication, rescue preparation, weather learning, environmental restoration, evidence checking and a continuing Northwatch mystery. Forest and river settings recur throughout the journeys. Each journey has a planning target of 3 hours 20 minutes, for a 20-hour campaign target. This is a pacing target, not a verified playtime measurement; actual duration depends on how long players explore and engage with the activities.
+The six campaign levels are the main game. The main menu focuses on Continue Campaign, the six story levels, the Guardian Journal and Settings. There is no separate Nature Explorer or Endless Adventure entry in the main menu. The forest, river, waterfall, mountain, bamboo grove, sunset ridge, crystal lake, autumn woodland and night-forest environments are used inside campaign scenes.
+
+Each level begins with an immediate story hook and a decision. Choosing an option moves the story forward without a forced waiting timer. The campaign uses four decision outcomes: 3 is the safest response; 2 is a balanced response that continues with a lesson; 1 ends the current run and returns the campaign to Level 1; 0 is a critical failure and ends the run immediately. The first-level fallen trail marker is a special dead end that blocks progress to Level 2 until Level 1 is restarted. Failure screens explain the consequence and show a practical real-life lesson.
+
+The river campaign includes a supervised rescue scenario. Safe choices call trained responders and use a rescue line from firm ground. Ignoring the person or entering moving water without training ends the run and explains why a rescuer must not become another casualty.
+
+The campaign scenes use the expanded landscape designs as part of the story. The new maps are not standalone destinations. Story choices remain the main way to progress, and the existing story dialogue and TTS assets are preserved.
+
 
 ## Audio
 
@@ -48,10 +55,13 @@ The healthy-play reminder now appears at 45 minutes and the mandatory two-hour b
 - The menu includes an accessible Guardian Journal screen, and newly earned achievements appear on the completion screen.
 - Journal history is limited to the latest 100 entries. Progress remains on the device; no account or network connection is required.
 
-### Replayable adventures
-- After completing a campaign story, players can immediately launch an Endless Forest Adventure instead of waiting for another chapter.
-- Endless adventures use the existing procedural encounter generator. Routes, animal encounters, wildlife clues and bird encounters are selected again for each fresh run.
-- Today’s Forest Challenge uses a date-based seed from the device, so the challenge remains consistent for that local calendar date and changes on a new date.
-- These repeatable modes do not replace or rewrite the six authored campaign stories. Their narration and dialogue assets remain untouched.
-- Accessibility-only tutorials and controls are hidden from the main menu when accessibility mode is off. The ordinary player interface does not display screen-reader tutorial content in that state.
-- The current procedural generator is an offline, rule-based system. It does not independently invent or publish new game code or story content in the background; future challenge packs should be generated and reviewed before being included in an update.
+## Android debug build
+
+A manual-only GitHub Actions workflow builds the Kitten TTS Android add-on and exports a debug APK with Godot 4.3. It does not run on pushes or commits.
+
+1. Open the repository's Actions page.
+2. Select **Build Debug Android APK (manual only)**.
+3. Choose **Run workflow** on the `main` branch.
+4. Wait for the build to finish, then download the **JungleGuardian-debug-APK** artifact from that run.
+
+The APK artifact is kept for seven days. The workflow builds the debug APK only; it does not publish a release or upload anything to an app store.
