@@ -196,7 +196,6 @@ func _on_scene(info: Dictionary) -> void:
 	if kitten_tts != null:
 		kitten_tts.stop()
 	hud.show_scene(info)
-	kitten_narration.play_scene(info)
 	live_announcer.resume()
 	live_announcer.announce_scene(info)
 	world.show_setting(String(info["setting"]))
