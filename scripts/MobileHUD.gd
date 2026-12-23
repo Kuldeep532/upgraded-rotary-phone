@@ -532,6 +532,10 @@ func show_nature_explorer() -> void:
 		["Flower meadow", "meadow"],
 		["Moonlit woodland", "forest_night"],
 		["Quiet lakeside", "lakeside"],
+		["Bamboo grove", "bamboo_grove"],
+		["Sunset ridge", "sunset_ridge"],
+		["Crystal lake", "crystal_lake"],
+		["Autumn woodland", "autumn_forest"],
 		["Storm shelter", "hut"]
 	]
 	for place in places:
