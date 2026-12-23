@@ -63,6 +63,11 @@ func _ready() -> void:
 
 func set_enabled(value: bool) -> void:
 	enabled = value
+	if _music_player != null:
+		if enabled and _music_player.stream != null and not _music_player.playing:
+			_music_player.play()
+		elif not enabled:
+			_music_player.stop()
 	if not enabled:
 		for player in _ambient_players:
 			player.stop()
