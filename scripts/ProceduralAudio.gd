@@ -11,6 +11,7 @@ var enabled: bool = true
 var volume: float = 0.7
 
 var _player: AudioStreamPlayer
+var _music_player: AudioStreamPlayer
 var _ambient_players: Array[AudioStreamPlayer] = []
 var _ambient_gains: Array[float] = [0.0, 0.0, 0.0]
 var _ambient_targets: Array[float] = [0.0, 0.0, 0.0]
