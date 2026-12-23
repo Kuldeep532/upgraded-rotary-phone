@@ -114,8 +114,23 @@ func _apply_settings() -> void:
 
 
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
-	if kitten_tts != null:
+	if kitten_tts != null and bool(GameManager.settings.get("live_narration_enabled", true)):
 		kitten_tts.speak(text, voice_role, speed)
+
+
+func _on_tts_unavailable() -> void:
+	if hud != null:
+		hud.show_feedback("Kitten story voices need the Android voice add-on in the installed game. Story text remains available.", false, 10.0)
+
+
+func _on_tts_model_failed(message: String) -> void:
+	if hud != null:
+		hud.show_feedback("The offline story voice could not start: " + message, false, 10.0)
+
+
+func _on_tts_speech_failed(message: String) -> void:
+	if hud != null:
+		hud.show_feedback("A story voice could not finish speaking: " + message, false, 8.0)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
