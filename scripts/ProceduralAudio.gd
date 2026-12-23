@@ -122,7 +122,7 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.28],
 				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]
 			]
-		"dawn":
+		"dawn", "sunset_ridge":
 			layers = [
 				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.46],
 				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.18],
