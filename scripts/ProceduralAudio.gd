@@ -92,7 +92,7 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				layers[2][1] = 0.18
 			if text_key.contains("stream") or text_key.contains("river") or text_key.contains("water"):
 				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.10]
-		"river":
+		"river", "crystal_lake":
 			layers = [
 				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.52],
 				["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.24],
