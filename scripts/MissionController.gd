@@ -7,6 +7,7 @@ signal scene_shown(info: Dictionary)
 signal feedback(text: String, good: bool)
 signal log_changed(lines: Array)
 signal story_finished(result: Dictionary)
+signal story_failed(result: Dictionary)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
 const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
