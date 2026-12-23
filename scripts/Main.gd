@@ -48,7 +48,6 @@ func _ready() -> void:
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
-	hud.environment_selected.connect(_on_environment_selected)
 	hud.story_voice_test_requested.connect(_on_story_voice_test_requested)
 	if kitten_tts != null:
 		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
