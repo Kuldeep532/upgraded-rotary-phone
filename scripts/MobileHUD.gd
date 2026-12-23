@@ -427,11 +427,12 @@ func show_menu(in_story: bool) -> void:
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
 	var ranger_line := "Character: " + GameManager.get_player_name() + " — " + GameManager.get_player_role() if GameManager.has_selected_avatar() else "Character not selected"
-	info.text = ranger_line + "\n" + "%s | Played %s of about %s | Stories done %d/%d | Stars %d | Saved only on this device" % [
-		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])), GameManager.format_time(float(rep["target"])),
+	info.text = ranger_line + "\n" + "%s | Journey time %s | Stories completed %d/%d | Stars %d" % [
+		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
-	box.add_child(_button("Choose or change your character", show_avatar_setup))\n\tbox.add_child(_button("Explore natural places", show_nature_explorer, 28, 92.0))
+	box.add_child(_button("Choose or change your character", show_avatar_setup))
+	box.add_child(_button("Explore natural places", show_nature_explorer, 28, 92.0))
 	box.add_child(_button("Voice and accessibility setup", show_accessibility_setup))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 28, 92.0))
@@ -731,9 +732,9 @@ func show_summary(r: Dictionary) -> void:
 	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
 	var stars: int = int(r.get("stars", 1))
 	var body := _label(30, Color.WHITE)
-	body.text = "Safety mastery: %d%%  (%s%s)\nTime: %s (story target about %s)\nGentle tips used: %d\nSaved on this device." % [
+	body.text = "Safety skills learned: %d%%  (%s%s)\nJourney time: %s\nHelpful hints used: %d" % [
 		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
-		GameManager.format_time(float(r.get("time", 0.0))), GameManager.format_time(float(r.get("target_seconds", 0.0))),
+		GameManager.format_time(float(r.get("time", 0.0))),
 		int(r.get("tips", 0))]
 	box.add_child(body)
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
