@@ -49,6 +49,12 @@ func _ready() -> void:
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.environment_selected.connect(_on_environment_selected)
+	if kitten_tts != null:
+		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
+		kitten_tts.model_failed.connect(_on_tts_model_failed)
+		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
+		if not kitten_tts.is_available():
+			hud.show_feedback("Spoken story narration is not available in this build yet. You can still follow every scene in text.", false, 10.0)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
