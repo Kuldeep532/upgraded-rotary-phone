@@ -128,7 +128,8 @@ func show_setting(setting_name: String) -> void:
 		var deep_channel := setting_name == "deep_river"
 		rm.size = Vector2(12.0 if deep_channel else 4.5, 48.0 if deep_channel else 40.0)
 		var water := _mi(rm, Color.WHITE, Vector3(0.0, 0.05, 14.0 if has_fall else 0.0))
-		water.material_override = _water_mat(Color(0.025, 0.12, 0.19) if deep_channel else Color(0.12, 0.45, 0.7))
+		var water_color := Color(0.025, 0.12, 0.19) if deep_channel else (Color(0.18, 0.72, 0.82) if setting_name == "crystal_lake" else Color(0.12, 0.45, 0.7))
+		water.material_override = _water_mat(water_color)
 		if deep_channel:
 			for side in [-1.0, 1.0]:
 				for n in 8:
