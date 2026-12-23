@@ -158,7 +158,7 @@ func _start_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("gameplay_tutorial_seen", false)):
 		hud.show_gameplay_tutorial(index)
 		return
 	_begin_story(index)
