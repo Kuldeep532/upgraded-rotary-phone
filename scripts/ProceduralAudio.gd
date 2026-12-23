@@ -231,6 +231,13 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _music_player != null:
+		var music_gain := volume * 0.24
+		_music_player.volume_db = -80.0 if music_gain <= 0.001 else linear_to_db(music_gain)
+		if enabled and _music_player.stream != null and not _music_player.playing:
+			_music_player.play()
+		elif not enabled and _music_player.playing:
+			_music_player.stop()
 	for i in _ambient_players.size():
 		var ambient_player: AudioStreamPlayer = _ambient_players[i]
 		_ambient_gains[i] = lerpf(_ambient_gains[i], _ambient_targets[i] if enabled else 0.0, minf(1.0, delta * 1.8))
