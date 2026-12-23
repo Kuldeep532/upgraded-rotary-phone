@@ -51,7 +51,7 @@ func _ready() -> void:
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
-	hud.gameplay_tutorial_start_requested.connect(_begin_story)
+	hud.gameplay_tutorial_start_requested.connect(_begin_story)\n\thud.environment_selected.connect(_on_environment_selected)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -118,6 +118,13 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
 	if bool(GameManager.settings.get("sound", true)):
 		audio.play_cue(sound_name)
+
+
+func _on_environment_selected(setting: String) -> void:
+	world.show_setting(setting)
+	world.active = false
+	GameManager.set_setting("view_3d", true)
+	hud.show_feedback("A new landscape is ready to explore.", true)
 
 
 func _on_avatar_selected(_value: String) -> void:
