@@ -187,7 +187,7 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vb.add_child(_scroll)
 	_text = _label(36, Color.WHITE)
-	_text.text = "Welcome to the forest. Choose a journey, explore beautiful places and help protect the wildlife."
+	_text.text = "Your campaign begins in the forest. Follow each scene, make important decisions and help the people and wildlife around you."
 	_scroll.add_child(_text)
 
 	_feedback = _label(28, Color.WHITE)
