@@ -61,6 +61,7 @@ func _ready() -> void:
 	mission.feedback.connect(_on_feedback)
 	mission.log_changed.connect(hud.set_log)
 	mission.story_finished.connect(_on_story_finished)
+	mission.story_failed.connect(_on_story_failed)
 
 	world.thunder.connect(_on_thunder)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
