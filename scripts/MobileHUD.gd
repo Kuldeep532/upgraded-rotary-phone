@@ -514,15 +514,30 @@ func speak(text: String, force: bool = false) -> void:
 
 
 func handle_system_back() -> void:
-	# Back closes the current page first. It never activates the control underneath.
+	# Back always moves one level up; it never passes through to a button underneath.
 	if _dim.visible:
-		if _modal_kind == "menu" or _modal_kind == "exit_confirmation":
+		var previous_modal := _modal_kind
+		if previous_modal == "exit_confirmation":
 			close_modal()
 			return
-		var previous_modal := _modal_kind
+		if previous_modal == "menu":
+			if _in_story:
+				close_modal()
+			else:
+				show_exit_confirmation()
+			return
 		close_modal()
 		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "guardian_journal"]:
 			show_settings()
+		elif previous_modal == "settings":
+			show_menu(_in_story)
+		elif previous_modal == "avatar":
+			if bool(GameManager.settings.get("setup_completed", false)):
+				show_menu(_in_story)
+			else:
+				show_avatar_setup(true)
+		else:
+			show_menu(_in_story)
 		return
 	if _in_story:
 		show_menu(true)
