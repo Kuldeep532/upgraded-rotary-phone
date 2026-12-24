@@ -117,12 +117,13 @@ var _suppress_focus_announcement: bool = false
 var _decision_active: bool = false
 var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
+var _reader_move_buttons: Array[Button] = []
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
-	{"title": "Move and activate", "body": "During free movement, swipe once left or right to move in that direction, or up to move forward and down to move back. When a mission decision appears, the game pauses movement and focuses the available action. Swipe to move between actions and tap once to activate the focused action. No double-tap is needed."},
+	{"title": "Move and activate", "body": "One-finger swipes only move focus between controls; they never move the ranger. Double tap activates the focused control. During gameplay, select Move Left, Move Right, Move Forward or Move Back to move. Select Interact whenever you are ready to see the mission options. Swipe through the options and double tap to choose. Missions never start automatically."},
 	{"title": "Screen reader safety gestures", "body": "Turning the reader off takes two deliberate steps. First swipe down with three fingers. The game announces that an off request is waiting. Then swipe up with three fingers within five seconds to confirm. A three-finger left or right swipe cancels the request. A two-finger swipe up reads this gesture help. A two-finger swipe left repeats the last announcement. A two-finger swipe right describes nearby surroundings. To leave the game, swipe down with four fingers; this opens the exit confirmation. Swipe to the Exit game action and tap once. These gestures work only while the built-in screen reader is on."},
-	{"title": "Play and explore", "body": "Swipe once to move through the 3D world. At mission moments, movement pauses automatically and the game focuses the available action. Tap once to perform it. Normal mode uses a left-side joystick and only the essential action buttons on the right."},
+	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. Mission options appear only when you choose Interact. Normal mode uses a left-side joystick, Jump and Interact buttons, and visible mission choices. Screen Reader Mode provides separate spoken movement controls and double-tap selection."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -135,10 +136,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _in_story and not _blocked and not _decision_active and _scene_action_timer > 0.0:
-		_scene_action_timer = maxf(0.0, _scene_action_timer - delta)
-		if _scene_action_timer <= 0.0:
-			open_action_prompt()
 	if _modal_kind != "safety_break" or _safety_label == null:
 		return
 	_safety_update_elapsed += delta
@@ -320,6 +317,18 @@ func _build() -> void:
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
 	_movement_controls.add_child(_touch_joystick)
+	for move_data in [
+		{"label": "MOVE FORWARD", "direction": Vector2.UP},
+		{"label": "MOVE LEFT", "direction": Vector2.LEFT},
+		{"label": "MOVE RIGHT", "direction": Vector2.RIGHT},
+		{"label": "MOVE BACK", "direction": Vector2.DOWN}
+	]:
+		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 18, 52.0)
+		move_button.custom_minimum_size = Vector2(150.0, 52.0)
+		move_button.accessibility_description = "Move the ranger " + String(move_data["label"]).replace("MOVE ", "").to_lower() + "."
+		move_button.visible = false
+		_reader_move_buttons.append(move_button)
+		_action_column.add_child(move_button)
 	var action_spacer := Control.new()
 	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_movement_controls.add_child(action_spacer)
@@ -373,6 +382,8 @@ func apply_style() -> void:
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
+		for move_button in _reader_move_buttons:
+			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 	if _choices != null and _decision_active:
 		_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
@@ -396,6 +407,8 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
+		for move_button in _reader_move_buttons:
+			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 	if _scroll != null:
 		_scroll.visible = not value
@@ -422,10 +435,9 @@ func set_in_story(value: bool) -> void:
 
 
 func show_scene(info: Dictionary) -> void:
-	# Each story beat opens with a short free-movement window. The action prompt
-	# appears automatically after the window, or immediately near a hazard.
+	# Mission choices are manual. The player explores until choosing Interact.
 	_decision_active = false
-	_scene_action_timer = 8.0
+	_scene_action_timer = 0.0
 	_scroll.visible = false
 	_status.visible = false
 	_title.visible = false
@@ -433,7 +445,7 @@ func show_scene(info: Dictionary) -> void:
 	_movement_controls.visible = true
 	_choices.visible = false
 	_current_text = String(info["text"])
-	_scene_action_timer = clampf(float(_current_text.length()) / 18.0, 8.0, 22.0)
+	_scene_action_timer = 0.0
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
 	_title.text = String(info.get("header", ""))
@@ -445,8 +457,7 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	# Story narration is handled separately. The action prompt will take focus
-	# automatically when the exploration window ends or a nearby hazard is found.
+	# Story narration is separate. Options remain available through the Interact action.
 
 
 func open_action_prompt() -> void:
