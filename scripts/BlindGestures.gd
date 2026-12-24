@@ -13,7 +13,6 @@ var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
 var _last_announcement_time := -10.0
-var _last_tap_msec := 0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
