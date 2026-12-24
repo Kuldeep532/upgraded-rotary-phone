@@ -462,7 +462,8 @@ func speak(text: String, force: bool = false) -> void:
 	# Android may expose the installed voice under a regional language code.
 	var voice_id := ""
 	var has_hindi_text := false
-	for codepoint in text.to_utf32():
+	for char_index in range(text.length()):
+		var codepoint := text.unicode_at(char_index)
 		if codepoint >= 0x0900 and codepoint <= 0x097F:
 			has_hindi_text = true
 			break
