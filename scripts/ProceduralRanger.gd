@@ -18,7 +18,9 @@ void fragment() {
 }
 """
 
+static var _surface_shader: Shader
 var _parts: Array[MeshInstance3D] = []
+var _base_positions: Dictionary = {}
 var _face_parts: Dictionary = {}
 var _limbs: Dictionary = {}
 var _time := 0.0
@@ -53,10 +55,11 @@ func build(character_type: String) -> void:
 
 
 func _material(col: Color, roughness: float = 0.72, detail: float = 0.025) -> ShaderMaterial:
-	var shader := Shader.new()
-	shader.code = SURFACE_SHADER
+	if _surface_shader == null:
+		_surface_shader = Shader.new()
+		_surface_shader.code = SURFACE_SHADER
 	var mat := ShaderMaterial.new()
-	mat.shader = shader
+	mat.shader = _surface_shader
 	mat.set_shader_parameter("base_color", col)
 	mat.set_shader_parameter("roughness_value", roughness)
 	mat.set_shader_parameter("detail_amount", detail)
@@ -71,6 +74,7 @@ func _add(mesh: Mesh, col: Color, pos: Vector3, scale_value: Vector3 = Vector3.O
 	node.scale = scale_value
 	(parent if parent != null else self).add_child(node)
 	_parts.append(node)
+	_base_positions[node.get_instance_id()] = pos
 	return node
 
 
@@ -131,9 +135,9 @@ func _build_body() -> void:
 	_box(Vector3(0.12, 0.13, 0.035), Color(0.82, 0.68, 0.3), Vector3(0, 1.36, 0.19))
 	_box(Vector3(0.13, 0.16, 0.08), Color(0.09, 0.12, 0.09), Vector3(0, 0.98, 0.2))
 	# Backpack silhouette and shoulder straps.
-	_box(Vector3(0.43, 0.56, 0.2), Color(0.34, 0.25, 0.13), Vector3(0, 1.12, 0.22))
+	_box(Vector3(0.43, 0.56, 0.2), Color(0.34, 0.25, 0.13), Vector3(0, 1.12, -0.22))
 	for side in [-1.0, 1.0]:
-		_box(Vector3(0.055, 0.55, 0.045), Color(0.64, 0.48, 0.23), Vector3(side * 0.19, 1.14, -0.19))
+		_box(Vector3(0.055, 0.55, 0.045), Color(0.64, 0.48, 0.23), Vector3(side * 0.19, 1.14, 0.19))
 
 
 func _build_face() -> void:
@@ -159,7 +163,7 @@ func _build_face() -> void:
 			_capsule(0.065, 0.48, hair_color, Vector3(side * 0.2, 1.73, 0.025))
 		_sphere(0.12, 0.1, hair_color, Vector3(0, 2.0, -0.06))
 		# Braided ponytail and a small practical headband make Kavya's silhouette distinct.
-		var braid := _capsule(0.045, 0.48, hair_color, Vector3(0.0, 1.72, 0.19))
+		var braid := _capsule(0.045, 0.48, hair_color, Vector3(0.0, 1.72, -0.19))
 		braid.rotation.x = -0.18
 		_box(Vector3(0.36, 0.035, 0.035), Color(0.72, 0.55, 0.22), Vector3(0, 1.91, 0.18))
 		if _is_ranger:
@@ -259,8 +263,9 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	for part in _parts:
 		if not is_instance_valid(part):
 			continue
-		if part.position.y > 0.85 and part.position.y < 1.5:
-			part.position.y += breath * delta * 2.0
+		var base_position: Vector3 = _base_positions.get(part.get_instance_id(), part.position)
+		if base_position.y > 0.85 and base_position.y < 1.5:
+			part.position.y = base_position.y + breath
 	for side in [-1, 1]:
 		var arm: Array = _limbs.get("arm_" + str(side), [])
 		if arm.size() >= 4:
