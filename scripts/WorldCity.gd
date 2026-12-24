@@ -51,6 +51,7 @@ void fragment() {
 """
 
 var active: bool = true
+var last_move_succeeded: bool = false
 var reduce_motion: bool = false
 var current: String = ""
 
@@ -110,6 +111,8 @@ func _ready() -> void:
 	_cam.fov = 60.0
 	add_child(_cam)
 	_cam.current = true
+	_cam.near = 0.1
+	_cam.far = 180.0
 	show_setting("jungle")
 
 
@@ -219,6 +222,8 @@ func _apply_scene_performance() -> void:
 		actor.apply_scene_action(cast_action)
 
 func show_setting(setting_name: String) -> void:
+	if is_instance_valid(_cam):
+		_cam.current = true
 	current = setting_name
 	_cfg = SETTINGS.get(setting_name, SETTINGS["jungle"])
 	if _stage != null:
@@ -768,6 +773,7 @@ func _process(delta: float) -> void:
 
 
 func move_with_direction(direction: Vector2) -> String:
+	last_move_succeeded = false
 	if _avatar_body == null:
 		return "The path is not ready."
 	if _climb_in_progress:
@@ -795,6 +801,7 @@ func move_with_direction(direction: Vector2) -> String:
 
 
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
+	last_move_succeeded = false
 	if _avatar_body == null or _avatar_head == null:
 		return "The path is not ready."
 	if _climb_in_progress:
@@ -803,6 +810,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	var next := _player_position + move
 	next.x = clampf(next.x, -24.0, 24.0)
 	next.z = clampf(next.z, -24.0, 24.0)
+	if next.distance_to(_player_position) < 0.05:
+		return "You have reached the edge of this area. Choose another direction."
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)) and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
 		return "River ahead. Stop and choose a safe route."
@@ -816,6 +825,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 			return "The stairs are not within reach. Move closer to the cliff-side stairs."
 		return _climb_cliff(next)
 	_player_position = next
+	last_move_succeeded = true
 	_sync_avatar()
 	var guidance := get_movement_guidance()
 	return guidance if guidance != "" else describe_surroundings()
@@ -829,6 +839,9 @@ func _sync_avatar() -> void:
 
 func _climb_cliff(destination: Vector3) -> String:
 	_climb_in_progress = true
+	last_move_succeeded = true
+	_player_position = destination
+	_avatar_moving_timer = 1.0
 	var side := "right" if _player_position.x > 0.0 else "left"
 	var target := Vector3(_player_position.x, 9.0, -10.0)
 	var tween := create_tween()
@@ -853,8 +866,10 @@ func get_movement_guidance() -> String:
 	return ""
 
 func jump_player() -> String:
+	last_move_succeeded = false
 	if _avatar_body == null:
 		return "The path is not ready."
+	last_move_succeeded = true
 	var tween := create_tween()
 	if is_instance_valid(_avatar_rig):
 		var start_y := _avatar_rig.position.y
