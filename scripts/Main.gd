@@ -21,10 +21,10 @@ func _process(delta: float) -> void:
 		_mobile_move_elapsed = 0.0
 		return
 	_mobile_move_elapsed += delta
-	if _mobile_move_elapsed < 0.32:
+	if _mobile_move_elapsed < 0.38:
 		return
 	_mobile_move_elapsed = 0.0
-	var report := world.move_with_direction(_mobile_move_axis)
+	world.move_with_direction(_mobile_move_axis)
 	if world.last_move_succeeded:
 		audio.play_cue("footstep")
 
@@ -181,8 +181,8 @@ func _on_accessibility_sound_requested(sound_name: String) -> void:
 
 
 func _on_movement_axis_changed(direction: Vector2) -> void:
-	_mobile_move_axis = direction.normalized()
-	_mobile_move_elapsed = 0.32 if _mobile_move_axis != Vector2.ZERO else 0.0
+	_mobile_move_axis = direction.limit_length(1.0)
+	_mobile_move_elapsed = 0.38 if _mobile_move_axis != Vector2.ZERO else 0.0
 
 
 func _on_jump_requested() -> void:
