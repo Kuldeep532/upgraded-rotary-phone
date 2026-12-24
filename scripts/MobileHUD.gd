@@ -51,7 +51,7 @@ var _movement_controls: VBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
-	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
+	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Profile and Settings."},
 	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
 	{"title": "Story voices and screen reader", "body": "Spoken guidance helps you move through menus, controls and story choices. Character voices bring the story to life. You can change speech, sound and movement settings whenever you like."}
 ]
@@ -357,8 +357,6 @@ func show_safety_break() -> void:
 func _announce_screen_content(force: bool = false) -> void:
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
-	if not bool(GameManager.settings.get("voice_enabled", false)):
-		return
 	if not force and not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
 		return
 	var parts: Array[String] = []
@@ -508,7 +506,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
 	box.add_child(_button("Continue campaign", _continue_campaign, 30, 100.0))
-	box.add_child(_button("Settings", show_settings, 28, 92.0))
+	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
 	if in_story:
@@ -588,7 +586,6 @@ func show_settings() -> void:
 	disable_reader.disabled = not screen_reader_on
 	box.add_child(disable_reader)
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		_add_toggle(box, "High contrast", "high_contrast")
 		_add_toggle(box, "Show optional 3D world view", "view_3d")
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
@@ -646,7 +643,7 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 	if page == "contact":
 		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Guardian%20Support"), 26, 84.0))
 		box.add_child(_button("Open GitHub support page", func(): OS.shell_open("https://github.com/Kuldeep532/upgraded-rotary-phone/issues"), 26, 84.0))
-	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	box.add_child(_button("Back to Profile and Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -705,7 +702,7 @@ func _show_terms() -> void:
 
 func _show_about() -> void:
 	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
-		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers optional 3D scenes, nature sounds, spoken story guidance, adjustable text, high-contrast presentation and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
+		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers optional 3D scenes, nature sounds, spoken story guidance, adjustable text, a clear black text-first screen and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
 
 
 func _show_contact() -> void:
@@ -822,7 +819,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Settings."
+	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Profile and Settings."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
