@@ -69,6 +69,7 @@ func _ready() -> void:
 	hud.action_prompt_changed.connect(_on_action_prompt_changed)
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
+	hud.rescue_requested.connect(_on_rescue_requested)
 	hud.exit_requested.connect(_exit_game)
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
@@ -242,6 +243,22 @@ func _on_jump_requested() -> void:
 		audio.play_cue("splash")
 	hud.show_feedback(report, world.last_move_succeeded, 2.5)
 	hud.announce_action(report)
+
+
+func _on_rescue_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
+		return
+	if mission.current_scene_id() != "c20":
+		hud.speak("The rescue line is available only in the river rescue mission.", true)
+		return
+	_swim_action_busy = true
+	mission.paused = true
+	audio.play_cue("choice")
+	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to safety. Stay on the bank.", true)
+	await world.animate_bank_rescue()
+	mission.paused = false
+	_swim_action_busy = false
+	mission.choose(0)
 
 
 func _on_inspect_requested() -> void:
