@@ -406,6 +406,8 @@ func set_in_story(value: bool) -> void:
 		_feedback.visible = false
 	if _choices != null:
 		_choices.visible = false
+	if _decision_active:
+		action_prompt_changed.emit(false)
 	_decision_active = false
 	_scene_action_timer = 0.0
 	if _top_bar != null:
