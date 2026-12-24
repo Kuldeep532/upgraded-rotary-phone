@@ -433,6 +433,7 @@ func show_scene(info: Dictionary) -> void:
 	_movement_controls.visible = true
 	_choices.visible = false
 	_current_text = String(info["text"])
+	_scene_action_timer = clampf(float(_current_text.length()) / 18.0, 8.0, 22.0)
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
 	_title.text = String(info.get("header", ""))
