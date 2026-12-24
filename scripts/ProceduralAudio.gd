@@ -178,40 +178,60 @@ func play_wildlife_call(species: String, distance: float = 0.0) -> void:
 	if not enabled:
 		return
 	var name := species.to_lower()
-	var attenuation := clampf(1.0 - distance / 15.0, 0.16, 1.0)
-	var gain := 0.22 * attenuation
+	var attenuation := clampf(1.0 - distance / 17.0, 0.12, 1.0)
+	var gain := 0.24 * attenuation
+	# Calls are short, varied phrases rather than one repeated synthetic beep.
 	if name.contains("parakeet") or name.contains("parrot"):
-		_voice(_rng.randf_range(1050.0, 1450.0), 0.16, gain, 0.0, 5)
-		_voice(_rng.randf_range(1450.0, 1950.0), 0.12, gain * 0.8, 0.2, 5)
-		_voice(_rng.randf_range(900.0, 1300.0), 0.18, gain * 0.75, 0.42, 5)
-	elif name.contains("lion"):
-		_voice(82.0, 1.15, gain * 1.2, 0.0, 6)
-		_voice(118.0, 0.9, gain * 0.72, 0.08, 6)
-		_voice(240.0, 0.58, gain * 0.34, 0.2, 6)
-	elif name.contains("tiger"):
-		_voice(68.0, 0.82, gain * 1.05, 0.0, 7)
-		_voice(155.0, 0.5, gain * 0.62, 0.1, 7)
-		_voice(420.0, 0.24, gain * 0.35, 0.68, 8)
-	elif name.contains("bear"):
-		_voice(105.0, 0.42, gain, 0.0, 8)
-		_voice(145.0, 0.3, gain * 0.62, 0.34, 8)
+		_bird_phrase([1180.0, 1640.0, 1320.0, 1880.0], gain, 0.92)
+	elif name.contains("peafowl") or name.contains("peacock"):
+		_bird_phrase([720.0, 980.0, 760.0], gain * 0.9, 1.12)
+	elif name.contains("hornbill"):
+		_bird_phrase([560.0, 740.0, 610.0], gain * 0.82, 0.78)
+	elif name.contains("kingfisher"):
+		_bird_phrase([2050.0, 2480.0, 2180.0], gain * 0.78, 0.58)
+	elif name.contains("bulbul") or name.contains("flycatcher") or name.contains("roller"):
+		_bird_phrase([1450.0, 1920.0, 1720.0, 2240.0], gain * 0.82, 0.7)
 	elif name.contains("owl"):
 		_voice(420.0, 0.42, gain, 0.0, 9)
 		_voice(350.0, 0.38, gain * 0.72, 0.52, 9)
+	elif name.contains("lion"):
+		_voice(82.0, 1.15, gain * 0.82, 0.0, 6)
+		_voice(118.0, 0.9, gain * 0.58, 0.12, 6)
+		_voice(240.0, 0.58, gain * 0.26, 0.28, 6)
+	elif name.contains("tiger"):
+		_voice(68.0, 0.82, gain * 0.78, 0.0, 7)
+		_voice(155.0, 0.5, gain * 0.5, 0.14, 7)
+		_voice(420.0, 0.24, gain * 0.28, 0.72, 8)
+	elif name.contains("bear"):
+		_voice(105.0, 0.42, gain * 0.82, 0.0, 8)
+		_voice(145.0, 0.3, gain * 0.5, 0.38, 8)
 	elif name.contains("frog") or name.contains("toad"):
 		_voice(280.0, 0.24, gain, 0.0, 10)
 		_voice(310.0, 0.22, gain * 0.72, 0.32, 10)
 	elif name.contains("deer") or name.contains("antelope") or name.contains("blackbuck"):
-		_voice(620.0, 0.16, gain * 0.75, 0.0, 9)
+		_voice(620.0, 0.16, gain * 0.65, 0.0, 9)
 	elif name.contains("elephant"):
-		_voice(260.0, 0.75, gain, 0.0, 8)
-		_voice(520.0, 0.3, gain * 0.42, 0.35, 8)
+		_voice(260.0, 0.75, gain * 0.82, 0.0, 8)
+		_voice(520.0, 0.3, gain * 0.35, 0.35, 8)
 	elif name.contains("monkey") or name.contains("langur") or name.contains("macaque"):
 		_voice(680.0, 0.24, gain, 0.0, 10)
 		_voice(880.0, 0.18, gain * 0.72, 0.28, 10)
 	else:
-		_voice(_rng.randf_range(1500.0, 2300.0), 0.11, gain * 0.7, 0.0, 5)
-		_voice(_rng.randf_range(1850.0, 2750.0), 0.13, gain * 0.62, 0.18, 5)
+		_bird_phrase([1540.0, 2120.0, 1760.0], gain * 0.72, 0.64)
+
+
+func _bird_phrase(pitches: Array, gain: float, phrase_scale: float = 1.0) -> void:
+	var delay := 0.0
+	for index in range(pitches.size()):
+		var pitch := float(pitches[index]) * _rng.randf_range(0.94, 1.06)
+		var duration := _rng.randf_range(0.075, 0.15) * phrase_scale
+		var note_gain := gain * _rng.randf_range(0.58, 0.92)
+		_voice(pitch, duration, note_gain, delay, 5)
+		delay += duration + _rng.randf_range(0.045, 0.13)
+	# A quieter answering chirp gives the call a little depth without filling the mix.
+	if pitches.size() >= 3 and _rng.randf() < 0.72:
+		var answer := float(pitches[0]) * _rng.randf_range(1.12, 1.28)
+		_voice(answer, 0.09 * phrase_scale, gain * 0.28, delay + 0.12, 5)
 
 
 func _play_natural(path: String, gain: float = 1.0) -> void:
