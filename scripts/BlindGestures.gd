@@ -56,7 +56,6 @@ func _process(delta: float) -> void:
 	var has_approached_hazard := world._player_position.distance_to(_scene_start_position) >= 2.5
 	if urgent and has_approached_hazard and not hud._decision_active:
 		hud.open_action_prompt()
-		hud.speak("Mission action required. " + surroundings, true, 0.82)
 		_last_surroundings = surroundings
 		_last_announcement_time = now
 		return
