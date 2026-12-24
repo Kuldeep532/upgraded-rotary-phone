@@ -24,7 +24,7 @@ android {
 }
 
 dependencies {
-    implementation("org.godotengine:godot:4.3.0.stable")
+    implementation("org.godotengine:godot:4.8.0.stable")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 }
 
