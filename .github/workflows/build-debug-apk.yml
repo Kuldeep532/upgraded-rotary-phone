@@ -78,7 +78,7 @@ jobs:
 
       - name: Build the Kitten TTS Android add-on
         working-directory: android_plugin
-        run: gradle --no-daemon --stacktrace :plugin:assembleDebug :plugin:assembleRelease
+        run: gradle --no-daemon --stacktrace :plugin:assembleDebug
 
       - name: Add the voice add-on to this build
         shell: bash
