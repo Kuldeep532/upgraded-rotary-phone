@@ -49,7 +49,7 @@ var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 
 const SCREEN_READER_TUTORIAL := [
-	{"title": "Phone screen reader notice", "body": "For the game screen reader, turn TalkBack off using your phone's configured Volume Up and Volume Down shortcut. Please do not turn it off from Accessibility Settings for this game. Keep the shortcut available so you can turn TalkBack back on after leaving the game. The shortcut may need to be enabled first and can vary by phone."},
+	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
 	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Settings."},
 	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
 	{"title": "Story voices and screen reader", "body": "Spoken guidance helps you move through menus, controls and story choices. Character voices bring the story to life. You can change speech, sound and movement settings whenever you like."}
@@ -179,6 +179,9 @@ func _build() -> void:
 	view_container.visible = false
 	view_vp = SubViewport.new()
 	view_vp.own_world_3d = true
+	view_vp.transparent_bg = false
+	view_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	view_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	view_vp.size = Vector2i(1032, 480)
 	view_container.add_child(view_vp)
 	vb.add_child(view_container)
@@ -315,7 +318,7 @@ func _announce_screen_content() -> void:
 		return
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		return
-	if not _in_story and not bool(GameManager.settings.get("auto_read", false)):
+	if not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
 		return
 	var parts: Array[String] = []
 	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
@@ -350,15 +353,22 @@ func announce_action(text: String) -> void:
 
 
 func speak(text: String) -> void:
+	if text.strip_edges().is_empty():
+		return
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return
-	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("en")
+	# Android may expose the installed voice under a regional language code.
+	var voices: PackedStringArray = PackedStringArray()
+	for language in ["en", "en-IN", "en-US", "hi-IN", "hi"]:
+		voices = DisplayServer.tts_get_voices_for_language(language)
+		if not voices.is_empty():
+			break
 	if voices.is_empty():
 		return
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, voices[0], int(float(GameManager.settings["volume"]) * 100.0))
+	DisplayServer.tts_speak(text, voices[0], clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
 
 
 func toggle_menu() -> void:
