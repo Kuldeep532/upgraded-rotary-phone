@@ -117,7 +117,7 @@ func _build_body() -> void:
 		_box(Vector3(0.12, 0.32, 0.1), Color(0.35, 0.23, 0.14), Vector3(0, 0.39, 0.18))
 	_capsule(0.14, 0.76, sand, Vector3(-0.14, 0.29, 0))
 	_capsule(0.14, 0.76, sand, Vector3(0.14, 0.29, 0))
-	_box(Vector3(0.13, 0.1, 0.06), Color(0.78, 0.62, 0.24), Vector3(0, 0.67, -0.17))
+	_box(Vector3(0.13, 0.1, 0.06), Color(0.78, 0.62, 0.24), Vector3(0, 0.67, 0.17))
 	# Boots with raised soles.
 	_box(Vector3(0.25, 0.18, 0.39), Color(0.12, 0.09, 0.065), Vector3(-0.14, 0.09, -0.045))
 	_box(Vector3(0.25, 0.18, 0.39), Color(0.12, 0.09, 0.065), Vector3(0.14, 0.09, -0.045))
@@ -156,7 +156,7 @@ func _build_face() -> void:
 	_face_parts["mouth"] = _capsule(0.018, 0.11, Color(0.28, 0.075, 0.065), Vector3(0, 1.61, 0.224))
 	_face_parts["lower_lip"] = _capsule(0.012, 0.075, Color(0.55, 0.2, 0.16), Vector3(0, 1.585, 0.226))
 	# Hair cap and side locks; hairstyle is deliberately distinct by character.
-	_sphere(0.244, 0.23, Color(0.075, 0.045, 0.028), Vector3(0, 1.94, 0.005))
+	_sphere(0.244, 0.23, Color(0.48, 0.46, 0.4) if _is_elder else Color(0.075, 0.045, 0.028), Vector3(0, 1.94, 0.005))
 	if _is_female:
 		var hair_color := Color(0.48, 0.46, 0.4) if _is_elder else Color(0.075, 0.045, 0.028)
 		for side in [-1.0, 1.0]:
