@@ -174,6 +174,46 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 		_noise_target = 0.055
 	_chirp_t = _rng.randf_range(2.0, 4.0)
 
+func play_wildlife_call(species: String, distance: float = 0.0) -> void:
+	if not enabled:
+		return
+	var name := species.to_lower()
+	var attenuation := clampf(1.0 - distance / 15.0, 0.16, 1.0)
+	var gain := 0.22 * attenuation
+	if name.contains("parakeet") or name.contains("parrot"):
+		_voice(_rng.randf_range(1050.0, 1450.0), 0.16, gain, 0.0, 5)
+		_voice(_rng.randf_range(1450.0, 1950.0), 0.12, gain * 0.8, 0.2, 5)
+		_voice(_rng.randf_range(900.0, 1300.0), 0.18, gain * 0.75, 0.42, 5)
+	elif name.contains("lion"):
+		_voice(82.0, 1.15, gain * 1.2, 0.0, 6)
+		_voice(118.0, 0.9, gain * 0.72, 0.08, 6)
+		_voice(240.0, 0.58, gain * 0.34, 0.2, 6)
+	elif name.contains("tiger"):
+		_voice(68.0, 0.82, gain * 1.05, 0.0, 7)
+		_voice(155.0, 0.5, gain * 0.62, 0.1, 7)
+		_voice(420.0, 0.24, gain * 0.35, 0.68, 8)
+	elif name.contains("bear"):
+		_voice(105.0, 0.42, gain, 0.0, 8)
+		_voice(145.0, 0.3, gain * 0.62, 0.34, 8)
+	elif name.contains("owl"):
+		_voice(420.0, 0.42, gain, 0.0, 9)
+		_voice(350.0, 0.38, gain * 0.72, 0.52, 9)
+	elif name.contains("frog") or name.contains("toad"):
+		_voice(280.0, 0.24, gain, 0.0, 10)
+		_voice(310.0, 0.22, gain * 0.72, 0.32, 10)
+	elif name.contains("deer") or name.contains("antelope") or name.contains("blackbuck"):
+		_voice(620.0, 0.16, gain * 0.75, 0.0, 9)
+	elif name.contains("elephant"):
+		_voice(260.0, 0.75, gain, 0.0, 8)
+		_voice(520.0, 0.3, gain * 0.42, 0.35, 8)
+	elif name.contains("monkey") or name.contains("langur") or name.contains("macaque"):
+		_voice(680.0, 0.24, gain, 0.0, 10)
+		_voice(880.0, 0.18, gain * 0.72, 0.28, 10)
+	else:
+		_voice(_rng.randf_range(1500.0, 2300.0), 0.11, gain * 0.7, 0.0, 5)
+		_voice(_rng.randf_range(1850.0, 2750.0), 0.13, gain * 0.62, 0.18, 5)
+
+
 func _play_natural(path: String, gain: float = 1.0) -> void:
 	if not enabled or not ResourceLoader.exists(path):
 		return
@@ -308,6 +348,25 @@ func _process(delta: float) -> void:
 			elif kind == 2:
 				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.04)
 				s = (sin(ph) * 0.6 + nz * 1.6) * exp(-t * 1.5) * minf(t / 0.05, 1.0)
+			elif kind == 5:
+				s = (sin(ph + sin(t * 38.0) * 0.7) + sin(ph * 2.03) * 0.24) * (0.72 + 0.28 * sin(TAU * t * 8.0)) * minf(t / 0.012, 1.0) * minf((dur - t) / 0.025, 1.0)
+				ph += sin(TAU * t * 3.2) * 210.0 * TAU / MIX_RATE
+			elif kind == 6:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.12)
+				var roar_envelope := minf(t / 0.16, 1.0) * minf((dur - t) / 0.22, 1.0)
+				s = (sin(ph) * 0.72 + sin(ph * 2.0) * 0.34 + nz * 0.62) * roar_envelope * (0.72 + 0.28 * sin(TAU * t * 4.0))
+			elif kind == 7:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.2)
+				var growl_envelope := minf(t / 0.08, 1.0) * minf((dur - t) / 0.12, 1.0)
+				s = (sin(ph) * 0.48 + nz * 0.9 + sin(ph * 3.0) * 0.18) * growl_envelope * (0.58 + 0.42 * sin(TAU * t * 17.0))
+			elif kind == 8:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.32)
+				s = (sin(ph) * 0.52 + nz * 0.55) * exp(-t * 3.8) * minf(t / 0.025, 1.0)
+			elif kind == 9:
+				s = (sin(ph) + sin(ph * 1.5) * 0.18) * minf(t / 0.02, 1.0) * minf((dur - t) / 0.04, 1.0)
+			elif kind == 10:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.14)
+				s = (sin(ph) * 0.5 + nz * 0.5) * (0.6 + 0.4 * sin(TAU * t * 6.0)) * minf(t / 0.02, 1.0) * minf((dur - t) / 0.04, 1.0)
 			else:
 				s = sin(ph) * minf(minf(t / 0.008, 1.0), (dur - t) / 0.03)
 			buf[i] += s * vol
