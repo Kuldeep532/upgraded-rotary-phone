@@ -447,9 +447,9 @@ func apply_scene_action(action_name: String) -> void:
 			set_expression("happy")
 		"listen", "wait", "count":
 			set_expression("calm")
-		"prepare", "measure", "plant", "investigate", "record":
+		"prepare", "measure", "plant", "investigate":
 			set_expression("focused")
 		"cross", "throw", "clear", "shelter":
 			set_expression("focused")
-		"care", "reassure":
+		"care":
 			set_expression("happy")
