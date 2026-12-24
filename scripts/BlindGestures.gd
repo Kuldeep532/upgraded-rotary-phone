@@ -37,6 +37,12 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if hud == null:
 		return
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+		# Do not turn a TalkBack swipe or touch-exploration movement into a game action.
+		# Native Android accessibility handles focus and activates only on its click action.
+		_points.clear()
+		_finger_count = 0
+		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
