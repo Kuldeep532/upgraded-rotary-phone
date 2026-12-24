@@ -93,7 +93,6 @@ var _scroll: ScrollContainer
 var _text: Label
 var _feedback: Label
 var _choices: VBoxContainer
-var _btn_view: Button
 var _dim: ColorRect
 var _modal_box: VBoxContainer
 var _modal_kind: String = ""
@@ -113,7 +112,6 @@ var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _top_bar: HBoxContainer
-var _bottom_bar: HBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
@@ -332,16 +330,6 @@ func _build() -> void:
 	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_column.add_child(inspect_button)
 
-	var bottom := HBoxContainer.new()
-	_bottom_bar = bottom
-	bottom.add_theme_constant_override("separation", 10)
-	vb.add_child(bottom)
-	_btn_view = _button("WORLD VIEW: OFF", _toggle_view, 22, 76.0)
-	_btn_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom.add_child(_btn_view)
-	var calm := _button("PAUSE & BREATHE", func(): calm_requested.emit(), 21, 76.0)
-	calm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom.add_child(calm)
 
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
@@ -379,7 +367,6 @@ func apply_style() -> void:
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
 	var on: bool = bool(GameManager.settings["view_3d"])
 	view_container.visible = _in_story or on
-	_btn_view.text = "WORLD VIEW: ON" if view_container.visible else "WORLD VIEW: OFF"
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		DisplayServer.tts_stop()
 
@@ -392,8 +379,6 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.visible = value
 	if _top_bar != null:
 		_top_bar.visible = not value
-	if _bottom_bar != null:
-		_bottom_bar.visible = not value
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
@@ -1161,10 +1146,6 @@ func show_calm() -> void:
 
 	call_deferred("_announce_screen_content")
 
-func _toggle_view() -> void:
-	GameManager.set_setting("view_3d", not bool(GameManager.settings["view_3d"]))
-
-
 func _on_choice(index: int) -> void:
 	if _blocked:
 		return
@@ -1191,5 +1172,3 @@ func _input(event: InputEvent) -> void:
 		KEY_C:
 			if not _blocked and _in_story:
 				calm_requested.emit()
-		KEY_V:
-			_toggle_view()
