@@ -126,7 +126,7 @@ func _build_body() -> void:
 		"tara", "school_girl":
 			jacket = Color(0.42, 0.19, 0.42)
 			sand = Color(0.72, 0.48, 0.28)
-		"meera", "visitor_woman":
+		"sanya", "visitor_woman":
 			jacket = Color(0.55, 0.24, 0.16)
 			sand = Color(0.46, 0.34, 0.23)
 		"elder_woman", "sita":
