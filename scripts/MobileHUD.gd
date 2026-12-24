@@ -680,22 +680,30 @@ func _show_contact() -> void:
 		"Need help, want to report a problem or share a suggestion? Contact the game support address or open the project's support page. Please do not include passwords or private personal information in a support message.")
 
 func show_accessibility_setup() -> void:
-	var box := _open_modal("accessibility_setup")
-	box.add_child(_head("Voice and accessibility", 44, ACCENT))
+	var box := _open_modal("welcome")
+	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Enable Screen Reader Mode to hear menu names, buttons, story choices and movement instructions. This turns on spoken guidance inside the game. It does not switch your phone's TalkBack service on or off. Your choice is saved on this device."
+	intro.text = "Choose how you want to play. Enable Screen Reader Mode to hear the welcome screen, menu names, buttons, story dialogue and movement guidance. This uses the game's spoken guidance and does not switch your phone's TalkBack service on or off. You can change this choice later in Settings."
 	box.add_child(intro)
-	box.add_child(_button("Test story voice", func(): story_voice_test_requested.emit(), 28, 88.0))
 	box.add_child(_button("Enable Screen Reader Mode", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
-	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
+	box.add_child(_button("Continue in Normal Mode", _finish_accessibility_setup.bind(false, false), 28, 104.0))
+	box.add_child(_button("Test spoken voice", _test_screen_reader_voice, 28, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
 		box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
 	if bool(GameManager.settings.get("setup_completed", false)):
-		box.add_child(_button("Cancel", close_modal))
-
+		box.add_child(_button("Continue with saved settings", _continue_from_welcome, 28, 96.0))
 	call_deferred("_announce_screen_content", true)
+
+
+func _test_screen_reader_voice() -> void:
+	speak("Welcome to Jungle Guardian. Spoken guidance is ready to test.", true)
+
+
+func _continue_from_welcome() -> void:
+	close_modal()
+	show_menu(false)
 
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
