@@ -1,6 +1,6 @@
 class_name LiveAnnouncer
 extends Node
-## Accessibility announcements are handled by MobileHUD using the phone screen reader.
+## Accessibility announcements are handled by the game's own MobileHUD speech reader.
 ## This class intentionally does not duplicate story text with generated dialogue audio.
 
 signal narration_requested(text: String, voice_role: String, speed: float)
