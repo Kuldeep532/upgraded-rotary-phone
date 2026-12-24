@@ -24,16 +24,31 @@ var _limbs: Dictionary = {}
 var _time := 0.0
 var _expression := "calm"
 var _is_female := false
+var _is_ranger := true
+var _is_child := false
+var _is_elder := false
+var _equipment_nodes: Array[Node3D] = []
 var _skin := Color(0.62, 0.37, 0.24)
 var _swing := 0.0
 
 
 func build(character_type: String) -> void:
-	_is_female = character_type == "female"
+	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl"]
+	_is_ranger = character_type.contains("ranger") or character_type == "kavya" or character_type == "male" or character_type == "female"
+	_is_child = character_type.contains("child") or character_type in ["tara", "veer", "girl", "boy"]
+	_is_elder = character_type.contains("elder") or character_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
+	if character_type in ["kavya", "female_ranger"]:
+		_skin = Color(0.64, 0.39, 0.27)
+	elif character_type in ["sita", "elder_woman"]:
+		_skin = Color(0.56, 0.36, 0.26)
 	_build_body()
 	_build_face()
 	_build_gear()
+	if _is_child:
+		scale = Vector3(0.78, 0.78, 0.78)
+	elif _is_elder:
+		scale = Vector3(0.94, 0.94, 0.94)
 	set_expression("calm")
 
 
@@ -83,11 +98,19 @@ func _build_body() -> void:
 	var dark_green := Color(0.055, 0.19, 0.13)
 	var jacket := Color(0.11, 0.29, 0.2) if _is_female else Color(0.12, 0.25, 0.19)
 	var sand := Color(0.72, 0.58, 0.34)
+	if not _is_ranger:
+		jacket = Color(0.48, 0.22, 0.12) if _is_female else Color(0.24, 0.31, 0.46)
+		sand = Color(0.32, 0.27, 0.2) if _is_elder else Color(0.46, 0.36, 0.22)
 	_capsule(0.29, 0.86, jacket, Vector3(0, 1.03, 0))
-	_sphere(0.31, 0.34, dark_green, Vector3(0, 1.32, 0))
+	if _is_ranger:
+		_sphere(0.31, 0.34, dark_green, Vector3(0, 1.32, 0))
+	else:
+		_sphere(0.3, 0.3, jacket.lightened(0.08), Vector3(0, 1.31, 0))
 	_capsule(0.105, 0.23, _skin, Vector3(0, 1.53, 0))
 	# Waist, utility belt and fitted ranger trousers.
 	_box(Vector3(0.48, 0.12, 0.3), Color(0.16, 0.16, 0.12), Vector3(0, 0.66, 0))
+	if _is_elder:
+		_box(Vector3(0.12, 0.32, 0.1), Color(0.35, 0.23, 0.14), Vector3(0, 0.39, 0.18))
 	_capsule(0.14, 0.76, sand, Vector3(-0.14, 0.29, 0))
 	_capsule(0.14, 0.76, sand, Vector3(0.14, 0.29, 0))
 	_box(Vector3(0.13, 0.1, 0.06), Color(0.78, 0.62, 0.24), Vector3(0, 0.67, -0.17))
@@ -131,9 +154,16 @@ func _build_face() -> void:
 	# Hair cap and side locks; hairstyle is deliberately distinct by character.
 	_sphere(0.244, 0.23, Color(0.075, 0.045, 0.028), Vector3(0, 1.94, 0.005))
 	if _is_female:
+		var hair_color := Color(0.075, 0.045, 0.028)
 		for side in [-1.0, 1.0]:
-			_capsule(0.065, 0.48, Color(0.075, 0.045, 0.028), Vector3(side * 0.2, 1.73, 0.025))
-		_sphere(0.12, 0.1, Color(0.075, 0.045, 0.028), Vector3(0, 2.0, -0.06))
+			_capsule(0.065, 0.48, hair_color, Vector3(side * 0.2, 1.73, 0.025))
+		_sphere(0.12, 0.1, hair_color, Vector3(0, 2.0, -0.06))
+		# Braided ponytail and a small practical headband make Kavya's silhouette distinct.
+		var braid := _capsule(0.045, 0.48, hair_color, Vector3(0.0, 1.72, 0.19))
+		braid.rotation.x = -0.18
+		_box(Vector3(0.36, 0.035, 0.035), Color(0.72, 0.55, 0.22), Vector3(0, 1.91, 0.18))
+		if _is_ranger:
+			_sphere(0.045, 0.07, Color(0.86, 0.65, 0.22), Vector3(0.24, 1.7, 0.02))
 	else:
 		_sphere(0.19, 0.11, Color(0.075, 0.045, 0.028), Vector3(0, 1.91, 0.15))
 		# Short moustache and subtle stubble distinguish Arjun.
@@ -142,7 +172,8 @@ func _build_face() -> void:
 
 
 func _build_gear() -> void:
-	# Ranger shoulder insignia and radio clipped to the vest.
+	if not _is_ranger:
+		return
 	var badge := CylinderMesh.new()
 	badge.top_radius = 0.07
 	badge.bottom_radius = 0.07
@@ -150,6 +181,11 @@ func _build_gear() -> void:
 	var insignia := _add(badge, Color(0.88, 0.69, 0.24), Vector3(-0.2, 1.34, 0.18))
 	insignia.rotation_degrees.x = 90.0
 	_box(Vector3(0.09, 0.16, 0.07), Color(0.12, 0.14, 0.12), Vector3(0.22, 1.12, 0.19))
+	if _is_female:
+		_box(Vector3(0.18, 0.16, 0.035), Color(0.12, 0.22, 0.16), Vector3(-0.12, 0.91, 0.19))
+		_sphere(0.035, 0.06, Color(0.86, 0.72, 0.36), Vector3(0.18, 1.4, 0.2))
+	else:
+		_box(Vector3(0.2, 0.2, 0.05), Color(0.12, 0.16, 0.12), Vector3(-0.18, 0.92, 0.19))
 
 
 func set_expression(name: String) -> void:
@@ -216,3 +252,86 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 		set_expression("focused")
 	elif not danger and _expression == "focused":
 		set_expression("calm")
+
+
+func set_equipment(items: Array) -> void:
+	for old_item in _equipment_nodes:
+		if is_instance_valid(old_item):
+			old_item.queue_free()
+	_equipment_nodes.clear()
+	for item_value in items:
+		var item := String(item_value).to_lower()
+		var root := Node3D.new()
+		root.name = "Equipment_" + item.replace(" ", "_")
+		add_child(root)
+		_equipment_nodes.append(root)
+		match item:
+			"map":
+				_box(Vector3(0.24, 0.32, 0.035), Color(0.82, 0.72, 0.48), Vector3(0.42, 0.62, 0.2), root)
+				_box(Vector3(0.18, 0.02, 0.01), Color(0.24, 0.42, 0.28), Vector3(0.42, 0.65, 0.224), root)
+			"whistle":
+				var cord := _capsule(0.012, 0.22, Color(0.72, 0.58, 0.24), Vector3(0.02, 1.45, 0.23), root)
+				var whistle := _sphere(0.035, 0.08, Color(0.78, 0.78, 0.72), Vector3(0.02, 1.34, 0.25), Vector3(1.0, 1.0, 0.6), root)
+			"radio":
+				_box(Vector3(0.12, 0.2, 0.07), Color(0.12, 0.15, 0.13), Vector3(0.25, 0.95, 0.22), root)
+				_capsule(0.012, 0.17, Color(0.12, 0.15, 0.13), Vector3(0.25, 1.13, 0.22), root)
+			"compass":
+				_sphere(0.075, 0.035, Color(0.78, 0.68, 0.38), Vector3(0.4, 0.68, 0.22), Vector3(1.0, 1.0, 0.55), root)
+			"flashlight":
+				var torch := _capsule(0.045, 0.28, Color(0.16, 0.17, 0.16), Vector3(0.42, 0.65, 0.2), root)
+				torch.rotation.z = -0.6
+				_sphere(0.05, 0.06, Color(0.88, 0.84, 0.64), Vector3(0.49, 0.77, 0.2), root)
+			"first_aid":
+				_box(Vector3(0.22, 0.18, 0.12), Color(0.72, 0.12, 0.12), Vector3(-0.3, 0.72, 0.2), root)
+				_box(Vector3(0.05, 0.14, 0.015), Color(0.96, 0.94, 0.86), Vector3(-0.3, 0.72, 0.27), root)
+				_box(Vector3(0.14, 0.05, 0.015), Color(0.96, 0.94, 0.86), Vector3(-0.3, 0.72, 0.27), root)
+			"water_bottle":
+				_capsule(0.065, 0.28, Color(0.16, 0.4, 0.62), Vector3(0.4, 0.7, 0.2), root)
+				_box(Vector3(0.08, 0.035, 0.08), Color(0.85, 0.82, 0.68), Vector3(0.4, 0.86, 0.2), root)
+			"binoculars":
+				for side in [-1.0, 1.0]:
+					_capsule(0.035, 0.19, Color(0.16, 0.18, 0.14), Vector3(side * 0.065, 1.63, 0.22), root)
+			"rope":
+				var coil := TorusMesh.new()
+				coil.inner_radius = 0.1
+				coil.outer_radius = 0.16
+				var coil_node := _add(coil, Color(0.68, 0.48, 0.22), Vector3(-0.35, 0.74, 0.2), Vector3.ONE, root)
+				coil_node.rotation.x = 1.2
+			"depth_stick", "walking_stick":
+				var pole := _capsule(0.025, 1.15, Color(0.48, 0.32, 0.16), Vector3(0.42, 0.65, 0.2), root)
+				pole.rotation.z = -0.1
+				for mark in range(5):
+					_box(Vector3(0.05, 0.018, 0.01), Color(0.94, 0.88, 0.66), Vector3(0.42, 0.32 + float(mark) * 0.15, 0.22), root)
+			"rake":
+				var handle := _capsule(0.025, 1.2, Color(0.45, 0.29, 0.15), Vector3(0.42, 0.68, 0.2), root)
+				handle.rotation.z = -0.12
+				_box(Vector3(0.38, 0.045, 0.05), Color(0.35, 0.37, 0.34), Vector3(0.42, 1.22, 0.2), root)
+				for tine in range(5):
+					_box(Vector3(0.025, 0.14, 0.025), Color(0.35, 0.37, 0.34), Vector3(0.25 + float(tine) * 0.085, 1.15, 0.2), root)
+			"pruning_shears":
+				_box(Vector3(0.04, 0.28, 0.035), Color(0.18, 0.2, 0.18), Vector3(0.42, 0.68, 0.2), root)
+				_box(Vector3(0.2, 0.025, 0.025), Color(0.65, 0.68, 0.66), Vector3(0.42, 0.83, 0.2), root)
+			"notebook":
+				_box(Vector3(0.22, 0.3, 0.04), Color(0.35, 0.22, 0.12), Vector3(0.4, 0.65, 0.2), root)
+			"camera":
+				_box(Vector3(0.22, 0.15, 0.1), Color(0.12, 0.13, 0.14), Vector3(0.42, 0.7, 0.2), root)
+				_sphere(0.045, 0.05, Color(0.18, 0.3, 0.42), Vector3(0.42, 0.7, 0.26), root)
+		root.position = Vector3.ZERO
+
+
+func apply_scene_action(action_name: String) -> void:
+	match action_name:
+		"inspect":
+			set_expression("focused")
+		"warning", "danger":
+			set_expression("scared")
+		"reassure":
+			set_expression("happy")
+		"record":
+			set_expression("focused")
+		"help":
+			set_expression("desperate")
+		"celebrate":
+			set_expression("happy")
+		"listen":
+			set_expression("calm")
