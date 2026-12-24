@@ -299,6 +299,7 @@ func set_talking_for(seconds: float) -> void:
 
 
 var _water_pose: bool = false
+var _scene_gesture: String = "neutral"
 
 
 func set_water_pose(enabled: bool) -> void:
@@ -328,9 +329,31 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 				arm[1].rotation.z = 0.22 * float(side)
 				arm[2].rotation.x = -arm[1].rotation.x * 0.35
 			else:
-				arm[1].rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.38 * _swing
-				arm[1].rotation.z = 0.0
-				arm[2].rotation.x = -arm[1].rotation.x * 0.35
+				var gesture_x := 0.0
+				var gesture_z := 0.0
+				if side > 0:
+					match _scene_gesture:
+						"inspect", "measure", "record":
+							gesture_x = -0.42
+							gesture_z = -0.16
+						"point", "warning", "shelter":
+							gesture_x = -0.78
+							gesture_z = -0.24
+						"throw":
+							gesture_x = -1.12
+							gesture_z = -0.38
+						"reassure", "care":
+							gesture_x = -0.3
+							gesture_z = -0.34
+						"work", "plant", "clear":
+							gesture_x = 0.38
+							gesture_z = -0.18
+						"celebrate":
+							gesture_x = -1.25
+							gesture_z = 0.22
+				arm[1].rotation.x = gesture_x + sin(_time * 7.2 + float(side) * PI) * 0.12 * _swing
+			arm[1].rotation.z = gesture_z
+			arm[2].rotation.x = -arm[1].rotation.x * 0.35
 		var leg: MeshInstance3D = _leg_parts.get(side)
 		if is_instance_valid(leg):
 			leg.rotation.x = sin(_time * (9.0 if _water_pose else 7.2) + float(side) * PI) * (0.52 if _water_pose else 0.34)
@@ -432,24 +455,34 @@ func set_equipment(items: Array) -> void:
 
 
 func apply_scene_action(action_name: String) -> void:
+	_scene_gesture = "neutral"
 	match action_name:
 		"inspect":
+			_scene_gesture = "inspect"
 			set_expression("focused")
 		"warning", "danger":
+			_scene_gesture = "point"
 			set_expression("scared")
 		"reassure":
+			_scene_gesture = "reassure"
 			set_expression("happy")
 		"record":
+			_scene_gesture = "record"
 			set_expression("focused")
 		"help":
+			_scene_gesture = "reassure"
 			set_expression("desperate")
 		"celebrate":
+			_scene_gesture = "celebrate"
 			set_expression("happy")
 		"listen", "wait", "count":
 			set_expression("calm")
-		"prepare", "measure", "plant", "investigate":
+		"prepare", "measure", "investigate":
+			_scene_gesture = "inspect" if action_name == "measure" else "point"
 			set_expression("focused")
 		"cross", "throw", "clear", "shelter":
+			_scene_gesture = "throw" if action_name == "throw" else ("work" if action_name == "clear" else "point")
 			set_expression("focused")
 		"care":
+			_scene_gesture = "reassure"
 			set_expression("happy")
