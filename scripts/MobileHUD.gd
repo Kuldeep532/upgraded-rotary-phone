@@ -1,7 +1,7 @@
 class_name MobileHUD
 extends CanvasLayer
 
-class VirtualJoystick extends Control:
+class TouchVirtualJoystick extends Control:
 	signal axis_changed(value: Vector2)
 	const RADIUS := 72.0
 	var direction := Vector2.ZERO
