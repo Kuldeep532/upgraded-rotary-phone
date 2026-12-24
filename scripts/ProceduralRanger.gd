@@ -25,6 +25,7 @@ var _face_parts: Dictionary = {}
 var _limbs: Dictionary = {}
 var _time := 0.0
 var _expression := "calm"
+var _character_type := "male"
 var _is_female := false
 var _is_ranger := true
 var _is_child := false
@@ -43,6 +44,7 @@ var _expression_mouth_scale := Vector3(0.8, 0.65, 1.0)
 
 
 func build(character_type: String) -> void:
+	_character_type = character_type.to_lower()
 	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl", "school_girl", "visitor_woman", "elder_woman"]
 	_is_ranger = character_type.contains("ranger") or character_type == "kavya" or character_type == "male" or character_type == "female"
 	_is_child = character_type.contains("child") or character_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
@@ -113,6 +115,31 @@ func _build_body() -> void:
 	if not _is_ranger:
 		jacket = Color(0.48, 0.22, 0.12) if _is_female else Color(0.24, 0.31, 0.46)
 		sand = Color(0.32, 0.27, 0.2) if _is_elder else Color(0.46, 0.36, 0.22)
+	# Give recurring people recognisable clothing palettes instead of making
+	# every visitor look like a recoloured copy of the same model.
+	match _character_type:
+		"kavya", "female_ranger":
+			jacket = Color(0.075, 0.27, 0.19)
+			sand = Color(0.68, 0.57, 0.37)
+		"tara", "school_girl":
+			jacket = Color(0.42, 0.19, 0.42)
+			sand = Color(0.72, 0.48, 0.28)
+		"meera", "visitor_woman":
+			jacket = Color(0.55, 0.24, 0.16)
+			sand = Color(0.46, 0.34, 0.23)
+		"elder_woman", "sita":
+			jacket = Color(0.35, 0.31, 0.48)
+			sand = Color(0.36, 0.31, 0.25)
+		"school_boy", "veer":
+			jacket = Color(0.16, 0.34, 0.5)
+			sand = Color(0.52, 0.39, 0.24)
+		"elder_man", "rao", "dev_elder":
+			jacket = Color(0.42, 0.34, 0.22)
+			sand = Color(0.31, 0.28, 0.24)
+		"female_volunteer":
+			jacket = Color(0.16, 0.38, 0.34)
+		"male_volunteer":
+			jacket = Color(0.38, 0.29, 0.16)
 	_capsule(0.29, 0.86, jacket, Vector3(0, 1.03, 0))
 	if _is_ranger:
 		_sphere(0.31, 0.34, dark_green, Vector3(0, 1.32, 0))
@@ -278,8 +305,6 @@ func set_water_pose(enabled: bool) -> void:
 	_water_pose = enabled
 	if enabled:
 		set_expression("focused")
-	else:
-		set_expression("calm")
 
 
 func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
