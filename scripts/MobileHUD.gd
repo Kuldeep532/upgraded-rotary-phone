@@ -279,8 +279,9 @@ func _build() -> void:
 func apply_style() -> void:
 	if _bg == null:
 		return
-	var hc: bool = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["high_contrast"])
-	_bg.color = Color.BLACK if hc else Color(0.07, 0.15, 0.13)
+	# The text-first game remains clearly visible on a pure black background,
+	# whether or not Screen Reader Mode is enabled.
+	_bg.color = Color.BLACK
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
