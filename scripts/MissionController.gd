@@ -182,6 +182,9 @@ func _show(id: String) -> void:
 		"status": status_text(),
 		"scene_id": id,
 		"available_actions": available_actions,
+		"mission_stage": _scene_count,
+		"mission_chapter": story_index + 1 if story_index >= 0 else 0,
+		"mission_kind": "FIELD OPERATION",
 		"child_line": String(s.get("child_line", "")),
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
@@ -220,6 +223,14 @@ func choose(index: int) -> void:
 		_finish()
 	else:
 		_show(nxt)
+		var next_scene: Dictionary = _scenes.get(nxt, {})
+		var next_task := String(next_scene.get("objective", next_scene.get("text", "Continue the field operation."))).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+		var task_parts := next_task.split(".")
+		if not task_parts.is_empty():
+			next_task = String(task_parts[0]).strip_edges()
+		if next_task.length() > 120:
+			next_task = next_task.substr(0, 117).strip_edges() + "..."
+		feedback.emit("OBJECTIVE COMPLETE. New objective: " + next_task, true)
 
 
 func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
