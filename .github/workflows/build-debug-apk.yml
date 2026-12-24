@@ -112,8 +112,7 @@ jobs:
           unzip -q "$TEMPLATE_DIR/android_source.zip" -d android/build
           printf '%s\n' '4.8.stable' > android/.build_version
 
-          # Godot 4.8's android_source.zip is the contents of the Android
-          # app project, so build.gradle and AndroidManifest.xml are at its root.
+          # Godot 4.8 keeps the app manifest under src/main.
           chmod +x android/build/gradlew
           required_files=(
             android/build/gradlew
@@ -121,7 +120,7 @@ jobs:
             android/build/build.gradle
             android/build/settings.gradle
             android/build/config.gradle
-            android/build/AndroidManifest.xml
+            android/build/src/main/AndroidManifest.xml
           )
           for file in "${required_files[@]}"; do
             if [ ! -s "$file" ]; then
