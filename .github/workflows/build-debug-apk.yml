@@ -34,6 +34,7 @@ jobs:
               "Game title": 'config/name="Jungle Guardian"' in project,
               "Main game scene setting": 'run/main_scene="res://scenes/Main.tscn"' in project,
               "Main game scene file": Path("scenes/Main.tscn").is_file(),
+              "Android ETC2 ASTC texture import": "textures/vram_compression/import_etc2_astc=true" in project,
               "Android export preset": 'name="Android"' in preset and 'platform="Android"' in preset,
               "Android package name": f'package/unique_name="{expected_package}"' in preset,
               "Godot 4.3 supported Android target SDK": 'gradle_build/target_sdk=34' in preset,
