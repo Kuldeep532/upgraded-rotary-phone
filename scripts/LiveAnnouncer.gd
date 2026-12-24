@@ -21,6 +21,11 @@ func announce_scene(info: Dictionary) -> void:
 	var character_line := String(info.get("female_line", "") if avatar == "female" else info.get("male_line", "")).strip_edges()
 	if not character_line.is_empty():
 		scene_text += "\n\n" + character_line
+	var spoken_choices: Array[String] = []
+	for choice in info.get("choices", []):
+		spoken_choices.append(String(choice))
+	if not spoken_choices.is_empty():
+		scene_text += "\n\nYour choices are: " + ". ".join(PackedStringArray(spoken_choices))
 	var voice_role := "female_character" if avatar == "female" else "male_character"
 	narration_requested.emit(scene_text, voice_role, 1.0)
 
