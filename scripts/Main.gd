@@ -149,7 +149,8 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 	# Prefer offline Kitten speech for English. Hindi dialogue uses the
 	# installed Hindi phone voice because the bundled Kitten frontend is English-only.
 	var contains_devanagari := false
-	for codepoint in text.to_utf32():
+	for char_index in range(text.length()):
+		var codepoint := text.unicode_at(char_index)
 		if codepoint >= 0x0900 and codepoint <= 0x097F:
 			contains_devanagari = true
 			break
