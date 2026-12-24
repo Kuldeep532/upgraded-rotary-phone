@@ -148,7 +148,7 @@ func _activate_focused_control() -> void:
 		return
 	if focused is CheckBox or focused is CheckButton:
 		var check := focused as BaseButton
-		check.button_pressed = not check.button_pressed
+		check.set_pressed_no_signal(not check.button_pressed)
 		check.toggled.emit(check.button_pressed)
 	elif focused is BaseButton:
 		(focused as BaseButton).pressed.emit()
