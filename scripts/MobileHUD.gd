@@ -747,7 +747,7 @@ func show_settings() -> void:
 	disable_reader.disabled = not screen_reader_on
 	box.add_child(disable_reader)
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		_add_toggle(box, "Show optional 3D world view", "view_3d")
+		_add_toggle(box, "Show 3D world in menus", "view_3d")
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
 		box.add_child(text_label)
@@ -863,7 +863,7 @@ func _show_terms() -> void:
 
 func _show_about() -> void:
 	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
-		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers optional 3D scenes, nature sounds, spoken story guidance, adjustable text, a clear black text-first screen and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
+		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers a full-screen third-person 3D world, nature sounds, spoken story guidance, adjustable text and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
 
 
 func _show_contact() -> void:
@@ -882,6 +882,13 @@ func show_accessibility_setup() -> void:
 	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
 	# Keep the first action keyboard and assistive-technology focusable.
 	continue_button.call_deferred("grab_focus")
+	call_deferred("_announce_welcome_screen")
+
+
+func _announce_welcome_screen() -> void:
+	if not _screen_reader_active():
+		return
+	speak("Welcome to Jungle Guardian. The game's built-in screen reader is ready. Choose Continue with Game Screen Reader to keep spoken guidance on, Continue without spoken guidance for normal play, or Enter Name to set up your character.", true, 0.82)
 
 
 func _continue_in_normal_mode() -> void:
