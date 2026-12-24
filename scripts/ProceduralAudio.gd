@@ -258,7 +258,10 @@ func play_cue(cue_name: String) -> void:
 		"jump", "splash":
 			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
 		"footstep":
-			_play_natural("res://assets/sounds/mixkit-footsteps-in-the-forest-ground-1230.wav", 0.38)
+			# A single short step is triggered only after confirmed player movement.
+			# Do not play the long footsteps recording, which keeps sounding after a tap.
+			_voice(82.0, 0.10, 0.34, 0.0, 8)
+			_voice(145.0, 0.07, 0.12, 0.015, 8)
 		"crowd":
 			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
 			for i in 12:
