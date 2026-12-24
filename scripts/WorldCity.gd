@@ -1,8 +1,8 @@
 class_name WorldCity
 extends Node3D
-## Optional 3D nature view (for players who want visuals). Text is the main game.
+## Full-screen third-person 3D world for the story adventure.
 ## Fully procedural: primitive meshes, two tiny shaders, CPU rain. No image files.
-## Drag on the 3D panel to rotate. "Reduce motion" stops the orbit and the lightning glow.
+## Drag horizontally to adjust the camera angle. Reduce motion stops ambient movement.
 
 signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
@@ -121,10 +121,10 @@ func on_view_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var m: InputEventMouseMotion = event
 		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-			_angle -= m.relative.x * 0.01
+			_angle = clampf(_angle - m.relative.x * 0.006, -0.9, 0.9)
 	elif event is InputEventScreenDrag:
 		var touch_drag := event as InputEventScreenDrag
-		_angle -= touch_drag.relative.x * 0.006
+		_angle = clampf(_angle - touch_drag.relative.x * 0.004, -0.9, 0.9)
 
 
 func refresh_avatar() -> void:
@@ -750,12 +750,11 @@ func _process(delta: float) -> void:
 	for actor in _cast_rigs:
 		if is_instance_valid(actor):
 			actor.animate(delta, false, current == "storm" or current == "deep_river")
-	if not reduce_motion:
-		_angle += delta * 0.1
-	# Keep the moving ranger in frame while the player walks around the world.
+	# A close follow camera gives the player a genuine third-person view instead
+	# of presenting the forest as a distant decorative backdrop.
 	var camera_target := _avatar_rig.position if is_instance_valid(_avatar_rig) else _player_position
-	_cam.position = camera_target + Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
-	_cam.look_at(camera_target + Vector3(0.0, 2.0, 0.0))
+	_cam.position = camera_target + Vector3(sin(_angle) * 8.0, 4.2, cos(_angle) * 9.5)
+	_cam.look_at(camera_target + Vector3(0.0, 1.15, -3.2))
 	if not reduce_motion:
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
