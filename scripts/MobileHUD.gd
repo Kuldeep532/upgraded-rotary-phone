@@ -76,6 +76,7 @@ signal movement_axis_changed(direction: Vector2)
 signal action_prompt_changed(paused: bool)
 signal jump_requested
 signal inspect_requested
+signal rescue_requested
 signal exit_requested
 signal native_accessibility_setup_requested
 
@@ -112,6 +113,10 @@ var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _direction_pad: VBoxContainer
 var _action_column: VBoxContainer
+var _jump_button: Button
+var _interact_button: Button
+var _rescue_button: Button
+var _current_scene_id: String = ""
 var _top_bar: HBoxContainer
 var _suppress_focus_announcement: bool = false
 var _decision_active: bool = false
@@ -356,14 +361,19 @@ func _build() -> void:
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
 		_action_column.add_child(move_button)
-	var jump_button := _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
-	jump_button.custom_minimum_size = Vector2(116.0, 64.0)
-	jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
-	_action_column.add_child(jump_button)
-	var inspect_button := _button("INTERACT", func(): inspect_requested.emit(), 20, 68.0)
-	inspect_button.custom_minimum_size = Vector2(116.0, 56.0)
-	inspect_button.accessibility_description = "Inspect the nearby area and listen for useful directions."
-	_action_column.add_child(inspect_button)
+	_jump_button = _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
+	_jump_button.custom_minimum_size = Vector2(116.0, 64.0)
+	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
+	_action_column.add_child(_jump_button)
+	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 20, 68.0)
+	_interact_button.custom_minimum_size = Vector2(116.0, 56.0)
+	_interact_button.accessibility_description = "Open the mission actions for this exact scene."
+	_action_column.add_child(_interact_button)
+	_rescue_button = _button("RESCUE / PULL", func(): rescue_requested.emit(), 18, 64.0)
+	_rescue_button.custom_minimum_size = Vector2(144.0, 56.0)
+	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
+	_rescue_button.visible = false
+	_action_column.add_child(_rescue_button)
 
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
@@ -465,9 +475,12 @@ func show_scene(info: Dictionary) -> void:
 	_movement_controls.visible = true
 	_choices.visible = false
 	_current_text = String(info["text"])
+	_current_scene_id = String(info.get("scene_id", ""))
 	if _objective_label != null:
 		_objective_label.text = "MISSION: " + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
 		_objective_panel.visible = true
+	if _rescue_button != null:
+		_rescue_button.visible = _current_scene_id == "c20"
 	_scene_action_timer = 0.0
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
