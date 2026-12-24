@@ -480,7 +480,7 @@ func _announce_screen_content(force: bool = false) -> void:
 
 
 func announce_action(text: String) -> void:
-	# Phone TTS reads focused gameplay controls, but never reads story paragraphs.
+	# The game's speech reader announces focused controls, not story paragraphs.
 	_last_accessibility_announcement = ""
 	speak(text)
 
