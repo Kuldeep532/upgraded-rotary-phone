@@ -247,9 +247,8 @@ func _on_jump_requested() -> void:
 func _on_inspect_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	var report := world.describe_surroundings()
-	hud.show_feedback(report, true, 5.0)
-	hud.announce_action(report)
+	# The player decides when to open the mission choices; there is no timed prompt.
+	hud.open_action_prompt()
 
 
 func _on_movement_requested(direction: Vector2) -> void:
