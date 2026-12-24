@@ -57,7 +57,7 @@ func _ready() -> void:
 		kitten_tts.model_failed.connect(_on_tts_model_failed)
 		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
 		if not kitten_tts.is_available():
-			hud.show_feedback("Spoken story narration is not available on this device right now. You can still follow every scene in text.", false, 10.0)
+			hud.show_feedback("Character story voices need the optional Kitten TTS component. Screen Reader Mode for menus and controls works separately.", false, 10.0)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -135,7 +135,7 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 
 func _on_story_voice_test_requested() -> void:
 	if kitten_tts == null or not kitten_tts.is_available():
-		hud.show_feedback("Spoken story voices are not available on this device right now. You can still enjoy every story in text.", false, 8.0)
+		hud.show_feedback("Character story voices need the optional Kitten TTS component. Screen Reader Mode for menus and controls is separate.", false, 8.0)
 		return
 	if not bool(GameManager.settings.get("live_narration_enabled", true)):
 		hud.show_feedback("Turn on spoken story narration in Settings before trying the voice.", false, 8.0)
@@ -145,17 +145,17 @@ func _on_story_voice_test_requested() -> void:
 
 func _on_tts_unavailable() -> void:
 	if hud != null:
-		hud.show_feedback("Spoken story voices are not available right now. Story text remains available.", false, 10.0)
+		hud.show_feedback("The Kitten TTS story voice could not start. Screen Reader Mode is separate, and story text remains available.", false, 10.0)
 
 
 func _on_tts_model_failed(_message: String) -> void:
 	if hud != null:
-		hud.show_feedback("Spoken story narration could not start. You can continue enjoying the story in text.", false, 10.0)
+		hud.show_feedback("The Kitten TTS story voice could not start. You can continue enjoying the story in text.", false, 10.0)
 
 
 func _on_tts_speech_failed(_message: String) -> void:
 	if hud != null:
-		hud.show_feedback("Spoken narration stopped unexpectedly. The story remains available in text.", false, 8.0)
+		hud.show_feedback("The Kitten TTS story voice stopped unexpectedly. The story remains available in text.", false, 8.0)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
