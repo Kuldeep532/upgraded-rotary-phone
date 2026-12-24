@@ -60,8 +60,7 @@ class TouchVirtualJoystick extends Control:
 		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 5.0, true)
 		draw_circle(center + _knob_offset, 31.0, Color(0.72, 0.88, 0.68, 0.96))
 
-## Full-screen 3D adventure with a compact story panel, accessible choices and menus.
-## Screen-reader controls remain focusable without covering the 3D view.
+## Full-screen third-person action HUD with context-sensitive mission choices and swipe accessibility.
 
 signal choice_selected(index: int)
 signal story_chosen(index: int)
@@ -114,12 +113,14 @@ var _direction_pad: VBoxContainer
 var _action_column: VBoxContainer
 var _top_bar: HBoxContainer
 var _suppress_focus_announcement: bool = false
+var _decision_active: bool = false
+var _touch_joystick: TouchVirtualJoystick
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
-	{"title": "Move between controls", "body": "Swipe one finger left or right, or up or down, to move focus to the previous or next game control. The focused control is spoken aloud. Double-tap anywhere on the game screen to activate the focused control. This is the game's own gesture system."},
-	{"title": "Screen reader safety gestures", "body": "Turning the reader off takes two deliberate steps. First swipe down with three fingers. The game announces that an off request is waiting. Then swipe up with three fingers within five seconds to confirm. A three-finger left or right swipe cancels the request. A two-finger swipe up reads this gesture help. A two-finger swipe left repeats the last announcement. A two-finger swipe right describes nearby surroundings. To leave the game, swipe down with four fingers; this only opens the exit confirmation. Select Exit game and double-tap to confirm. These gestures work only while the built-in screen reader is on."},
-	{"title": "Play and explore", "body": "During gameplay, swipe to focus the labelled movement and action buttons, then double-tap to activate one. Use Move forward, Move left, Move right and Move back to travel. Use Jump when needed and Look around to hear nearby hazards and useful directions. Normal mode keeps the usual swipe-to-walk controls."},
+	{"title": "Move and activate", "body": "During free movement, swipe once left or right to move in that direction, or up to move forward and down to move back. When a mission decision appears, the game pauses movement and focuses the available action. Swipe to move between actions and tap once to activate the focused action. No double-tap is needed."},
+	{"title": "Screen reader safety gestures", "body": "Turning the reader off takes two deliberate steps. First swipe down with three fingers. The game announces that an off request is waiting. Then swipe up with three fingers within five seconds to confirm. A three-finger left or right swipe cancels the request. A two-finger swipe up reads this gesture help. A two-finger swipe left repeats the last announcement. A two-finger swipe right describes nearby surroundings. To leave the game, swipe down with four fingers; this opens the exit confirmation. Swipe to the Exit game action and tap once. These gestures work only while the built-in screen reader is on."},
+	{"title": "Play and explore", "body": "Swipe once to move through the 3D world. At mission moments, movement pauses automatically and the game focuses the available action. Tap once to perform it. Normal mode uses a left-side joystick and only the essential action buttons on the right."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -288,65 +289,49 @@ func _build() -> void:
 
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 10)
-	vb.add_child(_choices)
+	_choices.visible = false
+	_choices.add_theme_constant_override("separation", 10)
+	add_child(_choices)
+	_choices.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_choices.offset_left = 230.0
+	_choices.offset_right = -230.0
+	_choices.offset_top = -320.0
+	_choices.offset_bottom = -150.0
 
 	_movement_controls = HBoxContainer.new()
-	_movement_controls.name = "MovementControls"
+	_movement_controls.name = "ActionHUD"
 	_movement_controls.add_theme_constant_override("separation", 18)
 	_movement_controls.visible = false
+	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_movement_controls)
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_movement_controls.offset_left = 24.0
 	_movement_controls.offset_right = -24.0
-	_movement_controls.offset_top = -190.0
+	_movement_controls.offset_top = -208.0
 	_movement_controls.offset_bottom = -18.0
-	_movement_controls.custom_minimum_size = Vector2(0.0, 172.0)
-	_direction_pad = VBoxContainer.new()
-	_direction_pad.visible = false
-	_direction_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_direction_pad.add_theme_constant_override("separation", 6)
-	_movement_controls.add_child(_direction_pad)
-	var forward_row := HBoxContainer.new()
-	_direction_pad.add_child(forward_row)
-	var forward_spacer := Control.new()
-	forward_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_spacer)
-	var forward_button := _button("Move forward", func(): _request_move(Vector2.UP), 22, 72.0)
-	forward_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_button)
-	var forward_spacer_right := Control.new()
-	forward_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_spacer_right)
-	var side_row := HBoxContainer.new()
-	_direction_pad.add_child(side_row)
-	var left_button := _button("Move left", func(): _request_move(Vector2.LEFT), 20, 72.0)
-	left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side_row.add_child(left_button)
-	var right_button := _button("Move right", func(): _request_move(Vector2.RIGHT), 20, 72.0)
-	right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side_row.add_child(right_button)
-	var back_row := HBoxContainer.new()
-	_direction_pad.add_child(back_row)
-	var back_spacer := Control.new()
-	back_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back_row.add_child(back_spacer)
-	var back_button := _button("Move back", func(): _request_move(Vector2.DOWN), 22, 72.0)
-	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back_row.add_child(back_button)
-	var back_spacer_right := Control.new()
-	back_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back_row.add_child(back_spacer_right)
+	_touch_joystick = TouchVirtualJoystick.new()
+	_touch_joystick.name = "MovementJoystick"
+	_touch_joystick.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
+	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
+	_movement_controls.add_child(_touch_joystick)
+	var action_spacer := Control.new()
+	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_movement_controls.add_child(action_spacer)
 	_action_column = VBoxContainer.new()
-	_action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_action_column.add_theme_constant_override("separation", 8)
+	_action_column.name = "ActionButtons"
+	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
+	_action_column.add_theme_constant_override("separation", 12)
 	_movement_controls.add_child(_action_column)
-	var jump_button := _button("Jump", func(): jump_requested.emit(), 24, 84.0)
-	jump_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var jump_button := _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
+	jump_button.custom_minimum_size = Vector2(148.0, 76.0)
+	jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
 	_action_column.add_child(jump_button)
-	var inspect_button := _button("Look around", func(): inspect_requested.emit(), 22, 84.0)
-	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var inspect_button := _button("INTERACT", func(): inspect_requested.emit(), 20, 68.0)
+	inspect_button.custom_minimum_size = Vector2(148.0, 68.0)
+	inspect_button.accessibility_description = "Inspect the nearby area and listen for useful directions."
 	_action_column.add_child(inspect_button)
-
 
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
@@ -379,10 +364,10 @@ func apply_style() -> void:
 	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	if _movement_controls != null:
-		_movement_controls.visible = _in_story
+		_movement_controls.visible = _in_story and not _decision_active
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
-		_direction_pad.visible = _screen_reader_active()
+		_touch_joystick.visible = not _screen_reader_active()
 		_action_column.visible = true
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
@@ -399,14 +384,24 @@ func apply_style() -> void:
 func set_in_story(value: bool) -> void:
 	_in_story = value
 	if _movement_controls != null:
-		_movement_controls.visible = value
+		_movement_controls.visible = value and not _decision_active
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
-		_direction_pad.visible = _screen_reader_active()
+		_touch_joystick.visible = not _screen_reader_active()
 		_action_column.visible = true
 	if _scroll != null:
+		_scroll.visible = not value
 		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
-		_scroll.custom_minimum_size = Vector2(0, 148 if value else 0)
+		_scroll.custom_minimum_size = Vector2.ZERO
+	if _status != null:
+		_status.visible = not value
+	if _title != null:
+		_title.visible = not value
+	if _feedback != null:
+		_feedback.visible = false
+	if _choices != null:
+		_choices.visible = false
+	_decision_active = false
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _bg != null:
@@ -416,6 +411,15 @@ func set_in_story(value: bool) -> void:
 
 
 func show_scene(info: Dictionary) -> void:
+	_decision_active = true
+	_scroll.visible = false
+	_status.visible = false
+	_title.visible = false
+	_feedback.visible = false
+	_movement_controls.visible = false
+	_choices.visible = true
+	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	_current_text = String(info["text"])
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
@@ -428,8 +432,8 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	# _announce_screen_content sets the first choice as focus without speaking
-	# over the complete story narration that starts in Main.gd.
+	# The action prompt is the only interactive HUD during a story beat.
+	# Screen-reader users hear the choices while the visual story text stays hidden.
 	call_deferred("_announce_screen_content")
 
 
@@ -438,6 +442,8 @@ func set_log(lines: Array) -> void:
 
 
 func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
+	if _in_story:
+		return
 	_feedback.text = text
 	_feedback.add_theme_color_override("font_color", GOOD if good else ACCENT)
 	_feedback.visible = true
@@ -486,7 +492,7 @@ func _announce_screen_content(force: bool = false) -> void:
 			speak(". ".join(lesson_parts), force, 0.82)
 		return
 
-	var search_root: Node = _modal_box if _dim.visible else self
+	var search_root: Node = _modal_box if _dim.visible else (_choices if _decision_active else self)
 	for node in search_root.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
@@ -994,7 +1000,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Swipe in the direction you want to walk. A short swipe takes one step. You can swipe again to continue exploring. In normal mode, Jump and Look around remain visible as simple action buttons. In Screen Reader Mode, spoken movement and action controls can be focused and activated without placing extra buttons over the 3D view. Story choices appear as clear buttons."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. When a mission decision appears, movement stops and the available action is focused. Swipe to change the action and tap once to perform it. No double-tap is needed."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
@@ -1226,6 +1232,9 @@ func _open_log() -> void:
 func _on_choice(index: int) -> void:
 	if _blocked:
 		return
+	_decision_active = false
+	_choices.visible = false
+	_movement_controls.visible = _in_story
 	choice_selected.emit(index)
 
 
