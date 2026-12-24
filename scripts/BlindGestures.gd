@@ -12,6 +12,8 @@ var _threshold := 44.0
 var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
+var _last_announcement_time := -10.0
+const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -23,16 +25,26 @@ func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralA
 func _process(delta: float) -> void:
 	if hud == null or not hud._in_story or hud._blocked:
 		_announce_timer = 0.0
+		_last_surroundings = ""
 		return
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	_announce_timer += delta
-	if _announce_timer >= 1.25:
-		_announce_timer = 0.0
-		var surroundings := world.describe_surroundings()
-		if surroundings != _last_surroundings and not DisplayServer.tts_is_speaking():
-			_last_surroundings = surroundings
-			hud.speak(surroundings)
+	if _announce_timer < 0.5:
+		return
+	_announce_timer = 0.0
+	var surroundings := world.describe_priority_surroundings()
+	if surroundings.is_empty():
+		_last_surroundings = ""
+		return
+	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
+		return
+	var now := float(Time.get_ticks_msec()) / 1000.0
+	if now - _last_announcement_time < ROUTINE_ANNOUNCEMENT_GAP:
+		return
+	_last_surroundings = surroundings
+	_last_announcement_time = now
+	hud.speak(surroundings, false, 0.82)
 
 func _input(event: InputEvent) -> void:
 	if hud == null:
