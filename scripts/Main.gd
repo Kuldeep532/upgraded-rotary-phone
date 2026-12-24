@@ -68,6 +68,7 @@ func _ready() -> void:
 	hud.movement_axis_changed.connect(_on_movement_axis_changed)
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
+	hud.exit_requested.connect(_exit_game)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
@@ -105,7 +106,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
-		hud.toggle_menu()
+		hud.show_exit_confirmation()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
 		audio.stop_ambience()
@@ -128,6 +129,11 @@ func _notification(what: int) -> void:
 			audio.begin_gameplay()
 			if not _current_scene_info.is_empty():
 				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
+
+
+func _exit_game() -> void:
+	GameManager.save_game()
+	get_tree().quit()
 
 
 func _apply_settings() -> void:
