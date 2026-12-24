@@ -5,6 +5,7 @@ extends Node3D
 ## Drag on the 3D panel to rotate. "Reduce motion" stops the orbit and the lightning glow.
 
 signal thunder
+signal wildlife_call_requested(species: String, kind: String, distance: float)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
@@ -91,6 +92,7 @@ var _campfire_light: OmniLight3D
 var _campfire_flames: Array[MeshInstance3D] = []
 var _animal_roots: Array[Dictionary] = []
 var _visible_animal_names: Array[String] = []
+var _wildlife_call_timer: float = 6.0
 
 
 func _ready() -> void:
@@ -732,6 +734,7 @@ func _process(delta: float) -> void:
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	if active:
 		_update_episode_environment(delta)
+		_update_wildlife_calls(delta)
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
@@ -1211,7 +1214,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		# Predator species are peaceful observation-only inhabitants. They do not
 		# chase, approach, damage or attack the player or other animals.
 		var wander := Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
-		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "home": root.position})
+		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position})
 		_visible_animal_names.append(species)
 func _animal_part(parent: Node3D, mesh: Mesh, colour: Color, position_value: Vector3, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -1303,6 +1306,26 @@ func _update_episode_environment(delta: float) -> void:
 			if Vector2(animal.position.x - home.x, animal.position.z - home.z).length() > 2.0:
 				entry["wander"] = -wander
 			animal.rotation.y += delta * 0.06 * sin(_world_time * 0.42 + phase)
+
+
+func _update_wildlife_calls(delta: float) -> void:
+	_wildlife_call_timer -= delta
+	if _wildlife_call_timer > 0.0:
+		return
+	_wildlife_call_timer = randf_range(5.5, 11.5)
+	var nearest: Dictionary = {}
+	var nearest_distance := 999.0
+	for entry in _animal_roots:
+		var animal: Node3D = entry["node"]
+		if not is_instance_valid(animal):
+			continue
+		var distance := animal.position.distance_to(_player_position)
+		if distance <= 11.5 and distance < nearest_distance:
+			nearest_distance = distance
+			nearest = entry
+	if nearest.is_empty() or randf() < 0.28:
+		return
+	wildlife_call_requested.emit(String(nearest.get("species", "forest bird")), String(nearest.get("kind", "bird")), nearest_distance)
 
 
 func _spawn_water_ripple(world_position: Vector3) -> void:
