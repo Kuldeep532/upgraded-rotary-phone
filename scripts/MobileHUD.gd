@@ -122,7 +122,10 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	b.add_theme_color_override("font_hover_color", ACCENT)
 	b.add_theme_color_override("font_pressed_color", Color.BLACK)
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
-	b.pressed.connect(func(): announce_action(b.text))
+	b.pressed.connect(func():
+		if not b.has_focus():
+			announce_action(b.text)
+	)
 	b.pressed.connect(cb)
 	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
 	b.focus_entered.connect(func():
