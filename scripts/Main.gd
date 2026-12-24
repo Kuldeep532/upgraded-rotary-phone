@@ -14,6 +14,7 @@ var _current_scene_info: Dictionary = {}
 var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
+var _native_accessibility_plugin: Object
 
 
 func _process(delta: float) -> void:
@@ -68,6 +69,7 @@ func _ready() -> void:
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.exit_requested.connect(_exit_game)
+	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
@@ -98,7 +100,8 @@ func _ready() -> void:
 			# Resume an interrupted first-time setup instead of opening an empty menu.
 			hud.show_avatar_setup(true)
 	else:
-		hud.show_accessibility_setup()
+		if not _show_native_accessibility_setup():
+			hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
@@ -128,6 +131,35 @@ func _notification(what: int) -> void:
 			audio.begin_gameplay()
 			if not _current_scene_info.is_empty():
 				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
+
+
+func _show_native_accessibility_setup() -> bool:
+	if not OS.has_feature("android") or not Engine.has_singleton("KittenTTSAndroid"):
+		return false
+	_native_accessibility_plugin = Engine.get_singleton("KittenTTSAndroid")
+	if not _native_accessibility_plugin.has_method("showAccessibilitySetup"):
+		return false
+	if _native_accessibility_plugin.has_signal("accessibility_setup_completed"):
+		var callback := Callable(self, "_on_native_accessibility_setup_completed")
+		if not _native_accessibility_plugin.is_connected("accessibility_setup_completed", callback):
+			_native_accessibility_plugin.connect("accessibility_setup_completed", callback)
+	hud.hide_all_panels()
+	_native_accessibility_plugin.call("showAccessibilitySetup",
+		String(GameManager.settings.get("player_name", "")),
+		String(GameManager.settings.get("avatar", "male")),
+		bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
+	return true
+
+
+func _on_native_accessibility_setup_completed(player_name: String, avatar: String, screen_reader_enabled: bool) -> void:
+	GameManager.set_setting("player_name", player_name.strip_edges(), false)
+	GameManager.set_setting("avatar", avatar, false)
+	GameManager.complete_accessibility_setup(screen_reader_enabled, screen_reader_enabled)
+	GameManager.save_game()
+	hud.close_modal()
+	hud.show_menu(false)
+	world.refresh_avatar()
+	hud.show_feedback("Your profile is ready. " + ("Screen Reader Mode is enabled." if screen_reader_enabled else "Screen Reader Mode is off."), true)
 
 
 func _exit_game() -> void:
