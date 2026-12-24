@@ -114,10 +114,11 @@ var _movement_controls: HBoxContainer
 var _top_bar: HBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
-	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
-	{"title": "Welcome to Jungle Guardian", "body": "The game has its own spoken guidance. It reads controls, menus, story information and choices using the speech voice installed on your phone. You can close this tutorial now if you have already read it. You can open it again any time from Profile and Settings."},
-	{"title": "Move through menus and controls", "body": "On menus and setup screens, swipe one finger left or right to move focus between controls. Swipe up or down to move through the available controls. The focused control is spoken. Tap to activate it. A gentle tone can confirm focus and button presses when sound effects are enabled."},
-	{"title": "Story voices and screen reader", "body": "Spoken guidance helps you move through menus, controls and story choices. Character voices bring the story to life. You can change speech, sound and movement settings whenever you like."}
+	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
+	{"title": "Move between controls", "body": "Swipe one finger left or right, or up or down, to move focus to the previous or next game control. The focused control is spoken aloud. Double-tap anywhere on the game screen to activate the focused control. This is the game's own gesture system."},
+	{"title": "Close the game screen reader", "body": "To temporarily turn off the game's spoken reader, swipe down with two fingers. The game will say that the reader is off. You can turn it on again from Profile and Settings by choosing Enable Screen Reader Mode. You can also open this tutorial again from the main menu settings."},
+	{"title": "Play and explore", "body": "During gameplay, swipe to focus the labelled movement and action buttons, then double-tap to activate one. Use Move forward, Move left, Move right and Move back to travel. Use Jump when needed and Look around to hear nearby hazards and useful directions. Normal mode keeps the usual swipe-to-walk controls."},
+	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
 
@@ -633,10 +634,6 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 			GameManager.set_setting("auto_read", on)
 		announce_action(text + (", on" if on else ", off"))
 		accessibility_sound_requested.emit("click")
-		if key == "voice_enabled" and on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
-			_tutorial_return_to_setup = false
-			_tutorial_step = 0
-			call_deferred("show_screen_reader_tutorial")
 	)
 	cb.focus_entered.connect(func():
 		announce_action(cb.text + (", on" if cb.button_pressed else ", off"))
@@ -658,6 +655,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
 	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
+	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
@@ -766,7 +764,6 @@ func show_settings() -> void:
 	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
 	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 	box.add_child(volume_slider)
-	box.add_child(_button("Set up with phone screen reader", func(): native_accessibility_setup_requested.emit(), 25, 84.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
 		box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
@@ -861,11 +858,11 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
 	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Welcome. Choose Continue to play normally, Enable Screen Reader Mode for spoken game guidance, or Enter Name to set up your player profile."
+	intro.text = "Welcome. The game's own spoken screen reader is enabled by default. Choose Continue to play with it, or turn it off if you prefer silent play."
 	box.add_child(intro)
-	var continue_button := _button("Continue", _continue_in_normal_mode, 30, 104.0)
+	var continue_button := _button("Continue with Game Screen Reader", _enable_screen_reader_from_welcome, 30, 104.0)
 	box.add_child(continue_button)
-	box.add_child(_button("Enable Screen Reader Mode", _enable_screen_reader_from_welcome, 28, 104.0))
+	box.add_child(_button("Continue without spoken guidance", _continue_in_normal_mode, 27, 104.0))
 	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
 	# Keep the first action keyboard and assistive-technology focusable.
 	continue_button.call_deferred("grab_focus")
@@ -1031,7 +1028,6 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	screen_reader_option.add_theme_font_size_override("font_size", 26)
 	# The phone's TalkBack service remains controlled by Android settings.
 	box.add_child(screen_reader_option)
-	box.add_child(_button("Set up with phone screen reader", func(): native_accessibility_setup_requested.emit(), 26, 84.0))
 	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input, screen_reader_option), 30, 112.0))
 	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input, screen_reader_option), 30, 112.0))
 	if GameManager.has_selected_avatar():
@@ -1049,10 +1045,6 @@ func _choose_avatar(value: String, name_input: LineEdit = null, screen_reader_op
 	close_modal()
 	avatar_selected.emit(value)
 	show_menu(_in_story)
-	if bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
-		_tutorial_return_to_setup = false
-		_tutorial_step = 0
-		show_screen_reader_tutorial()
 
 
 func _on_story_button(index: int) -> void:
