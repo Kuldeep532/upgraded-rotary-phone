@@ -994,7 +994,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Swipe in the direction you want to walk. A short swipe takes one step. You can swipe again to continue exploring. When Screen Reader Mode is enabled, clearly labelled movement buttons are also available as an alternative. Use Jump when the scene calls for it, and choose Look around when you want to hear what is nearby. Story choices appear as clear buttons."
+	body.text = "Swipe in the direction you want to walk. A short swipe takes one step. You can swipe again to continue exploring. In normal mode, Jump and Look around remain visible as simple action buttons. In Screen Reader Mode, spoken movement and action controls can be focused and activated without placing extra buttons over the 3D view. Story choices appear as clear buttons."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
