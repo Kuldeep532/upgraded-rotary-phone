@@ -361,6 +361,8 @@ func apply_style() -> void:
 	# The live world is shown during play; the menu surface stays forest green.
 	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
+	if _movement_controls != null:
+		_movement_controls.visible = _in_story and bool(GameManager.settings.get("accessibility_enabled", false))
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
@@ -754,6 +756,7 @@ func show_settings() -> void:
 	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
 	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 	box.add_child(volume_slider)
+	box.add_child(_button("Set up with phone screen reader", func(): native_accessibility_setup_requested.emit(), 25, 84.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
 		box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
