@@ -896,8 +896,11 @@ func describe_priority_surroundings() -> String:
 
 	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
 		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
-			var river_side := "left" if _player_position.x >= 0.0 else "right"
-			parts.append("River on your " + river_side)
+			if absf(_player_position.x) <= 2.6:
+				parts.append("River ahead. Choose a safe crossing.")
+			else:
+				var river_side := "left" if _player_position.x > 0.0 else "right"
+				parts.append("River on your " + river_side)
 
 	var tree_ahead := false
 	var tree_left := false
