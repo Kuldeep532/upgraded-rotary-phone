@@ -10,6 +10,7 @@ var kitten_tts: TTSBackend
 var blind_gestures: Node
 var _swim_action_busy: bool = false
 var _application_paused: bool = false
+var _current_scene_info: Dictionary = {}
 
 
 func _ready() -> void:
@@ -71,7 +72,6 @@ func _ready() -> void:
 	_apply_settings()
 
 	world.show_setting("jungle")
-	audio.set_ambience("jungle")
 	world.active = false
 	hud.show_menu(false)
 	if not bool(GameManager.settings.get("setup_completed", false)):
@@ -89,6 +89,7 @@ func _notification(what: int) -> void:
 		hud.toggle_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
+		audio.stop_ambience()
 		if kitten_tts != null:
 			kitten_tts.stop()
 		live_announcer.set_paused(true)
@@ -104,6 +105,10 @@ func _notification(what: int) -> void:
 			mission.paused = still_blocked
 		world.active = not still_blocked and mission != null and mission.active
 		GameManager.set_clock_running(not still_blocked and mission != null and mission.active)
+		if mission != null and mission.active and not still_blocked:
+			audio.begin_gameplay()
+			if not _current_scene_info.is_empty():
+				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
 
 
 func _apply_settings() -> void:
@@ -175,6 +180,7 @@ func _begin_story(index: int) -> void:
 		GameManager.set_setting("gameplay_tutorial_seen", true)
 	hud.set_in_story(true)
 	world.active = true
+	audio.begin_gameplay()
 	audio.play_cue("open")
 	if index < 0:
 		var seed_value := 0
@@ -189,7 +195,9 @@ func _on_choice(index: int) -> void:
 	if _swim_action_busy:
 		return
 	audio.play_cue("choice")
-	if mission.current_scene_id() == "p4" and index == 0:
+	var scene_id := mission.current_scene_id()
+	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8") and index == 0
+	if is_water_jump:
 		_swim_action_busy = true
 		mission.paused = true
 		audio.play_cue("splash")
@@ -200,6 +208,7 @@ func _on_choice(index: int) -> void:
 
 
 func _on_scene(info: Dictionary) -> void:
+	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
 		kitten_tts.stop()
@@ -209,8 +218,6 @@ func _on_scene(info: Dictionary) -> void:
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
-	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
-		audio.play_cue("water")
 
 
 func _on_feedback(text: String, good: bool) -> void:
@@ -243,6 +250,7 @@ func _on_calm() -> void:
 
 
 func _on_story_failed(result: Dictionary) -> void:
+	audio.stop_ambience()
 	live_announcer.stop()
 	if kitten_tts != null:
 		kitten_tts.stop()
@@ -253,6 +261,7 @@ func _on_story_failed(result: Dictionary) -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	audio.stop_ambience()
 	live_announcer.stop()
 	if kitten_tts != null:
 		kitten_tts.stop()
@@ -264,6 +273,13 @@ func _on_story_finished(result: Dictionary) -> void:
 
 
 func _on_blocking(blocked: bool) -> void:
+	if mission != null and mission.active:
+		if blocked or _application_paused:
+			audio.stop_ambience()
+		else:
+			audio.begin_gameplay()
+			if not _current_scene_info.is_empty():
+				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
 	mission.paused = blocked or _application_paused
 	live_announcer.set_paused(blocked or _application_paused)
 	if (blocked or _application_paused) and kitten_tts != null:
@@ -278,6 +294,7 @@ func _on_safety_warning(seconds_remaining: int) -> void:
 
 
 func _on_safety_lock_started(_until_unix: int) -> void:
+	audio.stop_ambience()
 	mission.paused = true
 	world.active = false
 	live_announcer.set_paused(true)
