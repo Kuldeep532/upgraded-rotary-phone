@@ -35,7 +35,7 @@ var _swing := 0.0
 
 
 func build(character_type: String) -> void:
-	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl", "school_girl", "visitor_woman"]
+	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl", "school_girl", "visitor_woman", "elder_woman"]
 	_is_ranger = character_type.contains("ranger") or character_type == "kavya" or character_type == "male" or character_type == "female"
 	_is_child = character_type.contains("child") or character_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = character_type.contains("elder") or character_type in ["sita", "rao", "dev_elder"]
