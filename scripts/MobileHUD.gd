@@ -60,9 +60,8 @@ class TouchVirtualJoystick extends Control:
 		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 5.0, true)
 		draw_circle(center + _knob_offset, 31.0, Color(0.72, 0.88, 0.68, 0.96))
 
-## Text-first, thumb-friendly UI: large choice buttons at the bottom, adjustable text size,
-## high-contrast theme, read-aloud (text-to-speech), optional 3D panel, menus and story log.
-## Keyboard: 1-4 choose, M menu, L log, C calm, V toggle 3D.
+## Full-screen 3D adventure with a compact story panel, accessible choices and menus.
+## Screen-reader controls remain focusable without covering the 3D view.
 
 signal choice_selected(index: int)
 signal story_chosen(index: int)
@@ -112,6 +111,7 @@ var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _top_bar: HBoxContainer
+var _suppress_focus_announcement: bool = false
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
@@ -195,8 +195,9 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	b.pressed.connect(cb)
 	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
 	b.focus_entered.connect(func():
-		announce_action(b.text)
-		accessibility_sound_requested.emit("focus")
+		if not _suppress_focus_announcement:
+			announce_action(b.text)
+			accessibility_sound_requested.emit("focus")
 	)
 	return b
 
@@ -205,6 +206,10 @@ func _clear(box: Control) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
+
+
+func _screen_reader_active() -> bool:
+	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
 
 
 func _request_move(direction: Vector2) -> void:
@@ -287,7 +292,13 @@ func _build() -> void:
 	_movement_controls.name = "MovementControls"
 	_movement_controls.add_theme_constant_override("separation", 18)
 	_movement_controls.visible = false
-	vb.add_child(_movement_controls)
+	add_child(_movement_controls)
+	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_movement_controls.offset_left = 24.0
+	_movement_controls.offset_right = -24.0
+	_movement_controls.offset_top = -252.0
+	_movement_controls.offset_bottom = -18.0
+	_movement_controls.custom_minimum_size = Vector2(0.0, 234.0)
 	var direction_pad := VBoxContainer.new()
 	direction_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	direction_pad.add_theme_constant_override("separation", 6)
@@ -365,7 +376,9 @@ func apply_style() -> void:
 	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	if _movement_controls != null:
-		_movement_controls.visible = _in_story and bool(GameManager.settings.get("accessibility_enabled", false))
+		_movement_controls.visible = _in_story
+		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
@@ -381,9 +394,12 @@ func apply_style() -> void:
 func set_in_story(value: bool) -> void:
 	_in_story = value
 	if _movement_controls != null:
-		# Direction buttons are an accessibility fallback, not permanent HUD clutter.
-		# Regular players use the natural swipe-to-walk gesture.
-		_movement_controls.visible = value and bool(GameManager.settings.get("accessibility_enabled", false))
+		_movement_controls.visible = value
+		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+	if _scroll != null:
+		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
+		_scroll.custom_minimum_size = Vector2(0, 148 if value else 0)
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _bg != null:
@@ -402,7 +418,7 @@ func show_scene(info: Dictionary) -> void:
 	_current_options = info["choices"]
 	_choice_count = _current_options.size()
 	for i in _choice_count:
-		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
+		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
 	if _choice_count > 0 and bool(GameManager.settings.get("accessibility_enabled", false)):
@@ -448,13 +464,11 @@ func show_safety_break() -> void:
 
 
 func _announce_screen_content(force: bool = false) -> void:
-	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
-		return
-	if not force and not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
+	if not _screen_reader_active():
 		return
 
-	# Read the full lesson only inside the dedicated tutorial. For ordinary menus,
-	# focus the first usable control instead of speaking every label at once.
+	# Read the complete tutorial when requested. Menus always establish a useful
+	# starting focus, even when automatic reading of every screen is disabled.
 	if _modal_kind == "screen_reader_tutorial" and _dim.visible:
 		var lesson_parts: Array[String] = []
 		for node in _modal_box.find_children("*", "Label", true, false):
@@ -465,17 +479,17 @@ func _announce_screen_content(force: bool = false) -> void:
 			speak(". ".join(lesson_parts), force, 0.82)
 		return
 
-	if _dim.visible:
-		for node in _modal_box.find_children("*", "Button", true, false):
-			var modal_button := node as Button
-			if modal_button != null and modal_button.is_visible_in_tree() and not modal_button.disabled:
-				modal_button.grab_focus()
-				return
-	elif _in_story and _choices != null:
-		for node in _choices.get_children():
-			if node is Button and node.is_visible_in_tree() and not (node as Button).disabled:
-				(node as Button).grab_focus()
-				return
+	var search_root: Node = _modal_box if _dim.visible else (_choices if _in_story else self)
+	for node in search_root.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
+			continue
+		if control is BaseButton and (control as BaseButton).disabled:
+			continue
+		_suppress_focus_announcement = true
+		control.grab_focus()
+		_suppress_focus_announcement = false
+		return
 
 
 
@@ -1210,10 +1224,6 @@ func _input(event: InputEvent) -> void:
 	if not k.pressed or k.echo:
 		return
 	match k.keycode:
-		KEY_1, KEY_2, KEY_3, KEY_4:
-			var idx: int = int(k.keycode) - int(KEY_1)
-			if not _blocked and idx < _choice_count:
-				_on_choice(idx)
 		KEY_M, KEY_ESCAPE:
 			toggle_menu()
 		KEY_L:
