@@ -374,6 +374,9 @@ func apply_style() -> void:
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
 		_action_column.visible = true
+	if _choices != null and _decision_active:
+		_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
@@ -455,7 +458,15 @@ func open_action_prompt() -> void:
 	_choices.visible = true
 	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
-	call_deferred("_announce_screen_content")
+	call_deferred("_announce_action_prompt")
+
+
+func _announce_action_prompt() -> void:
+	_announce_screen_content()
+	if _screen_reader_active() and _choices.get_child_count() > 0:
+		var first_action := _choices.get_child(0) as Button
+		if first_action != null:
+			announce_action("Mission action required. " + first_action.text)
 
 
 func set_log(lines: Array) -> void:
