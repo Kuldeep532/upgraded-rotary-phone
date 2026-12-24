@@ -1113,13 +1113,10 @@ func _populate_wildlife(scene_id: String) -> void:
 	rng.randomize()
 	# A fresh natural community is selected per story scene. Density is capped
 	# for mobile performance, while the species library itself is intentionally broad.
-	var spawn_count := rng.randi_range(12, 19)
-	var used: Dictionary = {}
+	var spawn_count := mini(rng.randi_range(12, 19), candidates.size())
+	candidates.shuffle()
 	for index in range(spawn_count):
-		var species := candidates[rng.randi_range(0, candidates.size() - 1)]
-		if used.has(species) and rng.randf() < 0.72:
-			continue
-		used[species] = true
+		var species := candidates[index]
 		var data: Array = catalogue[species]
 		var coat: Color = data[0]
 		var size: float = float(data[1]) * rng.randf_range(0.88, 1.12)
