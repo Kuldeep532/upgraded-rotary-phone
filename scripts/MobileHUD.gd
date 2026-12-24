@@ -172,6 +172,8 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	var b := Button.new()
 	b.text = text
 	b.tooltip_text = text
+	b.accessibility_name = text
+	b.accessibility_description = text
 	b.focus_mode = Control.FOCUS_ALL
 	b.custom_minimum_size = Vector2(0, height)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -697,6 +699,8 @@ func show_settings() -> void:
 	box.add_child(name_label)
 	var profile_name := LineEdit.new()
 	profile_name.placeholder_text = "Enter your name"
+	profile_name.accessibility_name = "Your name"
+	profile_name.accessibility_description = "Enter or edit your player name."
 	profile_name.text = String(GameManager.settings.get("player_name", ""))
 	profile_name.custom_minimum_size = Vector2(0, 76)
 	profile_name.add_theme_font_size_override("font_size", 28)
@@ -1013,6 +1017,8 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	box.add_child(note)
 	var screen_reader_option := CheckBox.new()
 	screen_reader_option.text = "Enable Screen Reader Mode"
+	screen_reader_option.accessibility_name = "Enable Screen Reader Mode"
+	screen_reader_option.accessibility_description = "Enables additional spoken game guidance and accessible movement controls. TalkBack itself is controlled in Android settings."
 	screen_reader_option.button_pressed = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
 	screen_reader_option.focus_mode = Control.FOCUS_ALL
 	screen_reader_option.custom_minimum_size = Vector2(0, 76)
