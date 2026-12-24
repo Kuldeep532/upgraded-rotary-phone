@@ -149,7 +149,7 @@ func _handle_reader_tap(delta: Vector2) -> void:
 		elif target == hud._rescue_button and hud._rescue_button.visible:
 			hud.rescue_requested.emit()
 		else:
-			hud.speak("No action was activated. Tap the exact Interact button to open mission choices. Tap Jump only when you want to jump.", true)
+			hud.speak("No action was activated. At the lower right, Jump is above Interact. Tap Interact to open mission choices. In the river rescue scene, Rescue/Pull is below Interact.", true)
 		return
 	if target == null:
 		_last_reader_tap_msec = 0
@@ -243,7 +243,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		elif not vertical and delta.x > _threshold:
 			hud.speak(world.describe_surroundings(), true)
 		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. During free exploration, one-finger swipes move the ranger: left and right move sideways, up moves forward, and down moves back. Tap the exact Interact button to open mission choices; tapping elsewhere does nothing. While choices are open, swipe to focus an option or tap it directly, then double tap that same option to confirm. In menus, double tap the same control to open it. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+			hud.speak("Screen reader help. During free exploration, one-finger swipes move the ranger: left and right move sideways, up moves forward, and down moves back. At the lower right, Jump is above Interact. Tap Interact to open mission choices; tapping elsewhere does nothing. In the river rescue scene, Rescue/Pull appears below Interact. While choices are open, swipe to focus an option or tap it directly, then double tap that same option to confirm. In menus, double tap the same control to open it. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
