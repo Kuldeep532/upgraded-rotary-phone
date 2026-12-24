@@ -74,10 +74,10 @@ func _ready() -> void:
 
 	world.show_setting("jungle")
 	world.active = false
-	hud.show_menu(false)
-	# Always show the welcome choice on launch so returning players can
-	# enable Screen Reader Mode without hunting through the main menu.
-	hud.show_accessibility_setup()
+	if bool(GameManager.settings.get("setup_completed", false)):
+		hud.show_menu(false)
+	else:
+		hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
@@ -125,6 +125,8 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 	if world != null:
 		world.animate_dialogue(maxf(1.0, float(text.length()) / 13.0 / maxf(0.6, speed)))
 	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		return
+	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	_last_narration_text = text
 	# Prefer offline Kitten speech for English. Hindi dialogue uses the
