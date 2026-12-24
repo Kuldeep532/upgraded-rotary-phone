@@ -12,6 +12,8 @@ var _threshold := 44.0
 var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
+var _observed_scene_text := ""
+var _scene_start_position := Vector3.ZERO
 var _last_announcement_time := -10.0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
@@ -36,6 +38,10 @@ func _process(delta: float) -> void:
 	if _announce_timer < 0.5:
 		return
 	_announce_timer = 0.0
+	if hud._current_text != _observed_scene_text:
+		_observed_scene_text = hud._current_text
+		_scene_start_position = world._player_position
+		_last_surroundings = ""
 	var surroundings := world.describe_priority_surroundings()
 	if surroundings.is_empty():
 		_last_surroundings = ""
@@ -47,7 +53,8 @@ func _process(delta: float) -> void:
 		or surroundings.contains("River ahead")
 		or surroundings.contains("Tree ahead")
 	)
-	if urgent and not hud._decision_active:
+	var has_approached_hazard := world._player_position.distance_to(_scene_start_position) >= 2.5
+	if urgent and has_approached_hazard and not hud._decision_active:
 		hud.open_action_prompt()
 		hud.speak("Mission action required. " + surroundings, true, 0.82)
 		_last_surroundings = surroundings
