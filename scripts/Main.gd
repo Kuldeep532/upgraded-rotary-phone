@@ -12,6 +12,21 @@ var _swim_action_busy: bool = false
 var _application_paused: bool = false
 var _current_scene_info: Dictionary = {}
 var _last_narration_text: String = ""
+var _mobile_move_axis := Vector2.ZERO
+var _mobile_move_elapsed: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if _mobile_move_axis == Vector2.ZERO or world == null or mission == null or not mission.active or mission.paused or hud == null or hud._blocked or _swim_action_busy:
+		_mobile_move_elapsed = 0.0
+		return
+	_mobile_move_elapsed += delta
+	if _mobile_move_elapsed < 0.32:
+		return
+	_mobile_move_elapsed = 0.0
+	var report := world.move_with_direction(_mobile_move_axis)
+	if world.last_move_succeeded:
+		audio.play_cue("footstep")
 
 
 func _ready() -> void:
@@ -50,6 +65,9 @@ func _ready() -> void:
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.movement_requested.connect(_on_movement_requested)
+	hud.movement_axis_changed.connect(_on_movement_axis_changed)
+	hud.jump_requested.connect(_on_jump_requested)
+	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
@@ -160,6 +178,29 @@ func _on_tts_speech_failed(_message: String) -> void:
 func _on_accessibility_sound_requested(sound_name: String) -> void:
 	if bool(GameManager.settings.get("sound", true)):
 		audio.play_cue(sound_name)
+
+
+func _on_movement_axis_changed(direction: Vector2) -> void:
+	_mobile_move_axis = direction.normalized()
+	_mobile_move_elapsed = 0.32 if _mobile_move_axis != Vector2.ZERO else 0.0
+
+
+func _on_jump_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or _swim_action_busy:
+		return
+	var report := world.jump_player()
+	if world.last_move_succeeded:
+		audio.play_cue("splash")
+	hud.show_feedback(report, world.last_move_succeeded, 2.5)
+	hud.announce_action(report)
+
+
+func _on_inspect_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked:
+		return
+	var report := world.describe_surroundings()
+	hud.show_feedback(report, true, 5.0)
+	hud.announce_action(report)
 
 
 func _on_movement_requested(direction: Vector2) -> void:
