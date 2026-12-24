@@ -48,6 +48,7 @@ func _ready() -> void:
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
+	hud.movement_requested.connect(_on_movement_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.story_voice_test_requested.connect(_on_story_voice_test_requested)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
@@ -160,6 +161,19 @@ func _on_tts_speech_failed(_message: String) -> void:
 func _on_accessibility_sound_requested(sound_name: String) -> void:
 	if bool(GameManager.settings.get("sound", true)):
 		audio.play_cue(sound_name)
+
+
+func _on_movement_requested(direction: Vector2) -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or _swim_action_busy:
+		return
+	var report := world.move_with_direction(direction)
+	if world.last_move_succeeded:
+		if report.to_lower().contains("jumped"):
+			audio.play_cue("splash")
+		else:
+			audio.play_cue("footstep")
+	hud.show_feedback(report, world.last_move_succeeded, 4.5)
+	hud.announce_action(report)
 
 
 func _on_avatar_selected(_value: String) -> void:
