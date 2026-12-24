@@ -110,6 +110,8 @@ var _tutorial_return_to_setup: bool = false
 var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
+var _direction_pad: VBoxContainer
+var _action_column: VBoxContainer
 var _top_bar: HBoxContainer
 var _suppress_focus_announcement: bool = false
 
@@ -296,15 +298,16 @@ func _build() -> void:
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_movement_controls.offset_left = 24.0
 	_movement_controls.offset_right = -24.0
-	_movement_controls.offset_top = -252.0
+	_movement_controls.offset_top = -190.0
 	_movement_controls.offset_bottom = -18.0
-	_movement_controls.custom_minimum_size = Vector2(0.0, 234.0)
-	var direction_pad := VBoxContainer.new()
-	direction_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	direction_pad.add_theme_constant_override("separation", 6)
-	_movement_controls.add_child(direction_pad)
+	_movement_controls.custom_minimum_size = Vector2(0.0, 172.0)
+	_direction_pad = VBoxContainer.new()
+	_direction_pad.visible = false
+	_direction_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_direction_pad.add_theme_constant_override("separation", 6)
+	_movement_controls.add_child(_direction_pad)
 	var forward_row := HBoxContainer.new()
-	direction_pad.add_child(forward_row)
+	_direction_pad.add_child(forward_row)
 	var forward_spacer := Control.new()
 	forward_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	forward_row.add_child(forward_spacer)
@@ -315,7 +318,7 @@ func _build() -> void:
 	forward_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	forward_row.add_child(forward_spacer_right)
 	var side_row := HBoxContainer.new()
-	direction_pad.add_child(side_row)
+	_direction_pad.add_child(side_row)
 	var left_button := _button("Move left", func(): _request_move(Vector2.LEFT), 20, 72.0)
 	left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side_row.add_child(left_button)
@@ -323,7 +326,7 @@ func _build() -> void:
 	right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side_row.add_child(right_button)
 	var back_row := HBoxContainer.new()
-	direction_pad.add_child(back_row)
+	_direction_pad.add_child(back_row)
 	var back_spacer := Control.new()
 	back_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back_row.add_child(back_spacer)
@@ -333,16 +336,16 @@ func _build() -> void:
 	var back_spacer_right := Control.new()
 	back_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back_row.add_child(back_spacer_right)
-	var action_column := VBoxContainer.new()
-	action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_column.add_theme_constant_override("separation", 8)
-	_movement_controls.add_child(action_column)
+	_action_column = VBoxContainer.new()
+	_action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_action_column.add_theme_constant_override("separation", 8)
+	_movement_controls.add_child(_action_column)
 	var jump_button := _button("Jump", func(): jump_requested.emit(), 24, 84.0)
 	jump_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_column.add_child(jump_button)
+	_action_column.add_child(jump_button)
 	var inspect_button := _button("Look around", func(): inspect_requested.emit(), 22, 84.0)
 	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_column.add_child(inspect_button)
+	_action_column.add_child(inspect_button)
 
 
 	_dim = ColorRect.new()
@@ -379,6 +382,8 @@ func apply_style() -> void:
 		_movement_controls.visible = _in_story
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+		_direction_pad.visible = _screen_reader_active()
+		_action_column.visible = true
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
@@ -397,6 +402,8 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.visible = value
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+		_direction_pad.visible = _screen_reader_active()
+		_action_column.visible = true
 	if _scroll != null:
 		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
 		_scroll.custom_minimum_size = Vector2(0, 148 if value else 0)
