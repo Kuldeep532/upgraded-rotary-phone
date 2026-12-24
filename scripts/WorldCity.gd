@@ -833,8 +833,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	_player_position = next
 	last_move_succeeded = true
 	_sync_avatar()
-	var guidance := get_movement_guidance()
-	return guidance if guidance != "" else describe_surroundings()
+	return describe_priority_surroundings()
 
 
 func _sync_avatar() -> void:
@@ -886,6 +885,43 @@ func jump_player() -> String:
 		tween.tween_property(_avatar_rig, "position:y", start_y, 0.14)
 		_avatar_moving_timer = 0.28
 	return "Jumping."
+
+func describe_priority_surroundings() -> String:
+	# Keep automatic spoken guidance short: only nearby route hazards and
+	# obstacles that can change the player's next move are announced.
+	var parts: Array[String] = []
+	var guidance := get_movement_guidance()
+	if not guidance.is_empty():
+		parts.append(guidance)
+
+	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
+		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
+			var river_side := "left" if _player_position.x >= 0.0 else "right"
+			parts.append("River on your " + river_side)
+
+	var tree_ahead := false
+	var tree_left := false
+	var tree_right := false
+	for tree_pos in _tree_positions:
+		var relative := tree_pos - _player_position
+		if relative.length() > 7.5:
+			continue
+		if relative.z < 0.0 and absf(relative.x) <= 3.2:
+			tree_ahead = true
+		elif absf(relative.x) > absf(relative.z):
+			if relative.x < 0.0:
+				tree_left = true
+			else:
+				tree_right = true
+	if tree_ahead:
+		parts.append("Tree ahead. Move left or right.")
+	elif tree_left:
+		parts.append("Tree nearby on your left")
+	elif tree_right:
+		parts.append("Tree nearby on your right")
+
+	return ". ".join(parts) + ("." if not parts.is_empty() else "")
+
 
 func describe_surroundings() -> String:
 	var guidance := get_movement_guidance()
