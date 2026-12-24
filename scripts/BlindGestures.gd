@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 			hud.speak(surroundings)
 
 func _input(event: InputEvent) -> void:
-	if hud == null or not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
+	if hud == null:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
@@ -58,9 +58,10 @@ func _input(event: InputEvent) -> void:
 			return
 		if hud._in_story and not hud._blocked:
 			_handle_gameplay_gesture(delta, fingers)
-		else:
+		elif bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
 			_handle_menu_gesture(delta, fingers)
-		get_viewport().set_input_as_handled()
+		if hud._in_story or (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
+			get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
 		_points[event.index] = event.position
 		_gesture_end = _centroid(_points)
@@ -74,7 +75,7 @@ func _centroid(points: Dictionary) -> Vector2:
 func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 	# TalkBack owns its navigation gestures. In Screen Reader Mode, use the
 	# labelled fallback controls instead; normal play keeps swipe-to-walk.
-	if bool(GameManager.settings.get("accessibility_enabled", false)):
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if fingers != 1:
 		return
