@@ -88,10 +88,10 @@ func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 		direction = Vector2(0.0, -1.0) if delta.y < 0.0 else Vector2(0.0, 1.0)
 		direction_name = "forward" if delta.y < 0.0 else "back"
 	var report := world.move_with_direction(direction)
-	if audio != null:
-		if report.contains("jumped"):
+	if audio != null and world.last_move_succeeded:
+		if report.to_lower().contains("jumped"):
 			audio.play_cue("splash")
-		elif not report.contains("River ahead") and not report.contains("High cliff") and not report.contains("stairs") and not report.contains("already in progress"):
+		else:
 			audio.play_cue("footstep")
 	_last_surroundings = world.describe_surroundings()
 	hud.speak("Moving " + direction_name + ". " + report)
