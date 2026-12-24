@@ -103,9 +103,9 @@ func _build_body() -> void:
 		_limbs["arm_" + str(int(side))] = [shoulder, upper, forearm, hand]
 		_limbs["leg_" + str(int(side))] = _parts.filter(func(part): return absf(part.position.x - side * 0.14) < 0.01 and part.position.y < 0.4)
 	# Front utility vest panels and seams.
-	_box(Vector3(0.2, 0.5, 0.045), Color(0.17, 0.34, 0.22), Vector3(-0.12, 1.08, -0.17))
+	_box(Vector3(0.2, 0.5, 0.045), Color(0.17, 0.34, 0.22), Vector3(-0.12, 1.08, 0.17))
 	_box(Vector3(0.2, 0.5, 0.045), Color(0.17, 0.34, 0.22), Vector3(0.12, 1.08, -0.17))
-	_box(Vector3(0.12, 0.13, 0.035), Color(0.82, 0.68, 0.3), Vector3(0, 1.36, -0.19))
+	_box(Vector3(0.12, 0.13, 0.035), Color(0.82, 0.68, 0.3), Vector3(0, 1.36, 0.19))
 	_box(Vector3(0.13, 0.16, 0.08), Color(0.09, 0.12, 0.09), Vector3(0, 0.98, 0.2))
 	# Backpack silhouette and shoulder straps.
 	_box(Vector3(0.43, 0.56, 0.2), Color(0.34, 0.25, 0.13), Vector3(0, 1.12, 0.22))
@@ -118,16 +118,16 @@ func _build_face() -> void:
 	_sphere(0.235, 0.47, _skin, Vector3(0, 1.73, 0))
 	for side in [-1.0, 1.0]:
 		_sphere(0.055, 0.11, _skin, Vector3(side * 0.225, 1.73, -0.005))
-		_sphere(0.055, 0.09, _skin.lightened(0.07), Vector3(side * 0.105, 1.67, -0.19))
-		_face_parts["eye_white_" + str(int(side))] = _sphere(0.061, 0.083, Color(0.93, 0.88, 0.76), Vector3(side * 0.09, 1.79, -0.205))
-		_face_parts["iris_" + str(int(side))] = _sphere(0.031, 0.045, Color(0.22, 0.13, 0.075), Vector3(side * 0.09, 1.79, -0.253))
-		_face_parts["pupil_" + str(int(side))] = _sphere(0.014, 0.022, Color(0.025, 0.02, 0.018), Vector3(side * 0.09, 1.79, -0.276))
-		_face_parts["brow_" + str(int(side))] = _capsule(0.025, 0.16, Color(0.13, 0.075, 0.045), Vector3(side * 0.09, 1.89, -0.205))
+		_sphere(0.055, 0.09, _skin.lightened(0.07), Vector3(side * 0.105, 1.67, 0.19))
+		_face_parts["eye_white_" + str(int(side))] = _sphere(0.061, 0.083, Color(0.93, 0.88, 0.76), Vector3(side * 0.09, 1.79, 0.205))
+		_face_parts["iris_" + str(int(side))] = _sphere(0.031, 0.045, Color(0.22, 0.13, 0.075), Vector3(side * 0.09, 1.79, 0.253))
+		_face_parts["pupil_" + str(int(side))] = _sphere(0.014, 0.022, Color(0.025, 0.02, 0.018), Vector3(side * 0.09, 1.79, 0.276))
+		_face_parts["brow_" + str(int(side))] = _capsule(0.025, 0.16, Color(0.13, 0.075, 0.045), Vector3(side * 0.09, 1.89, 0.205))
 	# Nose bridge and nostrils.
-	_sphere(0.045, 0.12, _skin.darkened(0.04), Vector3(0, 1.72, -0.225))
-	_sphere(0.052, 0.055, _skin, Vector3(0, 1.68, -0.255))
-	_face_parts["mouth"] = _capsule(0.018, 0.11, Color(0.28, 0.075, 0.065), Vector3(0, 1.61, -0.224))
-	_face_parts["lower_lip"] = _capsule(0.012, 0.075, Color(0.55, 0.2, 0.16), Vector3(0, 1.585, -0.226))
+	_sphere(0.045, 0.12, _skin.darkened(0.04), Vector3(0, 1.72, 0.225))
+	_sphere(0.052, 0.055, _skin, Vector3(0, 1.68, 0.255))
+	_face_parts["mouth"] = _capsule(0.018, 0.11, Color(0.28, 0.075, 0.065), Vector3(0, 1.61, 0.224))
+	_face_parts["lower_lip"] = _capsule(0.012, 0.075, Color(0.55, 0.2, 0.16), Vector3(0, 1.585, 0.226))
 	# Hair cap and side locks; hairstyle is deliberately distinct by character.
 	_sphere(0.244, 0.23, Color(0.075, 0.045, 0.028), Vector3(0, 1.94, 0.005))
 	if _is_female:
@@ -135,10 +135,10 @@ func _build_face() -> void:
 			_capsule(0.065, 0.48, Color(0.075, 0.045, 0.028), Vector3(side * 0.2, 1.73, 0.025))
 		_sphere(0.12, 0.1, Color(0.075, 0.045, 0.028), Vector3(0, 2.0, -0.06))
 	else:
-		_sphere(0.19, 0.11, Color(0.075, 0.045, 0.028), Vector3(0, 1.91, -0.15))
+		_sphere(0.19, 0.11, Color(0.075, 0.045, 0.028), Vector3(0, 1.91, 0.15))
 		# Short moustache and subtle stubble distinguish Arjun.
-		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(-0.045, 1.635, -0.247))
-		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(0.045, 1.635, -0.247))
+		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(-0.045, 1.635, 0.247))
+		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(0.045, 1.635, 0.247))
 
 
 func _build_gear() -> void:
@@ -147,9 +147,9 @@ func _build_gear() -> void:
 	badge.top_radius = 0.07
 	badge.bottom_radius = 0.07
 	badge.height = 0.025
-	var insignia := _add(badge, Color(0.88, 0.69, 0.24), Vector3(-0.2, 1.34, -0.18))
+	var insignia := _add(badge, Color(0.88, 0.69, 0.24), Vector3(-0.2, 1.34, 0.18))
 	insignia.rotation_degrees.x = 90.0
-	_box(Vector3(0.09, 0.16, 0.07), Color(0.12, 0.14, 0.12), Vector3(0.22, 1.12, -0.19))
+	_box(Vector3(0.09, 0.16, 0.07), Color(0.12, 0.14, 0.12), Vector3(0.22, 1.12, 0.19))
 
 
 func set_expression(name: String) -> void:
