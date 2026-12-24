@@ -567,6 +567,48 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 		_sway_nodes.append(leaf_cluster)
 
 
+func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void:
+	if _stage == null:
+		return
+	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else 2.25)
+	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else 20.0)
+	var center_z := 14.0 if setting_name == "waterfall" else 0.0
+	var shore_width := 2.0 if setting_name == "deep_river" else 1.45
+	for side in [-1.0, 1.0]:
+		var shore := BoxMesh.new()
+		shore.size = Vector3(shore_width, 0.18, half_length * 2.0)
+		var shore_node := _mi(shore, Color(0.39, 0.34, 0.23), Vector3(side * (half_width + shore_width * 0.48), 0.035, center_z))
+		shore_node.name = "RaisedGravelRiverBank"
+		for n in range(13):
+			var z := center_z - half_length + 2.0 + float(n) * ((half_length * 2.0 - 4.0) / 12.0)
+			var rock := SphereMesh.new()
+			var radius := rng.randf_range(0.28, 0.62)
+			rock.radius = radius
+			rock.height = radius * 0.72
+			var rock_node := _mi(rock, Color(0.38, 0.36, 0.31), Vector3(side * (half_width + rng.randf_range(0.12, 0.62)), 0.18, z))
+			rock_node.scale = Vector3(1.45, 0.72, 1.1)
+		for n in range(5):
+			var z := center_z - half_length + 4.0 + float(n) * ((half_length * 2.0 - 8.0) / 4.0)
+			for blade in range(3):
+				var reed := CylinderMesh.new()
+				reed.top_radius = 0.025
+				reed.bottom_radius = 0.055
+				reed.height = rng.randf_range(0.65, 1.05)
+				var reed_node := _mi(reed, Color(0.16, 0.4, 0.14), Vector3(side * (half_width + 0.12 + float(blade) * 0.16), reed.height * 0.5, z + float(blade) * 0.12))
+				reed_node.rotation_degrees.z = side * rng.randf_range(4.0, 13.0)
+		var marker := CylinderMesh.new()
+		marker.top_radius = 0.07
+		marker.bottom_radius = 0.11
+		marker.height = 1.25
+		var post := _mi(marker, Color(0.86, 0.66, 0.18), Vector3(side * (half_width + shore_width * 0.65), 0.64, center_z + half_length * 0.72))
+		post.name = "SafeRiverRouteMarker"
+		var cap := SphereMesh.new()
+		cap.radius = 0.17
+		cap.height = 0.2
+		var cap_node := _mi(cap, Color(0.95, 0.82, 0.34), post.position + Vector3(0.0, 0.68, 0.0))
+		(cap_node.material_override as StandardMaterial3D).emission_enabled = true
+		(cap_node.material_override as StandardMaterial3D).emission = Color(0.5, 0.3, 0.06)
+
 func _build_clouds(rng: RandomNumberGenerator, setting_name: String) -> void:
 	var cloud_count := 5 if setting_name != "storm" else 7
 	for i in range(cloud_count):
