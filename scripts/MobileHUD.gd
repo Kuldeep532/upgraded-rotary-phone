@@ -381,7 +381,7 @@ func _announce_screen_content(force: bool = false) -> void:
 	if announcement == "" or announcement == _last_accessibility_announcement:
 		return
 	_last_accessibility_announcement = announcement
-	speak(announcement)
+	speak(announcement, force)
 
 
 func announce_action(text: String) -> void:
@@ -390,10 +390,10 @@ func announce_action(text: String) -> void:
 	speak(text)
 
 
-func speak(text: String) -> void:
+func speak(text: String, force: bool = false) -> void:
 	if text.strip_edges().is_empty():
 		return
-	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
+	if not force and (not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false))):
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return
