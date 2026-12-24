@@ -107,6 +107,8 @@ func _ready() -> void:
 	add_child(we)
 	_sun = DirectionalLight3D.new()
 	_sun.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 70.0
 	add_child(_sun)
 	_cam = Camera3D.new()
 	_cam.fov = 60.0
@@ -496,6 +498,8 @@ func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
 	m.mesh = mesh
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = col
+	mat.roughness = 0.86
+	mat.metallic = 0.0
 	m.material_override = mat
 	m.position = pos
 	_stage.add_child(m)
@@ -522,7 +526,16 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	tm.bottom_radius = 0.3
 	tm.height = h
 	_mi(tm, Color(0.35, 0.22, 0.12), p + Vector3(0.0, h * 0.5, 0.0))
+	for side in [-1.0, 1.0]:
+		var branch := CylinderMesh.new()
+		branch.top_radius = 0.055
+		branch.bottom_radius = 0.12
+		branch.height = h * 0.34
+		var branch_node := _mi(branch, Color(0.29, 0.18, 0.1), p + Vector3(side * 0.52, h * 0.68, 0.0))
+		branch_node.rotation_degrees.z = side * 42.0
 	var cm := SphereMesh.new()
+	cm.radial_segments = 32
+	cm.rings = 20
 	var rad: float = rng.randf_range(1.2, 2.0)
 	cm.radius = rad
 	cm.height = rad * 2.0
@@ -532,6 +545,8 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	_sway_nodes.append(crown)
 	for offset in [Vector3(-rad * 0.55, h + rad * 0.3, 0.0), Vector3(rad * 0.55, h + rad * 0.28, 0.08), Vector3(0.0, h + rad * 0.65, -rad * 0.42)]:
 		var cluster := SphereMesh.new()
+		cluster.radial_segments = 24
+		cluster.rings = 16
 		cluster.radius = rad * 0.62
 		cluster.height = rad * 1.2
 		var cluster_color := Color(0.82, rng.randf_range(0.3, 0.52), 0.06) if current == "autumn_forest" else Color(0.07, minf(0.72, g + 0.08), 0.18)
