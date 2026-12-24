@@ -72,9 +72,10 @@ func _centroid(points: Dictionary) -> Vector2:
 	return total / float(maxi(1, points.size()))
 
 func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
-	# Gameplay movement is handled by labelled on-screen buttons. This avoids
-	# accidental movement or menu activation while a screen reader explores controls.
-	return
+	# TalkBack owns its navigation gestures. In Screen Reader Mode, use the
+	# labelled fallback controls instead; normal play keeps swipe-to-walk.
+	if bool(GameManager.settings.get("accessibility_enabled", false)):
+		return
 	if fingers != 1:
 		return
 	var direction := Vector2.ZERO
