@@ -355,9 +355,9 @@ func show_safety_break() -> void:
 
 
 func _announce_screen_content(force: bool = false) -> void:
-	if not force and not bool(GameManager.settings.get("accessibility_enabled", false)):
+	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
-	if not force and not bool(GameManager.settings.get("voice_enabled", false)):
+	if not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if not force and not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
 		return
@@ -396,7 +396,7 @@ func announce_action(text: String) -> void:
 func speak(text: String, force: bool = false) -> void:
 	if text.strip_edges().is_empty():
 		return
-	if not force and (not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false))):
+	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return
@@ -556,11 +556,38 @@ func _continue_campaign() -> void:
 
 func show_settings() -> void:
 	var box := _open_modal("settings")
-	box.add_child(_head("SETTINGS", 44, ACCENT))
-	box.add_child(_button("Voice and accessibility", show_accessibility_setup, 27, 88.0))
+	box.add_child(_head("PROFILE AND SETTINGS", 44, ACCENT))
+	var name_label := _label(25, Color.WHITE)
+	name_label.text = "Your name"
+	box.add_child(name_label)
+	var profile_name := LineEdit.new()
+	profile_name.placeholder_text = "Enter your name"
+	profile_name.text = String(GameManager.settings.get("player_name", ""))
+	profile_name.custom_minimum_size = Vector2(0, 76)
+	profile_name.add_theme_font_size_override("font_size", 28)
+	profile_name.focus_mode = Control.FOCUS_ALL
+	profile_name.focus_entered.connect(func(): announce_action("Your name. " + profile_name.placeholder_text))
+	box.add_child(profile_name)
+	box.add_child(_button("Save Name", func():
+		GameManager.set_setting("player_name", profile_name.text.strip_edges())
+		announce_action("Name saved")
+		show_settings()
+	, 26, 84.0))
+	var screen_reader_on := bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+	if screen_reader_on:
+		box.add_child(_button("Disable Screen Reader Mode", func():
+			GameManager.complete_accessibility_setup(true, false)
+			announce_action("Screen Reader Mode disabled")
+			show_settings()
+		, 27, 88.0))
+	else:
+		box.add_child(_button("Enable Screen Reader Mode", func():
+			GameManager.complete_accessibility_setup(true, true)
+			announce_action("Screen Reader Mode enabled")
+			show_settings()
+			call_deferred("_announce_screen_content")
+		, 27, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		_add_toggle(box, "Screen Reader Mode", "voice_enabled")
-		_add_toggle(box, "Read menus aloud", "auto_read")
 		_add_toggle(box, "High contrast", "high_contrast")
 		_add_toggle(box, "Show optional 3D world view", "view_3d")
 		var text_label := _label(25, Color.WHITE)
@@ -689,39 +716,45 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
 	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Choose how you want to play. Enable Screen Reader Mode to hear the welcome screen, menu names, buttons, story dialogue and movement guidance. This uses the game's spoken guidance and does not switch your phone's TalkBack service on or off. You can change this choice later in Settings."
+	intro.text = "Welcome. Choose Continue to play normally, Enable Screen Reader Mode for spoken game guidance, or Enter Name to set up your player profile."
 	box.add_child(intro)
-	box.add_child(_button("Enable Screen Reader Mode", _finish_accessibility_setup.bind(true, true), 28, 104.0))
-	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
-	box.add_child(_button("Continue in Normal Mode", _finish_accessibility_setup.bind(false, false), 28, 104.0))
-	box.add_child(_button("Test spoken voice", _test_screen_reader_voice, 28, 88.0))
-	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		box.add_child(_button("Read screen reader tutorial", _open_tutorial_from_setup, 28, 104.0))
-		box.add_child(_button("Read gameplay gesture tutorial", _open_gameplay_tutorial_from_menu, 28, 104.0))
-	if bool(GameManager.settings.get("setup_completed", false)):
-		box.add_child(_button("Continue with saved settings", _continue_from_welcome, 28, 96.0))
-	call_deferred("_announce_screen_content", true)
+	var continue_button := _button("Continue", _continue_in_normal_mode, 30, 104.0)
+	box.add_child(continue_button)
+	box.add_child(_button("Enable Screen Reader Mode", _enable_screen_reader_from_welcome, 28, 104.0))
+	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
+	# Keep the first action keyboard and assistive-technology focusable.
+	continue_button.call_deferred("grab_focus")
 
 
-func _test_screen_reader_voice() -> void:
-	speak("Welcome to Jungle Guardian. Spoken guidance is ready to test.", true)
-
-
-func _continue_from_welcome() -> void:
+func _continue_in_normal_mode() -> void:
+	GameManager.complete_accessibility_setup(false, false)
 	close_modal()
 	if not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
 	else:
 		show_menu(false)
 
+
+func _enable_screen_reader_from_welcome() -> void:
+	GameManager.complete_accessibility_setup(true, true)
+	close_modal()
+	if not GameManager.has_selected_avatar():
+		show_avatar_setup(true)
+	else:
+		show_menu(false)
+	call_deferred("_announce_screen_content")
+
+
+func _enter_name_from_welcome() -> void:
+	GameManager.set_setting("setup_completed", true)
+	close_modal()
+	show_avatar_setup(true)
+
+
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
 	close_modal()
-	if voice_on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
-		_tutorial_return_to_setup = false
-		_tutorial_step = 0
-		show_screen_reader_tutorial()
-	elif not GameManager.has_selected_avatar():
+	if not GameManager.has_selected_avatar():
 		show_avatar_setup(true)
 	else:
 		show_menu(_in_story)
