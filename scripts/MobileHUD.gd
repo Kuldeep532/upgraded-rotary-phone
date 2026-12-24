@@ -709,7 +709,10 @@ func _test_screen_reader_voice() -> void:
 
 func _continue_from_welcome() -> void:
 	close_modal()
-	show_menu(false)
+	if not GameManager.has_selected_avatar():
+		show_avatar_setup(true)
+	else:
+		show_menu(false)
 
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
