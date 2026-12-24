@@ -205,7 +205,7 @@ func _on_choice(index: int) -> void:
 		_swim_action_busy = true
 		mission.paused = true
 		audio.play_cue("splash")
-		await world.animate_swim_rescue()
+		await world.animate_swim_rescue(scene_id)
 		mission.paused = false
 		_swim_action_busy = false
 	mission.choose(index)
