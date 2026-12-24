@@ -652,11 +652,16 @@ func _continue_campaign() -> void:
 			close_modal()
 			story_chosen.emit(i)
 			return
-	show_feedback("You have completed every level. You can replay the journey from the beginning.", true, 8.0)
-		box.add_child(_button("Play again", func():
-			close_modal()
-			story_chosen.emit(0)
-		, 28, 92.0))
+	var box := _open_modal("campaign_complete")
+	box.add_child(_head("Journey complete!", 42, GOOD))
+	var finished := _label(28, Color.WHITE)
+	finished.text = "You have completed every level. You can begin the journey again whenever you like."
+	box.add_child(finished)
+	box.add_child(_button("Play again", func():
+		close_modal()
+		story_chosen.emit(0)
+	, 28, 92.0))
+	call_deferred("_announce_screen_content")
 
 
 func show_settings() -> void:
