@@ -525,6 +525,12 @@ func speak(text: String, force: bool = false) -> void:
 
 
 func show_exit_confirmation() -> void:
+	if _dim.visible and _modal_kind == "exit_confirmation":
+		close_modal()
+		return
+	if _dim.visible and _modal_kind not in ["menu", "summary", "decision_failure"]:
+		close_modal()
+		return
 	var box := _open_modal("exit_confirmation")
 	box.add_child(_head("Leave the game?", 42, ACCENT))
 	var message := _label(28, Color.WHITE)
