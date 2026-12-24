@@ -207,7 +207,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		elif not vertical and delta.x > _threshold:
 			hud.speak(world.describe_surroundings(), true)
 		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. One-finger swipes move between available controls and never move the ranger. Double tap activates the focused control. During gameplay, choose a movement direction control to move, and choose Interact when you are ready to see mission options. Swipe through the mission options and double tap to choose. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+			hud.speak("Screen reader help. During free exploration, one-finger swipes move the ranger: left and right move sideways, up moves forward, and down moves back. A single tap opens mission choices. While choices are open, swipe to hear and focus each option, then double tap only to confirm the mission decision. Ordinary menu controls activate with a single tap. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
