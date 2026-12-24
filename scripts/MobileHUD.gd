@@ -418,7 +418,7 @@ func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> voi
 
 
 func show_rest_banner(message: String) -> void:
-	show_feedback(message + " Choose Pause and Breathe for a quiet moment.", true, 9.0)
+	show_feedback(message + " Take a moment to rest before continuing.", true, 9.0)
 
 
 func show_safety_break() -> void:
