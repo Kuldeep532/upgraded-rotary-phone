@@ -114,6 +114,7 @@ var _action_column: VBoxContainer
 var _top_bar: HBoxContainer
 var _suppress_focus_announcement: bool = false
 var _decision_active: bool = false
+var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
 
 const SCREEN_READER_TUTORIAL := [
@@ -133,6 +134,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _in_story and not _blocked and not _decision_active and _scene_action_timer > 0.0:
+		_scene_action_timer = maxf(0.0, _scene_action_timer - delta)
+		if _scene_action_timer <= 0.0:
+			open_action_prompt()
 	if _modal_kind != "safety_break" or _safety_label == null:
 		return
 	_safety_update_elapsed += delta
@@ -401,6 +406,7 @@ func set_in_story(value: bool) -> void:
 	if _choices != null:
 		_choices.visible = false
 	_decision_active = false
+	_scene_action_timer = 0.0
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _bg != null:
@@ -410,15 +416,16 @@ func set_in_story(value: bool) -> void:
 
 
 func show_scene(info: Dictionary) -> void:
-	_decision_active = true
+	# Each story beat opens with a short free-movement window. The action prompt
+	# appears automatically after the window, or immediately near a hazard.
+	_decision_active = false
+	_scene_action_timer = 8.0
 	_scroll.visible = false
 	_status.visible = false
 	_title.visible = false
 	_feedback.visible = false
-	_movement_controls.visible = false
-	_choices.visible = true
-	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
-	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+	_movement_controls.visible = true
+	_choices.visible = false
 	_current_text = String(info["text"])
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
@@ -431,8 +438,19 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	# The action prompt is the only interactive HUD during a story beat.
-	# Screen-reader users hear the choices while the visual story text stays hidden.
+	# Story narration is handled separately. The action prompt will take focus
+	# automatically when the exploration window ends or a nearby hazard is found.
+
+
+func open_action_prompt() -> void:
+	if not _in_story or _decision_active or _choices.get_child_count() == 0:
+		return
+	_scene_action_timer = 0.0
+	_decision_active = true
+	_movement_controls.visible = false
+	_choices.visible = true
+	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	call_deferred("_announce_screen_content")
 
 
