@@ -324,13 +324,12 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	for side in [-1, 1]:
 		var arm: Array = _limbs.get("arm_" + str(side), [])
 		if arm.size() >= 4:
+			var gesture_x := 0.0
+			var gesture_z := 0.0
 			if _water_pose:
+				gesture_z = 0.22 * float(side)
 				arm[1].rotation.x = -0.95 if side < 0 else 0.95
-				arm[1].rotation.z = 0.22 * float(side)
-				arm[2].rotation.x = -arm[1].rotation.x * 0.35
 			else:
-				var gesture_x := 0.0
-				var gesture_z := 0.0
 				if side > 0:
 					match _scene_gesture:
 						"inspect", "measure", "record":
