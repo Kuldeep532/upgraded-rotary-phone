@@ -751,8 +751,9 @@ func _process(delta: float) -> void:
 			actor.animate(delta, false, current == "storm" or current == "deep_river")
 	if not reduce_motion:
 		_angle += delta * 0.1
-	_cam.position = Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
-	_cam.look_at(Vector3(0.0, 2.0, 0.0))
+	# Keep the ranger in frame while the player walks around the world.
+	_cam.position = _player_position + Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
+	_cam.look_at(_player_position + Vector3(0.0, 2.0, 0.0))
 	if not reduce_motion:
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
