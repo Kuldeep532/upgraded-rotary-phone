@@ -137,17 +137,23 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 func _handle_reader_tap(delta: Vector2) -> void:
 	if delta.length() > 24.0:
 		return
-	# First tap arms activation; a second tap within the window activates.
+	# Free exploration and ordinary menus stay single-action. Only a mission
+	# decision requires a deliberate double tap to confirm the focused choice.
+	if hud._in_story and not hud._decision_active:
+		_last_reader_tap_msec = 0
+		hud.open_action_prompt()
+		return
+	if not hud._in_story:
+		_last_reader_tap_msec = 0
+		_activate_focused_control()
+		return
 	var now := Time.get_ticks_msec()
 	if _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
 		_last_reader_tap_msec = 0
 		_activate_focused_control()
 	else:
 		_last_reader_tap_msec = now
-		if get_viewport().gui_get_focus_owner() == null:
-			_move_focus(1)
-		else:
-			hud.speak("Selected. Double tap to activate.", false)
+		hud.speak("Mission choice selected. Double tap to confirm.", false)
 
 
 func _activate_focused_control() -> void:
@@ -172,7 +178,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	var now := Time.get_ticks_msec()
 	if fingers >= 4 and vertical and delta.y > _threshold:
 		_reader_disable_armed_until_msec = 0
-		hud.speak("Exit confirmation opened. Swipe through the choices and tap Exit game once to leave.", true)
+		hud.speak("Exit confirmation opened. Swipe through the choices and double tap Exit game to leave.", true)
 		hud.show_exit_confirmation()
 		return
 	if fingers == 3 and vertical:
@@ -206,7 +212,26 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
 		_last_reader_tap_msec = 0
-		# One-finger swipes only browse available controls. They never move the ranger.
+		if hud._in_story and not hud._blocked and not hud._decision_active:
+			# Free-roam movement is immediate: no button focus or confirmation step.
+			var direction := Vector2.ZERO
+			var direction_name := ""
+			if absf(delta.x) >= absf(delta.y):
+				direction = Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
+				direction_name = "left" if delta.x < 0.0 else "right"
+			else:
+				direction = Vector2.UP if delta.y < 0.0 else Vector2.DOWN
+				direction_name = "forward" if delta.y < 0.0 else "back"
+			var report := world.move_with_direction(direction)
+			if audio != null and world.last_move_succeeded:
+				if report.to_lower().contains("jump"):
+					audio.play_cue("splash")
+				else:
+					audio.play_cue("footstep")
+			_last_surroundings = world.describe_priority_surroundings()
+			hud.speak("Moving " + direction_name + ". " + report, false, 0.82)
+			return
+		# During a decision, swipes browse the choices; no movement is possible.
 		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
 		_move_focus(1 if next else -1)
 
