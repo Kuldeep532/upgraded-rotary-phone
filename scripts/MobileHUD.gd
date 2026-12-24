@@ -479,7 +479,7 @@ func _announce_screen_content(force: bool = false) -> void:
 			speak(". ".join(lesson_parts), force, 0.82)
 		return
 
-	var search_root: Node = _modal_box if _dim.visible else (_choices if _in_story else self)
+	var search_root: Node = _modal_box if _dim.visible else self
 	for node in search_root.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
