@@ -60,17 +60,18 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun showAccessibilitySetup(initialName: String, initialAvatar: String, readerEnabled: Boolean) {
-        getActivity().runOnUiThread {
-            val content = LinearLayout(getActivity()).apply {
+        val activity = getActivity() ?: return
+        activity.runOnUiThread {
+            val content = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(48, 24, 48, 12)
             }
-            val intro = TextView(getActivity()).apply {
+            val intro = TextView(activity).apply {
                 text = "Use your phone screen reader to complete this profile. TalkBack reads each item. Double-tap to activate the focused item."
                 textSize = 17f
             }
             content.addView(intro)
-            val nameInput = EditText(getActivity()).apply {
+            val nameInput = EditText(activity).apply {
                 hint = "Player name (optional)"
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
                 setText(initialName)
@@ -78,22 +79,22 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
                 minHeight = 56
             }
             content.addView(nameInput)
-            content.addView(TextView(getActivity()).apply { text = "Choose your character"; textSize = 17f })
-            val avatarGroup = RadioGroup(getActivity()).apply { orientation = RadioGroup.VERTICAL }
-            val male = RadioButton(getActivity()).apply { id = android.view.View.generateViewId(); text = "Arjun, male field ranger"; minHeight = 56 }
-            val female = RadioButton(getActivity()).apply { id = android.view.View.generateViewId(); text = "Aarohi, female field guide"; minHeight = 56 }
+            content.addView(TextView(activity).apply { text = "Choose your character"; textSize = 17f })
+            val avatarGroup = RadioGroup(activity).apply { orientation = RadioGroup.VERTICAL }
+            val male = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Arjun, male field ranger"; minHeight = 56 }
+            val female = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Aarohi, female field guide"; minHeight = 56 }
             avatarGroup.addView(male)
             avatarGroup.addView(female)
             if (initialAvatar == "female") female.isChecked = true else male.isChecked = true
             content.addView(avatarGroup)
-            val reader = CheckBox(getActivity()).apply {
+            val reader = CheckBox(activity).apply {
                 text = "Enable Screen Reader Mode in the game"
                 isChecked = readerEnabled
                 contentDescription = "Enable spoken game guidance and labelled controls. This does not switch TalkBack on or off."
                 minHeight = 64
             }
             content.addView(reader)
-            val dialog = AlertDialog.Builder(getActivity())
+            val dialog = AlertDialog.Builder(activity)
                 .setTitle("Jungle Guardian profile setup")
                 .setView(content)
                 .setCancelable(false)
