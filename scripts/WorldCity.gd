@@ -1030,7 +1030,7 @@ func describe_surroundings() -> String:
 	if right > 0:
 		parts.append("Trees on the right")
 	if bool(_cfg.get("river", false)):
-		parts.append("River in this area")
+		parts.append("River in this area. Raised gravel banks, stones, reeds and gold route markers line the shore. Stay on firm ground and follow the marked safe route.")
 	if bool(_cfg.get("fall", false)):
 		parts.append("Waterfall in this area")
 	if _weather_state in ["drizzle", "rain", "heavy_rain"]:
