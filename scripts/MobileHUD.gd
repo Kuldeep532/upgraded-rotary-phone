@@ -18,13 +18,13 @@ class TouchVirtualJoystick extends Control:
 		if event is InputEventScreenTouch:
 			if event.pressed and _touch_index == -1:
 				_touch_index = event.index
-				_update_from_position(event.position - global_position)
+				_update_from_position(event.position)
 			elif not event.pressed and event.index == _touch_index:
 				_touch_index = -1
 				_set_axis(Vector2.ZERO)
 			accept_event()
 		elif event is InputEventScreenDrag and event.index == _touch_index:
-			_update_from_position(event.position - global_position)
+			_update_from_position(event.position)
 			accept_event()
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 			_mouse_active = event.pressed
@@ -112,7 +112,7 @@ var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _direction_pad: VBoxContainer
-var _action_column: VBoxContainer
+var _action_column: GridContainer
 var _jump_button: Button
 var _interact_button: Button
 var _rescue_button: Button
@@ -213,6 +213,13 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 			accessibility_sound_requested.emit("focus")
 	)
 	return b
+
+
+func _style_gameplay_button(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", _box(Color(0.025, 0.075, 0.055, 0.82), Color(0.82, 0.72, 0.36, 0.96), 2, 18, 6))
+	button.add_theme_stylebox_override("hover", _box(Color(0.12, 0.19, 0.11, 0.94), ACCENT, 3, 18, 6))
+	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.96), Color.WHITE, 3, 18, 6))
+	button.add_theme_stylebox_override("focus", _box(Color(0.12, 0.19, 0.11, 0.96), ACCENT, 4, 18, 6))
 
 
 func _clear(box: Control) -> void:
@@ -330,10 +337,10 @@ func _build() -> void:
 	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_movement_controls)
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_movement_controls.offset_left = 10.0
-	_movement_controls.offset_right = -10.0
-	_movement_controls.offset_top = -162.0
-	_movement_controls.offset_bottom = -12.0
+	_movement_controls.offset_left = 8.0
+	_movement_controls.offset_right = -8.0
+	_movement_controls.offset_top = -158.0
+	_movement_controls.offset_bottom = -8.0
 	_touch_joystick = TouchVirtualJoystick.new()
 	_touch_joystick.name = "MovementJoystick"
 	_touch_joystick.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -343,11 +350,13 @@ func _build() -> void:
 	var action_spacer := Control.new()
 	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_movement_controls.add_child(action_spacer)
-	_action_column = VBoxContainer.new()
+	_action_column = GridContainer.new()
 	_action_column.name = "ActionButtons"
+	_action_column.columns = 2
 	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
-	_action_column.add_theme_constant_override("separation", 12)
+	_action_column.add_theme_constant_override("h_separation", 8)
+	_action_column.add_theme_constant_override("v_separation", 8)
 	_movement_controls.add_child(_action_column)
 	for move_data in [
 		{"label": "MOVE FORWARD", "direction": Vector2.UP},
@@ -356,21 +365,24 @@ func _build() -> void:
 		{"label": "MOVE BACK", "direction": Vector2.DOWN}
 	]:
 		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 18, 52.0)
-		move_button.custom_minimum_size = Vector2(150.0, 52.0)
+		move_button.custom_minimum_size = Vector2(88.0, 52.0)
 		move_button.accessibility_description = "Move the ranger " + String(move_data["label"]).replace("MOVE ", "").to_lower() + "."
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
 		_action_column.add_child(move_button)
-	_jump_button = _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
-	_jump_button.custom_minimum_size = Vector2(116.0, 64.0)
+	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
+	_jump_button.custom_minimum_size = Vector2(88.0, 58.0)
+	_style_gameplay_button(_jump_button)
 	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
 	_action_column.add_child(_jump_button)
-	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 20, 68.0)
-	_interact_button.custom_minimum_size = Vector2(116.0, 56.0)
+	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 15, 58.0)
+	_interact_button.custom_minimum_size = Vector2(88.0, 58.0)
+	_style_gameplay_button(_interact_button)
 	_interact_button.accessibility_description = "Open the mission actions for this exact scene."
 	_action_column.add_child(_interact_button)
-	_rescue_button = _button("RESCUE / PULL", func(): rescue_requested.emit(), 18, 64.0)
-	_rescue_button.custom_minimum_size = Vector2(144.0, 56.0)
+	_rescue_button = _button("RESCUE", func(): rescue_requested.emit(), 16, 58.0)
+	_rescue_button.custom_minimum_size = Vector2(88.0, 58.0)
+	_style_gameplay_button(_rescue_button)
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
