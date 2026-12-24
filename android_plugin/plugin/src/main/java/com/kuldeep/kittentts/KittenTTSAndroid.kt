@@ -1,8 +1,16 @@
 package com.kuldeep.kittentts
 
+import android.app.AlertDialog
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.text.InputType
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.TextView
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -36,6 +44,7 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         private val SPEECH_STARTED = SignalInfo("speech_started")
         private val SPEECH_FINISHED = SignalInfo("speech_finished")
         private val SPEECH_FAILED = SignalInfo("speech_failed", String::class.java)
+        private val ACCESSIBILITY_SETUP_COMPLETED = SignalInfo("accessibility_setup_completed", String::class.java, String::class.java, Boolean::class.javaPrimitiveType!!)
     }
 
     private val worker = Executors.newSingleThreadExecutor()
@@ -49,9 +58,62 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
     @Volatile private var voicePacks: Map<String, FloatArray> = emptyMap()
     @Volatile private var audioTrack: AudioTrack? = null
 
+    @UsedByGodot
+    fun showAccessibilitySetup(initialName: String, initialAvatar: String, readerEnabled: Boolean) {
+        activity.runOnUiThread {
+            val content = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(48, 24, 48, 12)
+            }
+            val intro = TextView(activity).apply {
+                text = "Use your phone screen reader to complete this profile. TalkBack reads each item. Double-tap to activate the focused item."
+                textSize = 17f
+            }
+            content.addView(intro)
+            val nameInput = EditText(activity).apply {
+                hint = "Player name (optional)"
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                setText(initialName)
+                contentDescription = "Player name, optional"
+                minHeight = 56
+            }
+            content.addView(nameInput)
+            content.addView(TextView(activity).apply { text = "Choose your character"; textSize = 17f })
+            val avatarGroup = RadioGroup(activity).apply { orientation = RadioGroup.VERTICAL }
+            val male = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Arjun, male field ranger"; minHeight = 56 }
+            val female = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Aarohi, female field guide"; minHeight = 56 }
+            avatarGroup.addView(male)
+            avatarGroup.addView(female)
+            if (initialAvatar == "female") female.isChecked = true else male.isChecked = true
+            content.addView(avatarGroup)
+            val reader = CheckBox(activity).apply {
+                text = "Enable Screen Reader Mode in the game"
+                isChecked = readerEnabled
+                contentDescription = "Enable spoken game guidance and labelled controls. This does not switch TalkBack on or off."
+                minHeight = 64
+            }
+            content.addView(reader)
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle("Jungle Guardian profile setup")
+                .setView(content)
+                .setCancelable(false)
+                .setPositiveButton("Continue", null)
+                .create()
+            dialog.setOnShowListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    emitSignal(ACCESSIBILITY_SETUP_COMPLETED.name, nameInput.text.toString(),
+                        if (female.isChecked) "female" else "male", reader.isChecked)
+                    dialog.dismiss()
+                }
+            }
+            dialog.show()
+        }
+    }
+
     override fun getPluginName(): String = PLUGIN_NAME
     override fun getPluginSignals(): MutableSet<SignalInfo> = mutableSetOf(
-        MODEL_READY, MODEL_FAILED, SPEECH_STARTED, SPEECH_FINISHED, SPEECH_FAILED
+        MODEL_READY, MODEL_FAILED, SPEECH_STARTED, SPEECH_FINISHED, SPEECH_FAILED,
+        ACCESSIBILITY_SETUP_COMPLETED
     )
 
     /** Load all local assets. Voice and lexicon data are read once and kept in memory. */
