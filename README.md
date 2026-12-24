@@ -1,6 +1,6 @@
 # Jungle Guardian
 
-A story-led, text-first forest safety game with optional 3D scenes, large controls, local progress, spoken guidance and audio.
+A story-led 3D forest adventure with a full-screen third-person world, accessible story choices, built-in spoken guidance, local progress and audio.
 
 ## First launch
 
@@ -42,7 +42,7 @@ The game mixes up to three natural recordings at once. Forest, river, deep river
 
 The game screen reader uses the phone's installed text-to-speech engine and available English voice. It does not bundle or download a separate speech model. Turn off Android TalkBack or any other phone screen reader before using the game's swipe controls; the game cannot switch the phone screen reader off automatically. To enable game speech, open **Settings** and turn on **Game screen reader**. Enable **Read each scene aloud** to hear scene text and choices automatically. Story text, choices, menus and controls are read by the game screen reader. Character dialogue uses only the pre-generated Kitten TTS Nano audio clips; there are no separate Listen or Play controls.
 
-On menus, swipe one finger left or right, or up and down, to move focus through available controls. The focused control is spoken, and gentle focus and click tones provide optional sound feedback. Tap to activate a control. During gameplay, swipe left or right to move sideways, up to move forward, and down to move back. Up and down never trigger a jump. When a river is beside the ranger, the game announces its direction; swipe in that direction to jump across. When a cliff blocks the route, follow the spoken direction to reach the stairs. A three-finger vertical swipe returns to the game menu.
+On menus, swipe one finger left or right, or up and down, to move focus through available controls. The focused control is spoken, and gentle focus and click tones provide optional sound feedback. Double-tap to activate a control. During gameplay, the full-screen 3D world stays visible with a compact story panel. Swipe one finger to move focus through the story choices and movement/action controls, then double-tap to activate the focused control. Movement and action controls remain available to the built-in screen reader but are visually hidden so they do not cover the world. In normal mode, the movement and action controls are visible, and swipes also move through the world. A three-finger vertical swipe returns to the game menu.
 
 When game speech is enabled for the first time, a phone-screen-reader notice and a separate controls tutorial appear. The player can read it or close it; it will not appear again automatically after it has been closed. Both tutorials can be reopened from Settings when accessibility is enabled. A gameplay gesture lesson appears once before the first level when spoken accessibility is enabled. It can be reopened from Settings at any time, without starting a new adventure. Completing a story ends normally without an extra tutorial. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
 
