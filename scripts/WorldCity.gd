@@ -112,6 +112,7 @@ func refresh_avatar() -> void:
 func show_story_scene(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
 	_rebuild_scene_cast()
+	_build_water_scene_landmarks(String(_scene_info.get("scene_id", "")))
 	_apply_scene_performance()
 
 
@@ -120,6 +121,44 @@ func animate_dialogue(seconds: float) -> void:
 		_cast_rigs[0].set_talking_for(seconds)
 	elif is_instance_valid(_avatar_rig):
 		_avatar_rig.set_talking_for(seconds)
+
+
+func _build_water_scene_landmarks(scene_id: String) -> void:
+	if _stage == null:
+		return
+	# Each approved water activity gets a recognisable launch, rescue or exit
+	# landmark, so the three sequences do not look like the same jump repeated.
+	if scene_id == "p3":
+		var platform := BoxMesh.new()
+		platform.size = Vector3(2.8, 0.35, 1.8)
+		_mi(platform, Color(0.48, 0.34, 0.2), Vector3(5.4, 0.22, 2.0))
+		for side in [-1.0, 1.0]:
+			var marker := CylinderMesh.new()
+			marker.top_radius = 0.08
+			marker.bottom_radius = 0.08
+			marker.height = 1.4
+			_mi(marker, Color(0.94, 0.72, 0.2), Vector3(4.1 + (side + 1.0) * 1.3, 0.72, 1.5))
+	elif scene_id == "p4":
+		var buoy := SphereMesh.new()
+		buoy.radius = 0.42
+		buoy.height = 0.72
+		var buoy_node := _mi(buoy, Color(0.96, 0.42, 0.12), Vector3(0.0, 0.48, -2.4))
+		buoy_node.scale = Vector3(1.0, 0.72, 1.0)
+		var tether_post := CylinderMesh.new()
+		tether_post.top_radius = 0.09
+		tether_post.bottom_radius = 0.12
+		tether_post.height = 1.5
+		_mi(tether_post, Color(0.82, 0.76, 0.56), Vector3(5.2, 0.75, 1.8))
+	elif scene_id == "p8":
+		for lane_index in range(5):
+			var lane_buoy := SphereMesh.new()
+			lane_buoy.radius = 0.2
+			lane_buoy.height = 0.32
+			var side := -1.0 if lane_index % 2 == 0 else 1.0
+			_mi(lane_buoy, Color(0.96, 0.78, 0.24), Vector3(side * 2.0, 0.28, -5.0 + float(lane_index) * 2.2))
+		var exit_deck := BoxMesh.new()
+		exit_deck.size = Vector3(2.6, 0.3, 1.6)
+		_mi(exit_deck, Color(0.54, 0.4, 0.25), Vector3(-5.0, 0.18, -2.0))
 
 
 func _apply_scene_performance() -> void:
