@@ -17,7 +17,6 @@ var _last_tap_msec := 0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
-const DOUBLE_TAP_WINDOW_MSEC := 550
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
@@ -131,14 +130,11 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 func _handle_reader_tap(delta: Vector2) -> void:
 	if delta.length() > 24.0:
 		return
-	var now := Time.get_ticks_msec()
-	if _last_tap_msec > 0 and now - _last_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
-		_last_tap_msec = 0
-		_activate_focused_control()
-		return
-	_last_tap_msec = now
+	# A single deliberate tap activates the focused action. No double-tap timing.
 	if get_viewport().gui_get_focus_owner() == null:
 		_move_focus(1)
+	else:
+		_activate_focused_control()
 
 
 func _activate_focused_control() -> void:
@@ -163,7 +159,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	var now := Time.get_ticks_msec()
 	if fingers >= 4 and vertical and delta.y > _threshold:
 		_reader_disable_armed_until_msec = 0
-		hud.speak("Exit confirmation opened. Swipe through the choices and double-tap Exit game to leave.", true)
+		hud.speak("Exit confirmation opened. Swipe through the choices and tap Exit game once to leave.", true)
 		hud.show_exit_confirmation()
 		return
 	if fingers == 3 and vertical:
@@ -192,12 +188,27 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		elif not vertical and delta.x > _threshold:
 			hud.speak(world.describe_surroundings(), true)
 		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. One finger swipe moves between controls. Double-tap activates. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+			hud.speak("Screen reader help. During free movement, swipe left or right to move sideways, swipe up to move forward and down to move back. At a mission decision, swipe to move between actions and tap once to perform the focused action. A single tap activates a focused menu control. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
-		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
-		_move_focus(1 if next else -1)
+		if hud._in_story and not hud._blocked and not hud._decision_active:
+			var direction := Vector2.ZERO
+			var direction_name := ""
+			if absf(delta.x) >= absf(delta.y):
+				direction = Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
+				direction_name = "left" if delta.x < 0.0 else "right"
+			else:
+				direction = Vector2.UP if delta.y < 0.0 else Vector2.DOWN
+				direction_name = "forward" if delta.y < 0.0 else "back"
+			var report := world.move_with_direction(direction)
+			if audio != null and world.last_move_succeeded:
+				audio.play_cue("footstep")
+			_last_surroundings = world.describe_surroundings()
+			hud.speak("Moving " + direction_name + ". " + report, false, 0.8)
+		else:
+			var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
+			_move_focus(1 if next else -1)
 
 
 func _close_builtin_reader() -> void:
@@ -254,7 +265,7 @@ func _handle_menu_gesture(delta: Vector2, fingers: int) -> void:
 
 func _available_buttons() -> Array[Control]:
 	var result: Array[Control] = []
-	var search_root: Node = hud._modal_box if hud._dim.visible else hud
+	var search_root: Node = hud._modal_box if hud._dim.visible else (hud._choices if hud._decision_active else hud)
 	for node in search_root.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
