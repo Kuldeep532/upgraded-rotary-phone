@@ -118,9 +118,9 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			elif fingers == 1:
 				if delta.length() >= _threshold:
 					var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
-				_move_focus(1 if next else -1)
-			else:
-				_handle_reader_tap(delta)
+					_move_focus(1 if next else -1)
+				else:
+					_handle_reader_tap(delta)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
 		_points[event.index] = event.position
