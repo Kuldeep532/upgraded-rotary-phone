@@ -332,7 +332,7 @@ func _build() -> void:
 
 	_movement_controls = HBoxContainer.new()
 	_movement_controls.name = "ActionHUD"
-	_movement_controls.add_theme_constant_override("separation", 18)
+	_movement_controls.add_theme_constant_override("separation", 8)
 	_movement_controls.visible = false
 	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_movement_controls)
@@ -380,6 +380,10 @@ func _build() -> void:
 	_style_gameplay_button(_interact_button)
 	_interact_button.accessibility_description = "Open the mission actions for this exact scene."
 	_action_column.add_child(_interact_button)
+	var action_spacer_cell := Control.new()
+	action_spacer_cell.custom_minimum_size = Vector2(88.0, 58.0)
+	action_spacer_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_action_column.add_child(action_spacer_cell)
 	_rescue_button = _button("RESCUE", func(): rescue_requested.emit(), 16, 58.0)
 	_rescue_button.custom_minimum_size = Vector2(88.0, 58.0)
 	_style_gameplay_button(_rescue_button)

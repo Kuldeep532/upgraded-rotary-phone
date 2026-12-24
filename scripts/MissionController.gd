@@ -158,7 +158,7 @@ func _show(id: String) -> void:
 		objective = objective.substr(0, 147).strip_edges() + "..."
 	scene_text = "Mission objective: " + objective + ".\n\n" + scene_text
 	if id == "c20":
-		scene_text += "\n\nA dedicated Rescue/Pull button appears below Interact at the lower right. Use it to throw the rescue line from firm ground and pull the volunteer to safety. Do not enter the moving water."
+		scene_text += "\n\nA dedicated Rescue button appears in the lower-right action cluster. Use it to throw the rescue line from firm ground and pull the volunteer to safety. Do not enter the moving water."
 	var ch: Array = s["c"]
 	for c in ch:
 		var ca: Array = c
