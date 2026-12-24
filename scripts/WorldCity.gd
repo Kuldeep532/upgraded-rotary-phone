@@ -664,7 +664,6 @@ func _process(delta: float) -> void:
 	_world_time += delta
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	if active:
-		_weather_timer -= delta
 		_update_episode_environment(delta)
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
@@ -796,8 +795,6 @@ func jump_player() -> String:
 
 func describe_surroundings() -> String:
 	var guidance := get_movement_guidance()
-	if guidance != "":
-		return guidance
 	var left := 0
 	var right := 0
 	var ahead := 0
@@ -813,6 +810,8 @@ func describe_surroundings() -> String:
 		elif relative.z < 0.0:
 			ahead += 1
 	var parts: Array[String] = []
+	if guidance != "":
+		parts.append(guidance)
 	if ahead > 0:
 		parts.append("Trees ahead")
 	if left > 0:
