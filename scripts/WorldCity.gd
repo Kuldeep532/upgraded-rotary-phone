@@ -79,6 +79,7 @@ var _world_time: float = 0.0
 var _climb_in_progress: bool = false
 var _scene_info: Dictionary = {}
 var _cast_rigs: Array[ProceduralRanger] = []
+var _rescue_victim: ProceduralRanger = null
 var _episode_key: String = ""
 var _episode_elapsed: float = 0.0
 var _weather_timer: float = 42.0
@@ -133,6 +134,10 @@ func refresh_avatar() -> void:
 	var active_setting := current if current != "" else "jungle"
 	current = ""
 	show_setting(active_setting)
+
+
+func set_scene_context(info: Dictionary) -> void:
+	_scene_info = info.duplicate(true)
 
 
 func show_story_scene(info: Dictionary) -> void:
@@ -317,6 +322,8 @@ func show_setting(setting_name: String) -> void:
 		var pm := _mi(pool, Color.WHITE, Vector3(0.0, 0.06, -5.5))
 		pm.material_override = _water_mat()
 
+	if has_river:
+		_build_riverbanks(rng, setting_name)
 	_build_clouds(rng, setting_name)
 
 	var count: int = int(_cfg["trees"])
@@ -378,7 +385,7 @@ func show_setting(setting_name: String) -> void:
 		ol.position = Vector3(3.4, 1.4, -0.4)
 		_stage.add_child(ol)
 
-	var avatar_x := 8.1 if setting_name == "deep_river" else 1.5
+	var avatar_x := 8.1 if setting_name == "deep_river" else (3.8 if String(_scene_info.get("scene_id", "")) == "c20" else 1.5)
 	_player_position = Vector3(avatar_x, 0.0, 3.0)
 	_avatar_rig = ProceduralRanger.new()
 	_avatar_rig.name = "StoryRanger"
@@ -434,6 +441,7 @@ func _rebuild_scene_cast() -> void:
 		if is_instance_valid(old_rig):
 			old_rig.queue_free()
 	_cast_rigs.clear()
+	_rescue_victim = null
 	if _stage == null or _scene_info.is_empty():
 		return
 	var scene_id := String(_scene_info.get("scene_id", ""))
@@ -477,8 +485,10 @@ func _rebuild_scene_cast() -> void:
 		cast.append({"type": "school_boy", "position": Vector3(-6.1, 0.0, -0.2), "expression": "curious", "gear": ["camera"]})
 	if scene_id == "b6":
 		cast.append({"type": "visitor_woman", "position": Vector3(-6.1, 0.0, -0.2), "expression": "worried", "gear": ["water_bottle"]})
-	if scene_id.begins_with("c"):
-		cast.append({"type": "meera", "position": Vector3(-6.1, 0.0, -0.2), "expression": "worried", "gear": ["water_bottle"]})
+	if scene_id.begins_with("c") and scene_id != "c20":
+		cast.append({"type": "sita", "position": Vector3(-6.1, 0.0, -0.2), "expression": "worried", "gear": ["walking_stick", "water_bottle"]})
+	if scene_id == "c20":
+		cast.append({"type": "female_volunteer", "position": Vector3(-0.65, -0.12, -1.7), "expression": "scared", "gear": ["first_aid"]})
 	if scene_id in ["c1", "c2", "c3", "c4", "c5"]:
 		cast.append({"type": "school_boy", "position": Vector3(6.4, 0.0, -0.6), "expression": "curious", "gear": ["water_bottle"]})
 		cast.append({"type": "school_girl", "position": Vector3(6.2, 0.0, -3.2), "expression": "worried", "gear": ["water_bottle"]})
@@ -490,6 +500,9 @@ func _rebuild_scene_cast() -> void:
 		actor.position = entry["position"]
 		actor.set_equipment(entry["gear"])
 		actor.set_expression(String(entry["expression"]))
+		if scene_id == "c20" and String(entry["type"]) == "female_volunteer":
+			actor.set_water_pose(true)
+			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
 
