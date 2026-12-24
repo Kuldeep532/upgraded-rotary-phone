@@ -118,6 +118,8 @@ var _decision_active: bool = false
 var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
 var _reader_move_buttons: Array[Button] = []
+var _objective_panel: PanelContainer
+var _objective_label: Label
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
@@ -276,6 +278,22 @@ func _build() -> void:
 	view_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	move_child(view_container, 1)
 
+	_objective_panel = PanelContainer.new()
+	_objective_panel.name = "MissionObjective"
+	_objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_panel.add_theme_stylebox_override("panel", _box(Color(0.015, 0.055, 0.035, 0.84), Color(0.82, 0.72, 0.28, 0.9), 2, 12, 10))
+	_objective_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_objective_panel.offset_left = 20.0
+	_objective_panel.offset_right = -20.0
+	_objective_panel.offset_top = 18.0
+	_objective_panel.offset_bottom = 112.0
+	_objective_panel.visible = false
+	add_child(_objective_panel)
+	_objective_label = _label(24, Color(1.0, 0.96, 0.78))
+	_objective_label.name = "MissionObjectiveText"
+	_objective_label.max_lines_visible = 2
+	_objective_panel.add_child(_objective_label)
+
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -402,6 +420,8 @@ func apply_style() -> void:
 
 func set_in_story(value: bool) -> void:
 	_in_story = value
+	if _objective_panel != null:
+		_objective_panel.visible = value
 	if _movement_controls != null:
 		_movement_controls.visible = value and not _decision_active
 		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
@@ -445,6 +465,9 @@ func show_scene(info: Dictionary) -> void:
 	_movement_controls.visible = true
 	_choices.visible = false
 	_current_text = String(info["text"])
+	if _objective_label != null:
+		_objective_label.text = "MISSION: " + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
+		_objective_panel.visible = true
 	_scene_action_timer = 0.0
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
