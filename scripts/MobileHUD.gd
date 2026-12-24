@@ -13,7 +13,6 @@ signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
 signal accessibility_sound_requested(sound_name: String)
 signal gameplay_tutorial_start_requested(story_index: int)
-signal story_voice_test_requested
 signal safety_extension_requested
 signal movement_requested(direction: Vector2)
 
