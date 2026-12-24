@@ -3,6 +3,7 @@ extends Node
 
 var hud: MobileHUD
 var world: WorldCity
+var audio: ProceduralAudio
 var _points: Dictionary = {}
 var _gesture_start: Vector2 = Vector2.ZERO
 var _gesture_end: Vector2 = Vector2.ZERO
@@ -12,9 +13,10 @@ var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
 
-func setup(target: MobileHUD, world_target: WorldCity) -> void:
+func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
 	world = world_target
+	audio = audio_target
 	set_process_input(true)
 	set_process(true)
 
@@ -86,6 +88,11 @@ func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 		direction = Vector2(0.0, -1.0) if delta.y < 0.0 else Vector2(0.0, 1.0)
 		direction_name = "forward" if delta.y < 0.0 else "back"
 	var report := world.move_with_direction(direction)
+	if audio != null:
+		if report.contains("jumped"):
+			audio.play_cue("splash")
+		elif not report.contains("River ahead") and not report.contains("High cliff") and not report.contains("stairs") and not report.contains("already in progress"):
+			audio.play_cue("footstep")
 	_last_surroundings = world.describe_surroundings()
 	hud.speak("Moving " + direction_name + ". " + report)
 
