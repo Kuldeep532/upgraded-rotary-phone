@@ -13,9 +13,10 @@ var volume: float = 0.7
 var _player: AudioStreamPlayer
 var _music_player: AudioStreamPlayer
 var _ambient_players: Array[AudioStreamPlayer] = []
-var _ambient_gains: Array[float] = [0.0, 0.0, 0.0]
-var _ambient_targets: Array[float] = [0.0, 0.0, 0.0]
-var _ambient_paths: Array[String] = ["", "", ""]
+var _ambient_gains: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _ambient_targets: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _ambient_paths: Array[String] = ["", "", "", "", "", ""]
+var _music_target_gain: float = 0.12
 var _effect_players: Array[AudioStreamPlayer] = []
 var _effect_index: int = 0
 var _ambient_path: String = ""
@@ -49,7 +50,7 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_pb = _player.get_stream_playback() as AudioStreamGeneratorPlayback
-	for i in 3:
+	for i in 6:
 		var ambient_player := AudioStreamPlayer.new()
 		ambient_player.name = "NaturalAmbience%d" % i
 		add_child(ambient_player)
@@ -80,97 +81,78 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 	var layers: Array = []
 	var text_key := scene_text.to_lower()
 	match kind:
-		"jungle", "bamboo_grove", "autumn_forest":
-			layers = [
-				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.62],
-				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.26],
-				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.14]
-			]
-			if text_key.contains("rainforest") or text_key.contains("canopy") or text_key.contains("dense") or text_key.contains("deep forest"):
-				layers[0][1] = 0.72
-				layers[1][1] = 0.32
-				layers[2][1] = 0.18
-			if text_key.contains("stream") or text_key.contains("river") or text_key.contains("water"):
-				layers[2] = ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.10]
-		"river", "crystal_lake":
-			layers = [
-				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.52],
-				["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.24],
-				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]
-			]
+		"jungle":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.58], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.28], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
+			if text_key.contains("river") or text_key.contains("stream") or text_key.contains("water"):
+				layers.append(["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.16])
+		"bamboo_grove":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.42], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.30], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.18]]
+		"autumn_forest":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.46], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.22], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.16]]
+		"forest_night":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.28], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.12]]
+		"meadow":
+			layers = [["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.34], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.12]]
+		"mountain", "sunset_ridge":
+			layers = [["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.34], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.16]]
+		"river":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.56], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.22], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]]
+		"lakeside":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.34], ["res://assets/sounds/mixkit-sea-waves-with-birds-loop-1185.wav", 0.24], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]]
+		"crystal_lake":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.36], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.18], ["res://assets/sounds/mixkit-sea-waves-loop-1196.wav", 0.12]]
 		"deep_river":
-			layers = [
-				["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.66],
-				["res://assets/sounds/nickype-river-flow_nature-sound-151039.mp3", 0.28],
-				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]
-			]
+			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.68], ["res://assets/sounds/nickype-river-flow_nature-sound-151039.mp3", 0.30], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
 		"waterfall":
-			layers = [
-				["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.60],
-				["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.28],
-				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.16]
-			]
+			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.72], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.34], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.12]]
 		"storm":
-			layers = [
-				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.58],
-				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.12],
-				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.20]
-			]
+			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.62], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.30], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.08]]
 		"hut":
-			layers = [
-				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.24],
-				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.12],
-				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]
-			]
-		"dawn", "sunset_ridge":
-			layers = [
-				["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.46],
-				["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.18],
-				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]
-			]
-			if text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team"):
-				layers[2] = ["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.18]
+			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.22], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.10]]
+		"dawn":
+			layers = [["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.40], ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.16], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]]
 		_:
-			layers = []
-	for i in _ambient_players.size():
-		var player: AudioStreamPlayer = _ambient_players[i]
-		var path := String(layers[i][0]) if i < layers.size() else ""
-		var gain := float(layers[i][1]) if i < layers.size() else 0.0
-		_ambient_targets[i] = gain
-		if path != _ambient_paths[i]:
-			player.stop()
-			_ambient_gains[i] = 0.0
-			_ambient_paths[i] = path
-			if path != "" and ResourceLoader.exists(path):
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.24]]
+	if text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team"):
+		layers.append(["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.18])
+	# Fade old layers out while new layers fade in; six channels allow a short overlap.
+	for i in _ambient_targets.size():
+		_ambient_targets[i] = 0.0
+	for layer in layers:
+		var path := String(layer[0])
+		var gain := float(layer[1])
+		if not ResourceLoader.exists(path):
+			continue
+		var slot := _ambient_paths.find(path)
+		if slot < 0:
+			slot = -1
+			for i in _ambient_players.size():
+				if _ambient_targets[i] <= 0.0 and _ambient_gains[i] < 0.025:
+					slot = i
+					break
+			if slot < 0:
+				var quietest := 999.0
+				for i in _ambient_players.size():
+					if _ambient_gains[i] < quietest:
+						quietest = _ambient_gains[i]
+						slot = i
+				_ambient_players[slot].stop()
+				_ambient_gains[slot] = 0.0
 				var stream: AudioStream = load(path) as AudioStream
 				if stream is AudioStreamMP3:
 					(stream as AudioStreamMP3).loop = true
 				elif stream is AudioStreamWAV:
 					(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-				player.stream = stream
-			else:
-				player.stream = null
-		if enabled and player.stream != null and not player.playing:
-			player.play()
-	match kind:
-		"jungle":
-			_noise_target = 0.025
-		"dawn":
-			_noise_target = 0.045
-		"river":
-			_noise_target = 0.12
-		"waterfall":
-			_noise_target = 0.18
-		"deep_river":
-			_noise_target = 0.16
-		"storm":
-			_noise_target = 0.12
-		_:
-			_noise_target = 0.035
+				_ambient_players[slot].stream = stream
+				_ambient_paths[slot] = path
+		if _ambient_players[slot].stream != null and enabled and not _ambient_players[slot].playing:
+			_ambient_players[slot].play()
+		_ambient_targets[slot] = gain
+	_music_target_gain = 0.07 if kind == "storm" or kind == "deep_river" else (0.09 if kind == "hut" else 0.12)
+	_noise_target = 0.12 if kind in ["river", "deep_river", "waterfall"] else (0.09 if kind == "storm" else 0.025)
 	if kind == "jungle" and (text_key.contains("stream") or text_key.contains("river") or text_key.contains("water")):
-		_noise_target = 0.065
+		_noise_target = 0.055
 	_chirp_t = _rng.randf_range(2.0, 4.0)
-
 
 func _play_natural(path: String, gain: float = 1.0) -> void:
 	if not enabled or not ResourceLoader.exists(path):
@@ -193,8 +175,10 @@ func play_cue(cue_name: String) -> void:
 		"thunder":
 			_play_natural("res://assets/sounds/u_39xav15uou-lightning-237994.mp3", 0.75)
 			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.55, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
-		"jump":
+		"jump", "splash":
 			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
+		"footstep":
+			_play_natural("res://assets/sounds/mixkit-footsteps-in-the-forest-ground-1230.wav", 0.38)
 		"crowd":
 			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
 			for i in 12:
@@ -246,7 +230,7 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 func _process(delta: float) -> void:
 	if _music_player != null:
-		var music_gain := volume * 0.24
+		var music_gain := volume * _music_target_gain
 		_music_player.volume_db = -80.0 if music_gain <= 0.001 else linear_to_db(music_gain)
 		if enabled and _music_player.stream != null and not _music_player.playing:
 			_music_player.play()
