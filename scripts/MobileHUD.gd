@@ -375,7 +375,9 @@ func apply_style() -> void:
 func set_in_story(value: bool) -> void:
 	_in_story = value
 	if _movement_controls != null:
-		_movement_controls.visible = value
+		# Direction buttons are an accessibility fallback, not permanent HUD clutter.
+		# Regular players use the natural swipe-to-walk gesture.
+		_movement_controls.visible = value and bool(GameManager.settings.get("accessibility_enabled", false))
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _bg != null:
@@ -508,6 +510,23 @@ func speak(text: String, force: bool = false) -> void:
 		return
 	DisplayServer.tts_stop()
 	DisplayServer.tts_speak(text, voice_id, clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
+
+
+func handle_system_back() -> void:
+	# Back closes the current page first. It never activates the control underneath.
+	if _dim.visible:
+		if _modal_kind == "menu" or _modal_kind == "exit_confirmation":
+			close_modal()
+			return
+		var previous_modal := _modal_kind
+		close_modal()
+		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "guardian_journal"]:
+			show_settings()
+		return
+	if _in_story:
+		show_menu(true)
+	else:
+		show_exit_confirmation()
 
 
 func show_exit_confirmation() -> void:
@@ -919,7 +938,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Before the story starts, learn the movement gestures. Use the four clearly labelled movement buttons to move forward, back, left or right. Use Jump when the game asks you to cross water or an obstacle. Use Look around to hear what is nearby. Read the story and choose one of the available actions when a choice appears. You do not need to use swipe gestures to play."
+	body.text = "Swipe in the direction you want to walk. A short swipe takes one step. You can swipe again to continue exploring. When Screen Reader Mode is enabled, clearly labelled movement buttons are also available as an alternative. Use Jump when the scene calls for it, and choose Look around when you want to hear what is nearby. Story choices appear as clear buttons."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
@@ -973,17 +992,27 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	var note := _label(23, Color(0.8, 0.95, 1.0))
 	note.text = "Choose an avatar. The character's role and story lines will follow your choice. You can change both later."
 	box.add_child(note)
-	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input), 30, 112.0))
-	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input), 30, 112.0))
+	var screen_reader_option := CheckBox.new()
+	screen_reader_option.text = "Enable Screen Reader Mode"
+	screen_reader_option.button_pressed = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+	screen_reader_option.focus_mode = Control.FOCUS_ALL
+	screen_reader_option.custom_minimum_size = Vector2(0, 76)
+	screen_reader_option.add_theme_font_size_override("font_size", 26)
+	screen_reader_option.tooltip_text = "Enables spoken game guidance and labelled movement buttons. It does not switch on your phone's TalkBack service."
+	box.add_child(screen_reader_option)
+	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input, screen_reader_option), 30, 112.0))
+	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input, screen_reader_option), 30, 112.0))
 	if GameManager.has_selected_avatar():
 		box.add_child(_button("Keep current character", close_modal))
 
 	call_deferred("_announce_screen_content")
 
-func _choose_avatar(value: String, name_input: LineEdit = null) -> void:
+func _choose_avatar(value: String, name_input: LineEdit = null, screen_reader_option: CheckBox = null) -> void:
 	GameManager.set_setting("avatar", value, false)
 	if name_input != null:
 		GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
+	if screen_reader_option != null:
+		GameManager.complete_accessibility_setup(screen_reader_option.button_pressed, screen_reader_option.button_pressed)
 	GameManager.save_game()
 	close_modal()
 	avatar_selected.emit(value)
