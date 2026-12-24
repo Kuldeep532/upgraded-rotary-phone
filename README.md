@@ -36,7 +36,7 @@ Blind gameplay guidance announces nearby wildlife, night, cold, rain and the mar
 
 ## Audio
 
-The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The current project uses scene/story context to estimate distant versus nearby water; it does not yet track a freely moving player in 3D space.
+The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The third-person camera follows the ranger through the 3D environment, while scene and story context continue to guide the sound mix.
 
 ## Game screen reader
 
