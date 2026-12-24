@@ -721,7 +721,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 func _sync_avatar() -> void:
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.position = _player_position
-		_avatar_moving_timer = 0.35
+		_avatar_moving_timer = 0.22
 
 
 func _climb_cliff(destination: Vector3) -> String:
@@ -730,7 +730,7 @@ func _climb_cliff(destination: Vector3) -> String:
 	var target := Vector3(_player_position.x, 9.0, -10.0)
 	var tween := create_tween()
 	if is_instance_valid(_avatar_rig):
-		tween.tween_property(_avatar_rig, "position", target, 1.8).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(_avatar_rig, "position", target, 0.95).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(func():
 		_player_position = target
 		_climb_in_progress = false
@@ -755,9 +755,9 @@ func jump_player() -> String:
 	var tween := create_tween()
 	if is_instance_valid(_avatar_rig):
 		var start_y := _avatar_rig.position.y
-		tween.tween_property(_avatar_rig, "position:y", start_y + 1.0, 0.18)
-		tween.tween_property(_avatar_rig, "position:y", start_y, 0.2)
-		_avatar_moving_timer = 0.4
+		tween.tween_property(_avatar_rig, "position:y", start_y + 1.0, 0.12)
+		tween.tween_property(_avatar_rig, "position:y", start_y, 0.14)
+		_avatar_moving_timer = 0.28
 	return "Jumping."
 
 func describe_surroundings() -> String:
@@ -813,35 +813,35 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 			mid_offset = Vector3(-2.2, -0.1, -2.4)
 			exit_offset = Vector3(-5.5, 0.0, -2.8)
 			arc_height = 1.45
-			stroke_time = 0.82
+			stroke_time = 0.62
 		"p4":
 			entry_offset = Vector3(-0.45, 0.0, -0.4)
 			mid_offset = Vector3(-8.1, -0.08, -2.8)
 			exit_offset = Vector3(-16.2, 0.0, -3.4)
 			arc_height = 0.9
-			stroke_time = 1.05
+			stroke_time = 0.78
 		"p8":
 			entry_offset = Vector3(0.0, 0.0, -1.0)
 			mid_offset = Vector3(0.0, -0.18, -6.0)
 			exit_offset = Vector3(0.0, 0.0, -12.5)
 			arc_height = 1.7
-			stroke_time = 1.2
+			stroke_time = 0.84
 	var bank_position := _player_position
 	var start_rotation := _avatar_rig.rotation
 	_avatar_rig.set_water_pose(true)
 	_spawn_water_ripple(bank_position + entry_offset)
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_avatar_rig, "position", bank_position + entry_offset + Vector3(0.0, arc_height, 0.0), 0.42)
-	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.28, 0.42)
+	tween.tween_property(_avatar_rig, "position", bank_position + entry_offset + Vector3(0.0, arc_height, 0.0), 0.28)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.28, 0.28)
 	tween.tween_property(_avatar_rig, "position", bank_position + mid_offset + Vector3(0.0, 0.25, 0.0), stroke_time)
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.12, stroke_time)
 	_spawn_water_ripple(bank_position + mid_offset)
-	tween.tween_property(_avatar_rig, "position", bank_position + exit_offset + Vector3(0.0, 0.75, 0.0), 0.48)
-	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.12, 0.48)
+	tween.tween_property(_avatar_rig, "position", bank_position + exit_offset + Vector3(0.0, 0.75, 0.0), 0.32)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.12, 0.32)
 	var far_bank_position := bank_position + exit_offset
-	tween.tween_property(_avatar_rig, "position", far_bank_position, 0.42)
-	tween.parallel().tween_property(_avatar_rig, "rotation", start_rotation, 0.42)
+	tween.tween_property(_avatar_rig, "position", far_bank_position, 0.28)
+	tween.parallel().tween_property(_avatar_rig, "rotation", start_rotation, 0.28)
 	await tween.finished
 	_avatar_rig.set_water_pose(false)
 	_player_position = far_bank_position
