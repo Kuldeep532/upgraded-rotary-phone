@@ -339,6 +339,8 @@ func _apply_character_expression(setting_name: String) -> void:
 	var worried := setting_name == "storm" or setting_name == "deep_river" or setting_name == "hut"
 	_avatar_mouth.scale = Vector3(0.72, 1.0, 1.0) if worried else Vector3(1.35, 0.8, 1.0)
 	_avatar_mouth.rotation.z = 0.0 if worried else PI
+	_avatar_head.rotation.z = 0.035 if worried else -0.02
+	_avatar_body.rotation.z = 0.025 if worried else 0.0
 	for eye in _avatar_eyes:
 		eye.scale = Vector3(1.0, 1.2, 1.0) if worried else Vector3.ONE
 
@@ -384,6 +386,7 @@ func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
 			leaf.height = 0.16
 			var leaf_node := _mi(leaf, Color(0.12, 0.42, 0.16), Vector3(x + side * 0.38, height * 0.72, z))
 			leaf_node.rotation_degrees.z = side * -24.0
+			_sway_nodes.append(leaf_node)
 
 
 func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> void:
@@ -406,7 +409,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		bush.radius = radius
 		bush.height = radius * 1.5
 		var green := rng.randf_range(0.28, 0.52)
-		_mi(bush, Color(0.06, green, 0.13), p + Vector3(0.0, radius * 0.5, 0.0))
+		var bush_node := _mi(bush, Color(0.06, green, 0.13), p + Vector3(0.0, radius * 0.5, 0.0))
+		_sway_nodes.append(bush_node)
 	for i in range(flower_count):
 		var p := Vector3(rng.randf_range(-25.0, 25.0), 0.0, rng.randf_range(-24.0, 25.0))
 		if bool(_cfg.get("river", false)) and absf(p.x) < 5.0:
@@ -421,7 +425,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		bloom.height = 0.18
 		var flower_colors: Array[Color] = [Color(0.95, 0.72, 0.2), Color(0.9, 0.35, 0.48), Color(0.86, 0.84, 0.95)]
 		var flower_color: Color = flower_colors[rng.randi_range(0, 2)]
-		_mi(bloom, flower_color, p + Vector3(0.0, 0.46, 0.0))
+		var flower_node := _mi(bloom, flower_color, p + Vector3(0.0, 0.46, 0.0))
+		_sway_nodes.append(flower_node)
 	if setting_name == "forest_night":
 		for i in range(18):
 			var glow := SphereMesh.new()
@@ -468,7 +473,7 @@ func _process(delta: float) -> void:
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
 			if is_instance_valid(leaf_node):
-				leaf_node.rotation.z = sin(_world_time * 0.8 + float(i) * 0.37) * 0.035
+				leaf_node.rotation.z = sin(_world_time * (1.5 if current == "storm" else 0.8) + float(i) * 0.37) * (0.085 if current == "storm" else 0.035)
 		for i in range(_clouds.size()):
 			var cloud := _clouds[i]
 			if is_instance_valid(cloud):
