@@ -1,38 +1,54 @@
-# Scene audio
+# Cinematic scene audio
 
-The game mixes three continuous natural-audio layers with procedural ambience. These layers loop for as long as their story scene remains active, then transition to the next scene profile. Scene changes fade the natural layers toward the next profile.
+The game uses the sound recordings already stored in `assets/sounds`, mixed with the procedural audio generator. Scene ambience changes automatically when the story moves to a new setting. Up to six ambience channels allow the outgoing sound bed to fade while the next scene fades in.
 
-## Scene profiles
+## Scene sound profiles
 
-- Dense forest / jungle: rainforest ambience, forest wildlife, wind through trees. If the scene text mentions a nearby stream or river, a gentle water recording is added.
-- River: gentle flowing river, a second water texture, and light tree wind.
-- Deep river: stronger flowing water, a second river recording, and wind.
-- Waterfall: strong river flow, extra flowing-water texture, and forest ambience.
-- Storm: heavy rain, lighter rain texture, and wind through trees.
-- Ranger hut: lighter rain, distant heavy rain, and soft wind.
-- Dawn: forest wildlife, distant gentle river, and wind. A crowd scene replaces the wind layer with a looping crowd atmosphere.
+- Jungle: layered forest ambience, wildlife and soft wind. Nearby water is added when the scene text describes a stream or river.
+- Bamboo grove: forest atmosphere with more noticeable wind through the trees.
+- Autumn forest: forest wildlife with a softer, breezy wind layer.
+- Forest night: quieter forest ambience and low wind.
+- Meadow: open-air nature ambience with a light breeze.
+- Mountain and sunset ridge: exposed hillside wind with distant forest ambience.
+- Dawn: birds and forest ambience, gentle river and soft wind.
+- River: gentle flowing-water recording with a second quiet water texture.
+- Lakeside: gentle water, soft wave ambience with birds and light wind.
+- Crystal lake: calm water textures and a very soft wave layer.
+- Deep river: stronger flowing river recordings and wind.
+- Waterfall: stronger river flow, a second water texture and distant forest ambience.
+- Storm: heavy rain, gusting tree wind and lightning/thunder events.
+- Ranger hut: quieter rain and wind, with forest ambience underneath.
 
-## Natural recordings used
+## Existing recordings used
 
-- soundreality-forest-ambience-540695.mp3
-- soundreality-nature-forest-sound-537925.mp3
-- jarasnat-wind-blowing-trees-290546.mp3
-- soundsforyou-wind-in-trees-117477.mp3
-- loswin23-flowing-river-623417.mp3
-- loswin23-gently-flowing-river-643094.mp3
-- freesound_community-flowing-water-67421.mp3
-- nickype-river-flow_nature-sound-151039.mp3
-- ribhavagrawal-heavy-rain-233883.mp3
-- mixkit-light-rain-atmosphere-2474.wav
-- mixkit-street-ambience-with-walking-people-375.wav
-- u_39xav15uou-lightning-237994.mp3
-- mixkit-jump-into-the-water-1180.wav
-- mixkit-game-level-completed-2059.wav
+- `soundreality-forest-ambience-540695.mp3`
+- `soundreality-nature-forest-sound-537925.mp3`
+- `jarasnat-wind-blowing-trees-290546.mp3`
+- `soundsforyou-wind-in-trees-117477.mp3`
+- `loswin23-flowing-river-623417.mp3`
+- `loswin23-gently-flowing-river-643094.mp3`
+- `freesound_community-flowing-water-67421.mp3`
+- `nickype-river-flow_nature-sound-151039.mp3`
+- `ribhavagrawal-heavy-rain-233883.mp3`
+- `u_39xav15uou-lightning-237994.mp3`
+- `mixkit-sea-waves-loop-1196.wav`
+- `mixkit-sea-waves-with-birds-loop-1185.wav`
+- `mixkit-footsteps-in-the-forest-ground-1230.wav`
+- `mixkit-jump-into-the-water-1180.wav`
+- `mixkit-street-ambience-with-walking-people-375.wav`
+- `mixkit-game-level-completed-2059.wav`
+- `sunlight_through_the_canopy.mp3`
 
-## Procedural sound
+## Event sounds
 
-Code-generated sound remains active for distant water texture, bird calls, thunder body, gentle feedback cues, crowd-like layers, and clapping. River intensity is selected from the current story setting and scene text. It is a scene-context estimate; the current game does not yet have free player movement or true 3D distance tracking.
+- Ranger movement: forest footsteps.
+- River crossing and rescue entry: water splash.
+- Storm lightning: lightning strike and low thunder body.
+- Story completion: existing completion sound and a short generated musical cue.
+- Accessibility and interface cues remain available separately from the cinematic ambience.
 
-One-shot events such as a jump splash, lightning strike, or completion cue play once. Continuous ambience loops until the story changes scene. The master sound switch and volume apply to both natural and procedural audio.
+The master sound setting and volume control apply to the music, ambience and effects. The screen-reader narration remains a separate feature.
 
-Audio file licenses and attribution requirements must be retained according to each original source.
+## Asset licensing
+
+Keep each original source's licence, subscription proof, attribution requirements and permitted distribution scope with the project records. This file records which assets the game references; it is not a substitute for the original licence terms.
