@@ -74,6 +74,8 @@ var _avatar_eyes: Array[MeshInstance3D] = []
 var _avatar_mouth: MeshInstance3D
 var _world_time: float = 0.0
 var _climb_in_progress: bool = false
+var _scene_info: Dictionary = {}
+var _cast_rigs: Array[ProceduralRanger] = []
 
 
 func _ready() -> void:
@@ -105,6 +107,11 @@ func refresh_avatar() -> void:
 	var active_setting := current if current != "" else "jungle"
 	current = ""
 	show_setting(active_setting)
+
+
+func show_story_scene(info: Dictionary) -> void:
+	_scene_info = info.duplicate(true)
+	_rebuild_scene_cast()
 
 
 func show_setting(setting_name: String) -> void:
@@ -247,6 +254,7 @@ func show_setting(setting_name: String) -> void:
 	_stage.add_child(_avatar_rig)
 	_avatar_rig.build(String(GameManager.settings.get("avatar", "male")))
 	_avatar_rig.position = _player_position
+	_avatar_rig.set_equipment(_equipment_for_scene(String(_scene_info.get("scene_id", ""))))
 	# Keep non-null movement anchors for the existing gameplay checks.
 	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
 	_avatar_head = _avatar_body
@@ -260,6 +268,84 @@ func show_setting(setting_name: String) -> void:
 
 	if bool(_cfg["rain"]):
 		_make_rain()
+	_rebuild_scene_cast()
+
+
+func _equipment_for_scene(scene_id: String) -> Array:
+	if scene_id.begins_with("a"):
+		if scene_id == "a1": return ["map", "whistle", "water_bottle", "first_aid"]
+		if scene_id in ["a2", "a3"]: return ["map", "compass", "whistle"]
+		if scene_id in ["a4", "a5", "a6", "a7"]: return ["water_bottle", "first_aid"]
+		if scene_id in ["a8", "a9"]: return ["radio", "flashlight", "whistle"]
+		return ["notebook", "radio"]
+	if scene_id.begins_with("b"):
+		if scene_id in ["b1", "b2", "b3"]: return ["radio", "binoculars", "camera"]
+		if scene_id == "b5": return ["rake", "radio"]
+		if scene_id in ["b6", "b7", "b8", "b9"]: return ["radio", "walking_stick", "first_aid"]
+		return ["notebook", "radio"]
+	if scene_id.begins_with("c"):
+		if scene_id in ["c1", "c2", "c3", "c3b", "c4"]: return ["rope", "depth_stick", "whistle"]
+		if scene_id in ["c5", "c6", "c7", "c8"]: return ["rope", "first_aid", "radio"]
+		return ["notebook", "radio"]
+	if scene_id.begins_with("d"):
+		if scene_id in ["d1", "d2", "d3", "d4", "d5", "d6"]: return ["radio", "flashlight", "rope", "first_aid"]
+		return ["notebook", "radio"]
+	if scene_id.begins_with("e"):
+		if scene_id in ["e1", "e2", "e3", "e4", "e5", "e6", "e7"]: return ["notebook", "pruning_shears", "water_bottle"]
+		return ["camera", "notebook"]
+	if scene_id.begins_with("f"):
+		return ["camera", "notebook", "radio", "compass"]
+	return ["map", "radio", "water_bottle"]
+
+
+func _rebuild_scene_cast() -> void:
+	for old_rig in _cast_rigs:
+		if is_instance_valid(old_rig):
+			old_rig.queue_free()
+	_cast_rigs.clear()
+	if _stage == null or _scene_info.is_empty():
+		return
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	var cast: Array[Dictionary] = []
+	if scene_id.begins_with("a"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "focused", "gear": ["radio", "map", "whistle"]},
+			{"type": "tara", "position": Vector3(-4.2, 0.0, 2.1), "expression": "curious", "gear": ["water_bottle"]}
+		]
+	elif scene_id.begins_with("b"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "focused", "gear": ["radio", "notebook"]},
+			{"type": "elder_man", "position": Vector3(-4.2, 0.0, 2.1), "expression": "worried", "gear": ["walking_stick", "camera"]}
+		]
+	elif scene_id.begins_with("c"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "focused", "gear": ["radio", "rope"]},
+			{"type": "elder_woman", "position": Vector3(-4.2, 0.0, 2.1), "expression": "worried", "gear": ["walking_stick", "water_bottle"]}
+		]
+	elif scene_id.begins_with("d"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "scared", "gear": ["radio", "flashlight"]},
+			{"type": "female_volunteer", "position": Vector3(-4.2, 0.0, 2.1), "expression": "worried", "gear": ["first_aid", "water_bottle"]}
+		]
+	elif scene_id.begins_with("e"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "happy", "gear": ["notebook", "pruning_shears"]},
+			{"type": "male_volunteer", "position": Vector3(-4.2, 0.0, 2.1), "expression": "calm", "gear": ["water_bottle", "walking_stick"]}
+		]
+	elif scene_id.begins_with("f"):
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "focused", "gear": ["camera", "notebook"]},
+			{"type": "elder_man", "position": Vector3(-4.2, 0.0, 2.1), "expression": "surprised", "gear": ["notebook", "walking_stick"]}
+		]
+	for entry in cast:
+		var actor := ProceduralRanger.new()
+		actor.name = "StoryCharacter_" + String(entry["type"])
+		_stage.add_child(actor)
+		actor.build(String(entry["type"]))
+		actor.position = entry["position"]
+		actor.set_equipment(entry["gear"])
+		actor.set_expression(String(entry["expression"]))
+		_cast_rigs.append(actor)
 
 
 func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
@@ -452,6 +538,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
+	for actor in _cast_rigs:
+		if is_instance_valid(actor):
+			actor.animate(delta, false, current == "storm" or current == "deep_river")
 	if not reduce_motion:
 		_angle += delta * 0.1
 	_cam.position = Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
