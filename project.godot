@@ -33,5 +33,10 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 general/text_to_speech=true
 
+[accessibility]
+
+general/accessibility_support=0
+general/accessibility_driver="accesskit"
+
 [editor_plugins]
 enabled=PackedStringArray("res://addons/KittenTTSAndroid/plugin.cfg")
