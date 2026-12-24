@@ -77,12 +77,9 @@ func _ready() -> void:
 	world.show_setting("jungle")
 	world.active = false
 	hud.show_menu(false)
-	if not bool(GameManager.settings.get("setup_completed", false)):
-		hud.show_accessibility_setup()
-	elif not GameManager.has_selected_avatar():
-		hud.show_avatar_setup(true)
-	elif bool(GameManager.settings.get("voice_enabled", false)) and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
-		hud.show_screen_reader_tutorial()
+	# Always show the welcome choice on launch so returning players can
+	# enable Screen Reader Mode without hunting through the main menu.
+	hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
@@ -129,8 +126,16 @@ func _apply_settings() -> void:
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
 	if world != null:
 		world.animate_dialogue(maxf(1.0, float(text.length()) / 13.0 / maxf(0.6, speed)))
-	if kitten_tts != null and bool(GameManager.settings.get("live_narration_enabled", true)):
-		kitten_tts.speak(text, voice_role, speed)
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		return
+	# Prefer the offline Kitten voice when its Android component is available.
+	# If it is not installed or cannot accept this line, speak it immediately
+	# with Android's live system TTS instead of silently showing text only.
+	var accepted := false
+	if kitten_tts != null:
+		accepted = kitten_tts.speak(text, voice_role, speed)
+	if not accepted and hud != null:
+		hud.speak(text, true)
 
 
 func _on_story_voice_test_requested() -> void:
