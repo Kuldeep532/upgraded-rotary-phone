@@ -98,7 +98,7 @@ const STORIES: Array = [
 		"start": "c1",
 		"fact": "A good field record includes a measurement, date, location and method. Estimates should be labelled as estimates.",
 		"scenes": [
-			{"id": "c1", "text": "A wide brown river separates the village from the clinic path. A family needs to cross for a health camp: Grandmother Sita, her daughter Meera, and two children. Kavya gives you a rope bag and a depth stick.", "female_line": "नदी पार करने से पहले हमें दोनों किनारों और पानी के बहाव को ध्यान से देखना होगा।", "male_line": "मैं परिवार के साथ रहूँगा और सुरक्षित रास्ते की जाँच में मदद करूँगा।",
+			{"id": "c1", "text": "A wide brown river separates the village from the clinic path. A family needs to cross for a health camp: Grandmother Sita, her daughter Sanya, and two children. Kavya gives you a rope bag and a depth stick.", "female_line": "नदी पार करने से पहले हमें दोनों किनारों और पानी के बहाव को ध्यान से देखना होगा।", "male_line": "मैं परिवार के साथ रहूँगा और सुरक्षित रास्ते की जाँच में मदद करूँगा।",
 				"c": [["Look upstream and downstream for the safest crossing spot", "c2", 3], ["Ask a villager who knows the river", "c2", 2], ["Pick the narrowest-looking spot", "c2", 1]],
 				"tip": "Narrow can mean deep and fast. Look at the whole river first."},
 			{"id": "c2", "text": "Upstream: a wide gravel bar, calm and shallow-looking. Midstream: a smooth dark patch. Downstream: a bend with loud white water.", "female_line": "चौड़ा उथला हिस्सा बेहतर लग रहा है, लेकिन गहराई नापे बिना निर्णय नहीं लेंगे।", "male_line": "मैं किनारे से गहराई की जाँच करता हूँ। तेज़ बहाव को भी ध्यान में रखना होगा।",
