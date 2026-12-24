@@ -44,6 +44,8 @@ jobs:
               "Kitten TTS export script": Path("addons/KittenTTSAndroid/export_plugin.gd").is_file(),
               "Kitten TTS Android source": Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").is_file(),
               "Kitten TTS Android manifest": Path("android_plugin/plugin/src/main/AndroidManifest.xml").is_file(),
+              "Kitten TTS Gradle build file": Path("android_plugin/plugin/build.gradle.kts").is_file(),
+              "Kitten TTS Android compile SDK": "compileSdk = 35" in Path("android_plugin/plugin/build.gradle.kts").read_text(encoding="utf-8"),
           }
 
           for label, passed in checks.items():
@@ -82,10 +84,8 @@ jobs:
         shell: bash
         run: |
           test -s android_plugin/plugin/build/outputs/aar/plugin-debug.aar
-          test -s android_plugin/plugin/build/outputs/aar/plugin-release.aar
-          mkdir -p addons/KittenTTSAndroid/bin/debug addons/KittenTTSAndroid/bin/release
+          mkdir -p addons/KittenTTSAndroid/bin/debug
           cp android_plugin/plugin/build/outputs/aar/plugin-debug.aar addons/KittenTTSAndroid/bin/debug/KittenTTSAndroid-debug.aar
-          cp android_plugin/plugin/build/outputs/aar/plugin-release.aar addons/KittenTTSAndroid/bin/release/KittenTTSAndroid-release.aar
       - name: Download Godot 4.3 and Android export templates
         shell: bash
         run: |
