@@ -40,7 +40,7 @@ jobs:
               "Android export preset": 'name="Android"' in preset and 'platform="Android"' in preset,
               "Android package name": f'package/unique_name="{expected_package}"' in preset,
               "Godot 4.8 supported Android target SDK": 'gradle_build/target_sdk=35' in preset,
-              "Android minimum SDK": 'gradle_build/min_sdk=23' in preset,
+              "Android minimum SDK 24": 'gradle_build/min_sdk=24' in preset,
               "Procedural audio script": Path("scripts/ProceduralAudio.gd").is_file(),
               "Bundled rain audio replacement": Path("assets/sounds/ribhavagrawal-heavy-rain-233883.mp3").is_file(),
               "Kitten TTS plugin configuration": Path("addons/KittenTTSAndroid/plugin.cfg").is_file(),
