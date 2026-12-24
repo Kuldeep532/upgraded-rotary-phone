@@ -339,6 +339,7 @@ func _on_scene(info: Dictionary) -> void:
 	hud.show_scene(info)
 	live_announcer.resume()
 	live_announcer.announce_scene(info)
+	world.set_scene_context(info)
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
