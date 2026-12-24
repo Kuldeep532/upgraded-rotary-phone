@@ -68,6 +68,7 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
 var _avatar_moving_timer: float = 0.0
+var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _sway_nodes: Array[MeshInstance3D] = []
@@ -751,9 +752,10 @@ func _process(delta: float) -> void:
 			actor.animate(delta, false, current == "storm" or current == "deep_river")
 	if not reduce_motion:
 		_angle += delta * 0.1
-	# Keep the ranger in frame while the player walks around the world.
-	_cam.position = _player_position + Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
-	_cam.look_at(_player_position + Vector3(0.0, 2.0, 0.0))
+	# Keep the moving ranger in frame while the player walks around the world.
+	var camera_target := _avatar_rig.position if is_instance_valid(_avatar_rig) else _player_position
+	_cam.position = camera_target + Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
+	_cam.look_at(camera_target + Vector3(0.0, 2.0, 0.0))
 	if not reduce_motion:
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
@@ -801,7 +803,7 @@ func move_with_direction(direction: Vector2) -> String:
 				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
 	if bool(_cfg.get("fall", false)) and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
-	return move_player(direction, 2.0 if absf(direction.x) > 0.5 else 3.0)
+	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2)
 
 
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
@@ -837,8 +839,11 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 
 func _sync_avatar() -> void:
 	if is_instance_valid(_avatar_rig):
-		_avatar_rig.position = _player_position
-		_avatar_moving_timer = 0.22
+		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
+			_avatar_move_tween.kill()
+		_avatar_move_tween = create_tween()
+		_avatar_move_tween.tween_property(_avatar_rig, "position", _player_position, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_avatar_moving_timer = 0.32
 
 
 func _climb_cliff(destination: Vector3) -> String:
