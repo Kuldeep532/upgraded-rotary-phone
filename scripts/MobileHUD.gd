@@ -657,6 +657,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(info)
 	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
+	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
