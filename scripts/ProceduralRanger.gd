@@ -211,10 +211,17 @@ func set_expression(name: String) -> void:
 	var mouth_scale := Vector3.ONE
 	var mouth_y := 1.61
 	match name:
-		"happy", "curious", "surprised":
+		"happy":
 			mouth_scale = Vector3(1.25, 0.7, 1.0)
 			mouth_y = 1.60
 			brow_angle = -0.12
+		"curious":
+			mouth_scale = Vector3(0.8, 0.65, 1.0)
+			brow_angle = 0.12
+		"surprised":
+			mouth_scale = Vector3(0.9, 1.9, 1.0)
+			eye_scale = Vector3(1.2, 1.45, 1.0)
+			brow_angle = 0.3
 		"scared", "worried":
 			mouth_scale = Vector3(0.85, 1.7, 1.0)
 			eye_scale = Vector3(1.15, 1.35, 1.0)
