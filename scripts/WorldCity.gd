@@ -834,6 +834,7 @@ func describe_surroundings() -> String:
 		parts.append("It is early morning")
 	if is_instance_valid(_campfire_root) and _campfire_root.visible:
 		parts.append("A safe stone-ring campfire is burning at the marked camp")
+	parts.append("Wild animals are observed from a distance. Do not feed, touch, chase or approach them.")
 	if not _visible_animal_names.is_empty():
 		parts.append("Wildlife seen at a safe distance: " + ", ".join(_visible_animal_names))
 	if parts.is_empty():
