@@ -84,6 +84,7 @@ var _day_hour: float = 8.0
 var _is_night: bool = false
 var _is_cold: bool = false
 var _rain_particles: CPUParticles3D
+var _cold_breath: CPUParticles3D
 var _water_materials: Array[ShaderMaterial] = []
 var _campfire_root: Node3D
 var _campfire_light: OmniLight3D
@@ -238,6 +239,7 @@ func show_setting(setting_name: String) -> void:
 	_animal_roots.clear()
 	_visible_animal_names.clear()
 	_rain_particles = null
+	_cold_breath = null
 	_campfire_root = null
 	_campfire_light = null
 	_campfire_flames.clear()
@@ -382,6 +384,7 @@ func show_setting(setting_name: String) -> void:
 		_avatar_rig.set_expression("focused")
 
 	_make_rain()
+	_make_cold_breath()
 	_rebuild_scene_cast()
 
 
@@ -659,6 +662,33 @@ func _make_rain() -> void:
 	p.emitting = false
 	_rain_particles = p
 	_stage.add_child(p)
+
+
+func _make_cold_breath() -> void:
+	if _stage == null:
+		return
+	_cold_breath = CPUParticles3D.new()
+	_cold_breath.name = "ColdNightBreath"
+	_cold_breath.amount = 14
+	_cold_breath.lifetime = 1.15
+	_cold_breath.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_cold_breath.emission_sphere_radius = 0.07
+	_cold_breath.direction = Vector3(0.0, 0.15, 1.0)
+	_cold_breath.spread = 24.0
+	_cold_breath.initial_velocity_min = 0.18
+	_cold_breath.initial_velocity_max = 0.42
+	_cold_breath.gravity = Vector3(0.0, 0.04, 0.0)
+	var puff := SphereMesh.new()
+	puff.radius = 0.055
+	puff.height = 0.07
+	var mist_material := StandardMaterial3D.new()
+	mist_material.albedo_color = Color(0.78, 0.88, 0.98, 0.24)
+	mist_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mist_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.material = mist_material
+	_cold_breath.mesh = puff
+	_cold_breath.emitting = false
+	_stage.add_child(_cold_breath)
 
 
 func _process(delta: float) -> void:
@@ -1115,6 +1145,10 @@ func _update_episode_environment(delta: float) -> void:
 			var fast_flow := _weather_state == "heavy_rain" or _weather_state == "cold_wind"
 			material.set_shader_parameter("flow_speed", 3.2 if fast_flow else (1.7 if raining else 1.0))
 			material.set_shader_parameter("wave_strength", 0.22 if fast_flow else (0.13 if raining else 0.07))
+	if is_instance_valid(_cold_breath):
+		_cold_breath.emitting = _is_cold
+		if is_instance_valid(_avatar_rig):
+			_cold_breath.position = _avatar_rig.position + Vector3(0.0, 1.72, 0.34)
 	var fire_allowed := _is_night and _is_cold and not raining and _weather_state != "cold_wind"
 	if is_instance_valid(_campfire_root):
 		_campfire_root.visible = fire_allowed
