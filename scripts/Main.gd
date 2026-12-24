@@ -205,6 +205,7 @@ func _on_scene(info: Dictionary) -> void:
 	live_announcer.resume()
 	live_announcer.announce_scene(info)
 	world.show_setting(String(info["setting"]))
+	world.show_story_scene(info)
 	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
 	if String(info["setting"]) == "river" or String(info["setting"]) == "waterfall" or String(info["setting"]) == "deep_river":
 		audio.play_cue("water")
