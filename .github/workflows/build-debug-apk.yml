@@ -36,6 +36,10 @@ jobs:
               "Main game scene file": Path("scenes/Main.tscn").is_file(),
               "Android export preset": 'name="Android"' in preset and 'platform="Android"' in preset,
               "Android package name": f'package/unique_name="{expected_package}"' in preset,
+              "Godot 4.3 supported Android target SDK": 'gradle_build/target_sdk=34' in preset,
+              "Android minimum SDK": 'gradle_build/min_sdk=23' in preset,
+              "Procedural audio script": Path("scripts/ProceduralAudio.gd").is_file(),
+              "Bundled rain audio replacement": Path("assets/sounds/ribhavagrawal-heavy-rain-233883.mp3").is_file(),
               "Kitten TTS plugin configuration": Path("addons/KittenTTSAndroid/plugin.cfg").is_file(),
               "Kitten TTS export script": Path("addons/KittenTTSAndroid/export_plugin.gd").is_file(),
               "Kitten TTS Android source": Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").is_file(),
@@ -144,8 +148,13 @@ jobs:
       - name: Import and validate the game without Android editor extensions
         shell: bash
         run: |
+          set -o pipefail
           godot --version
-          godot --headless --editor --path . --quit --audio-driver Dummy --rendering-method gl_compatibility --verbose
+          godot --headless --editor --path . --quit --audio-driver Dummy --rendering-method gl_compatibility --verbose 2>&1 | tee godot-import.log
+          if grep -E '^(ERROR|SCRIPT ERROR):' godot-import.log; then
+            echo "Godot import reported resource or script errors."
+            exit 1
+          fi
 
       - name: Enable the Android voice export extension
         shell: bash
@@ -170,8 +179,13 @@ jobs:
       - name: Create the debug APK with the Android voice extension
         shell: bash
         run: |
+          set -o pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose
+          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose 2>&1 | tee godot-export.log
+          if grep -E '^(ERROR|SCRIPT ERROR):' godot-export.log; then
+            echo "Godot Android export reported errors."
+            exit 1
+          fi
           test -s build/JungleGuardian-debug.apk
 
       - name: Share the debug APK

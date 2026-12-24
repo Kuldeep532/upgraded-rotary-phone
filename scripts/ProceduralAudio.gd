@@ -113,13 +113,13 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 		"storm":
 			layers = [
 				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.58],
-				["res://assets/sounds/mixkit-light-rain-atmosphere-2474.wav", 0.24],
+				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.12],
 				["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.20]
 			]
 		"hut":
 			layers = [
-				["res://assets/sounds/mixkit-light-rain-atmosphere-2474.wav", 0.44],
-				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.28],
+				["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.24],
+				["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.12],
 				["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]
 			]
 		"dawn", "sunset_ridge":
@@ -152,7 +152,21 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 				player.stream = null
 		if enabled and player.stream != null and not player.playing:
 			player.play()
-	_noise_target = 0.025 if kind == "jungle" else (0.045 if kind == "dawn" else (0.12 if kind == "river" else (0.18 if kind == "waterfall" else (0.16 if kind == "deep_river" else (0.12 if kind == "storm" else 0.035))))
+	match kind:
+		"jungle":
+			_noise_target = 0.025
+		"dawn":
+			_noise_target = 0.045
+		"river":
+			_noise_target = 0.12
+		"waterfall":
+			_noise_target = 0.18
+		"deep_river":
+			_noise_target = 0.16
+		"storm":
+			_noise_target = 0.12
+		_:
+			_noise_target = 0.035
 	if kind == "jungle" and (text_key.contains("stream") or text_key.contains("river") or text_key.contains("water")):
 		_noise_target = 0.065
 	_chirp_t = _rng.randf_range(2.0, 4.0)
@@ -302,7 +316,11 @@ func _process(delta: float) -> void:
 	_voices = _voices.filter(func(x): return float(x["t"]) < float(x["dur"]))
 	_noise_gain = lerpf(_noise_gain, _noise_target if enabled else 0.0, 0.03)
 	if _noise_gain > 0.002:
-		var filter_rate := 0.08 if _amb == "river" or _amb == "deep_river" or _amb == "waterfall" else (0.035 if _amb == "storm" else 0.012)
+		var filter_rate := 0.012
+		if _amb in ["river", "deep_river", "waterfall"]:
+			filter_rate = 0.08
+		elif _amb == "storm":
+			filter_rate = 0.035
 		for i in frames:
 			var raw_noise := _rng.randf_range(-1.0, 1.0)
 			_lp = lerpf(_lp, raw_noise, filter_rate)
