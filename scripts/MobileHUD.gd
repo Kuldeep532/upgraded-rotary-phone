@@ -624,7 +624,7 @@ func show_menu(in_story: bool) -> void:
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	box.add_child(info)
-	box.add_child(_button("Continue campaign", _continue_campaign, 30, 100.0))
+	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
@@ -652,7 +652,11 @@ func _continue_campaign() -> void:
 			close_modal()
 			story_chosen.emit(i)
 			return
-	show_feedback("You have completed every campaign level. Choose a level above to replay it.", true, 8.0)
+	show_feedback("You have completed every level. You can replay the journey from the beginning.", true, 8.0)
+		box.add_child(_button("Play again", func():
+			close_modal()
+			story_chosen.emit(0)
+		, 28, 92.0))
 
 
 func show_settings() -> void:
