@@ -100,8 +100,8 @@ func _ready() -> void:
 			# Resume an interrupted first-time setup instead of opening an empty menu.
 			hud.show_avatar_setup(true)
 	else:
-		if not _show_native_accessibility_setup():
-			hud.show_accessibility_setup()
+		# Use the game's own spoken guidance; phone TalkBack is not required.
+		hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
@@ -263,9 +263,8 @@ func _start_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if not bool(GameManager.settings.get("gameplay_tutorial_seen", false)):
-		hud.show_gameplay_tutorial(index)
-		return
+	# Starting a level always enters gameplay immediately. Tutorials are optional
+	# and are opened only from their dedicated main-menu buttons.
 	_begin_story(index)
 
 
