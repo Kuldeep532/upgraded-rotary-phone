@@ -46,16 +46,8 @@ func _ready() -> void:
 	if not OS.has_feature("android"):
 		runtime_unavailable.emit()
 		return
-	if not Engine.has_singleton(ANDROID_PLUGIN_NAME):
-		runtime_unavailable.emit()
-		return
-
-	_plugin = Engine.get_singleton(ANDROID_PLUGIN_NAME)
-	_connect_plugin_signal("model_ready", _on_model_ready)
-	_connect_plugin_signal("model_failed", _on_model_failed)
-	_connect_plugin_signal("speech_started", _on_plugin_speech_started)
-	_connect_plugin_signal("speech_finished", _on_plugin_speech_finished)
-	_connect_plugin_signal("speech_failed", _on_plugin_speech_failed)
+	# Copy the offline voice pack even if the optional Android speech bridge
+	# is missing. This keeps the local model files ready for a later plugin build.
 	_prepare_and_load_nano_model()
 
 
@@ -66,26 +58,39 @@ func _connect_plugin_signal(signal_name: String, callback: Callable) -> void:
 
 
 func _prepare_and_load_nano_model() -> void:
-	if _model_loading or _plugin == null or not _plugin.has_method(LOAD_MODEL_METHOD):
+	if _model_loading:
 		return
 	_model_loading = true
-
 	var model_path := _copy_asset_if_missing(NANO_MODEL_RESOURCE, NANO_MODEL_USER_PATH)
 	var voices_path := _copy_asset_if_missing(VOICES_RESOURCE, VOICES_USER_PATH)
 	var vocab_path := _copy_asset_if_missing(VOCAB_RESOURCE, VOCAB_USER_PATH)
 	var lexicon_path := _copy_asset_if_missing(LEXICON_RESOURCE, LEXICON_USER_PATH)
 	if model_path.is_empty() or voices_path.is_empty() or vocab_path.is_empty() or lexicon_path.is_empty():
 		_model_loading = false
-		model_failed.emit("The bundled Nano voice files could not be prepared for offline use.")
+		model_failed.emit("The offline voice files could not be copied into game storage. Please reinstall the game and try again.")
 		return
 
+	if not Engine.has_singleton(ANDROID_PLUGIN_NAME):
+		_model_loading = false
+		runtime_unavailable.emit()
+		return
+	_plugin = Engine.get_singleton(ANDROID_PLUGIN_NAME)
+	_connect_plugin_signal("model_ready", _on_model_ready)
+	_connect_plugin_signal("model_failed", _on_model_failed)
+	_connect_plugin_signal("speech_started", _on_plugin_speech_started)
+	_connect_plugin_signal("speech_finished", _on_plugin_speech_finished)
+	_connect_plugin_signal("speech_failed", _on_plugin_speech_failed)
+	if not _plugin.has_method(LOAD_MODEL_METHOD):
+		_model_loading = false
+		runtime_unavailable.emit()
+		return
 	var accepted: bool = _plugin.call(
 		LOAD_MODEL_METHOD, model_path, voices_path, vocab_path, lexicon_path
 	)
 	if not accepted:
 		_model_loading = false
 		if not _plugin.call("isModelReady"):
-			model_failed.emit("The Nano voice engine could not start loading.")
+			model_failed.emit("The offline voice engine could not start. Please try again after installing the voice component.")
 
 
 func _copy_asset_if_missing(source_path: String, target_path: String) -> String:
@@ -93,18 +98,37 @@ func _copy_asset_if_missing(source_path: String, target_path: String) -> String:
 	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_target.get_base_dir())
 	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
 		return ""
-	if not FileAccess.file_exists(target_path):
-		var source := FileAccess.open(source_path, FileAccess.READ)
-		if source == null:
-			return ""
-		var bytes := source.get_buffer(source.get_length())
-		source.close()
-		var destination := FileAccess.open(target_path, FileAccess.WRITE)
-		if destination == null:
-			return ""
-		destination.store_buffer(bytes)
-		destination.close()
-	return absolute_target
+	var source := FileAccess.open(source_path, FileAccess.READ)
+	if source == null:
+		return ""
+	var expected_size := source.get_length()
+	if FileAccess.file_exists(target_path):
+		var existing := FileAccess.open(target_path, FileAccess.READ)
+		if existing != null:
+			var existing_size := existing.get_length()
+			existing.close()
+			if existing_size == expected_size:
+				source.close()
+				return absolute_target
+	var bytes := source.get_buffer(expected_size)
+	source.close()
+	if bytes.size() != expected_size:
+		return ""
+	var destination := FileAccess.open(target_path, FileAccess.WRITE)
+	if destination == null:
+		return ""
+	destination.store_buffer(bytes)
+	destination.flush()
+	var write_ok := destination.get_error() == OK
+	destination.close()
+	if not write_ok:
+		return ""
+	var verification := FileAccess.open(target_path, FileAccess.READ)
+	if verification == null:
+		return ""
+	var saved_size := verification.get_length()
+	verification.close()
+	return absolute_target if saved_size == expected_size else ""
 
 func speak(text: String, voice_role: String, speed: float = 1.0) -> bool:
 	var clean_text := text.strip_edges()
