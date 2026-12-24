@@ -102,7 +102,7 @@ var _current_text: String = ""
 var _current_options: Array = []
 var _log_lines: Array = []
 var _fb_tween: Tween
-var _calm_tween: Tween
+var _summary_auto_advance: Tween
 var _erase_armed: bool = false
 var _last_accessibility_announcement: String = ""
 var _tutorial_step: int = 0
@@ -552,8 +552,9 @@ func _open_modal(kind: String) -> VBoxContainer:
 
 
 func close_modal() -> void:
-	if _calm_tween != null and _calm_tween.is_valid():
-		_calm_tween.kill()
+	if _summary_auto_advance != null and _summary_auto_advance.is_valid():
+		_summary_auto_advance.kill()
+	_summary_auto_advance = null
 	_dim.visible = false
 	_modal_kind = ""
 	_update_blocked()
@@ -1061,7 +1062,16 @@ func show_summary(r: Dictionary) -> void:
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
 		box.add_child(fin)
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
-		box.add_child(_button("Continue to next level", _on_next, 28, 100.0))
+		var next_note := _label(25, Color(0.8, 0.95, 1.0))
+		next_note.text = "The next level will start automatically in 20 seconds. You can continue sooner."
+		box.add_child(next_note)
+		box.add_child(_button("Continue now", _on_next, 28, 100.0))
+		_summary_auto_advance = create_tween()
+		_summary_auto_advance.tween_interval(20.0)
+		_summary_auto_advance.tween_callback(func():
+			if _modal_kind == "summary":
+				_on_next()
+		)
 	box.add_child(_button("Replay this level", _on_replay, 24, 84.0))
 
 	call_deferred("_announce_screen_content")
