@@ -452,30 +452,31 @@ func _announce_screen_content(force: bool = false) -> void:
 		return
 	if not force and not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
 		return
-	var parts: Array[String] = []
-	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
-		parts.append(_title.text.strip_edges())
-	if _status != null and _status.is_visible_in_tree() and _status.text.strip_edges() != "":
-		parts.append(_status.text.strip_edges())
-	if _text != null and _text.is_visible_in_tree() and _text.text.strip_edges() != "":
-		parts.append(_text.text.strip_edges())
-	if _modal_box != null and _dim.visible:
+
+	# Read the full lesson only inside the dedicated tutorial. For ordinary menus,
+	# focus the first usable control instead of speaking every label at once.
+	if _modal_kind == "screen_reader_tutorial" and _dim.visible:
+		var lesson_parts: Array[String] = []
 		for node in _modal_box.find_children("*", "Label", true, false):
-			var modal_label := node as Label
-			if modal_label != null and modal_label.is_visible_in_tree() and modal_label.text.strip_edges() != "":
-				parts.append(modal_label.text.strip_edges())
-	var buttons: Array[String] = []
-	for node in find_children("*", "Button", true, false):
-		var button := node as Button
-		if button != null and button.is_visible_in_tree() and not button.disabled and button.text.strip_edges() != "":
-			buttons.append(button.text.strip_edges())
-	if not buttons.is_empty():
-		parts.append("Available actions. " + ". ".join(buttons))
-	var announcement := ". ".join(parts)
-	if announcement == "" or announcement == _last_accessibility_announcement:
+			var lesson_label := node as Label
+			if lesson_label != null and lesson_label.is_visible_in_tree() and lesson_label.text.strip_edges() != "":
+				lesson_parts.append(lesson_label.text.strip_edges())
+		if not lesson_parts.is_empty():
+			speak(". ".join(lesson_parts), force, 0.82)
 		return
-	_last_accessibility_announcement = announcement
-	speak(announcement, force)
+
+	if _dim.visible:
+		for node in _modal_box.find_children("*", "Button", true, false):
+			var modal_button := node as Button
+			if modal_button != null and modal_button.is_visible_in_tree() and not modal_button.disabled:
+				modal_button.grab_focus()
+				return
+	elif _in_story and _choices != null:
+		for node in _choices.get_children():
+			if node is Button and node.is_visible_in_tree() and not (node as Button).disabled:
+				(node as Button).grab_focus()
+				return
+
 
 
 func announce_action(text: String) -> void:
