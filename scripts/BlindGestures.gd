@@ -18,7 +18,7 @@ var _last_announcement_time := -10.0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
 var _last_reader_tap_msec := 0
-const DOUBLE_TAP_WINDOW_MSEC := 420
+const DOUBLE_TAP_WINDOW_MSEC := 650
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
