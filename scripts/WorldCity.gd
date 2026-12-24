@@ -96,6 +96,8 @@ var _campfire_flames: Array[MeshInstance3D] = []
 var _animal_roots: Array[Dictionary] = []
 var _visible_animal_names: Array[String] = []
 var _wildlife_call_timer: float = 6.0
+var _trail_points: Array[Vector3] = []
+var _trail_width: float = 3.0
 
 
 func _ready() -> void:
@@ -347,6 +349,7 @@ func show_setting(setting_name: String) -> void:
 		placed += 1
 
 	_build_mountains(rng, setting_name)
+	_build_trail_route(rng, setting_name)
 	_build_ground_details(rng, setting_name)
 	_build_wildlife_habitat(rng, setting_name)
 	_build_campfire()
@@ -649,6 +652,95 @@ func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
 			_mi(snow, Color(0.88, 0.92, 0.9), Vector3(x, height * 0.82, z + 0.1))
 
 
+func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> void:
+	# Each fresh world gets a genuinely different winding trail. The final
+	# section rises onto a nearby mountain instead of leaving every peak decorative.
+	_trail_points.clear()
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	var start_x := 8.1 if setting_name == "deep_river" else (3.8 if scene_id == "c20" else 1.5)
+	var current_x := start_x
+	var current_z := 3.0
+	_trail_points.append(Vector3(current_x, 0.0, current_z))
+	for turn_index in range(5):
+		current_x = clampf(current_x + rng.randf_range(-7.0, 7.0), -12.0, 12.0)
+		current_z -= rng.randf_range(4.5, 6.5)
+		_trail_points.append(Vector3(current_x, 0.0, current_z))
+	var mountain_x := -15.0 if current_x >= 0.0 else 15.0
+	for climb_step in range(1, 5):
+		var fraction := float(climb_step) / 4.0
+		_trail_points.append(Vector3(
+			lerpf(current_x, mountain_x, fraction),
+			fraction * 7.0,
+			lerpf(current_z, -25.0, fraction)
+		))
+	var hill := CylinderMesh.new()
+	hill.top_radius = 1.0
+	hill.bottom_radius = 10.0
+	hill.height = 14.0
+	var hill_node := _mi(hill, Color(0.24, 0.32, 0.27), Vector3(mountain_x, 7.0, -25.0))
+	hill_node.name = "ClimbableTrailMountain"
+	for i in range(_trail_points.size() - 1):
+		var a := _trail_points[i]
+		var b := _trail_points[i + 1]
+		var delta := b - a
+		var horizontal_length := Vector2(delta.x, delta.z).length()
+		if horizontal_length < 0.1:
+			continue
+		var trail_mesh := BoxMesh.new()
+		trail_mesh.size = Vector3(_trail_width, 0.16, horizontal_length + 0.3)
+		var trail_node := _mi(trail_mesh, Color(0.43, 0.32, 0.21), (a + b) * 0.5 + Vector3(0.0, 0.08, 0.0))
+		trail_node.name = "WindingTrailSegment"
+		trail_node.rotation.y = atan2(-delta.x, -delta.z)
+		trail_node.rotation.x = -atan2(delta.y, horizontal_length)
+		if i % 2 == 0:
+			var marker := CylinderMesh.new()
+			marker.top_radius = 0.09
+			marker.bottom_radius = 0.12
+			marker.height = 0.9
+			_mi(marker, Color(0.92, 0.72, 0.22), a + Vector3(-_trail_width * 0.65, 0.45, 0.0))
+
+
+func _nearest_trail_point(position: Vector3) -> Dictionary:
+	var best_distance := INF
+	var best_point := _trail_points[0] if not _trail_points.is_empty() else Vector3.ZERO
+	var best_tangent := Vector3(0.0, 0.0, -1.0)
+	var best_index := 0
+	for i in range(_trail_points.size() - 1):
+		var a := _trail_points[i]
+		var b := _trail_points[i + 1]
+		var segment := Vector2(b.x - a.x, b.z - a.z)
+		var length_squared := segment.length_squared()
+		if length_squared < 0.001:
+			continue
+		var relative := Vector2(position.x - a.x, position.z - a.z)
+		var amount := clampf(relative.dot(segment) / length_squared, 0.0, 1.0)
+		var candidate := a.lerp(b, amount)
+		var distance := Vector2(position.x - candidate.x, position.z - candidate.z).length()
+		if distance < best_distance:
+			best_distance = distance
+			best_point = candidate
+			best_tangent = Vector3(segment.x, 0.0, segment.y).normalized()
+			best_index = i
+	return {"point": best_point, "tangent": best_tangent, "distance": best_distance, "index": best_index}
+
+
+func _move_on_trail(direction: Vector2, distance: float) -> String:
+	var nearest := _nearest_trail_point(_player_position)
+	var tangent: Vector3 = nearest["tangent"]
+	var right := tangent.cross(Vector3.UP).normalized()
+	var proposed := _player_position + right * direction.x * distance + tangent * -direction.y * distance
+	var next_nearest := _nearest_trail_point(proposed)
+	if float(next_nearest["distance"]) > _trail_width * 0.5 + 0.65:
+		return "The winding trail edge is nearby. Return toward the marked path before continuing."
+	if proposed.x < -24.0 or proposed.x > 24.0 or proposed.z < -30.0 or proposed.z > 24.0:
+		return "The marked trail ends here. Turn back toward the mountain route."
+	proposed.y = float(next_nearest["point"].y)
+	_player_position = proposed
+	last_move_succeeded = true
+	_sync_avatar()
+	return describe_priority_surroundings()
+
+
 func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
 	for i in range(34):
 		var x := rng.randf_range(-25.0, 25.0)
@@ -882,6 +974,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "The path is not ready."
 	if _climb_in_progress:
 		return "The climb is already in progress."
+	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
+		return _move_on_trail(direction, maxf(distance, 1.4))
 	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 	var next := _player_position + move
 	next.x = clampf(next.x, -24.0, 24.0)
@@ -911,8 +1005,8 @@ func _sync_avatar() -> void:
 		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
 			_avatar_move_tween.kill()
 		_avatar_move_tween = create_tween()
-		_avatar_move_tween.tween_property(_avatar_rig, "position", _player_position, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		_avatar_moving_timer = 0.32
+		_avatar_move_tween.tween_property(_avatar_rig, "position", _player_position, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_avatar_moving_timer = 0.46
 
 
 func _climb_cliff(destination: Vector3) -> String:
@@ -933,6 +1027,19 @@ func _climb_cliff(destination: Vector3) -> String:
 
 
 func get_movement_guidance() -> String:
+	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
+		var nearest := _nearest_trail_point(_player_position)
+		var segment_index := int(nearest["index"])
+		if segment_index < _trail_points.size() - 2:
+			var current_tangent: Vector3 = nearest["tangent"]
+			var next_segment := _trail_points[segment_index + 2] - _trail_points[segment_index + 1]
+			var next_tangent := Vector3(next_segment.x, 0.0, next_segment.z).normalized()
+			var turn := current_tangent.cross(next_tangent).y
+			if absf(turn) > 0.12:
+				return "Winding trail ahead. Continue forward; the next bend turns " + ("left." if turn < 0.0 else "right.")
+		if _player_position.y > 0.5:
+			return "You are climbing the marked mountain trail. Continue forward along the rising path."
+		return "Follow the marked winding trail. The mountain climbing path is ahead."
 	if not bool(_cfg.get("fall", false)):
 		return ""
 	if _player_position.z < -2.0 and _player_position.z > -8.0:
