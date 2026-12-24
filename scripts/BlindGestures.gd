@@ -40,8 +40,6 @@ func _process(delta: float) -> void:
 	if surroundings.is_empty():
 		_last_surroundings = ""
 		return
-	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
-		return
 	var now := float(Time.get_ticks_msec()) / 1000.0
 	var urgent := (
 		surroundings.contains("High cliff")
@@ -49,6 +47,14 @@ func _process(delta: float) -> void:
 		or surroundings.contains("River ahead")
 		or surroundings.contains("Tree ahead")
 	)
+	if urgent and not hud._decision_active:
+		hud.open_action_prompt()
+		hud.speak("Mission action required. " + surroundings, true, 0.82)
+		_last_surroundings = surroundings
+		_last_announcement_time = now
+		return
+	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
+		return
 	var minimum_gap := 1.5 if urgent else ROUTINE_ANNOUNCEMENT_GAP
 	if now - _last_announcement_time < minimum_gap:
 		return
