@@ -64,6 +64,7 @@ func _ready() -> void:
 	mission.story_failed.connect(_on_story_failed)
 
 	world.thunder.connect(_on_thunder)
+	world.wildlife_call_requested.connect(_on_wildlife_call_requested)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
 	GameManager.safety_warning.connect(_on_safety_warning)
 	GameManager.safety_lock_started.connect(_on_safety_lock_started)
@@ -228,6 +229,10 @@ func _on_feedback(text: String, good: bool) -> void:
 	hud.show_feedback(text, good)
 	live_announcer.announce_event(text)
 	audio.play_cue("good" if good else "tip")
+
+
+func _on_wildlife_call_requested(species: String, _kind: String, distance: float) -> void:
+	audio.play_wildlife_call(species, distance)
 
 
 func _on_thunder() -> void:
