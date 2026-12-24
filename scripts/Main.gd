@@ -115,6 +115,8 @@ func _apply_settings() -> void:
 
 
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
+	if world != null:
+		world.animate_dialogue(maxf(1.0, float(text.length()) / 13.0 / maxf(0.6, speed)))
 	if kitten_tts != null and bool(GameManager.settings.get("live_narration_enabled", true)):
 		kitten_tts.speak(text, voice_role, speed)
 
