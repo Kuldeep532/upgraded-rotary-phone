@@ -32,6 +32,8 @@ jobs:
 
           checks = {
               "Game title": 'config/name="Jungle Guardian"' in project,
+              "Project icon setting": 'config/icon="res://icon.svg"' in project,
+              "Project icon file": Path("icon.svg").is_file(),
               "Main game scene setting": 'run/main_scene="res://scenes/Main.tscn"' in project,
               "Main game scene file": Path("scenes/Main.tscn").is_file(),
               "Android ETC2 ASTC texture import": "textures/vram_compression/import_etc2_astc=true" in project,
