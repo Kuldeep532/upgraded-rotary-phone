@@ -657,15 +657,19 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 	# section rises onto a nearby mountain instead of leaving every peak decorative.
 	_trail_points.clear()
 	var scene_id := String(_scene_info.get("scene_id", ""))
-	var start_x := 8.1 if setting_name == "deep_river" else (3.8 if scene_id == "c20" else 1.5)
+	var river_setting := bool(_cfg.get("river", false))
+	var start_x := 8.1 if river_setting else (3.8 if scene_id == "c20" else 1.5)
 	var current_x := start_x
 	var current_z := 3.0
 	_trail_points.append(Vector3(current_x, 0.0, current_z))
 	for turn_index in range(5):
-		current_x = clampf(current_x + rng.randf_range(-7.0, 7.0), -12.0, 12.0)
+		if river_setting:
+			current_x = clampf(current_x + rng.randf_range(-2.0, 2.0), 6.8, 14.0)
+		else:
+			current_x = clampf(current_x + rng.randf_range(-7.0, 7.0), -12.0, 12.0)
 		current_z -= rng.randf_range(4.5, 6.5)
 		_trail_points.append(Vector3(current_x, 0.0, current_z))
-	var mountain_x := -15.0 if current_x >= 0.0 else 15.0
+	var mountain_x := 15.0 if river_setting else (-15.0 if current_x >= 0.0 else 15.0)
 	for climb_step in range(1, 5):
 		var fraction := float(climb_step) / 4.0
 		_trail_points.append(Vector3(
