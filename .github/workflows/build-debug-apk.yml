@@ -102,7 +102,7 @@ jobs:
           test -s "$TEMPLATE_DIR/android_source.zip"
           mkdir -p android/build
           unzip -q "$TEMPLATE_DIR/android_source.zip" -d android/build
-          printf '%s\\n' '4.3.stable' > android/.build_version
+          printf '%s\n' '4.3.stable' > android/.build_version
           test -x android/build/gradlew
           test -f android/build/app/build.gradle
           test -f android/build/settings.gradle
