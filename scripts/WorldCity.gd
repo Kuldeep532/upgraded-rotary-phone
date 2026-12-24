@@ -892,6 +892,14 @@ func describe_priority_surroundings() -> String:
 	var guidance := get_movement_guidance()
 	if not guidance.is_empty():
 		parts.append(guidance)
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	match scene_id:
+		"p3":
+			parts.append("Water route directions: the first mission choice is the marked supervised jump, moving diagonally left and forward. The second choice is the longer woodland and footbridge route around the pool. Tap once to hear the choices; double tap only to confirm one.")
+		"p4":
+			parts.append("Rescue route directions: the first mission choice is the guided pool jump, moving diagonally left and forward with the safety tether. The second choice stays on the bank and uses the rescue team and pole. Tap once to hear the choices; double tap only to confirm one.")
+		"p8":
+			parts.append("Swimming route directions: the first mission choice is the marked low platform and straight-ahead guided swim. The second choice follows the dry path around the lake. Tap once to hear the choices; double tap only to confirm one.")
 
 	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
 		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
