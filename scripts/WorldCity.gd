@@ -28,9 +28,11 @@ const WATER_SHADER := """
 shader_type spatial;
 render_mode cull_disabled;
 uniform vec3 col = vec3(0.12, 0.45, 0.7);
+uniform float flow_speed = 1.0;
+uniform float wave_strength = 0.08;
 void fragment() {
-	float w = sin(UV.x * 24.0 + TIME * 1.8) * 0.5 + sin(UV.y * 18.0 - TIME * 1.2) * 0.5;
-	ALBEDO = col + vec3(0.08) * w;
+	float w = sin(UV.x * 24.0 + TIME * 1.8 * flow_speed) * 0.5 + sin(UV.y * 18.0 - TIME * 1.2 * flow_speed) * 0.5;
+	ALBEDO = col + vec3(wave_strength) * w;
 	ALPHA = 0.85;
 	ROUGHNESS = 0.15;
 }
@@ -64,6 +66,11 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
+var _sway_nodes: Array[MeshInstance3D] = []
+var _clouds: Array[MeshInstance3D] = []
+var _avatar_eyes: Array[MeshInstance3D] = []
+var _avatar_mouth: MeshInstance3D
+var _world_time: float = 0.0
 var _climb_in_progress: bool = false
 
 
@@ -115,6 +122,10 @@ func show_setting(setting_name: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_tree_positions.clear()
+	_sway_nodes.clear()
+	_clouds.clear()
+	_avatar_eyes.clear()
+	_avatar_mouth = null
 	var has_river: bool = bool(_cfg["river"])
 	var has_fall: bool = bool(_cfg["fall"])
 	var has_hut: bool = bool(_cfg["hut"])
@@ -170,6 +181,8 @@ func show_setting(setting_name: String) -> void:
 		pool.height = 0.1
 		var pm := _mi(pool, Color.WHITE, Vector3(0.0, 0.06, -5.5))
 		pm.material_override = _water_mat()
+
+	_build_clouds(rng, setting_name)
 
 	var count: int = int(_cfg["trees"])
 	var placed := 0
@@ -236,6 +249,7 @@ func show_setting(setting_name: String) -> void:
 	head.radius = 0.22
 	head.height = 0.44
 	_avatar_head = _mi(head, Color(0.95, 0.8, 0.65), _player_position + Vector3(0.0, 1.6, 0.0))
+	_build_avatar_expression(setting_name)
 	var pack := BoxMesh.new()
 	pack.size = Vector3(0.42, 0.48, 0.2)
 	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(avatar_x, 0.78, 3.28))
@@ -261,6 +275,8 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
+	mat.set_shader_parameter("flow_speed", 3.2 if current == "deep_river" or current == "storm" else 1.0)
+	mat.set_shader_parameter("wave_strength", 0.16 if current == "deep_river" or current == "storm" else 0.08)
 	return mat
 
 
@@ -278,13 +294,53 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	cm.height = rad * 2.0
 	var g: float = rng.randf_range(0.35, 0.6)
 	var canopy_color := Color(0.72, rng.randf_range(0.25, 0.48), 0.08) if current == "autumn_forest" else Color(0.08, g, 0.2)
-	_mi(cm, canopy_color, p + Vector3(0.0, h + rad * 0.5, 0.0))
+	var crown := _mi(cm, canopy_color, p + Vector3(0.0, h + rad * 0.5, 0.0))
+	_sway_nodes.append(crown)
 	for offset in [Vector3(-rad * 0.55, h + rad * 0.3, 0.0), Vector3(rad * 0.55, h + rad * 0.28, 0.08), Vector3(0.0, h + rad * 0.65, -rad * 0.42)]:
 		var cluster := SphereMesh.new()
 		cluster.radius = rad * 0.62
 		cluster.height = rad * 1.2
 		var cluster_color := Color(0.82, rng.randf_range(0.3, 0.52), 0.06) if current == "autumn_forest" else Color(0.07, minf(0.72, g + 0.08), 0.18)
-		_mi(cluster, cluster_color, p + offset)
+		var leaf_cluster := _mi(cluster, cluster_color, p + offset)
+		_sway_nodes.append(leaf_cluster)
+
+
+func _build_clouds(rng: RandomNumberGenerator, setting_name: String) -> void:
+	var cloud_count := 5 if setting_name != "storm" else 7
+	for i in range(cloud_count):
+		var cloud_position := Vector3(rng.randf_range(-28.0, 28.0), rng.randf_range(12.0, 18.0), rng.randf_range(-25.0, -8.0))
+		for puff_index in range(4):
+			var puff := SphereMesh.new()
+			puff.radius = rng.randf_range(1.0, 1.8)
+			puff.height = puff.radius * 0.7
+			var cloud_color := Color(0.28, 0.31, 0.38) if setting_name == "storm" or setting_name == "hut" else Color(0.88, 0.93, 0.96)
+			var offset := Vector3(float(puff_index - 2) * 1.15, rng.randf_range(-0.25, 0.3), 0.0)
+			var cloud_piece := _mi(puff, cloud_color, cloud_position + offset)
+			_clouds.append(cloud_piece)
+
+
+func _build_avatar_expression(setting_name: String) -> void:
+	for side in [-1.0, 1.0]:
+		var eye := SphereMesh.new()
+		eye.radius = 0.045
+		eye.height = 0.055
+		var eye_node := _mi(eye, Color(0.08, 0.07, 0.06), _player_position + Vector3(side * 0.085, 1.65, 0.205))
+		_avatar_eyes.append(eye_node)
+	var mouth := SphereMesh.new()
+	mouth.radius = 0.075
+	mouth.height = 0.035
+	_avatar_mouth = _mi(mouth, Color(0.35, 0.08, 0.08), _player_position + Vector3(0.0, 1.51, 0.205))
+	_apply_character_expression(setting_name)
+
+
+func _apply_character_expression(setting_name: String) -> void:
+	if _avatar_mouth == null:
+		return
+	var worried := setting_name == "storm" or setting_name == "deep_river" or setting_name == "hut"
+	_avatar_mouth.scale = Vector3(0.72, 1.0, 1.0) if worried else Vector3(1.35, 0.8, 1.0)
+	_avatar_mouth.rotation.z = 0.0 if worried else PI
+	for eye in _avatar_eyes:
+		eye.scale = Vector3(1.0, 1.2, 1.0) if worried else Vector3.ONE
 
 
 func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
@@ -403,10 +459,22 @@ func _make_rain() -> void:
 func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree():
 		return
+	_world_time += delta
 	if not reduce_motion:
 		_angle += delta * 0.1
 	_cam.position = Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
 	_cam.look_at(Vector3(0.0, 2.0, 0.0))
+	if not reduce_motion:
+		for i in range(_sway_nodes.size()):
+			var leaf_node := _sway_nodes[i]
+			if is_instance_valid(leaf_node):
+				leaf_node.rotation.z = sin(_world_time * 0.8 + float(i) * 0.37) * 0.035
+		for i in range(_clouds.size()):
+			var cloud := _clouds[i]
+			if is_instance_valid(cloud):
+				cloud.position.x += delta * (0.22 if current != "storm" else 0.55)
+				if cloud.position.x > 34.0:
+					cloud.position.x = -34.0
 	if active and bool(_cfg.get("flash", false)):
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
