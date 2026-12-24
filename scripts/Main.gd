@@ -66,6 +66,7 @@ func _ready() -> void:
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.movement_requested.connect(_on_movement_requested)
 	hud.movement_axis_changed.connect(_on_movement_axis_changed)
+	hud.action_prompt_changed.connect(_on_action_prompt_changed)
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.exit_requested.connect(_exit_game)
@@ -216,6 +217,16 @@ func _on_tts_speech_failed(_message: String) -> void:
 func _on_accessibility_sound_requested(sound_name: String) -> void:
 	if bool(GameManager.settings.get("sound", true)):
 		audio.play_cue(sound_name)
+
+
+func _on_action_prompt_changed(paused: bool) -> void:
+	if mission == null:
+		return
+	var should_pause := paused or _application_paused or (hud != null and hud._blocked)
+	mission.paused = should_pause
+	if world != null:
+		world.active = not should_pause and mission.active
+	GameManager.set_clock_running(not should_pause and mission.active)
 
 
 func _on_movement_axis_changed(direction: Vector2) -> void:
