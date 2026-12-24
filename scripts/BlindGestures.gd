@@ -15,8 +15,10 @@ var _last_surroundings := ""
 var _last_announcement_time := -10.0
 var _last_tap_msec := 0
 var _reader_close_pending := false
+var _reader_disable_armed_until_msec := 0
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const DOUBLE_TAP_WINDOW_MSEC := 550
+const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -113,13 +115,10 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			var delta := _gesture_end - _gesture_start
 			var fingers := _finger_count
 			_finger_count = 0
-			if fingers >= 2 and delta.y > _threshold and absf(delta.y) > absf(delta.x):
-				_close_builtin_reader()
-			elif fingers == 1:
-				if delta.length() >= _threshold:
-					var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
-					_move_focus(1 if next else -1)
-				else:
+			if delta.length() >= _threshold:
+				_handle_reader_swipe(delta, fingers)
+			else:
+				if fingers == 1:
 					_handle_reader_tap(delta)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
@@ -158,11 +157,53 @@ func _activate_focused_control() -> void:
 		hud.announce_action(String(focused.accessibility_name))
 
 
+func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
+	var vertical := absf(delta.y) > absf(delta.x)
+	var now := Time.get_ticks_msec()
+	if fingers >= 4 and vertical and delta.y > _threshold:
+		_reader_disable_armed_until_msec = 0
+		hud.speak("Exit confirmation opened. Swipe through the choices and double-tap Exit game to leave.", true)
+		hud.show_exit_confirmation()
+		return
+	if fingers == 3 and vertical:
+		if delta.y > _threshold:
+			_reader_disable_armed_until_msec = now + READER_DISABLE_CONFIRM_WINDOW_MSEC
+			hud.speak("Screen reader off request started. To confirm, swipe up with three fingers within five seconds. Swipe left or right to cancel.", true)
+			return
+		if delta.y < -_threshold:
+			if _reader_disable_armed_until_msec > now:
+				_reader_disable_armed_until_msec = 0
+				_close_builtin_reader()
+			else:
+				hud.speak("No screen reader off request is waiting. Swipe down with three fingers first.", true)
+			return
+	if fingers == 3 and not vertical:
+		_reader_disable_armed_until_msec = 0
+		hud.speak("Screen reader off request cancelled.", true)
+		return
+	if fingers == 2:
+		_reader_disable_armed_until_msec = 0
+		if not vertical and delta.x < -_threshold:
+			var repeat_text := _last_surroundings
+			if repeat_text.is_empty():
+				repeat_text = "No new nearby hazard or direction has been announced."
+			hud.speak(repeat_text, true)
+		elif not vertical and delta.x > _threshold:
+			hud.speak(world.describe_surroundings(), true)
+		elif vertical and delta.y < -_threshold:
+			hud.speak("Screen reader help. One finger swipe moves between controls. Double-tap activates. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+		return
+	if fingers == 1:
+		_reader_disable_armed_until_msec = 0
+		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
+		_move_focus(1 if next else -1)
+
+
 func _close_builtin_reader() -> void:
 	if _reader_close_pending:
 		return
 	_reader_close_pending = true
-	hud.speak("Game screen reader is turning off.", true, 0.85)
+	hud.speak("Screen reader is turning off. You can turn it on again in Profile and Settings.", true, 0.85)
 	get_tree().create_timer(1.2).timeout.connect(func():
 		GameManager.complete_accessibility_setup(true, false)
 		_reader_close_pending = false
