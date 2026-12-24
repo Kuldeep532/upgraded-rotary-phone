@@ -32,6 +32,14 @@ var _is_elder := false
 var _equipment_nodes: Array[Node3D] = []
 var _skin := Color(0.62, 0.37, 0.24)
 var _swing := 0.0
+var _leg_parts: Dictionary = {}
+var _blink_clock := 1.7
+var _blink_amount := 0.0
+var _talking := false
+var _talk_clock := 0.0
+var _talk_time_left := 0.0
+var _expression_eye_scale := Vector3.ONE
+var _expression_mouth_scale := Vector3(0.8, 0.65, 1.0)
 
 
 func build(character_type: String) -> void:
@@ -115,8 +123,10 @@ func _build_body() -> void:
 	_box(Vector3(0.48, 0.12, 0.3), Color(0.16, 0.16, 0.12), Vector3(0, 0.66, 0))
 	if _is_elder:
 		_box(Vector3(0.12, 0.32, 0.1), Color(0.35, 0.23, 0.14), Vector3(0, 0.39, 0.18))
-	_capsule(0.14, 0.76, sand, Vector3(-0.14, 0.29, 0))
-	_capsule(0.14, 0.76, sand, Vector3(0.14, 0.29, 0))
+	var left_leg := _capsule(0.14, 0.76, sand, Vector3(-0.14, 0.29, 0))
+	var right_leg := _capsule(0.14, 0.76, sand, Vector3(0.14, 0.29, 0))
+	_leg_parts[-1] = left_leg
+	_leg_parts[1] = right_leg
 	_box(Vector3(0.13, 0.1, 0.06), Color(0.78, 0.62, 0.24), Vector3(0, 0.67, 0.17))
 	# Boots with raised soles.
 	_box(Vector3(0.25, 0.18, 0.39), Color(0.12, 0.09, 0.065), Vector3(-0.14, 0.09, -0.045))
@@ -244,6 +254,8 @@ func set_expression(name: String) -> void:
 			brow_angle = -0.18
 		_:
 			mouth_scale = Vector3(0.8, 0.65, 1.0)
+	_expression_eye_scale = eye_scale
+	_expression_mouth_scale = mouth_scale
 	for side in [-1, 1]:
 		var eye: MeshInstance3D = _face_parts["eye_white_" + str(side)]
 		eye.scale = eye_scale
@@ -253,12 +265,18 @@ func set_expression(name: String) -> void:
 	mouth.position.y = mouth_y
 
 
+func set_talking_for(seconds: float) -> void:
+	_talking = true
+	_talk_time_left = maxf(_talk_time_left, seconds)
+	_talk_clock = 0.0
+
+
 func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	_time += delta
 	if moving:
-		_swing = lerpf(_swing, 1.0, delta * 7.0)
+		_swing = lerpf(_swing, 1.0, minf(1.0, delta * 7.0))
 	else:
-		_swing = lerpf(_swing, 0.0, delta * 5.0)
+		_swing = lerpf(_swing, 0.0, minf(1.0, delta * 5.0))
 	var breath := sin(_time * 2.0) * 0.012
 	for part in _parts:
 		if not is_instance_valid(part):
@@ -269,13 +287,42 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	for side in [-1, 1]:
 		var arm: Array = _limbs.get("arm_" + str(side), [])
 		if arm.size() >= 4:
-			arm[1].rotation.x = sin(_time * 8.0 + float(side) * PI) * 0.38 * _swing
+			arm[1].rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.38 * _swing
 			arm[2].rotation.x = -arm[1].rotation.x * 0.35
+		var leg: MeshInstance3D = _leg_parts.get(side)
+		if is_instance_valid(leg):
+			leg.rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.34 * _swing
+	_blink_clock -= delta
+	if _blink_clock <= 0.0 and _blink_amount <= 0.0:
+		_blink_amount = 1.0
+		_blink_clock = randf_range(2.2, 5.0)
+	if _blink_amount > 0.0:
+		_blink_amount = maxf(0.0, _blink_amount - delta * 8.5)
+	var blink_factor := 1.0 - (1.0 - _blink_amount) * (1.0 - _blink_amount)
+	for side in [-1, 1]:
+		var eye: MeshInstance3D = _face_parts.get("eye_white_" + str(side))
+		if is_instance_valid(eye):
+			eye.scale = Vector3(_expression_eye_scale.x, maxf(0.008, _expression_eye_scale.y * (1.0 - blink_factor * 0.96)), _expression_eye_scale.z)
+		var iris: MeshInstance3D = _face_parts.get("iris_" + str(side))
+		var pupil: MeshInstance3D = _face_parts.get("pupil_" + str(side))
+		if is_instance_valid(iris):
+			iris.visible = blink_factor < 0.82
+		if is_instance_valid(pupil):
+			pupil.visible = blink_factor < 0.82
+	if _talk_time_left > 0.0:
+		_talk_time_left = maxf(0.0, _talk_time_left - delta)
+		_talking = _talk_time_left > 0.0
+	var mouth: MeshInstance3D = _face_parts.get("mouth")
+	if is_instance_valid(mouth):
+		if _talking:
+			_talk_clock += delta
+			mouth.scale = Vector3(_expression_mouth_scale.x, _expression_mouth_scale.y * (0.72 + absf(sin(_talk_clock * 13.0)) * 0.75), _expression_mouth_scale.z)
+		else:
+			mouth.scale = _expression_mouth_scale
 	if danger and _expression == "calm":
 		set_expression("focused")
 	elif not danger and _expression == "focused":
 		set_expression("calm")
-
 
 func set_equipment(items: Array) -> void:
 	for old_item in _equipment_nodes:
