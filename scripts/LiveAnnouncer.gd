@@ -15,10 +15,14 @@ func announce_scene(info: Dictionary) -> void:
 	var scene_text := String(info.get("text", "")).strip_edges()
 	if scene_text.is_empty():
 		return
-	# Kitten TTS Nano is an English model. Speak the authored English scene
-	# narration here; Hindi character lines remain visible as text rather than
-	# being sent to an English phoneme engine that cannot pronounce them.
-	narration_requested.emit(scene_text, "narrator", 1.0)
+	# Include the selected ranger's authored dialogue so each scene is spoken
+	# as a complete moment, not just its descriptive paragraph.
+	var avatar := String(GameManager.settings.get("avatar", "male"))
+	var character_line := String(info.get("female_line", "") if avatar == "female" else info.get("male_line", "")).strip_edges()
+	if not character_line.is_empty():
+		scene_text += "\n\n" + character_line
+	var voice_role := "female_character" if avatar == "female" else "male_character"
+	narration_requested.emit(scene_text, voice_role, 1.0)
 
 
 func announce_event(_message: String) -> void:
