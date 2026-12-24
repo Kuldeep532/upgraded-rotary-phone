@@ -1,5 +1,65 @@
 class_name MobileHUD
 extends CanvasLayer
+
+class VirtualJoystick extends Control:
+	signal axis_changed(value: Vector2)
+	const RADIUS := 72.0
+	var direction := Vector2.ZERO
+	var _knob_offset := Vector2.ZERO
+	var _touch_index := -1
+	var _mouse_active := false
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(190.0, 190.0)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and _touch_index == -1:
+				_touch_index = event.index
+				_update_from_position(event.position - global_position)
+			elif not event.pressed and event.index == _touch_index:
+				_touch_index = -1
+				_set_axis(Vector2.ZERO)
+			accept_event()
+		elif event is InputEventScreenDrag and event.index == _touch_index:
+			_update_from_position(event.position - global_position)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			_mouse_active = event.pressed
+			if _mouse_active:
+				_update_from_position(event.position)
+			else:
+				_set_axis(Vector2.ZERO)
+			accept_event()
+		elif event is InputEventMouseMotion and _mouse_active:
+			_update_from_position(event.position)
+			accept_event()
+
+	func _update_from_position(point: Vector2) -> void:
+		var offset := point - size * 0.5
+		if offset.length() > RADIUS:
+			offset = offset.normalized() * RADIUS
+		_knob_offset = offset
+		var next_direction := offset / RADIUS
+		if next_direction.length() < 0.18:
+			next_direction = Vector2.ZERO
+		_set_axis(next_direction)
+
+	func _set_axis(value: Vector2) -> void:
+		direction = value
+		if direction == Vector2.ZERO:
+			_knob_offset = Vector2.ZERO
+		axis_changed.emit(direction)
+		queue_redraw()
+
+	func _draw() -> void:
+		var center := size * 0.5
+		draw_circle(center, RADIUS + 7.0, Color(0.02, 0.06, 0.03, 0.58))
+		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 5.0, true)
+		draw_circle(center + _knob_offset, 31.0, Color(0.72, 0.88, 0.68, 0.96))
+
 ## Text-first, thumb-friendly UI: large choice buttons at the bottom, adjustable text size,
 ## high-contrast theme, read-aloud (text-to-speech), optional 3D panel, menus and story log.
 ## Keyboard: 1-4 choose, M menu, L log, C calm, V toggle 3D.
@@ -15,6 +75,9 @@ signal accessibility_sound_requested(sound_name: String)
 signal gameplay_tutorial_start_requested(story_index: int)
 signal safety_extension_requested
 signal movement_requested(direction: Vector2)
+signal movement_axis_changed(direction: Vector2)
+signal jump_requested
+signal inspect_requested
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -47,7 +110,8 @@ var _tutorial_step: int = 0
 var _tutorial_return_to_setup: bool = false
 var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
-var _movement_controls: VBoxContainer
+var _movement_controls: HBoxContainer
+var _joystick: VirtualJoystick
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
@@ -183,7 +247,7 @@ func _build() -> void:
 
 	view_container = SubViewportContainer.new()
 	view_container.stretch = true
-	view_container.custom_minimum_size = Vector2(0, 480)
+	view_container.custom_minimum_size = Vector2.ZERO
 	view_container.mouse_filter = Control.MOUSE_FILTER_STOP
 	view_container.visible = false
 	view_vp = SubViewport.new()
@@ -191,20 +255,23 @@ func _build() -> void:
 	view_vp.transparent_bg = false
 	view_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	view_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	view_vp.size = Vector2i(1032, 480)
+	view_vp.size = Vector2i(1920, 1080)
 	view_container.add_child(view_vp)
-	vb.add_child(view_container)
+	add_child(view_container)
+	view_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	move_child(view_container, 1)
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_theme_stylebox_override("panel", _box(Color(0.025, 0.075, 0.035, 0.78), Color(0.28, 0.48, 0.24, 0.78), 2, 12, 14))
 	vb.add_child(_scroll)
 	_text = _label(36, Color.WHITE)
 	_text.text = "Your campaign begins in the forest. Follow each scene, make important decisions and help the people and wildlife around you."
 	_scroll.add_child(_text)
 
 	_feedback = _label(28, Color.WHITE)
-	_feedback.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.9), ACCENT, 3, 14, 14))
+	_feedback.add_theme_stylebox_override("normal", _box(Color(0.025, 0.075, 0.035, 0.9), ACCENT, 3, 14, 14))
 	_feedback.visible = false
 	vb.add_child(_feedback)
 
@@ -212,34 +279,25 @@ func _build() -> void:
 	_choices.add_theme_constant_override("separation", 10)
 	vb.add_child(_choices)
 
-	_movement_controls = VBoxContainer.new()
+	_movement_controls = HBoxContainer.new()
 	_movement_controls.name = "MovementControls"
-	_movement_controls.add_theme_constant_override("separation", 6)
+	_movement_controls.add_theme_constant_override("separation", 18)
 	_movement_controls.visible = false
 	vb.add_child(_movement_controls)
-	var forward_row := HBoxContainer.new()
-	_movement_controls.add_child(forward_row)
-	var forward_spacer := Control.new()
-	forward_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_spacer)
-	var forward_button := _button("Move forward", func(): movement_requested.emit(Vector2.UP), 22, 66.0)
-	forward_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_button)
-	var forward_spacer_end := Control.new()
-	forward_spacer_end.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forward_row.add_child(forward_spacer_end)
-	var direction_row := HBoxContainer.new()
-	direction_row.add_theme_constant_override("separation", 8)
-	_movement_controls.add_child(direction_row)
-	var left_button := _button("Move left", _request_move.bind(Vector2.LEFT), 20, 66.0)
-	left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	direction_row.add_child(left_button)
-	var back_button := _button("Move back", _request_move.bind(Vector2.DOWN), 20, 66.0)
-	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	direction_row.add_child(back_button)
-	var right_button := _button("Move right", _request_move.bind(Vector2.RIGHT), 20, 66.0)
-	right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	direction_row.add_child(right_button)
+	_joystick = VirtualJoystick.new()
+	_joystick.name = "MovementJoystick"
+	_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
+	_movement_controls.add_child(_joystick)
+	var action_column := VBoxContainer.new()
+	action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_column.add_theme_constant_override("separation", 8)
+	_movement_controls.add_child(action_column)
+	var jump_button := _button("JUMP", func(): jump_requested.emit(), 24, 76.0)
+	jump_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_column.add_child(jump_button)
+	var inspect_button := _button("LOOK AROUND", func(): inspect_requested.emit(), 22, 76.0)
+	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_column.add_child(inspect_button)
 
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
@@ -278,17 +336,16 @@ func _build() -> void:
 func apply_style() -> void:
 	if _bg == null:
 		return
-	# The text-first game remains clearly visible on a pure black background,
-	# whether or not Screen Reader Mode is enabled.
-	_bg.color = Color.BLACK
+	# The live world is shown during play; the menu surface stays forest green.
+	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
 	var on: bool = bool(GameManager.settings["view_3d"])
-	view_container.visible = on
-	_btn_view.text = "WORLD VIEW: ON" if on else "WORLD VIEW: OFF"
+	view_container.visible = _in_story or on
+	_btn_view.text = "WORLD VIEW: ON" if view_container.visible else "WORLD VIEW: OFF"
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		DisplayServer.tts_stop()
 
@@ -299,6 +356,10 @@ func set_in_story(value: bool) -> void:
 	_in_story = value
 	if _movement_controls != null:
 		_movement_controls.visible = value
+	if _bg != null:
+		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
+	if view_container != null:
+		view_container.visible = value or bool(GameManager.settings.get("view_3d", false))
 
 
 func show_scene(info: Dictionary) -> void:
