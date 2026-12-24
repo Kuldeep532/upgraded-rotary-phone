@@ -56,7 +56,7 @@ func _default_settings() -> Dictionary:
 		"text_size": 36,
 		"auto_read": false,
 		"view_3d": false,
-		"reduce_motion": false,
+		"reduce_motion": true,
 		"avatar": "",
 		"player_name": "",
 		"setup_completed": false,
@@ -88,9 +88,10 @@ func has_selected_avatar() -> bool:
 
 
 func _process(delta: float) -> void:
-	if get_safety_remaining() > 0:
+	var release_safety_enabled := not OS.has_feature("debug")
+	if release_safety_enabled and get_safety_remaining() > 0:
 		return
-	if _safety_lock_was_active:
+	if release_safety_enabled and _safety_lock_was_active:
 		_safety_lock_was_active = false
 		session_play_seconds = 0.0
 		_safety_warning_sent = false
@@ -98,12 +99,13 @@ func _process(delta: float) -> void:
 	if not clock_running:
 		return
 	total_play_seconds += delta
-	session_play_seconds += delta
+	if release_safety_enabled:
+		session_play_seconds += delta
 	_autosave_t += delta
-	if not _safety_warning_sent and session_play_seconds >= SAFETY_WARNING_SECONDS:
+	if release_safety_enabled and not _safety_warning_sent and session_play_seconds >= SAFETY_WARNING_SECONDS:
 		_safety_warning_sent = true
 		safety_warning.emit(int(SAFETY_LIMIT_SECONDS - session_play_seconds))
-	if session_play_seconds >= SAFETY_LIMIT_SECONDS:
+	if release_safety_enabled and session_play_seconds >= SAFETY_LIMIT_SECONDS:
 		clock_running = false
 		safety_sessions_completed += 1
 		safety_break_until_unix = int(Time.get_unix_time_from_system()) + SAFETY_BREAK_SECONDS
@@ -120,10 +122,27 @@ func _process(delta: float) -> void:
 		_rest_t += delta
 		if _rest_t >= REST_CUE_INTERVAL:
 			_rest_t = 0.0
-			rest_cue.emit("You have been playing a while. A stretch and a sip of water could feel nice. There is no rush.")
+			rest_cue.emit("A little rest for your eyes and a gentle stretch can feel good. There is no rush.")
+
+func can_use_safety_extension() -> bool:
+	return not OS.has_feature("debug") and safety_sessions_completed == 1 and get_safety_remaining() > 0
+
+
+func use_safety_extension() -> bool:
+	if not can_use_safety_extension():
+		return false
+	safety_break_until_unix = 0
+	session_play_seconds = SAFETY_LIMIT_SECONDS - 900.0
+	_safety_warning_sent = true
+	_safety_lock_was_active = false
+	clock_running = true
+	save_game()
+	return true
 
 
 func get_safety_remaining() -> int:
+	if OS.has_feature("debug"):
+		return 0
 	var now: int = int(Time.get_unix_time_from_system())
 	if safety_window_started_unix > 0 and now - safety_window_started_unix >= SAFETY_WINDOW_SECONDS:
 		safety_window_started_unix = 0
@@ -145,6 +164,9 @@ func _notification(what: int) -> void:
 
 
 func set_clock_running(value: bool) -> void:
+	if OS.has_feature("debug"):
+		clock_running = value
+		return
 	if not value:
 		clock_running = false
 		return
