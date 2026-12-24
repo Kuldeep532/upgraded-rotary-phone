@@ -334,7 +334,7 @@ func show_setting(setting_name: String) -> void:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(6.0, 30.0)
 		var p := Vector3(cos(a) * r, 0.0, sin(a) * r)
-		if has_river and absf(p.x) < (7.5 if setting_name == "deep_river" else 4.0):
+		if has_river and absf(p.x) < (9.0 if setting_name == "deep_river" else 4.0):
 			continue
 		# Keep the marked night campfire clearing free of trees and low branches.
 		if Vector2(p.x + 10.5, p.z - 5.5).length() < 5.0:
