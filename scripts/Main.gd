@@ -18,7 +18,7 @@ var _native_accessibility_plugin: Object
 
 
 func _process(delta: float) -> void:
-	if _mobile_move_axis == Vector2.ZERO or world == null or mission == null or not mission.active or mission.paused or hud == null or hud._blocked or _swim_action_busy:
+	if _mobile_move_axis == Vector2.ZERO or world == null or mission == null or not mission.active or mission.paused or hud == null or hud._blocked or hud._decision_active or _swim_action_busy:
 		_mobile_move_elapsed = 0.0
 		return
 	_mobile_move_elapsed += delta
@@ -224,7 +224,7 @@ func _on_movement_axis_changed(direction: Vector2) -> void:
 
 
 func _on_jump_requested() -> void:
-	if world == null or mission == null or not mission.active or hud._blocked or _swim_action_busy:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var report := world.jump_player()
 	if world.last_move_succeeded:
@@ -234,7 +234,7 @@ func _on_jump_requested() -> void:
 
 
 func _on_inspect_requested() -> void:
-	if world == null or mission == null or not mission.active or hud._blocked:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
 	var report := world.describe_surroundings()
 	hud.show_feedback(report, true, 5.0)
@@ -242,7 +242,7 @@ func _on_inspect_requested() -> void:
 
 
 func _on_movement_requested(direction: Vector2) -> void:
-	if world == null or mission == null or not mission.active or hud._blocked or _swim_action_busy:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var report := world.move_with_direction(direction)
 	if world.last_move_succeeded:
