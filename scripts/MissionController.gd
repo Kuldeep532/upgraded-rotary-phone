@@ -163,6 +163,15 @@ func _show(id: String) -> void:
 	for c in ch:
 		var ca: Array = c
 		opts.append(String(ca[0]).replace("{PLAYER}", GameManager.get_player_name()))
+	# Infer only safe, story-relevant actions from the current scene.
+	var context_text := (scene_text + " " + objective + " " + " ".join(PackedStringArray(opts))).to_lower()
+	var available_actions: Array[String] = ["interact"]
+	if id in ["p3", "p4", "p8"] or context_text.contains("jump") or context_text.contains("leap"):
+		available_actions.append("jump")
+	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
+		available_actions.append("rescue")
+	if ch.size() > 1:
+		available_actions.append("decide")
 	scene_shown.emit({
 		"text": scene_text,
 		"objective": objective,
@@ -172,6 +181,7 @@ func _show(id: String) -> void:
 		"header": String(story["title"]),
 		"status": status_text(),
 		"scene_id": id,
+		"available_actions": available_actions,
 		"child_line": String(s.get("child_line", "")),
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
