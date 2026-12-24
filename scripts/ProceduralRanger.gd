@@ -33,9 +33,9 @@ var _swing := 0.0
 
 
 func build(character_type: String) -> void:
-	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl"]
+	_is_female = character_type.contains("female") or character_type in ["kavya", "meera", "sita", "leela", "tara", "girl", "school_girl", "visitor_woman"]
 	_is_ranger = character_type.contains("ranger") or character_type == "kavya" or character_type == "male" or character_type == "female"
-	_is_child = character_type.contains("child") or character_type in ["tara", "veer", "girl", "boy"]
+	_is_child = character_type.contains("child") or character_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = character_type.contains("elder") or character_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
 	if character_type in ["kavya", "female_ranger"]:
@@ -154,7 +154,7 @@ func _build_face() -> void:
 	# Hair cap and side locks; hairstyle is deliberately distinct by character.
 	_sphere(0.244, 0.23, Color(0.075, 0.045, 0.028), Vector3(0, 1.94, 0.005))
 	if _is_female:
-		var hair_color := Color(0.075, 0.045, 0.028)
+		var hair_color := Color(0.48, 0.46, 0.4) if _is_elder else Color(0.075, 0.045, 0.028)
 		for side in [-1.0, 1.0]:
 			_capsule(0.065, 0.48, hair_color, Vector3(side * 0.2, 1.73, 0.025))
 		_sphere(0.12, 0.1, hair_color, Vector3(0, 2.0, -0.06))
@@ -169,6 +169,17 @@ func _build_face() -> void:
 		# Short moustache and subtle stubble distinguish Arjun.
 		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(-0.045, 1.635, 0.247))
 		_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(0.045, 1.635, 0.247))
+		if _is_elder:
+			for side in [-1.0, 1.0]:
+				_capsule(0.008, 0.1, Color(0.38, 0.25, 0.19), Vector3(side * 0.15, 1.68, 0.235))
+				var lens := TorusMesh.new()
+				lens.inner_radius = 0.045
+				lens.outer_radius = 0.052
+				var glass := _add(lens, Color(0.22, 0.25, 0.24), Vector3(side * 0.09, 1.79, 0.27))
+				glass.rotation.x = 1.57
+		if _is_child:
+			for side in [-1.0, 1.0]:
+				_sphere(0.012, 0.018, Color(0.38, 0.19, 0.13), Vector3(side * 0.15, 1.68, 0.235))
 
 
 func _build_gear() -> void:
@@ -200,11 +211,11 @@ func set_expression(name: String) -> void:
 	var mouth_scale := Vector3.ONE
 	var mouth_y := 1.61
 	match name:
-		"happy":
+		"happy", "curious", "surprised":
 			mouth_scale = Vector3(1.25, 0.7, 1.0)
 			mouth_y = 1.60
 			brow_angle = -0.12
-		"scared":
+		"scared", "worried":
 			mouth_scale = Vector3(0.85, 1.7, 1.0)
 			eye_scale = Vector3(1.15, 1.35, 1.0)
 			brow_angle = 0.22
