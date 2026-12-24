@@ -60,7 +60,6 @@ func _ready() -> void:
 	hud.story_chosen.connect(_start_story)
 	hud.next_story_requested.connect(_on_next_story)
 	hud.replay_requested.connect(_on_replay)
-	hud.calm_requested.connect(_on_calm)
 	hud.blocking_changed.connect(_on_blocking)
 	hud.avatar_selected.connect(_on_avatar_selected)
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
@@ -313,11 +312,6 @@ func _on_next_story() -> void:
 
 func _on_replay() -> void:
 	_start_story(mission.story_index)
-
-
-func _on_calm() -> void:
-	hud.show_calm()
-	audio.play_cue("calm")
 
 
 func _on_story_failed(result: Dictionary) -> void:
