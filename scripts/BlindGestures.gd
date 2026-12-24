@@ -241,8 +241,10 @@ func _centroid(points: Dictionary) -> Vector2:
 	return total / float(maxi(1, points.size()))
 
 func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
-	# The built-in game reader uses focus swipes and labelled action controls.
-	# Normal play keeps the familiar swipe-to-walk gesture.
+	# Mission prompts stop movement so the player can complete the required action.
+	if hud._decision_active:
+		return
+	# The built-in reader handles its own directional swipes.
 	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if fingers != 1:
