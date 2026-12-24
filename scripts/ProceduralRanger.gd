@@ -414,7 +414,7 @@ func set_equipment(items: Array) -> void:
 			"flashlight":
 				var torch := _capsule(0.045, 0.28, Color(0.16, 0.17, 0.16), Vector3(0.42, 0.65, 0.2), root)
 				torch.rotation.z = -0.6
-				_sphere(0.05, 0.06, Color(0.88, 0.84, 0.64), Vector3(0.49, 0.77, 0.2), root)
+				_sphere(0.05, 0.06, Color(0.88, 0.84, 0.64), Vector3(0.49, 0.77, 0.2), Vector3.ONE, root)
 			"first_aid":
 				_box(Vector3(0.22, 0.18, 0.12), Color(0.72, 0.12, 0.12), Vector3(-0.3, 0.72, 0.2), root)
 				_box(Vector3(0.05, 0.14, 0.015), Color(0.96, 0.94, 0.86), Vector3(-0.3, 0.72, 0.27), root)
@@ -449,7 +449,7 @@ func set_equipment(items: Array) -> void:
 				_box(Vector3(0.22, 0.3, 0.04), Color(0.35, 0.22, 0.12), Vector3(0.4, 0.65, 0.2), root)
 			"camera":
 				_box(Vector3(0.22, 0.15, 0.1), Color(0.12, 0.13, 0.14), Vector3(0.42, 0.7, 0.2), root)
-				_sphere(0.045, 0.05, Color(0.18, 0.3, 0.42), Vector3(0.42, 0.7, 0.26), root)
+				_sphere(0.045, 0.05, Color(0.18, 0.3, 0.42), Vector3(0.42, 0.7, 0.26), Vector3.ONE, root)
 		root.position = Vector3.ZERO
 
 
