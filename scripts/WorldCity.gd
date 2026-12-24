@@ -64,6 +64,8 @@ var _flash_timer: float = 8.0
 var _base_ambient: float = 0.6
 var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
+var _avatar_rig: ProceduralRanger
+var _avatar_moving_timer: float = 0.0
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _sway_nodes: Array[MeshInstance3D] = []
@@ -239,20 +241,22 @@ func show_setting(setting_name: String) -> void:
 		_stage.add_child(ol)
 
 	var avatar_x := 8.1 if setting_name == "deep_river" else 1.5
-	var body := CapsuleMesh.new()
-	body.radius = 0.3
-	body.height = 1.4
-	var outfit := Color(0.12, 0.32, 0.58) if String(GameManager.settings.get("avatar", "")) == "male" else Color(0.05, 0.42, 0.36)
 	_player_position = Vector3(avatar_x, 0.0, 3.0)
-	_avatar_body = _mi(body, outfit, _player_position + Vector3(0.0, 0.7, 0.0))
-	var head := SphereMesh.new()
-	head.radius = 0.22
-	head.height = 0.44
-	_avatar_head = _mi(head, Color(0.95, 0.8, 0.65), _player_position + Vector3(0.0, 1.6, 0.0))
-	_build_avatar_expression(setting_name)
-	var pack := BoxMesh.new()
-	pack.size = Vector3(0.42, 0.48, 0.2)
-	_mi(pack, Color(0.72, 0.48, 0.16), Vector3(avatar_x, 0.78, 3.28))
+	_avatar_rig = ProceduralRanger.new()
+	_avatar_rig.name = "StoryRanger"
+	_stage.add_child(_avatar_rig)
+	_avatar_rig.build(String(GameManager.settings.get("avatar", "male")))
+	_avatar_rig.position = _player_position
+	# Keep non-null movement anchors for the existing gameplay checks.
+	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
+	_avatar_head = _avatar_body
+	_avatar_moving_timer = 0.0
+	if setting_name == "storm" or setting_name == "deep_river" or setting_name == "hut":
+		_avatar_rig.set_expression("scared")
+	elif setting_name == "dawn" or setting_name == "meadow":
+		_avatar_rig.set_expression("happy")
+	else:
+		_avatar_rig.set_expression("focused")
 
 	if bool(_cfg["rain"]):
 		_make_rain()
@@ -319,30 +323,9 @@ func _build_clouds(rng: RandomNumberGenerator, setting_name: String) -> void:
 			_clouds.append(cloud_piece)
 
 
-func _build_avatar_expression(setting_name: String) -> void:
-	for side in [-1.0, 1.0]:
-		var eye := SphereMesh.new()
-		eye.radius = 0.045
-		eye.height = 0.055
-		var eye_node := _mi(eye, Color(0.08, 0.07, 0.06), _player_position + Vector3(side * 0.085, 1.65, 0.205))
-		_avatar_eyes.append(eye_node)
-	var mouth := SphereMesh.new()
-	mouth.radius = 0.075
-	mouth.height = 0.035
-	_avatar_mouth = _mi(mouth, Color(0.35, 0.08, 0.08), _player_position + Vector3(0.0, 1.51, 0.205))
-	_apply_character_expression(setting_name)
-
-
-func _apply_character_expression(setting_name: String) -> void:
-	if _avatar_mouth == null:
-		return
-	var worried := setting_name == "storm" or setting_name == "deep_river" or setting_name == "hut"
-	_avatar_mouth.scale = Vector3(0.72, 1.0, 1.0) if worried else Vector3(1.35, 0.8, 1.0)
-	_avatar_mouth.rotation.z = 0.0 if worried else PI
-	_avatar_head.rotation.z = 0.035 if worried else -0.02
-	_avatar_body.rotation.z = 0.025 if worried else 0.0
-	for eye in _avatar_eyes:
-		eye.scale = Vector3(1.0, 1.2, 1.0) if worried else Vector3.ONE
+func _set_story_expression(expression_name: String) -> void:
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.set_expression(expression_name)
 
 
 func _build_mountains(rng: RandomNumberGenerator, setting_name: String) -> void:
@@ -465,6 +448,10 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree():
 		return
 	_world_time += delta
+	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
+	if is_instance_valid(_avatar_rig):
+		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
+		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
 	if not reduce_motion:
 		_angle += delta * 0.1
 	_cam.position = Vector3(sin(_angle) * 15.0, 6.5, cos(_angle) * 15.0)
@@ -546,8 +533,9 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 
 
 func _sync_avatar() -> void:
-	_avatar_body.position = _player_position + Vector3(0.0, 0.7, 0.0)
-	_avatar_head.position = _player_position + Vector3(0.0, 1.6, 0.0)
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.position = _player_position
+		_avatar_moving_timer = 0.35
 
 
 func _climb_cliff(destination: Vector3) -> String:
@@ -555,8 +543,8 @@ func _climb_cliff(destination: Vector3) -> String:
 	var side := "right" if _player_position.x > 0.0 else "left"
 	var target := Vector3(_player_position.x, 9.0, -10.0)
 	var tween := create_tween()
-	tween.tween_property(_avatar_body, "position", target + Vector3(0.0, 0.7, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(_avatar_head, "position", target + Vector3(0.0, 1.6, 0.0), 1.8).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(_avatar_rig):
+		tween.tween_property(_avatar_rig, "position", target, 1.8).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(func():
 		_player_position = target
 		_climb_in_progress = false
@@ -578,13 +566,12 @@ func get_movement_guidance() -> String:
 func jump_player() -> String:
 	if _avatar_body == null:
 		return "The path is not ready."
-	var body_start := _avatar_body.position
-	var head_start := _avatar_head.position
 	var tween := create_tween()
-	tween.tween_property(_avatar_body, "position:y", body_start.y + 1.0, 0.18)
-	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y + 1.0, 0.18)
-	tween.tween_property(_avatar_body, "position:y", body_start.y, 0.2)
-	tween.parallel().tween_property(_avatar_head, "position:y", head_start.y, 0.2)
+	if is_instance_valid(_avatar_rig):
+		var start_y := _avatar_rig.position.y
+		tween.tween_property(_avatar_rig, "position:y", start_y + 1.0, 0.18)
+		tween.tween_property(_avatar_rig, "position:y", start_y, 0.2)
+		_avatar_moving_timer = 0.4
 	return "Jumping."
 
 func describe_surroundings() -> String:
