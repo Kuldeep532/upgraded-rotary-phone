@@ -510,7 +510,9 @@ func show_scene(info: Dictionary) -> void:
 	_current_text = String(info["text"])
 	_current_scene_id = String(info.get("scene_id", ""))
 	if _objective_label != null:
-		_objective_label.text = "MISSION: " + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
+		var chapter_number := int(info.get("mission_chapter", 0))
+		var chapter_text := ("CAMPAIGN " + str(chapter_number) + "  |  " if chapter_number > 0 else "")
+		_objective_label.text = String(info.get("mission_kind", "FIELD OPERATION")) + "\n" + chapter_text + "OBJECTIVE " + str(int(info.get("mission_stage", 1))) + "\n" + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
 		_objective_panel.visible = true
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
