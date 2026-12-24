@@ -45,6 +45,9 @@ var _sync_provider: RefCounted = null
 func _ready() -> void:
 	settings = _default_settings()
 	load_game()
+	# Create local storage on first launch, before the player finishes setup.
+	if not FileAccess.file_exists(SAVE_PATH):
+		save_game()
 
 
 func _default_settings() -> Dictionary:
@@ -335,6 +338,10 @@ func reset_progress() -> void:
 # ---------------------------------------------------------------- local save
 
 func save_game() -> bool:
+	var user_directory := ProjectSettings.globalize_path("user://")
+	var directory_result := DirAccess.make_dir_recursive_absolute(user_directory)
+	if directory_result != OK and directory_result != ERR_ALREADY_EXISTS:
+		return false
 	var data := {
 		"version": SAVE_VERSION,
 		"saved_unix": Time.get_unix_time_from_system(),
