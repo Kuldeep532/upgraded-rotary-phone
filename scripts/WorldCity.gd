@@ -896,10 +896,10 @@ func describe_priority_surroundings() -> String:
 	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
 		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
 			if absf(_player_position.x) <= 2.6:
-				parts.append("River ahead. Choose a safe crossing.")
+				parts.append("River directly ahead. Do not move forward into the water. Swipe left or right to follow the bank and look for a marked safe route. If a supervised water-jump mission is available, open Interact to hear the exact jump action and its alternative route before deciding.")
 			else:
 				var river_side := "left" if _player_position.x > 0.0 else "right"
-				parts.append("River on your " + river_side)
+				parts.append("River nearby on your " + river_side + ". Keep to firm ground and follow the bank toward the marked route.")
 
 	var tree_ahead := false
 	var tree_left := false
