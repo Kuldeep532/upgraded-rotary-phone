@@ -109,6 +109,10 @@ func _notification(what: int) -> void:
 			audio.begin_gameplay()
 			if not _current_scene_info.is_empty():
 				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
+		if mission != null and mission.active and not still_blocked:
+			audio.begin_gameplay()
+			if not _current_scene_info.is_empty():
+				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
 
 
 func _apply_settings() -> void:
