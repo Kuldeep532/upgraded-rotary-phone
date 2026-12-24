@@ -472,6 +472,7 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 		GameManager.set_setting(key, on)
 		if key == "voice_enabled":
 			GameManager.set_setting("auto_read", on)
+		announce_action(text + (", on" if on else ", off"))
 		accessibility_sound_requested.emit("click")
 		if key == "voice_enabled" and on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
 			_tutorial_return_to_setup = false
