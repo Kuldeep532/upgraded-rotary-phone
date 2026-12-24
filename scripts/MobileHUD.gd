@@ -483,7 +483,7 @@ func announce_action(text: String) -> void:
 	speak(text)
 
 
-func speak(text: String, force: bool = false) -> void:
+func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
 	if text.strip_edges().is_empty():
 		return
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
@@ -514,7 +514,13 @@ func speak(text: String, force: bool = false) -> void:
 	if voice_id.is_empty():
 		return
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, voice_id, clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
+	DisplayServer.tts_speak(
+		text,
+		voice_id,
+		clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100),
+		1.0,
+		clampf(speech_rate, 0.65, 1.0)
+	)
 
 
 func handle_system_back() -> void:
