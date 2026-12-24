@@ -8,7 +8,7 @@ var _points: Dictionary = {}
 var _gesture_start: Vector2 = Vector2.ZERO
 var _gesture_end: Vector2 = Vector2.ZERO
 var _finger_count := 0
-var _threshold := 76.0
+var _threshold := 44.0
 var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 	if not bool(GameManager.settings.get("accessibility_enabled", false)):
 		return
 	_announce_timer += delta
-	if _announce_timer >= 4.0:
+	if _announce_timer >= 1.25:
 		_announce_timer = 0.0
 		var surroundings := world.describe_surroundings()
 		if surroundings != _last_surroundings and not DisplayServer.tts_is_speaking():
