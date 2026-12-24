@@ -1053,7 +1053,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Sloth bear": [Color(0.16, 0.13, 0.12), 1.08, "bear", "woodland"],
 		"Leopard": [Color(0.72, 0.55, 0.24), 0.88, "cat", "woodland"],
 		"Bengal tiger": [Color(0.88, 0.38, 0.08), 1.16, "tiger", "woodland"],
-		"Indian lion": [Color(0.68, 0.43, 0.2), 1.12, "lion", "dry_forest"],
+		"Asiatic lion": [Color(0.68, 0.43, 0.2), 1.12, "lion", "dry_forest"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
