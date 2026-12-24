@@ -76,6 +76,20 @@ var _world_time: float = 0.0
 var _climb_in_progress: bool = false
 var _scene_info: Dictionary = {}
 var _cast_rigs: Array[ProceduralRanger] = []
+var _episode_key: String = ""
+var _episode_elapsed: float = 0.0
+var _weather_timer: float = 42.0
+var _weather_state: String = "clear"
+var _day_hour: float = 8.0
+var _is_night: bool = false
+var _is_cold: bool = false
+var _rain_particles: CPUParticles3D
+var _water_materials: Array[ShaderMaterial] = []
+var _campfire_root: Node3D
+var _campfire_light: OmniLight3D
+var _campfire_flames: Array[MeshInstance3D] = []
+var _animal_roots: Array[Dictionary] = []
+var _visible_animal_names: Array[String] = []
 
 
 func _ready() -> void:
@@ -112,7 +126,14 @@ func refresh_avatar() -> void:
 func show_story_scene(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
 	_rebuild_scene_cast()
+	var episode_name := String(_scene_info.get("header", ""))
+	if episode_name != _episode_key:
+		_episode_key = episode_name
+		_episode_elapsed = 0.0
+		_weather_state = "clear"
+		_weather_timer = randf_range(24.0, 65.0)
 	_build_water_scene_landmarks(String(_scene_info.get("scene_id", "")))
+	_populate_wildlife(String(_scene_info.get("scene_id", "")))
 	_apply_scene_performance()
 
 
@@ -213,6 +234,13 @@ func show_setting(setting_name: String) -> void:
 	_tree_positions.clear()
 	_sway_nodes.clear()
 	_clouds.clear()
+	_water_materials.clear()
+	_animal_roots.clear()
+	_visible_animal_names.clear()
+	_rain_particles = null
+	_campfire_root = null
+	_campfire_light = null
+	_campfire_flames.clear()
 	_avatar_eyes.clear()
 	_avatar_mouth = null
 	var has_river: bool = bool(_cfg["river"])
@@ -295,6 +323,7 @@ func show_setting(setting_name: String) -> void:
 
 	_build_mountains(rng, setting_name)
 	_build_ground_details(rng, setting_name)
+	_build_campfire()
 	if setting_name == "bamboo_grove":
 		_build_bamboo_grove(rng)
 
@@ -349,8 +378,7 @@ func show_setting(setting_name: String) -> void:
 	else:
 		_avatar_rig.set_expression("focused")
 
-	if bool(_cfg["rain"]):
-		_make_rain()
+	_make_rain()
 	_rebuild_scene_cast()
 
 
@@ -464,6 +492,7 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 	mat.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
 	mat.set_shader_parameter("flow_speed", 3.2 if current == "deep_river" or current == "storm" else 1.0)
 	mat.set_shader_parameter("wave_strength", 0.16 if current == "deep_river" or current == "storm" else 0.08)
+	_water_materials.append(mat)
 	return mat
 
 
@@ -624,6 +653,8 @@ func _make_rain() -> void:
 	bm.material = mat
 	p.mesh = bm
 	p.position = Vector3(0.0, 14.0, 0.0)
+	p.emitting = false
+	_rain_particles = p
 	_stage.add_child(p)
 
 
@@ -632,6 +663,9 @@ func _process(delta: float) -> void:
 		return
 	_world_time += delta
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
+	if active:
+		_weather_timer -= delta
+		_update_episode_environment(delta)
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
@@ -789,8 +823,20 @@ func describe_surroundings() -> String:
 		parts.append("River in this area")
 	if bool(_cfg.get("fall", false)):
 		parts.append("Waterfall in this area")
-	if bool(_cfg.get("rain", false)):
-		parts.append("Rain around you")
+	if _weather_state in ["drizzle", "rain", "heavy_rain"]:
+		parts.append("Rain is falling")
+	elif _weather_state == "mist":
+		parts.append("Cool mist is moving through the area")
+	if _is_cold:
+		parts.append("The air is very cold")
+	if _is_night:
+		parts.append("It is night")
+	elif _day_hour < 8.0:
+		parts.append("It is early morning")
+	if is_instance_valid(_campfire_root) and _campfire_root.visible:
+		parts.append("A safe stone-ring campfire is burning at the marked camp")
+	if not _visible_animal_names.is_empty():
+		parts.append("Wildlife seen at a safe distance: " + ", ".join(_visible_animal_names))
 	if parts.is_empty():
 		return "Nothing in the place."
 	return ". ".join(parts) + "."
@@ -846,6 +892,242 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	_avatar_rig.set_water_pose(false)
 	_player_position = far_bank_position
 	_sync_avatar()
+
+
+func _build_campfire() -> void:
+	if _stage == null:
+		return
+	_campfire_root = Node3D.new()
+	_campfire_root.name = "SafeCampfireRing"
+	_campfire_root.position = Vector3(-5.5, 0.02, 5.5)
+	_stage.add_child(_campfire_root)
+	var stone := SphereMesh.new()
+	stone.radius = 0.24
+	stone.height = 0.18
+	for index in range(9):
+		var angle := TAU * float(index) / 9.0
+		var rock := MeshInstance3D.new()
+		rock.mesh = stone
+		rock.position = Vector3(cos(angle) * 0.92, 0.08, sin(angle) * 0.92)
+		var rock_material := StandardMaterial3D.new()
+		rock_material.albedo_color = Color(0.32, 0.34, 0.33)
+		rock.material_override = rock_material
+		_campfire_root.add_child(rock)
+	for index in range(3):
+		var log_mesh := CylinderMesh.new()
+		log_mesh.top_radius = 0.09
+		log_mesh.bottom_radius = 0.09
+		log_mesh.height = 1.25
+		var log := MeshInstance3D.new()
+		log.mesh = log_mesh
+		log.position = Vector3(0.0, 0.16, 0.0)
+		log.rotation.z = 1.12 + float(index) * 0.85
+		var log_material := StandardMaterial3D.new()
+		log_material.albedo_color = Color(0.28, 0.16, 0.08)
+		log.material_override = log_material
+		_campfire_root.add_child(log)
+	for index in range(3):
+		var flame_mesh := SphereMesh.new()
+		flame_mesh.radius = 0.34
+		flame_mesh.height = 0.95
+		var flame := MeshInstance3D.new()
+		flame.mesh = flame_mesh
+		flame.position = Vector3((float(index) - 1.0) * 0.16, 0.66, 0.0)
+		flame.scale = Vector3(0.72, 1.25, 0.72)
+		var flame_material := StandardMaterial3D.new()
+		flame_material.albedo_color = Color(1.0, 0.32 + float(index) * 0.12, 0.045, 0.94)
+		flame_material.emission_enabled = true
+		flame_material.emission = Color(1.0, 0.19, 0.025)
+		flame_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		flame.material_override = flame_material
+		_campfire_root.add_child(flame)
+		_campfire_flames.append(flame)
+	_campfire_light = OmniLight3D.new()
+	_campfire_light.light_color = Color(1.0, 0.48, 0.18)
+	_campfire_light.light_energy = 0.0
+	_campfire_light.omni_range = 9.0
+	_campfire_light.position = Vector3(0.0, 1.2, 0.0)
+	_campfire_root.add_child(_campfire_light)
+	_campfire_root.visible = false
+
+
+func _populate_wildlife(scene_id: String) -> void:
+	if _stage == null:
+		return
+	var level := scene_id.substr(0, 1)
+	var wildlife_by_level := {
+		"a": ["Chital deer", "Hanuman langur", "Indian giant squirrel"],
+		"b": ["Rhesus macaque", "Indian peafowl", "Pond heron"],
+		"c": ["Asian elephant", "Gaur", "White-throated kingfisher", "Freshwater turtle"],
+		"d": ["Indian fox", "Golden jackal", "Indian porcupine"],
+		"e": ["Indian hare", "Rose-ringed parakeet", "Butterfly"],
+		"f": ["Small Indian civet", "Indian roller", "Great hornbill", "Tree frog"]
+	}
+	var species_data := {
+		"Chital deer": [Color(0.62, 0.34, 0.16), 1.0, "mammal"],
+		"Hanuman langur": [Color(0.48, 0.46, 0.39), 0.82, "mammal"],
+		"Indian giant squirrel": [Color(0.55, 0.2, 0.12), 0.52, "mammal"],
+		"Rhesus macaque": [Color(0.54, 0.38, 0.25), 0.62, "mammal"],
+		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.9, "bird"],
+		"Pond heron": [Color(0.72, 0.66, 0.52), 0.62, "bird"],
+		"Asian elephant": [Color(0.43, 0.44, 0.42), 1.35, "mammal"],
+		"Gaur": [Color(0.22, 0.17, 0.13), 1.12, "mammal"],
+		"White-throated kingfisher": [Color(0.12, 0.38, 0.72), 0.38, "bird"],
+		"Freshwater turtle": [Color(0.25, 0.42, 0.25), 0.48, "turtle"],
+		"Indian fox": [Color(0.65, 0.29, 0.12), 0.62, "mammal"],
+		"Golden jackal": [Color(0.56, 0.42, 0.25), 0.7, "mammal"],
+		"Indian porcupine": [Color(0.28, 0.22, 0.17), 0.62, "mammal"],
+		"Indian hare": [Color(0.52, 0.38, 0.25), 0.42, "mammal"],
+		"Rose-ringed parakeet": [Color(0.12, 0.52, 0.2), 0.4, "bird"],
+		"Butterfly": [Color(0.88, 0.55, 0.12), 0.22, "butterfly"],
+		"Small Indian civet": [Color(0.34, 0.3, 0.25), 0.58, "mammal"],
+		"Indian roller": [Color(0.12, 0.48, 0.72), 0.42, "bird"],
+		"Great hornbill": [Color(0.12, 0.12, 0.1), 0.82, "bird"],
+		"Tree frog": [Color(0.18, 0.58, 0.24), 0.28, "frog"]
+	}
+	var names: Array = wildlife_by_level.get(level, wildlife_by_level["a"])
+	var positions := [
+		Vector3(-8.0, 0.0, -5.0), Vector3(8.5, 0.0, -6.0),
+		Vector3(-9.0, 0.0, 7.0), Vector3(9.0, 0.0, 7.0)
+	]
+	for index in range(names.size()):
+		var species := String(names[index])
+		var data: Array = species_data[species]
+		var root := Node3D.new()
+		root.name = "Wildlife_" + species.replace(" ", "_")
+		root.position = positions[index % positions.size()]
+		_stage.add_child(root)
+		var coat: Color = data[0]
+		var size: float = float(data[1])
+		var kind: String = String(data[2])
+		var body_mesh := SphereMesh.new()
+		body_mesh.radius = 0.36 * size
+		body_mesh.height = 0.56 * size
+		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.48 * size, 0.0), Vector3(1.55, 0.88, 0.92))
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.2 * size
+		head_mesh.height = 0.3 * size
+		_animal_part(root, head_mesh, coat.lightened(0.08), Vector3(0.34 * size, 0.76 * size, 0.02))
+		if kind == "bird":
+			var beak := PrismMesh.new()
+			beak.size = Vector3(0.18 * size, 0.12 * size, 0.22 * size)
+			_animal_part(root, beak, Color(0.9, 0.62, 0.16), Vector3(0.52 * size, 0.75 * size, 0.02))
+			for side in [-1.0, 1.0]:
+				var wing := SphereMesh.new()
+				wing.radius = 0.2 * size
+				wing.height = 0.1 * size
+				_animal_part(root, wing, coat.darkened(0.18), Vector3(0.0, 0.56 * size, side * 0.22 * size), Vector3(1.1, 0.5, 1.0))
+		elif kind == "turtle":
+			var shell := SphereMesh.new()
+			shell.radius = 0.32 * size
+			shell.height = 0.22 * size
+			_animal_part(root, shell, Color(0.18, 0.25, 0.14), Vector3(0.0, 0.68 * size, 0.0), Vector3(1.25, 0.75, 1.0))
+		elif kind == "butterfly":
+			for side in [-1.0, 1.0]:
+				var wing := SphereMesh.new()
+				wing.radius = 0.22 * size
+				wing.height = 0.06 * size
+				_animal_part(root, wing, coat.lightened(0.18), Vector3(0.0, 0.72 * size, side * 0.2 * size), Vector3(1.1, 0.45, 1.0))
+		elif kind == "frog":
+			var eye := SphereMesh.new()
+			eye.radius = 0.07 * size
+			eye.height = 0.08 * size
+			for side in [-1.0, 1.0]:
+				_animal_part(root, eye, Color(0.94, 0.86, 0.62), Vector3(0.24 * size, 0.88 * size, side * 0.12 * size))
+		else:
+			for side in [-1.0, 1.0]:
+				var leg_mesh := CapsuleMesh.new()
+				leg_mesh.radius = 0.055 * size
+				leg_mesh.height = 0.36 * size
+				_animal_part(root, leg_mesh, coat.darkened(0.12), Vector3(-0.1 * size, 0.2 * size, side * 0.2 * size))
+			var tail_mesh := CapsuleMesh.new()
+			tail_mesh.radius = 0.035 * size
+			tail_mesh.height = 0.34 * size
+			_animal_part(root, tail_mesh, coat.darkened(0.12), Vector3(-0.42 * size, 0.54 * size, 0.0))
+			root.rotation.y = 0.4 if index % 2 == 0 else -0.4
+		_animal_roots.append({"node": root, "base": root.position, "phase": randf() * TAU})
+		_visible_animal_names.append(species)
+
+
+func _animal_part(parent: Node3D, mesh: Mesh, colour: Color, position_value: Vector3, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = position_value
+	part.scale = scale_value
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.88
+	part.material_override = material
+	parent.add_child(part)
+	return part
+
+
+func _update_episode_environment(delta: float) -> void:
+	_episode_elapsed += delta
+	# One story follows three simulated days. The 24-hour cycle repeats each hour,
+	# allowing dawn, afternoon, cold night and sunrise to appear without a fixed script.
+	var day_fraction := fposmod(_episode_elapsed, 3600.0) / 3600.0
+	_day_hour = day_fraction * 24.0
+	_is_night = _day_hour < 5.5 or _day_hour >= 18.5
+	_is_cold = _is_night or _weather_state == "cold_wind" or current == "mountain"
+	var day_light := 1.0
+	if _day_hour < 5.5 or _day_hour >= 20.0:
+		day_light = 0.16
+	elif _day_hour < 7.0 or _day_hour >= 18.5:
+		day_light = 0.42
+	elif _day_hour < 9.0 or _day_hour >= 16.5:
+		day_light = 0.78
+	var night_colour := Color(0.035, 0.065, 0.12)
+	var sky_colour: Color = night_colour.lerp(_cfg.get("sky", Color(0.5, 0.7, 0.8)), day_light)
+	_env.background_color = sky_colour
+	_sun.light_energy = float(_cfg.get("light", 1.0)) * day_light
+	_env.ambient_light_energy = maxf(0.12, _base_ambient * day_light)
+	if _weather_timer <= 0.0:
+		_weather_timer = randf_range(38.0, 115.0)
+		
+		var roll := randf()
+		if roll < 0.22:
+			_weather_state = "clear"
+		elif roll < 0.38:
+			_weather_state = "mist"
+		elif roll < 0.58:
+			_weather_state = "drizzle"
+		elif roll < 0.78:
+			_weather_state = "rain"
+		elif roll < 0.91:
+			_weather_state = "heavy_rain"
+		else:
+			_weather_state = "cold_wind"
+		if current == "storm" and roll > 0.22:
+			_weather_state = "heavy_rain"
+	_weather_timer -= delta
+	var raining := _weather_state in ["drizzle", "rain", "heavy_rain"]
+	if is_instance_valid(_rain_particles):
+		_rain_particles.emitting = raining
+		_rain_particles.amount = 160 if _weather_state == "drizzle" else (360 if _weather_state == "rain" else 620)
+		_rain_particles.initial_velocity_min = 7.0 if _weather_state == "drizzle" else 13.0
+		_rain_particles.initial_velocity_max = 9.0 if _weather_state == "drizzle" else (16.0 if _weather_state == "rain" else 20.0)
+	for material in _water_materials:
+		if is_instance_valid(material):
+			var fast_flow := _weather_state == "heavy_rain" or _weather_state == "cold_wind"
+			material.set_shader_parameter("flow_speed", 3.2 if fast_flow else (1.7 if raining else 1.0))
+			material.set_shader_parameter("wave_strength", 0.22 if fast_flow else (0.13 if raining else 0.07))
+	var fire_allowed := _is_night and _is_cold and not raining and _weather_state != "cold_wind"
+	if is_instance_valid(_campfire_root):
+		_campfire_root.visible = fire_allowed
+	if is_instance_valid(_campfire_light):
+		_campfire_light.light_energy = 1.4 + absf(sin(_world_time * 7.0)) * 0.55 if fire_allowed else 0.0
+	for i in range(_campfire_flames.size()):
+		var flame := _campfire_flames[i]
+		if is_instance_valid(flame):
+			flame.scale.y = 1.1 + absf(sin(_world_time * (8.0 + float(i)) + float(i))) * 0.45
+	for entry in _animal_roots:
+		var animal: Node3D = entry["node"]
+		if is_instance_valid(animal):
+			var base: Vector3 = entry["base"]
+			var phase: float = float(entry["phase"])
+			animal.position.y = base.y + absf(sin(_world_time * 1.4 + phase)) * 0.035
+			animal.rotation.y += delta * 0.035 * sin(_world_time * 0.5 + phase)
 
 
 func _spawn_water_ripple(world_position: Vector3) -> void:
