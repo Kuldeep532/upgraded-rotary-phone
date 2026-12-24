@@ -1052,6 +1052,46 @@ func describe_surroundings() -> String:
 	return ". ".join(parts) + "."
 
 
+func animate_bank_rescue() -> void:
+	if not is_instance_valid(_avatar_rig) or not is_instance_valid(_rescue_victim):
+		return
+	# The volunteer is pulled to shore with a throw line; the player stays on firm ground.
+	var bank_position := _player_position
+	bank_position.x = 3.8
+	bank_position.y = 0.0
+	_avatar_rig.position = bank_position
+	_player_position = bank_position
+	_sync_avatar()
+	var start := _avatar_rig.position + Vector3(0.0, 1.15, 0.0)
+	var finish := _rescue_victim.position + Vector3(0.0, 0.9, 0.0)
+	var rope := MeshInstance3D.new()
+	rope.name = "RescueThrowLine"
+	var rope_mesh := CylinderMesh.new()
+	rope_mesh.top_radius = 0.035
+	rope_mesh.bottom_radius = 0.035
+	rope_mesh.height = start.distance_to(finish)
+	var rope_material := StandardMaterial3D.new()
+	rope_material.albedo_color = Color(0.96, 0.76, 0.28)
+	rope_material.emission_enabled = true
+	rope_material.emission = Color(0.28, 0.15, 0.025)
+	rope_mesh.material = rope_material
+	rope.mesh = rope_mesh
+	rope.position = (start + finish) * 0.5
+	rope.quaternion = Quaternion(Vector3.UP, (finish - start).normalized())
+	_stage.add_child(rope)
+	var safe_position := Vector3(3.25, 0.0, 1.25)
+	var pull := create_tween()
+	pull.set_trans(Tween.TRANS_SINE)
+	pull.set_ease(Tween.EASE_OUT)
+	pull.tween_property(_rescue_victim, "position", safe_position, 1.6)
+	pull.parallel().tween_property(_rescue_victim, "rotation:y", PI * 0.5, 0.5)
+	await pull.finished
+	_rescue_victim.set_water_pose(false)
+	_rescue_victim.set_expression("happy")
+	rope.queue_free()
+	_player_position = bank_position
+	_sync_avatar()
+
 func animate_swim_rescue(scene_id: String = "") -> void:
 	if not is_instance_valid(_avatar_rig):
 		return
