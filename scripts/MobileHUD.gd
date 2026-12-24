@@ -428,8 +428,8 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	if _choice_count > 0 and bool(GameManager.settings.get("accessibility_enabled", false)):
-		(_choices.get_child(0) as Button).call_deferred("grab_focus")
+	# _announce_screen_content sets the first choice as focus without speaking
+	# over the complete story narration that starts in Main.gd.
 	call_deferred("_announce_screen_content")
 
 
