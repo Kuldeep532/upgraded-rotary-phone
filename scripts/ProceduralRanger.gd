@@ -311,9 +311,9 @@ func set_water_pose(enabled: bool) -> void:
 func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	_time += delta
 	if moving:
-		_swing = lerpf(_swing, 1.0, minf(1.0, delta * 7.0))
+		_swing = lerpf(_swing, 1.0, minf(1.0, delta * 10.0))
 	else:
-		_swing = lerpf(_swing, 0.0, minf(1.0, delta * 5.0))
+		_swing = lerpf(_swing, 0.0, minf(1.0, delta * 7.0))
 	var breath := sin(_time * 2.0) * 0.012
 	for part in _parts:
 		if not is_instance_valid(part):
@@ -350,7 +350,7 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 						"celebrate":
 							gesture_x = -1.25
 							gesture_z = 0.22
-				arm[1].rotation.x = gesture_x + sin(_time * 7.2 + float(side) * PI) * 0.12 * _swing
+				arm[1].rotation.x = gesture_x + sin(_time * 8.6 + float(side) * PI) * 0.12 * _swing
 			arm[1].rotation.z = gesture_z
 			arm[2].rotation.x = -arm[1].rotation.x * 0.35
 		var leg: MeshInstance3D = _leg_parts.get(side)
