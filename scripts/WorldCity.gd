@@ -161,7 +161,7 @@ func show_setting(setting_name: String) -> void:
 	_sun.light_energy = float(_cfg["light"])
 	_base_ambient = 0.3 + 0.4 * float(_cfg["light"])
 	_env.ambient_light_energy = _base_ambient
-	_flash_timer = 6.0
+	_flash_timer = 1.0 if setting_name == "storm" else 6.0
 
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -608,7 +608,7 @@ func _process(delta: float) -> void:
 	if active and bool(_cfg.get("flash", false)):
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
-			_flash_timer = randf_range(9.0, 16.0)
+			_flash_timer = randf_range(2.5, 5.5) if current == "storm" else randf_range(9.0, 16.0)
 			if not reduce_motion:
 				_flash = 1.0
 			thunder.emit()
