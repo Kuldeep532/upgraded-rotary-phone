@@ -78,6 +78,7 @@ signal movement_axis_changed(direction: Vector2)
 signal jump_requested
 signal inspect_requested
 signal exit_requested
+signal native_accessibility_setup_requested
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -998,8 +999,9 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	screen_reader_option.focus_mode = Control.FOCUS_ALL
 	screen_reader_option.custom_minimum_size = Vector2(0, 76)
 	screen_reader_option.add_theme_font_size_override("font_size", 26)
-	screen_reader_option.tooltip_text = "Enables spoken game guidance and labelled movement buttons. It does not switch on your phone's TalkBack service."
+	# The phone's TalkBack service remains controlled by Android settings.
 	box.add_child(screen_reader_option)
+	box.add_child(_button("Set up with phone screen reader", func(): native_accessibility_setup_requested.emit(), 26, 84.0))
 	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input, screen_reader_option), 30, 112.0))
 	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input, screen_reader_option), 30, 112.0))
 	if GameManager.has_selected_avatar():
