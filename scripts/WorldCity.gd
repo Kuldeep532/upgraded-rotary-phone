@@ -812,9 +812,9 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 			arc_height = 1.45
 			stroke_time = 0.82
 		"p4":
-			entry_offset = Vector3(0.45, 0.0, -0.4)
-			mid_offset = Vector3(1.9, -0.08, -2.8)
-			exit_offset = Vector3(2.8, 0.0, -3.4)
+			entry_offset = Vector3(-0.45, 0.0, -0.4)
+			mid_offset = Vector3(-1.9, -0.08, -2.8)
+			exit_offset = Vector3(-2.8, 0.0, -3.4)
 			arc_height = 0.9
 			stroke_time = 1.05
 		"p8":
@@ -836,11 +836,12 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	_spawn_water_ripple(bank_position + mid_offset)
 	tween.tween_property(_avatar_rig, "position", bank_position + exit_offset + Vector3(0.0, 0.75, 0.0), 0.48)
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.12, 0.48)
-	tween.tween_property(_avatar_rig, "position", bank_position, 0.42)
+	var far_bank_position := bank_position + exit_offset
+	tween.tween_property(_avatar_rig, "position", far_bank_position, 0.42)
 	tween.parallel().tween_property(_avatar_rig, "rotation", start_rotation, 0.42)
 	await tween.finished
 	_avatar_rig.set_water_pose(false)
-	_player_position = bank_position
+	_player_position = far_bank_position
 	_sync_avatar()
 
 
