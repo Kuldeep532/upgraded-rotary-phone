@@ -112,7 +112,42 @@ func refresh_avatar() -> void:
 func show_story_scene(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
 	_rebuild_scene_cast()
+	_apply_scene_performance()
 
+
+func animate_dialogue(seconds: float) -> void:
+	if not _cast_rigs.is_empty() and is_instance_valid(_cast_rigs[0]):
+		_cast_rigs[0].set_talking_for(seconds)
+	elif is_instance_valid(_avatar_rig):
+		_avatar_rig.set_talking_for(seconds)
+
+
+func _apply_scene_performance() -> void:
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	var action := "listen"
+	if scene_id.begins_with("a"):
+		action = "inspect"
+	elif scene_id.begins_with("b"):
+		action = "reassure"
+	elif scene_id.begins_with("c"):
+		action = "help"
+	elif scene_id.begins_with("d"):
+		action = "warning"
+	elif scene_id.begins_with("e"):
+		action = "celebrate"
+	elif scene_id.begins_with("f"):
+		action = "record"
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.apply_scene_action(action)
+	for index in range(_cast_rigs.size()):
+		var actor := _cast_rigs[index]
+		if not is_instance_valid(actor):
+			continue
+		actor.rotation.y = 0.22 if index % 2 == 0 else -0.22
+		if scene_id.begins_with("d"):
+			actor.apply_scene_action("warning")
+		elif scene_id.begins_with("c") and index > 0:
+			actor.apply_scene_action("help")
 
 func show_setting(setting_name: String) -> void:
 	current = setting_name
