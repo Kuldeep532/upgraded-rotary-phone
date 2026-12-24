@@ -22,6 +22,16 @@ The river campaign includes a supervised rescue scenario. Safe choices call trai
 The campaign scenes use the expanded landscape designs as part of the story. The new maps are not standalone destinations. Story choices remain the main way to progress, and the existing story dialogue and TTS assets are preserved.
 
 
+## Living world: day, night, weather, cold and wildlife
+
+Each campaign level represents a three-hour story span and automatically moves through three simulated day-and-night cycles. The player does not choose the clock or weather. Conditions can change while a scene is active: clear skies, mist, drizzle, rain, heavy rain and cold winds can appear at changing intervals. Night becomes colder, and river and lake surfaces respond with stronger or calmer movement as weather changes. The story's location and local conditions influence the atmosphere.
+
+Every level has a marked stone-ring campfire site. During a cold, dry and calm night, the campfire lights automatically at that designated site. It is not lit during rain, strong wind or unsafe storm conditions. This is a visual story feature; players should never light fires outside permitted, supervised fire areas in real life.
+
+The campaign includes 20 peaceful wildlife species, selected to suit each level: chital deer, Hanuman langur, Indian giant squirrel, rhesus macaque, Indian peafowl, pond heron, Asian elephant, gaur, white-throated kingfisher, freshwater turtle, Indian fox, golden jackal, Indian porcupine, Indian hare, rose-ringed parakeet, butterfly, small Indian civet, Indian roller, great hornbill and tree frog. Animals are visual companions and observation subjects, not enemies or targets. The game never asks players to harm, feed, touch, chase or approach them. Real wild animals are unpredictable, so keeping a safe distance is essential; not harming an animal does not guarantee it cannot react defensively.
+
+Blind gameplay guidance announces nearby wildlife, night, cold, rain and the marked campfire along with movement guidance. It does not slow the adventure down.
+
 ## Audio
 
 The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The current project uses scene/story context to estimate distant versus nearby water; it does not yet track a freely moving player in 3D space.
