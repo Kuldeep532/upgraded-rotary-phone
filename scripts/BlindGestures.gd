@@ -17,6 +17,8 @@ var _scene_start_position := Vector3.ZERO
 var _last_announcement_time := -10.0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
+var _last_reader_tap_msec := 0
+const DOUBLE_TAP_WINDOW_MSEC := 420
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
@@ -53,12 +55,6 @@ func _process(delta: float) -> void:
 		or surroundings.contains("River ahead")
 		or surroundings.contains("Tree ahead")
 	)
-	var has_approached_hazard := world._player_position.distance_to(_scene_start_position) >= 2.5
-	if urgent and has_approached_hazard and not hud._decision_active:
-		hud.open_action_prompt()
-		_last_surroundings = surroundings
-		_last_announcement_time = now
-		return
 	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
 		return
 	var minimum_gap := 1.5 if urgent else ROUTINE_ANNOUNCEMENT_GAP
@@ -141,11 +137,17 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 func _handle_reader_tap(delta: Vector2) -> void:
 	if delta.length() > 24.0:
 		return
-	# A single deliberate tap activates the focused action. No double-tap timing.
-	if get_viewport().gui_get_focus_owner() == null:
-		_move_focus(1)
-	else:
+	# First tap arms activation; a second tap within the window activates.
+	var now := Time.get_ticks_msec()
+	if _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
+		_last_reader_tap_msec = 0
 		_activate_focused_control()
+	else:
+		_last_reader_tap_msec = now
+		if get_viewport().gui_get_focus_owner() == null:
+			_move_focus(1)
+		else:
+			hud.speak("Selected. Double tap to activate.", false)
 
 
 func _activate_focused_control() -> void:
@@ -199,27 +201,15 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		elif not vertical and delta.x > _threshold:
 			hud.speak(world.describe_surroundings(), true)
 		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. During free movement, swipe left or right to move sideways, swipe up to move forward and down to move back. At a mission decision, swipe to move between actions and tap once to perform the focused action. A single tap activates a focused menu control. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+			hud.speak("Screen reader help. One-finger swipes move between available controls and never move the ranger. Double tap activates the focused control. During gameplay, choose a movement direction control to move, and choose Interact when you are ready to see mission options. Swipe through the mission options and double tap to choose. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
-		if hud._in_story and not hud._blocked and not hud._decision_active:
-			var direction := Vector2.ZERO
-			var direction_name := ""
-			if absf(delta.x) >= absf(delta.y):
-				direction = Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
-				direction_name = "left" if delta.x < 0.0 else "right"
-			else:
-				direction = Vector2.UP if delta.y < 0.0 else Vector2.DOWN
-				direction_name = "forward" if delta.y < 0.0 else "back"
-			var report := world.move_with_direction(direction)
-			if audio != null and world.last_move_succeeded:
-				audio.play_cue("footstep")
-			_last_surroundings = world.describe_surroundings()
-			hud.speak("Moving " + direction_name + ". " + report, false, 0.8)
-		else:
-			var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
-			_move_focus(1 if next else -1)
+		_last_reader_tap_msec = 0
+		# One-finger swipes only browse available controls. They never move the ranger.
+		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
+		_move_focus(1 if next else -1)
+
 
 
 func _close_builtin_reader() -> void:
