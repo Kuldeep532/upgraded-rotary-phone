@@ -413,6 +413,8 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button("%d. %s" % [i + 1, String(_current_options[i])], _on_choice.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
+	if _choice_count > 0 and bool(GameManager.settings.get("accessibility_enabled", false)):
+		(_choices.get_child(0) as Button).call_deferred("grab_focus")
 	call_deferred("_announce_screen_content")
 
 
