@@ -14,6 +14,7 @@ signal avatar_selected(value: String)
 signal accessibility_sound_requested(sound_name: String)
 signal gameplay_tutorial_start_requested(story_index: int)
 signal story_voice_test_requested
+signal safety_extension_requested
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -298,7 +299,14 @@ func show_safety_break() -> void:
 	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_safety_label)
 	var remaining: int = GameManager.get_safety_remaining()
-	_safety_label.text = "You have reached the play-time limit.\nPlease take a two-hour break.\nTime remaining: %d hours, %d minutes and %d seconds.\nYour journey is saved on this device." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
+	_safety_label.text = "You have reached your play-time limit.\nA two-hour rest is recommended. Your journey is saved on this device.\nTime remaining: %d hours, %d minutes and %d seconds." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
+	if GameManager.can_use_safety_extension():
+		box.add_child(_button("Continue for 15 more minutes", func():
+			safety_extension_requested.emit()
+		, 26, 92.0))
+		var extension_note := _label(22, Color(0.8, 0.95, 1.0))
+		extension_note.text = "This one-time option is available only after your first play limit. A longer rest will begin when the extra time ends."
+		box.add_child(extension_note)
 	call_deferred("_announce_screen_content")
 
 
@@ -486,9 +494,7 @@ func show_settings() -> void:
 		_add_toggle(box, "Game screen reader", "voice_enabled")
 		_add_toggle(box, "Read menus aloud", "auto_read")
 		_add_toggle(box, "High contrast", "high_contrast")
-		_add_toggle(box, "Reduce motion and light flashes", "reduce_motion")
 		_add_toggle(box, "Show optional 3D world view", "view_3d")
-		_add_toggle(box, "Gentle rest reminders", "rest_cues")
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
 		box.add_child(text_label)
@@ -501,6 +507,13 @@ func show_settings() -> void:
 		text_slider.value_changed.connect(func(value: float): GameManager.set_setting("text_size", int(value), false))
 		text_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 		box.add_child(text_slider)
+	box.add_child(HSeparator.new())
+	box.add_child(_head("Comfort and well-being", 30, ACCENT))
+	_add_toggle(box, "Reduce movement and visual effects", "reduce_motion")
+	_add_toggle(box, "Gentle rest reminders", "rest_cues")
+	var comfort_note := _label(22, Color(0.8, 0.95, 1.0))
+	comfort_note.text = "Take regular breaks, look away from the screen and stop playing if your eyes feel tired or uncomfortable. These settings can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
+	box.add_child(comfort_note)
 	_add_toggle(box, "Sound and background music", "sound")
 	var volume_label := _label(25, Color.WHITE)
 	volume_label.text = "Sound volume"
@@ -520,7 +533,9 @@ func show_settings() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
-	box.add_child(_button("About Us", _show_about, 26, 84.0))
+	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
+	box.add_child(_button("Social media", _show_social_media, 26, 84.0))
+	box.add_child(_button("About Jungle Guardian", _show_about, 26, 84.0))
 	box.add_child(_button("Contact Us", _show_contact, 26, 84.0))
 	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -540,19 +555,62 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 	call_deferred("_announce_screen_content")
 
 
+func _show_social_media() -> void:
+	var box := _open_modal("social_media")
+	box.add_child(_head("SOCIAL MEDIA", 42, ACCENT))
+	var intro := _label(25, Color.WHITE)
+	intro.text = "Follow the creator for updates. More social profiles will be added here later."
+	box.add_child(intro)
+	box.add_child(_button("Instagram profile", func(): OS.shell_open("https://www.instagram.com/_kuldeep_kumar_yadav/"), 26, 84.0))
+	box.add_child(_button("GitHub profile", func(): OS.shell_open("https://github.com/Kuldeep532"), 26, 84.0))
+	var note := _label(22, Color(0.8, 0.95, 1.0))
+	note.text = "Other social links will appear here when they are ready."
+	box.add_child(note)
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func _open_awards() -> void:
+	var box := _open_modal("awards")
+	box.add_child(_head("AWARDS AND ACHIEVEMENTS", 42, ACCENT))
+	var intro := _label(25, Color(0.8, 0.95, 1.0))
+	intro.text = "Earn these awards by completing journeys and making thoughtful choices."
+	box.add_child(intro)
+	var names := {
+		"first_journey": "First Guardian — complete your first journey",
+		"three_star": "Careful Guardian — earn three stars",
+		"halfway_guardian": "Forest Friend — complete three journeys",
+		"all_journeys": "Guardian of the Forest — complete every journey"
+	}
+	var unlocked_count := 0
+	for key in names:
+		var unlocked := bool(GameManager.achievements.get(key, false))
+		if unlocked:
+			unlocked_count += 1
+		var item := _label(26, GOOD if unlocked else Color(0.72, 0.76, 0.78))
+		item.text = ("Unlocked: " if unlocked else "Locked: ") + String(names[key])
+		box.add_child(item)
+	var progress := _label(24, Color.WHITE)
+	progress.text = "Awards unlocked: %d of %d" % [unlocked_count, names.size()]
+	box.add_child(progress)
+	box.add_child(_button("Open guardian journal", _open_guardian_journal, 26, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Jungle Guardian keeps game progress and preferences on this device. This includes your chosen character name, character selection, settings, completed levels, journal entries and saved journey.\n\nThis offline version does not require an account and does not send this game information to a game server. The game does not need access to your contacts, camera or location for its normal play.\n\nYour saved information can be removed by clearing the app's storage or uninstalling the game. This also removes saved progress. If a future version adds online services, its privacy information will be updated before those services are introduced.\n\nFor questions about privacy, use Contact Us.")
+		"Last updated: December 2026\n\nJungle Guardian is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements, journal entries and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Guardian server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
 
 
 func _show_terms() -> void:
 	_show_information_page("terms", "TERMS AND CONDITIONS",
-		"Jungle Guardian is an educational adventure game. You may play its stories, explore the included environments and use the learning activities for personal entertainment and general awareness.\n\nThe game is not a substitute for professional training, emergency services, medical advice or instructions from local authorities. In a real emergency, contact the appropriate local emergency service and follow trained responders. Never attempt a dangerous rescue because a game scene appears to make it possible.\n\nPlease use the game respectfully, do not interfere with other people's devices or saved progress, and keep the game updated when an update is provided. The game is provided as-is, and availability of features may vary by device.")
+		"Last updated: December 2026\n\nBy using Jungle Guardian, you agree to use the game for personal entertainment, exploration and general learning. The stories and situations are fictionalised learning experiences and may simplify real-world events.\n\nSafety comes first. The game is not professional training and is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate emergency service.\n\nYou are responsible for using the game in a way that is appropriate for your age, health and surroundings. Take breaks, use comfortable screen settings and stop if you feel discomfort. Do not use the game while driving, walking near traffic or doing another activity that needs your attention.\n\nGame progress is stored locally on your device. Uninstalling the game or clearing its storage may permanently remove that progress. External links are provided for convenience; their content and availability are controlled by their respective owners.\n\nThe game is provided as available. Features may vary by device and may change in future updates. These terms should be reviewed alongside applicable local laws.")
 
 
 func _show_about() -> void:
 	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
-		"Jungle Guardian is a story-driven forest adventure about exploration, wildlife care, teamwork, responsible choices and practical safety.\n\nTravel through six connected campaign levels. Each decision can change what happens next, and every challenge is designed to leave you with a lesson you can use in everyday life.\n\nThe game includes optional 3D environments, offline progress, sound, spoken guidance and accessibility settings.")
+		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers optional 3D scenes, nature sounds, spoken story guidance, adjustable text, high-contrast presentation and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
 
 
 func _show_contact() -> void:
