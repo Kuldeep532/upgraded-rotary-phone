@@ -19,10 +19,10 @@ A manual-only GitHub Actions workflow is available:
 
 1. Open the repository's Actions page.
 2. Select **Build Nano Android plugin (manual only)**.
-3. Choose **Run workflow** on the `accessibility-gesture-reader` branch.
+3. Select the `main` branch, then choose **Run workflow**.
 4. Wait for the build to finish.
 
-When manually started, the workflow builds both AAR files, commits them into the expected plugin folders on the selected branch, and enables the Godot Android plugin. It also provides an artifact copy for seven days.
+When manually started, the workflow builds both AAR files, commits them into the expected plugin folders on the selected branch, and enables the Godot Android plugin. It does not run automatically when files are changed. It also provides an artifact copy for seven days.
 
 This workflow is not triggered by pushes or commits. It runs only when manually started.
 ## Export and device verification
