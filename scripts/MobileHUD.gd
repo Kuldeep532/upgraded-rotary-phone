@@ -138,6 +138,10 @@ func _clear(box: Control) -> void:
 		c.queue_free()
 
 
+func _request_move(direction: Vector2) -> void:
+	movement_requested.emit(direction)
+
+
 # ------------------------------------------------------------ build
 
 func _build() -> void:
@@ -225,14 +229,15 @@ func _build() -> void:
 	var direction_row := HBoxContainer.new()
 	direction_row.add_theme_constant_override("separation", 8)
 	_movement_controls.add_child(direction_row)
-	for item in [
-		{"label": "Move left", "direction": Vector2.LEFT},
-		{"label": "Move back", "direction": Vector2.DOWN},
-		{"label": "Move right", "direction": Vector2.RIGHT}
-	]:
-		var direction_button := _button(String(item["label"]), func(): movement_requested.emit(item["direction"]), 20, 66.0)
-		direction_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		direction_row.add_child(direction_button)
+	var left_button := _button("Move left", _request_move.bind(Vector2.LEFT), 20, 66.0)
+	left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	direction_row.add_child(left_button)
+	var back_button := _button("Move back", _request_move.bind(Vector2.DOWN), 20, 66.0)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	direction_row.add_child(back_button)
+	var right_button := _button("Move right", _request_move.bind(Vector2.RIGHT), 20, 66.0)
+	right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	direction_row.add_child(right_button)
 
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
@@ -346,12 +351,12 @@ func show_safety_break() -> void:
 	call_deferred("_announce_screen_content")
 
 
-func _announce_screen_content() -> void:
-	if not bool(GameManager.settings.get("accessibility_enabled", false)):
+func _announce_screen_content(force: bool = false) -> void:
+	if not force and not bool(GameManager.settings.get("accessibility_enabled", false)):
 		return
-	if not bool(GameManager.settings.get("voice_enabled", false)):
+	if not force and not bool(GameManager.settings.get("voice_enabled", false)):
 		return
-	if not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
+	if not force and not _in_story and not bool(GameManager.settings.get("auto_read", false)) and _modal_kind != "screen_reader_tutorial":
 		return
 	var parts: Array[String] = []
 	if _title != null and _title.is_visible_in_tree() and _title.text.strip_edges() != "":
@@ -465,6 +470,8 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 	cb.add_theme_color_override("font_color", Color.WHITE)
 	cb.toggled.connect(func(on: bool):
 		GameManager.set_setting(key, on)
+		if key == "voice_enabled":
+			GameManager.set_setting("auto_read", on)
 		accessibility_sound_requested.emit("click")
 		if key == "voice_enabled" and on and not bool(GameManager.settings.get("screen_reader_intro_seen", false)):
 			_tutorial_return_to_setup = false
@@ -684,7 +691,7 @@ func show_accessibility_setup() -> void:
 	if bool(GameManager.settings.get("setup_completed", false)):
 		box.add_child(_button("Cancel", close_modal))
 
-	call_deferred("_announce_screen_content")
+	call_deferred("_announce_screen_content", true)
 
 func _finish_accessibility_setup(accessibility_on: bool, voice_on: bool) -> void:
 	GameManager.complete_accessibility_setup(accessibility_on, voice_on)
@@ -807,6 +814,10 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	name_input.custom_minimum_size = Vector2(0, 76)
 	name_input.add_theme_font_size_override("font_size", 28)
 	name_input.focus_mode = Control.FOCUS_ALL
+	name_input.focus_entered.connect(func():
+		announce_action("Character name, optional. " + name_input.placeholder_text)
+		accessibility_sound_requested.emit("focus")
+	)
 	box.add_child(name_input)
 	var note := _label(23, Color(0.8, 0.95, 1.0))
 	note.text = "Choose an avatar. The character's role and story lines will follow your choice. You can change both later."
