@@ -18,6 +18,7 @@ var _last_announcement_time := -10.0
 var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
 var _last_reader_tap_msec := 0
+var _last_reader_tap_control_id := 0
 const DOUBLE_TAP_WINDOW_MSEC := 650
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
@@ -137,24 +138,59 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 func _handle_reader_tap(delta: Vector2) -> void:
 	if delta.length() > 24.0:
 		return
-	# Free exploration and ordinary menus stay single-action. Only a mission
-	# decision requires a deliberate double tap to confirm the focused choice.
+	var target := _reader_control_at(_gesture_start)
 	if hud._in_story and not hud._decision_active:
 		_last_reader_tap_msec = 0
-		hud.open_action_prompt()
+		_last_reader_tap_control_id = 0
+		if target == hud._interact_button:
+			hud.inspect_requested.emit()
+		elif target == hud._jump_button:
+			hud.jump_requested.emit()
+		elif target == hud._rescue_button and hud._rescue_button.visible:
+			hud.rescue_requested.emit()
+		else:
+			hud.speak("No action was activated. Tap the exact Interact button to open mission choices. Tap Jump only when you want to jump.", true)
 		return
-	if not hud._in_story:
+	if target == null:
 		_last_reader_tap_msec = 0
-		_activate_focused_control()
+		_last_reader_tap_control_id = 0
+		hud.speak("No control is under your finger. Swipe to focus an option, or tap directly on the option you want.", false)
 		return
+	target.grab_focus()
+	var target_id := target.get_instance_id()
 	var now := Time.get_ticks_msec()
-	if _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
+	if _last_reader_tap_control_id == target_id and _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
 		_last_reader_tap_msec = 0
+		_last_reader_tap_control_id = 0
 		_activate_focused_control()
 	else:
 		_last_reader_tap_msec = now
-		hud.speak("Mission choice selected. Double tap to confirm.", false)
+		_last_reader_tap_control_id = target_id
+		var label := String(target.accessibility_name)
+		if label.is_empty() and target is BaseButton:
+			label = (target as BaseButton).text
+		if label.is_empty():
+			label = "selected control"
+		hud.speak("Selected " + label + ". Double tap this same control to activate it.", false)
 
+
+func _reader_control_at(position: Vector2) -> Control:
+	var root: Node = hud._modal_box if hud._dim.visible else (hud._choices if hud._in_story and hud._decision_active else (hud._action_column if hud._in_story else hud))
+	var best: Control = null
+	var best_area := INF
+	for node in root.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree() or not control.get_global_rect().has_point(position):
+			continue
+		if not (control is BaseButton or control is LineEdit or control is Range):
+			continue
+		if control is BaseButton and (control as BaseButton).disabled:
+			continue
+		var area := control.size.x * control.size.y
+		if area < best_area:
+			best = control
+			best_area = area
+	return best
 
 func _activate_focused_control() -> void:
 	var focused := get_viewport().gui_get_focus_owner()
@@ -207,7 +243,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		elif not vertical and delta.x > _threshold:
 			hud.speak(world.describe_surroundings(), true)
 		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. During free exploration, one-finger swipes move the ranger: left and right move sideways, up moves forward, and down moves back. A single tap opens mission choices. While choices are open, swipe to hear and focus each option, then double tap only to confirm the mission decision. Ordinary menu controls activate with a single tap. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
+			hud.speak("Screen reader help. During free exploration, one-finger swipes move the ranger: left and right move sideways, up moves forward, and down moves back. Tap the exact Interact button to open mission choices; tapping elsewhere does nothing. While choices are open, swipe to focus an option or tap it directly, then double tap that same option to confirm. In menus, double tap the same control to open it. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
