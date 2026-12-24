@@ -131,7 +131,7 @@ func _build_water_scene_landmarks(scene_id: String) -> void:
 	if scene_id == "p3":
 		var platform := BoxMesh.new()
 		platform.size = Vector3(2.8, 0.35, 1.8)
-		_mi(platform, Color(0.48, 0.34, 0.2), Vector3(5.4, 0.22, 2.0))
+		_mi(platform, Color(0.48, 0.34, 0.2), Vector3(2.7, 0.22, 2.0))
 		for side in [-1.0, 1.0]:
 			var marker := CylinderMesh.new()
 			marker.top_radius = 0.08
@@ -158,7 +158,7 @@ func _build_water_scene_landmarks(scene_id: String) -> void:
 			_mi(lane_buoy, Color(0.96, 0.78, 0.24), Vector3(side * 2.0, 0.28, -5.0 + float(lane_index) * 2.2))
 		var exit_deck := BoxMesh.new()
 		exit_deck.size = Vector3(2.6, 0.3, 1.6)
-		_mi(exit_deck, Color(0.54, 0.4, 0.25), Vector3(-5.0, 0.18, -2.0))
+		_mi(exit_deck, Color(0.54, 0.4, 0.25), Vector3(0.0, 0.18, -8.5))
 
 
 func _apply_scene_performance() -> void:
@@ -226,7 +226,10 @@ func show_setting(setting_name: String) -> void:
 	if has_river:
 		var rm := PlaneMesh.new()
 		var deep_channel := setting_name == "deep_river"
-		rm.size = Vector2(12.0 if deep_channel else 4.5, 48.0 if deep_channel else 40.0)
+		if setting_name == "lakeside":
+			rm.size = Vector2(14.0, 14.0)
+		else:
+			rm.size = Vector2(12.0 if deep_channel else 4.5, 48.0 if deep_channel else 40.0)
 		var water := _mi(rm, Color.WHITE, Vector3(0.0, 0.05, 14.0 if has_fall else 0.0))
 		var water_color := Color(0.025, 0.12, 0.19) if deep_channel else (Color(0.18, 0.72, 0.82) if setting_name == "crystal_lake" else Color(0.12, 0.45, 0.7))
 		water.material_override = _water_mat(water_color)
@@ -807,20 +810,20 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	match scene_id:
 		"p3":
 			entry_offset = Vector3(-0.5, 0.0, -0.8)
-			mid_offset = Vector3(-1.8, -0.1, -3.8)
-			exit_offset = Vector3(-2.8, 0.0, -4.2)
+			mid_offset = Vector3(-2.2, -0.1, -2.4)
+			exit_offset = Vector3(-5.5, 0.0, -2.8)
 			arc_height = 1.45
 			stroke_time = 0.82
 		"p4":
 			entry_offset = Vector3(-0.45, 0.0, -0.4)
-			mid_offset = Vector3(-1.9, -0.08, -2.8)
-			exit_offset = Vector3(-2.8, 0.0, -3.4)
+			mid_offset = Vector3(-8.1, -0.08, -2.8)
+			exit_offset = Vector3(-16.2, 0.0, -3.4)
 			arc_height = 0.9
 			stroke_time = 1.05
 		"p8":
 			entry_offset = Vector3(0.0, 0.0, -1.0)
-			mid_offset = Vector3(0.0, -0.18, -4.8)
-			exit_offset = Vector3(0.0, 0.0, -5.8)
+			mid_offset = Vector3(0.0, -0.18, -6.0)
+			exit_offset = Vector3(0.0, 0.0, -12.5)
 			arc_height = 1.7
 			stroke_time = 1.2
 	var bank_position := _player_position
