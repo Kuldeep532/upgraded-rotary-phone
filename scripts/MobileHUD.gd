@@ -574,19 +574,19 @@ func show_settings() -> void:
 		show_settings()
 	, 26, 84.0))
 	var screen_reader_on := bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
-	if screen_reader_on:
-		box.add_child(_button("Disable Screen Reader Mode", func():
-			GameManager.complete_accessibility_setup(true, false)
-			announce_action("Screen Reader Mode disabled")
-			show_settings()
-		, 27, 88.0))
-	else:
-		box.add_child(_button("Enable Screen Reader Mode", func():
-			GameManager.complete_accessibility_setup(true, true)
-			announce_action("Screen Reader Mode enabled")
-			show_settings()
-			call_deferred("_announce_screen_content")
-		, 27, 88.0))
+	var enable_reader := _button("Enable Screen Reader Mode", func():
+		GameManager.complete_accessibility_setup(true, true)
+		show_settings()
+		call_deferred("_announce_screen_content")
+	, 27, 88.0)
+	enable_reader.disabled = screen_reader_on
+	box.add_child(enable_reader)
+	var disable_reader := _button("Disable Screen Reader Mode", func():
+		GameManager.complete_accessibility_setup(true, false)
+		show_settings()
+	, 27, 88.0)
+	disable_reader.disabled = not screen_reader_on
+	box.add_child(disable_reader)
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		_add_toggle(box, "High contrast", "high_contrast")
 		_add_toggle(box, "Show optional 3D world view", "view_3d")
