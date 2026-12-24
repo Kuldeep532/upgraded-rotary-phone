@@ -54,7 +54,6 @@ func _ready() -> void:
 	hud.story_voice_test_requested.connect(_on_story_voice_test_requested)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
-		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
 		kitten_tts.model_failed.connect(_on_tts_model_failed)
 		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
 
