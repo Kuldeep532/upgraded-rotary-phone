@@ -1040,7 +1040,7 @@ func get_movement_guidance() -> String:
 			var next_tangent := Vector3(next_segment.x, 0.0, next_segment.z).normalized()
 			var turn := current_tangent.cross(next_tangent).y
 			if absf(turn) > 0.12:
-				return "Winding trail ahead. Continue forward; the next bend turns " + ("left." if turn < 0.0 else "right.")
+				return "Winding trail ahead. Continue forward; the next bend turns " + ("right." if turn < 0.0 else "left.")
 		if _player_position.y > 0.5:
 			return "You are climbing the marked mountain trail. Continue forward along the rising path."
 		return "Follow the marked winding trail. The mountain climbing path is ahead."
