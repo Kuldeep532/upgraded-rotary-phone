@@ -40,7 +40,14 @@ func _process(delta: float) -> void:
 	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
 		return
 	var now := float(Time.get_ticks_msec()) / 1000.0
-	if now - _last_announcement_time < ROUTINE_ANNOUNCEMENT_GAP:
+	var urgent := (
+		surroundings.contains("High cliff")
+		or surroundings.contains("River on your")
+		or surroundings.contains("River ahead")
+		or surroundings.contains("Tree ahead")
+	)
+	var minimum_gap := 1.5 if urgent else ROUTINE_ANNOUNCEMENT_GAP
+	if now - _last_announcement_time < minimum_gap:
 		return
 	_last_surroundings = surroundings
 	_last_announcement_time = now
