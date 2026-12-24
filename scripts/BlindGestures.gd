@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 	if hud == null or not hud._in_story or hud._blocked:
 		_announce_timer = 0.0
 		return
-	if not bool(GameManager.settings.get("accessibility_enabled", false)):
+	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	_announce_timer += delta
 	if _announce_timer >= 1.25:
@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 			hud.speak(surroundings)
 
 func _input(event: InputEvent) -> void:
-	if hud == null or not bool(GameManager.settings.get("accessibility_enabled", false)):
+	if hud == null or not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
