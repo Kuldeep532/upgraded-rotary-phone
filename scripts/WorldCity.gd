@@ -340,6 +340,8 @@ func _rebuild_scene_cast() -> void:
 	# Add the people explicitly present in key story moments, rather than reusing one crowd model.
 	if scene_id == "a3":
 		cast.append({"type": "teacher", "position": Vector3(-6.2, 0.0, -0.4), "expression": "worried", "gear": ["map", "water_bottle"]})
+		cast.append({"type": "school_boy", "position": Vector3(6.4, 0.0, -0.6), "expression": "curious", "gear": ["water_bottle"]})
+		cast.append({"type": "school_girl", "position": Vector3(6.2, 0.0, -3.2), "expression": "worried", "gear": ["water_bottle"]})
 	if scene_id == "b3" or scene_id == "b8":
 		cast.append({"type": "school_boy", "position": Vector3(-6.1, 0.0, -0.2), "expression": "curious", "gear": ["camera"]})
 	if scene_id == "b6":
@@ -348,6 +350,7 @@ func _rebuild_scene_cast() -> void:
 		cast.append({"type": "meera", "position": Vector3(-6.1, 0.0, -0.2), "expression": "worried", "gear": ["water_bottle"]})
 	if scene_id in ["c1", "c2", "c3", "c4", "c5"]:
 		cast.append({"type": "school_boy", "position": Vector3(6.4, 0.0, -0.6), "expression": "curious", "gear": ["water_bottle"]})
+		cast.append({"type": "school_girl", "position": Vector3(6.2, 0.0, -3.2), "expression": "worried", "gear": ["water_bottle"]})
 	for entry in cast:
 		var actor := ProceduralRanger.new()
 		actor.name = "StoryCharacter_" + String(entry["type"])
