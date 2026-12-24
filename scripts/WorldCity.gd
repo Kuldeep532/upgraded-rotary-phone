@@ -314,6 +314,9 @@ func show_setting(setting_name: String) -> void:
 		var p := Vector3(cos(a) * r, 0.0, sin(a) * r)
 		if has_river and absf(p.x) < (7.5 if setting_name == "deep_river" else 4.0):
 			continue
+		# Keep the marked night campfire clearing free of trees and low branches.
+		if Vector2(p.x + 10.5, p.z - 5.5).length() < 5.0:
+			continue
 		if has_fall and p.z < -6.0 and absf(p.x) < 9.0:
 			continue
 		if has_hut and Vector2(p.x - 5.0, p.z + 2.0).length() < 4.0:
@@ -686,7 +689,7 @@ func _process(delta: float) -> void:
 				cloud.position.x += delta * (0.22 if current != "storm" else 0.55)
 				if cloud.position.x > 34.0:
 					cloud.position.x = -34.0
-	if active and bool(_cfg.get("flash", false)):
+	if active and (bool(_cfg.get("flash", false)) or _weather_state == "heavy_rain"):
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
 			_flash_timer = randf_range(2.5, 5.5) if current == "storm" else randf_range(9.0, 16.0)
@@ -899,7 +902,7 @@ func _build_campfire() -> void:
 		return
 	_campfire_root = Node3D.new()
 	_campfire_root.name = "SafeCampfireRing"
-	_campfire_root.position = Vector3(-5.5, 0.02, 5.5)
+	_campfire_root.position = Vector3(-10.5, 0.02, 5.5)
 	_stage.add_child(_campfire_root)
 	var stone := SphereMesh.new()
 	stone.radius = 0.24
