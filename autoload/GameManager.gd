@@ -66,7 +66,7 @@ func _default_settings() -> Dictionary:
 		"volume": 0.7,
 		"text_size": 36,
 		"auto_read": true,
-		"view_3d": false,
+		"view_3d": true,
 		"reduce_motion": true,
 		"avatar": "",
 		"player_name": "",
