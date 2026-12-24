@@ -68,7 +68,6 @@ signal choice_selected(index: int)
 signal story_chosen(index: int)
 signal next_story_requested
 signal replay_requested
-signal calm_requested
 signal blocking_changed(blocked: bool)
 signal avatar_selected(value: String)
 signal accessibility_sound_requested(sound_name: String)
@@ -1131,21 +1130,6 @@ func _open_log() -> void:
 
 	call_deferred("_announce_screen_content")
 
-func show_calm() -> void:
-	var box := _open_modal("calm")
-	var lbl := _head("Take a calm moment", 46, GOOD)
-	box.add_child(lbl)
-	box.add_child(_button("I feel ready", close_modal))
-	_calm_tween = create_tween()
-	for n in 3:
-		_calm_tween.tween_callback(func(): lbl.text = "Breathe in...")
-		_calm_tween.tween_interval(4.0)
-		_calm_tween.tween_callback(func(): lbl.text = "Breathe out...")
-		_calm_tween.tween_interval(4.0)
-	_calm_tween.tween_callback(func(): lbl.text = "Nicely done. Ready when you are.")
-
-	call_deferred("_announce_screen_content")
-
 func _on_choice(index: int) -> void:
 	if _blocked:
 		return
@@ -1169,6 +1153,3 @@ func _input(event: InputEvent) -> void:
 			toggle_menu()
 		KEY_L:
 			_open_log()
-		KEY_C:
-			if not _blocked and _in_story:
-				calm_requested.emit()
