@@ -90,6 +90,8 @@ func _add(mesh: Mesh, col: Color, pos: Vector3, scale_value: Vector3 = Vector3.O
 
 func _sphere(radius: float, height: float, col: Color, pos: Vector3, scale_value: Vector3 = Vector3.ONE, parent: Node3D = null) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
+	mesh.radial_segments = 32
+	mesh.rings = 20
 	mesh.radius = radius
 	mesh.height = height
 	return _add(mesh, col, pos, scale_value, parent)
