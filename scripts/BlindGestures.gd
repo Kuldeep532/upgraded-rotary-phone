@@ -212,7 +212,8 @@ func _handle_menu_gesture(delta: Vector2, fingers: int) -> void:
 
 func _available_buttons() -> Array[Control]:
 	var result: Array[Control] = []
-	for node in hud.find_children("*", "Control", true, false):
+	var search_root: Node = hud._modal_box if hud._dim.visible else hud
+	for node in search_root.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
 			continue
