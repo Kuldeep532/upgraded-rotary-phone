@@ -530,8 +530,11 @@ func show_exit_confirmation() -> void:
 	if _dim.visible and _modal_kind == "exit_confirmation":
 		close_modal()
 		return
-	if _dim.visible and _modal_kind not in ["menu", "summary", "decision_failure"]:
+	if _dim.visible and _modal_kind != "menu":
+		var previous_modal := _modal_kind
 		close_modal()
+		if previous_modal in ["summary", "decision_failure"]:
+			show_menu(false)
 		return
 	var box := _open_modal("exit_confirmation")
 	box.add_child(_head("Leave the game?", 42, ACCENT))
