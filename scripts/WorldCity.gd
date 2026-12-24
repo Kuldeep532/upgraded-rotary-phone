@@ -502,6 +502,7 @@ func _rebuild_scene_cast() -> void:
 		actor.set_expression(String(entry["expression"]))
 		if scene_id == "c20" and String(entry["type"]) == "female_volunteer":
 			actor.set_water_pose(true)
+			actor.set_expression("scared")
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
