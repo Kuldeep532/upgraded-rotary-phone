@@ -15,6 +15,7 @@ signal accessibility_sound_requested(sound_name: String)
 signal gameplay_tutorial_start_requested(story_index: int)
 signal story_voice_test_requested
 signal safety_extension_requested
+signal movement_requested(direction: Vector2)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -47,6 +48,7 @@ var _tutorial_step: int = 0
 var _tutorial_return_to_setup: bool = false
 var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
+var _movement_controls: VBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
@@ -120,6 +122,7 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	b.add_theme_color_override("font_hover_color", ACCENT)
 	b.add_theme_color_override("font_pressed_color", Color.BLACK)
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
+	b.pressed.connect(func(): announce_action(b.text))
 	b.pressed.connect(cb)
 	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
 	b.focus_entered.connect(func():
@@ -203,6 +206,34 @@ func _build() -> void:
 	_choices.add_theme_constant_override("separation", 10)
 	vb.add_child(_choices)
 
+	_movement_controls = VBoxContainer.new()
+	_movement_controls.name = "MovementControls"
+	_movement_controls.add_theme_constant_override("separation", 6)
+	_movement_controls.visible = false
+	vb.add_child(_movement_controls)
+	var forward_row := HBoxContainer.new()
+	_movement_controls.add_child(forward_row)
+	var forward_spacer := Control.new()
+	forward_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_spacer)
+	var forward_button := _button("Move forward", func(): movement_requested.emit(Vector2.UP), 22, 66.0)
+	forward_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_button)
+	var forward_spacer_end := Control.new()
+	forward_spacer_end.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_spacer_end)
+	var direction_row := HBoxContainer.new()
+	direction_row.add_theme_constant_override("separation", 8)
+	_movement_controls.add_child(direction_row)
+	for item in [
+		{"label": "Move left", "direction": Vector2.LEFT},
+		{"label": "Move back", "direction": Vector2.DOWN},
+		{"label": "Move right", "direction": Vector2.RIGHT}
+	]:
+		var direction_button := _button(String(item["label"]), func(): movement_requested.emit(item["direction"]), 20, 66.0)
+		direction_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		direction_row.add_child(direction_button)
+
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	vb.add_child(bottom)
@@ -258,6 +289,8 @@ func apply_style() -> void:
 
 func set_in_story(value: bool) -> void:
 	_in_story = value
+	if _movement_controls != null:
+		_movement_controls.visible = value
 
 
 func show_scene(info: Dictionary) -> void:
@@ -360,15 +393,23 @@ func speak(text: String) -> void:
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return
 	# Android may expose the installed voice under a regional language code.
-	var voices: PackedStringArray = PackedStringArray()
-	for language in ["en", "en-IN", "en-US", "hi-IN", "hi"]:
-		voices = DisplayServer.tts_get_voices_for_language(language)
-		if not voices.is_empty():
+	var voice_id := ""
+	for language in ["en-IN", "en-US", "en", "hi-IN", "hi"]:
+		var language_voices := DisplayServer.tts_get_voices_for_language(language)
+		if not language_voices.is_empty():
+			voice_id = language_voices[0]
 			break
-	if voices.is_empty():
+	if voice_id.is_empty():
+		for voice_info in DisplayServer.tts_get_voices():
+			if voice_info is Dictionary:
+				var candidate := String(voice_info.get("id", voice_info.get("name", "")))
+				if not candidate.is_empty():
+					voice_id = candidate
+					break
+	if voice_id.is_empty():
 		return
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text, voices[0], clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
+	DisplayServer.tts_speak(text, voice_id, clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
 
 
 func toggle_menu() -> void:
@@ -501,7 +542,7 @@ func show_settings() -> void:
 	box.add_child(_head("SETTINGS", 44, ACCENT))
 	box.add_child(_button("Voice and accessibility", show_accessibility_setup, 27, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		_add_toggle(box, "Game screen reader", "voice_enabled")
+		_add_toggle(box, "Screen Reader Mode", "voice_enabled")
 		_add_toggle(box, "Read menus aloud", "auto_read")
 		_add_toggle(box, "High contrast", "high_contrast")
 		_add_toggle(box, "Show optional 3D world view", "view_3d")
@@ -631,10 +672,10 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("accessibility_setup")
 	box.add_child(_head("Voice and accessibility", 44, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Would you like spoken guidance and accessibility features while playing? Your choice is saved on this device. Menus, tabs and ordinary settings remain available either way."
+	intro.text = "Enable Screen Reader Mode to hear menu names, buttons, story choices and movement instructions. This turns on spoken guidance inside the game. It does not switch your phone's TalkBack service on or off. Your choice is saved on this device."
 	box.add_child(intro)
 	box.add_child(_button("Test story voice", func(): story_voice_test_requested.emit(), 28, 88.0))
-	box.add_child(_button("Enable voice and accessibility", _finish_accessibility_setup.bind(true, true), 28, 104.0))
+	box.add_child(_button("Enable Screen Reader Mode", _finish_accessibility_setup.bind(true, true), 28, 104.0))
 	box.add_child(_button("Enable accessibility without spoken guidance", _finish_accessibility_setup.bind(true, false), 28, 104.0))
 	box.add_child(_button("Continue without voice or accessibility features", _finish_accessibility_setup.bind(false, false), 28, 104.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
