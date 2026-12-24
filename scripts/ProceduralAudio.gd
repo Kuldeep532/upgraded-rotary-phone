@@ -9,6 +9,7 @@ const BASE_MUSIC_PATH := "res://assets/sounds/sunlight_through_the_canopy.mp3"
 
 var enabled: bool = true
 var volume: float = 0.7
+var _menu_music_allowed: bool = true
 
 var _player: AudioStreamPlayer
 var _music_player: AudioStreamPlayer
@@ -40,7 +41,7 @@ func _ready() -> void:
 		_music_player.stream = base_music
 	_music_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.24))
 	add_child(_music_player)
-	if enabled and _music_player.stream != null:
+	if enabled and _menu_music_allowed and _music_player.stream != null:
 		_music_player.play()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = MIX_RATE
@@ -65,15 +66,34 @@ func _ready() -> void:
 func set_enabled(value: bool) -> void:
 	enabled = value
 	if _music_player != null:
-		if enabled and _music_player.stream != null and not _music_player.playing:
+		if enabled and _menu_music_allowed and _music_player.stream != null and not _music_player.playing:
 			_music_player.play()
-		elif not enabled:
+		elif (not enabled or not _menu_music_allowed) and _music_player.playing:
 			_music_player.stop()
 	if not enabled:
 		for player in _ambient_players:
 			player.stop()
 		for player in _effect_players:
 			player.stop()
+
+
+func begin_gameplay() -> void:
+	_menu_music_allowed = false
+	_music_target_gain = 0.0
+	if _music_player != null and _music_player.playing:
+		_music_player.stop()
+
+
+func stop_ambience() -> void:
+	_amb = "none"
+	_noise_target = 0.0
+	_noise_gain = 0.0
+	for i in _ambient_players.size():
+		_ambient_targets[i] = 0.0
+		_ambient_gains[i] = 0.0
+		_ambient_players[i].stop()
+		_ambient_players[i].stream = null
+		_ambient_paths[i] = ""
 
 
 func set_ambience(kind: String, scene_text: String = "") -> void:
@@ -148,7 +168,7 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 		if _ambient_players[slot].stream != null and enabled and not _ambient_players[slot].playing:
 			_ambient_players[slot].play()
 		_ambient_targets[slot] = gain
-	_music_target_gain = 0.07 if kind == "storm" or kind == "deep_river" else (0.09 if kind == "hut" else 0.12)
+	_music_target_gain = 0.0
 	_noise_target = 0.12 if kind in ["river", "deep_river", "waterfall"] else (0.09 if kind == "storm" else 0.025)
 	if kind == "jungle" and (text_key.contains("stream") or text_key.contains("river") or text_key.contains("water")):
 		_noise_target = 0.055
@@ -232,17 +252,17 @@ func _process(delta: float) -> void:
 	if _music_player != null:
 		var music_gain := volume * _music_target_gain
 		_music_player.volume_db = -80.0 if music_gain <= 0.001 else linear_to_db(music_gain)
-		if enabled and _music_player.stream != null and not _music_player.playing:
+		if enabled and _menu_music_allowed and _music_player.stream != null and not _music_player.playing:
 			_music_player.play()
-		elif not enabled and _music_player.playing:
+		elif (not enabled or not _menu_music_allowed) and _music_player.playing:
 			_music_player.stop()
 	for i in _ambient_players.size():
 		var ambient_player: AudioStreamPlayer = _ambient_players[i]
-		_ambient_gains[i] = lerpf(_ambient_gains[i], _ambient_targets[i] if enabled else 0.0, minf(1.0, delta * 1.8))
+		_ambient_gains[i] = lerpf(_ambient_gains[i], _ambient_targets[i] if enabled else 0.0, minf(1.0, delta * 8.0))
 		ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * _ambient_gains[i]))
 		if not enabled and ambient_player.playing:
 			ambient_player.stop()
-		elif enabled and ambient_player.stream != null and not ambient_player.playing:
+		elif enabled and _ambient_targets[i] > 0.002 and ambient_player.stream != null and not ambient_player.playing:
 			ambient_player.play()
 		if _ambient_targets[i] <= 0.0 and _ambient_gains[i] < 0.002 and ambient_player.playing:
 			ambient_player.stop()
