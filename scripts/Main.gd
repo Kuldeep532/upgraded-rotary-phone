@@ -131,8 +131,15 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 	# Prefer the offline Kitten voice when its Android component is available.
 	# If it is not installed or cannot accept this line, speak it immediately
 	# with Android's live system TTS instead of silently showing text only.
+	var contains_devanagari := false
+	for codepoint in text.to_utf32():
+		if codepoint >= 0x0900 and codepoint <= 0x097F:
+			contains_devanagari = true
+			break
 	var accepted := false
-	if kitten_tts != null:
+	# Kitten Nano's bundled pronunciation frontend is English-only. Hindi
+	# dialogue must go directly to the phone's live Hindi speech voice.
+	if not contains_devanagari and kitten_tts != null:
 		accepted = kitten_tts.speak(text, voice_role, speed)
 	if not accepted and hud != null:
 		hud.speak(text, true)
