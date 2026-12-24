@@ -63,7 +63,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0 build-tools;35.0.0 ndk;23.2.8568313'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -100,13 +100,34 @@ jobs:
           set -euo pipefail
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
           test -s "$TEMPLATE_DIR/android_source.zip"
+          rm -rf android/build
           mkdir -p android/build
           unzip -q "$TEMPLATE_DIR/android_source.zip" -d android/build
           printf '%s\n' '4.3.stable' > android/.build_version
-          test -x android/build/gradlew
-          test -f android/build/app/build.gradle
-          test -f android/build/settings.gradle
-          echo "Godot 4.3 Android Gradle template installed and verified."
+
+          # Godot 4.3's android_source.zip is the contents of the Android
+          # app project, so build.gradle and AndroidManifest.xml are at its root.
+          chmod +x android/build/gradlew
+          required_files=(
+            android/build/gradlew
+            android/build/gradle/wrapper/gradle-wrapper.properties
+            android/build/build.gradle
+            android/build/settings.gradle
+            android/build/config.gradle
+            android/build/AndroidManifest.xml
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "Missing required Godot Android template file: $file"
+              echo "Extracted template contents:"
+              find android/build -maxdepth 3 -type f | sort | head -200
+              exit 1
+            fi
+          done
+
+          echo "Godot Android template files verified."
+          grep -E '^distributionUrl=' android/build/gradle/wrapper/gradle-wrapper.properties
+          (cd android/build && ./gradlew --no-daemon --version)
 
       - name: Configure Android paths for Godot
         shell: bash
