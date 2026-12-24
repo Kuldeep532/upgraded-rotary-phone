@@ -78,6 +78,7 @@ signal movement_requested(direction: Vector2)
 signal movement_axis_changed(direction: Vector2)
 signal jump_requested
 signal inspect_requested
+signal exit_requested
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -111,7 +112,8 @@ var _tutorial_return_to_setup: bool = false
 var _safety_label: Label
 var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
-var _joystick: VirtualJoystick
+var _top_bar: HBoxContainer
+var _bottom_bar: HBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "Phone screen reader notice", "body": "Jungle Guardian has its own spoken game guidance. You can keep your phone's TalkBack service enabled if you use it for the rest of your phone. If TalkBack and the game's voice speak at the same time, pause one of them temporarily using your phone's usual accessibility controls. The game voice setting does not switch TalkBack on or off."},
@@ -230,6 +232,7 @@ func _build() -> void:
 	margin.add_child(vb)
 
 	var top := HBoxContainer.new()
+	_top_bar = top
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
@@ -284,22 +287,53 @@ func _build() -> void:
 	_movement_controls.add_theme_constant_override("separation", 18)
 	_movement_controls.visible = false
 	vb.add_child(_movement_controls)
-	_joystick = VirtualJoystick.new()
-	_joystick.name = "MovementJoystick"
-	_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
-	_movement_controls.add_child(_joystick)
+	var direction_pad := VBoxContainer.new()
+	direction_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	direction_pad.add_theme_constant_override("separation", 6)
+	_movement_controls.add_child(direction_pad)
+	var forward_row := HBoxContainer.new()
+	direction_pad.add_child(forward_row)
+	var forward_spacer := Control.new()
+	forward_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_spacer)
+	var forward_button := _button("Move forward", func(): _request_move(Vector2.UP), 22, 72.0)
+	forward_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_button)
+	var forward_spacer_right := Control.new()
+	forward_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forward_row.add_child(forward_spacer_right)
+	var side_row := HBoxContainer.new()
+	direction_pad.add_child(side_row)
+	var left_button := _button("Move left", func(): _request_move(Vector2.LEFT), 20, 72.0)
+	left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side_row.add_child(left_button)
+	var right_button := _button("Move right", func(): _request_move(Vector2.RIGHT), 20, 72.0)
+	right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side_row.add_child(right_button)
+	var back_row := HBoxContainer.new()
+	direction_pad.add_child(back_row)
+	var back_spacer := Control.new()
+	back_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_row.add_child(back_spacer)
+	var back_button := _button("Move back", func(): _request_move(Vector2.DOWN), 22, 72.0)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_row.add_child(back_button)
+	var back_spacer_right := Control.new()
+	back_spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_row.add_child(back_spacer_right)
 	var action_column := VBoxContainer.new()
 	action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_column.add_theme_constant_override("separation", 8)
 	_movement_controls.add_child(action_column)
-	var jump_button := _button("JUMP", func(): jump_requested.emit(), 24, 76.0)
+	var jump_button := _button("Jump", func(): jump_requested.emit(), 24, 84.0)
 	jump_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_column.add_child(jump_button)
-	var inspect_button := _button("LOOK AROUND", func(): inspect_requested.emit(), 22, 76.0)
+	var inspect_button := _button("Look around", func(): inspect_requested.emit(), 22, 84.0)
 	inspect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_column.add_child(inspect_button)
 
 	var bottom := HBoxContainer.new()
+	_bottom_bar = bottom
 	bottom.add_theme_constant_override("separation", 10)
 	vb.add_child(bottom)
 	_btn_view = _button("WORLD VIEW: OFF", _toggle_view, 22, 76.0)
@@ -356,6 +390,10 @@ func set_in_story(value: bool) -> void:
 	_in_story = value
 	if _movement_controls != null:
 		_movement_controls.visible = value
+	if _top_bar != null:
+		_top_bar.visible = not value
+	if _bottom_bar != null:
+		_bottom_bar.visible = not value
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
@@ -486,6 +524,17 @@ func speak(text: String, force: bool = false) -> void:
 	DisplayServer.tts_speak(text, voice_id, clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100))
 
 
+func show_exit_confirmation() -> void:
+	var box := _open_modal("exit_confirmation")
+	box.add_child(_head("Leave the game?", 42, ACCENT))
+	var message := _label(28, Color.WHITE)
+	message.text = "Your progress is saved on this device. You can return to the game later."
+	box.add_child(message)
+	box.add_child(_button("Stay in the game", close_modal, 28, 96.0))
+	box.add_child(_button("Exit game", func(): exit_requested.emit(), 28, 96.0))
+	call_deferred("_announce_screen_content")
+
+
 func toggle_menu() -> void:
 	if _dim.visible and _modal_kind == "menu" and _in_story:
 		close_modal()
@@ -581,22 +630,6 @@ func show_menu(in_story: bool) -> void:
 		resume_note.text = "Saved journey: " + saved_title
 		box.add_child(resume_note)
 		box.add_child(_button("Resume saved journey", _resume_saved_journey, 28, 92.0))
-	box.add_child(_head("CAMPAIGN LEVELS", 34, ACCENT))
-	for i in StoryData.count():
-		var story_data: Dictionary = StoryData.get_story(i)
-		var result: Dictionary = GameManager.story_results.get(String(story_data["id"]), {})
-		var unlocked: bool = GameManager.is_story_unlocked(i)
-		var completed: bool = bool(result.get("completed", false))
-		var line := "Level %d: %s" % [i + 1, String(story_data["title"])]
-		if completed:
-			line += " — Completed, %d stars" % int(result.get("stars", 1))
-		elif unlocked:
-			line += " — Ready"
-		else:
-			line += " — Locked"
-		var level_button := _button(line, _on_story_button.bind(i), 26, 88.0)
-		level_button.disabled = not unlocked
-		box.add_child(level_button)
 	call_deferred("_announce_screen_content")
 
 
@@ -881,7 +914,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Before the story starts, learn the movement gestures. Swipe left to move left. Swipe right to move right. Swipe up to move forward. Swipe down to move back. Up and down never trigger a jump. If a mountain or cliff blocks the path, listen for the direction of the safe stairs and move that way. If a river is beside you, the game announces left or right. Swipe in the announced direction to jump across the river. You can close this lesson and read it again from Profile and Settings."
+	body.text = "Before the story starts, learn the movement gestures. Use the four clearly labelled movement buttons to move forward, back, left or right. Use Jump when the game asks you to cross water or an obstacle. Use Look around to hear what is nearby. Read the story and choose one of the available actions when a choice appears. You do not need to use swipe gestures to play."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
@@ -1024,9 +1057,8 @@ func show_summary(r: Dictionary) -> void:
 		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
 		box.add_child(fin)
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
-		box.add_child(_button("Next story", _on_next))
-	box.add_child(_button("Replay this story", _on_replay))
-	box.add_child(_button("Menu", func(): show_menu(false)))
+		box.add_child(_button("Continue to next level", _on_next, 28, 100.0))
+	box.add_child(_button("Replay this level", _on_replay, 24, 84.0))
 
 	call_deferred("_announce_screen_content")
 
