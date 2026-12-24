@@ -45,6 +45,14 @@ var _sync_provider: RefCounted = null
 func _ready() -> void:
 	settings = _default_settings()
 	load_game()
+	# Enable the game's own reader once by default, including for existing saves.
+	# A player's later choice to turn it off is preserved on future launches.
+	if not bool(settings.get("screen_reader_preference_set", false)):
+		settings["accessibility_enabled"] = true
+		settings["voice_enabled"] = true
+		settings["auto_read"] = true
+		settings["screen_reader_preference_set"] = true
+		save_game()
 	# Create local storage on first launch, before the player finishes setup.
 	if not FileAccess.file_exists(SAVE_PATH):
 		save_game()
@@ -68,6 +76,7 @@ func _default_settings() -> Dictionary:
 		"live_narration_enabled": true,
 		"gameplay_tutorial_seen": false,
 		"screen_reader_intro_seen": false,
+		"screen_reader_preference_set": false,
 	}
 
 
@@ -317,6 +326,7 @@ func complete_accessibility_setup(accessibility_on: bool, voice_on: bool) -> voi
 	settings["accessibility_enabled"] = accessibility_on
 	settings["voice_enabled"] = voice_on
 	settings["auto_read"] = accessibility_on and voice_on
+	settings["screen_reader_preference_set"] = true
 	if not accessibility_on:
 		settings["high_contrast"] = false
 		settings["reduce_motion"] = false
