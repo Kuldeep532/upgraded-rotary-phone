@@ -317,6 +317,15 @@ func _build() -> void:
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
 	_movement_controls.add_child(_touch_joystick)
+	var action_spacer := Control.new()
+	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_movement_controls.add_child(action_spacer)
+	_action_column = VBoxContainer.new()
+	_action_column.name = "ActionButtons"
+	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
+	_action_column.add_theme_constant_override("separation", 12)
+	_movement_controls.add_child(_action_column)
 	for move_data in [
 		{"label": "MOVE FORWARD", "direction": Vector2.UP},
 		{"label": "MOVE LEFT", "direction": Vector2.LEFT},
@@ -329,15 +338,6 @@ func _build() -> void:
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
 		_action_column.add_child(move_button)
-	var action_spacer := Control.new()
-	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_movement_controls.add_child(action_spacer)
-	_action_column = VBoxContainer.new()
-	_action_column.name = "ActionButtons"
-	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
-	_action_column.add_theme_constant_override("separation", 12)
-	_movement_controls.add_child(_action_column)
 	var jump_button := _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
 	jump_button.custom_minimum_size = Vector2(116.0, 64.0)
 	jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
