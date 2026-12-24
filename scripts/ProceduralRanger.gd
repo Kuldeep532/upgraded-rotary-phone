@@ -271,6 +271,17 @@ func set_talking_for(seconds: float) -> void:
 	_talk_clock = 0.0
 
 
+var _water_pose: bool = false
+
+
+func set_water_pose(enabled: bool) -> void:
+	_water_pose = enabled
+	if enabled:
+		set_expression("focused")
+	else:
+		set_expression("calm")
+
+
 func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	_time += delta
 	if moving:
@@ -287,11 +298,17 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 	for side in [-1, 1]:
 		var arm: Array = _limbs.get("arm_" + str(side), [])
 		if arm.size() >= 4:
-			arm[1].rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.38 * _swing
-			arm[2].rotation.x = -arm[1].rotation.x * 0.35
+			if _water_pose:
+				arm[1].rotation.x = -0.95 if side < 0 else 0.95
+				arm[1].rotation.z = 0.22 * float(side)
+				arm[2].rotation.x = -arm[1].rotation.x * 0.35
+			else:
+				arm[1].rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.38 * _swing
+				arm[1].rotation.z = 0.0
+				arm[2].rotation.x = -arm[1].rotation.x * 0.35
 		var leg: MeshInstance3D = _leg_parts.get(side)
 		if is_instance_valid(leg):
-			leg.rotation.x = sin(_time * 7.2 + float(side) * PI) * 0.34 * _swing
+			leg.rotation.x = sin(_time * (9.0 if _water_pose else 7.2) + float(side) * PI) * (0.52 if _water_pose else 0.34)
 	_blink_clock -= delta
 	if _blink_clock <= 0.0 and _blink_amount <= 0.0:
 		_blink_amount = 1.0
@@ -403,5 +420,11 @@ func apply_scene_action(action_name: String) -> void:
 			set_expression("desperate")
 		"celebrate":
 			set_expression("happy")
-		"listen":
+		"listen", "wait", "count":
 			set_expression("calm")
+		"prepare", "measure", "plant", "investigate", "record":
+			set_expression("focused")
+		"cross", "throw", "clear", "shelter":
+			set_expression("focused")
+		"care", "reassure":
+			set_expression("happy")
