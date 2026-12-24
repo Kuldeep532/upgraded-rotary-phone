@@ -3,14 +3,14 @@ extends CanvasLayer
 
 class TouchVirtualJoystick extends Control:
 	signal axis_changed(value: Vector2)
-	const RADIUS := 72.0
+	const RADIUS := 54.0
 	var direction := Vector2.ZERO
 	var _knob_offset := Vector2.ZERO
 	var _touch_index := -1
 	var _mouse_active := false
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(190.0, 190.0)
+		custom_minimum_size = Vector2(144.0, 144.0)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		queue_redraw()
 
@@ -56,9 +56,9 @@ class TouchVirtualJoystick extends Control:
 
 	func _draw() -> void:
 		var center := size * 0.5
-		draw_circle(center, RADIUS + 7.0, Color(0.02, 0.06, 0.03, 0.58))
-		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 5.0, true)
-		draw_circle(center + _knob_offset, 31.0, Color(0.72, 0.88, 0.68, 0.96))
+		draw_circle(center, RADIUS + 6.0, Color(0.02, 0.06, 0.03, 0.58))
+		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 4.0, true)
+		draw_circle(center + _knob_offset, 24.0, Color(0.72, 0.88, 0.68, 0.96))
 
 ## Full-screen third-person action HUD with context-sensitive mission choices and swipe accessibility.
 
@@ -290,13 +290,12 @@ func _build() -> void:
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 10)
 	_choices.visible = false
-	_choices.add_theme_constant_override("separation", 10)
 	add_child(_choices)
 	_choices.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_choices.offset_left = 230.0
-	_choices.offset_right = -230.0
-	_choices.offset_top = -320.0
-	_choices.offset_bottom = -150.0
+	_choices.offset_left = 18.0
+	_choices.offset_right = -18.0
+	_choices.offset_top = -360.0
+	_choices.offset_bottom = -120.0
 
 	_movement_controls = HBoxContainer.new()
 	_movement_controls.name = "ActionHUD"
@@ -305,10 +304,10 @@ func _build() -> void:
 	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_movement_controls)
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_movement_controls.offset_left = 24.0
-	_movement_controls.offset_right = -24.0
-	_movement_controls.offset_top = -208.0
-	_movement_controls.offset_bottom = -18.0
+	_movement_controls.offset_left = 10.0
+	_movement_controls.offset_right = -10.0
+	_movement_controls.offset_top = -162.0
+	_movement_controls.offset_bottom = -12.0
 	_touch_joystick = TouchVirtualJoystick.new()
 	_touch_joystick.name = "MovementJoystick"
 	_touch_joystick.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -325,11 +324,11 @@ func _build() -> void:
 	_action_column.add_theme_constant_override("separation", 12)
 	_movement_controls.add_child(_action_column)
 	var jump_button := _button("JUMP", func(): jump_requested.emit(), 22, 76.0)
-	jump_button.custom_minimum_size = Vector2(148.0, 76.0)
+	jump_button.custom_minimum_size = Vector2(116.0, 64.0)
 	jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
 	_action_column.add_child(jump_button)
 	var inspect_button := _button("INTERACT", func(): inspect_requested.emit(), 20, 68.0)
-	inspect_button.custom_minimum_size = Vector2(148.0, 68.0)
+	inspect_button.custom_minimum_size = Vector2(116.0, 56.0)
 	inspect_button.accessibility_description = "Inspect the nearby area and listen for useful directions."
 	_action_column.add_child(inspect_button)
 
