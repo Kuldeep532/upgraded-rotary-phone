@@ -1080,7 +1080,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. When a mission decision appears, movement stops and the available action is focused. Swipe to change the action and tap once to perform it. No double-tap is needed."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. Tap the exact Interact button to open mission choices; taps elsewhere do nothing. Swipe to focus an option, then double tap the same option to confirm it. In Profile, Settings and other menus, double tap the same control to activate it."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
