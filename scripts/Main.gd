@@ -11,6 +11,7 @@ var blind_gestures: Node
 var _swim_action_busy: bool = false
 var _application_paused: bool = false
 var _current_scene_info: Dictionary = {}
+var _last_narration_text: String = ""
 
 
 func _ready() -> void:
@@ -56,8 +57,6 @@ func _ready() -> void:
 		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
 		kitten_tts.model_failed.connect(_on_tts_model_failed)
 		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
-		if not kitten_tts.is_available():
-			hud.show_feedback("Character story voices need the optional Kitten TTS component. Screen Reader Mode for menus and controls works separately.", false, 10.0)
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
@@ -128,17 +127,15 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 		world.animate_dialogue(maxf(1.0, float(text.length()) / 13.0 / maxf(0.6, speed)))
 	if not bool(GameManager.settings.get("live_narration_enabled", true)):
 		return
-	# Prefer the offline Kitten voice when its Android component is available.
-	# If it is not installed or cannot accept this line, speak it immediately
-	# with Android's live system TTS instead of silently showing text only.
+	_last_narration_text = text
+	# Prefer offline Kitten speech for English. Hindi dialogue uses the
+	# installed Hindi phone voice because the bundled Kitten frontend is English-only.
 	var contains_devanagari := false
 	for codepoint in text.to_utf32():
 		if codepoint >= 0x0900 and codepoint <= 0x097F:
 			contains_devanagari = true
 			break
 	var accepted := false
-	# Kitten Nano's bundled pronunciation frontend is English-only. Hindi
-	# dialogue must go directly to the phone's live Hindi speech voice.
 	if not contains_devanagari and kitten_tts != null:
 		accepted = kitten_tts.speak(text, voice_role, speed)
 	if not accepted and hud != null:
@@ -156,18 +153,18 @@ func _on_story_voice_test_requested() -> void:
 
 
 func _on_tts_unavailable() -> void:
-	if hud != null:
-		hud.show_feedback("The Kitten TTS story voice could not start. Screen Reader Mode is separate, and story text remains available.", false, 10.0)
+	if hud != null and not _last_narration_text.is_empty():
+		hud.speak(_last_narration_text, true)
 
 
 func _on_tts_model_failed(_message: String) -> void:
-	if hud != null:
-		hud.show_feedback("The Kitten TTS story voice could not start. You can continue enjoying the story in text.", false, 10.0)
+	if hud != null and not _last_narration_text.is_empty():
+		hud.speak(_last_narration_text, true)
 
 
 func _on_tts_speech_failed(_message: String) -> void:
-	if hud != null:
-		hud.show_feedback("The Kitten TTS story voice stopped unexpectedly. The story remains available in text.", false, 8.0)
+	if hud != null and not _last_narration_text.is_empty():
+		hud.speak(_last_narration_text, true)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
