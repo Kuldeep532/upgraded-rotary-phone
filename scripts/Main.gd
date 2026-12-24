@@ -105,7 +105,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
-		hud.show_exit_confirmation()
+		hud.handle_system_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
 		audio.stop_ambience()
