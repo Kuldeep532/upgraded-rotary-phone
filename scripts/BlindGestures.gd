@@ -103,14 +103,15 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 				_gesture_end = touch.position
 				_finger_count = 0
 			_points[touch.index] = touch.position
+			if _points.size() > 1:
+				_gesture_start = _centroid(_points)
 			_finger_count = maxi(_finger_count, _points.size())
 			get_viewport().set_input_as_handled()
 			return
 		if _points.has(touch.index):
-			_gesture_end = touch.position
+			_points[touch.index] = touch.position
+			_gesture_end = _centroid(_points)
 			_points.erase(touch.index)
-			if not _points.is_empty():
-				_gesture_end = _centroid(_points)
 		if _points.is_empty():
 			var delta := _gesture_end - _gesture_start
 			var fingers := _finger_count
