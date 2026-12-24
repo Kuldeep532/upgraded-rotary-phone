@@ -50,6 +50,7 @@ func _ready() -> void:
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.story_voice_test_requested.connect(_on_story_voice_test_requested)
+	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
 		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
 		kitten_tts.model_failed.connect(_on_tts_model_failed)
@@ -119,7 +120,7 @@ func _notification(what: int) -> void:
 func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
-	world.reduce_motion = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings["reduce_motion"])
+	world.reduce_motion = bool(GameManager.settings.get("reduce_motion", true))
 	if not bool(GameManager.settings.get("live_narration_enabled", true)) and kitten_tts != null:
 		kitten_tts.stop()
 
@@ -310,6 +311,14 @@ func _on_safety_lock_started(_until_unix: int) -> void:
 	if kitten_tts != null:
 		kitten_tts.stop()
 	hud.show_safety_break()
+
+
+func _on_safety_extension_requested() -> void:
+	if not GameManager.use_safety_extension():
+		hud.show_feedback("This extra play period is no longer available. Please enjoy your rest.", false, 8.0)
+		return
+	hud.close_modal()
+	hud.show_feedback("Your one-time 15-minute extension has started. Please rest when it ends.", true, 8.0)
 
 
 func _on_safety_lock_expired() -> void:
