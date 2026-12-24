@@ -682,7 +682,7 @@ func _process(delta: float) -> void:
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
 			if is_instance_valid(leaf_node):
-				leaf_node.rotation.z = sin(_world_time * (1.5 if current == "storm" else 0.8) + float(i) * 0.37) * (0.085 if current == "storm" else 0.035)
+				leaf_node.rotation.z = sin(_world_time * (1.5 if _weather_state in ["heavy_rain", "cold_wind"] or current == "storm" else 0.8) + float(i) * 0.37) * (0.085 if _weather_state in ["heavy_rain", "cold_wind"] or current == "storm" else 0.035)
 		for i in range(_clouds.size()):
 			var cloud := _clouds[i]
 			if is_instance_valid(cloud):
@@ -991,7 +991,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	var names: Array = wildlife_by_level.get(level, wildlife_by_level["a"])
 	var positions := [
 		Vector3(-8.0, 0.0, -5.0), Vector3(8.5, 0.0, -6.0),
-		Vector3(-9.0, 0.0, 7.0), Vector3(9.0, 0.0, 7.0)
+		Vector3(-8.0, 0.0, -9.0), Vector3(9.0, 0.0, 7.0)
 	]
 	for index in range(names.size()):
 		var species := String(names[index])
@@ -1107,7 +1107,7 @@ func _update_episode_environment(delta: float) -> void:
 	var raining := _weather_state in ["drizzle", "rain", "heavy_rain"]
 	if is_instance_valid(_rain_particles):
 		_rain_particles.emitting = raining
-		_rain_particles.amount = 160 if _weather_state == "drizzle" else (360 if _weather_state == "rain" else 620)
+		_rain_particles.amount = 120 if _weather_state == "drizzle" else (250 if _weather_state == "rain" else 420)
 		_rain_particles.initial_velocity_min = 7.0 if _weather_state == "drizzle" else 13.0
 		_rain_particles.initial_velocity_max = 9.0 if _weather_state == "drizzle" else (16.0 if _weather_state == "rain" else 20.0)
 	for material in _water_materials:
