@@ -51,7 +51,6 @@ func _ready() -> void:
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.movement_requested.connect(_on_movement_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
-	hud.story_voice_test_requested.connect(_on_story_voice_test_requested)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	if kitten_tts != null:
 		kitten_tts.model_failed.connect(_on_tts_model_failed)
@@ -75,7 +74,11 @@ func _ready() -> void:
 	world.show_setting("jungle")
 	world.active = false
 	if bool(GameManager.settings.get("setup_completed", false)):
-		hud.show_menu(false)
+		if GameManager.has_selected_avatar():
+			hud.show_menu(false)
+		else:
+			# Resume an interrupted first-time setup instead of opening an empty menu.
+			hud.show_avatar_setup(true)
 	else:
 		hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
@@ -141,13 +144,6 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 		accepted = kitten_tts.speak(text, voice_role, speed)
 	if not accepted and hud != null:
 		hud.speak(text, true)
-
-
-func _on_story_voice_test_requested() -> void:
-	if not bool(GameManager.settings.get("live_narration_enabled", true)):
-		hud.show_feedback("Turn on spoken story narration in Settings before trying the voice.", false, 8.0)
-		return
-	hud.speak("Welcome to Jungle Guardian. This is a live speech test. Your phone is generating this voice now.", true)
 
 
 func _on_tts_unavailable() -> void:
