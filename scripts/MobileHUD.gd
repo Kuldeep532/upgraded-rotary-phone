@@ -73,6 +73,7 @@ signal gameplay_tutorial_start_requested(story_index: int)
 signal safety_extension_requested
 signal movement_requested(direction: Vector2)
 signal movement_axis_changed(direction: Vector2)
+signal action_prompt_changed(paused: bool)
 signal jump_requested
 signal inspect_requested
 signal exit_requested
@@ -447,6 +448,7 @@ func open_action_prompt() -> void:
 		return
 	_scene_action_timer = 0.0
 	_decision_active = true
+	action_prompt_changed.emit(true)
 	_movement_controls.visible = false
 	_choices.visible = true
 	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
@@ -1250,6 +1252,7 @@ func _on_choice(index: int) -> void:
 	if _blocked:
 		return
 	_decision_active = false
+	action_prompt_changed.emit(false)
 	_choices.visible = false
 	_movement_controls.visible = _in_story
 	choice_selected.emit(index)
