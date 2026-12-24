@@ -124,19 +124,21 @@ func animate_dialogue(seconds: float) -> void:
 
 func _apply_scene_performance() -> void:
 	var scene_id := String(_scene_info.get("scene_id", ""))
-	var action := "listen"
-	if scene_id.begins_with("a"):
-		action = "inspect"
-	elif scene_id.begins_with("b"):
-		action = "reassure"
-	elif scene_id.begins_with("c"):
-		action = "help"
-	elif scene_id.begins_with("d"):
-		action = "warning"
-	elif scene_id.begins_with("e"):
-		action = "celebrate"
-	elif scene_id.begins_with("f"):
-		action = "record"
+	# Scene-level beats keep characters from repeating one generic pose for an
+	# entire chapter. The authored dialogue and recorded voices are untouched.
+	var action_by_scene := {
+		"a1": "inspect", "a2": "inspect", "a3": "reassure",
+		"a6": "prepare", "a11": "investigate", "a12": "warning",
+		"b1": "inspect", "b4": "listen", "b5": "clear",
+		"b6": "warning", "b8": "reassure", "b9": "wait",
+		"c1": "inspect", "c2": "measure", "c3": "prepare",
+		"c3b": "warning", "c4": "prepare", "c5": "cross",
+		"c9": "celebrate", "c10": "record", "c20": "throw",
+		"d3": "shelter", "d4": "reassure", "d6": "count",
+		"e2": "warning", "e3": "care", "e6": "plant",
+		"e7": "clear", "f8": "listen", "f10": "investigate"
+	}
+	var action := String(action_by_scene.get(scene_id, "listen"))
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.apply_scene_action(action)
 	for index in range(_cast_rigs.size()):
@@ -144,10 +146,14 @@ func _apply_scene_performance() -> void:
 		if not is_instance_valid(actor):
 			continue
 		actor.rotation.y = 0.22 if index % 2 == 0 else -0.22
-		if scene_id.begins_with("d"):
-			actor.apply_scene_action("warning")
-		elif scene_id.begins_with("c") and index > 0:
-			actor.apply_scene_action("help")
+		var cast_action := action
+		if scene_id == "a3" or scene_id == "b8" or scene_id == "d4":
+			cast_action = "reassure" if index > 0 else "listen"
+		elif scene_id == "c20":
+			cast_action = "warning" if index > 0 else "throw"
+		elif scene_id == "e7":
+			cast_action = "clear" if index == 0 else "listen"
+		actor.apply_scene_action(cast_action)
 
 func show_setting(setting_name: String) -> void:
 	current = setting_name
@@ -748,20 +754,76 @@ func describe_surroundings() -> String:
 	return ". ".join(parts) + "."
 
 
-func animate_swim_rescue() -> void:
-	if _avatar_body == null or _avatar_head == null:
+func animate_swim_rescue(scene_id: String = "") -> void:
+	if not is_instance_valid(_avatar_rig):
 		return
+	# Each water beat has its own route and rhythm. These are controlled,
+	# story-led visual sequences; dangerous-current rescue scenes never enter
+	# the water and instead use the throw/reach animation.
+	var entry_offset := Vector3.ZERO
+	var mid_offset := Vector3(0.0, -0.12, -3.0)
+	var exit_offset := Vector3.ZERO
+	var arc_height := 1.15
+	var stroke_time := 0.72
+	match scene_id:
+		"p3":
+			entry_offset = Vector3(-0.5, 0.0, -0.8)
+			mid_offset = Vector3(-1.8, -0.1, -3.8)
+			exit_offset = Vector3(-2.8, 0.0, -4.2)
+			arc_height = 1.45
+			stroke_time = 0.82
+		"p4":
+			entry_offset = Vector3(0.45, 0.0, -0.4)
+			mid_offset = Vector3(1.9, -0.08, -2.8)
+			exit_offset = Vector3(2.8, 0.0, -3.4)
+			arc_height = 0.9
+			stroke_time = 1.05
+		"p8":
+			entry_offset = Vector3(0.0, 0.0, -1.0)
+			mid_offset = Vector3(0.0, -0.18, -4.8)
+			exit_offset = Vector3(0.0, 0.0, -5.8)
+			arc_height = 1.7
+			stroke_time = 1.2
 	var bank_position := _player_position
-	var water_entry := Vector3(0.0, 0.0, bank_position.z)
-	var swim_position := Vector3(0.0, 0.0, bank_position.z - 3.5)
+	var start_rotation := _avatar_rig.rotation
+	_avatar_rig.set_water_pose(true)
+	_spawn_water_ripple(bank_position + entry_offset)
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_avatar_body, "position", water_entry + Vector3(0.0, 0.7, 0.0), 0.55)
-	tween.parallel().tween_property(_avatar_head, "position", water_entry + Vector3(0.0, 1.6, 0.0), 0.55)
-	tween.tween_property(_avatar_body, "position", swim_position + Vector3(0.0, 0.7, 0.0), 0.75)
-	tween.parallel().tween_property(_avatar_head, "position", swim_position + Vector3(0.0, 1.6, 0.0), 0.75)
-	tween.tween_property(_avatar_body, "position", bank_position + Vector3(0.0, 0.7, 0.0), 0.75)
-	tween.parallel().tween_property(_avatar_head, "position", bank_position + Vector3(0.0, 1.6, 0.0), 0.75)
+	tween.tween_property(_avatar_rig, "position", bank_position + entry_offset + Vector3(0.0, arc_height, 0.0), 0.42)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.28, 0.42)
+	tween.tween_property(_avatar_rig, "position", bank_position + mid_offset + Vector3(0.0, 0.25, 0.0), stroke_time)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.12, stroke_time)
+	_spawn_water_ripple(bank_position + mid_offset)
+	tween.tween_property(_avatar_rig, "position", bank_position + exit_offset + Vector3(0.0, 0.75, 0.0), 0.48)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.12, 0.48)
+	tween.tween_property(_avatar_rig, "position", bank_position, 0.42)
+	tween.parallel().tween_property(_avatar_rig, "rotation", start_rotation, 0.42)
 	await tween.finished
+	_avatar_rig.set_water_pose(false)
 	_player_position = bank_position
 	_sync_avatar()
+
+
+func _spawn_water_ripple(world_position: Vector3) -> void:
+	if _stage == null:
+		return
+	var ring := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.28
+	mesh.outer_radius = 0.38
+	ring.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.62, 0.9, 1.0, 0.72)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = material
+	ring.position = Vector3(world_position.x, 0.12, world_position.z)
+	ring.rotation_degrees.x = 90.0
+	_stage.add_child(ring)
+	var ripple_tween := create_tween()
+	ripple_tween.set_parallel(true)
+	ripple_tween.tween_property(ring, "scale", Vector3(4.2, 4.2, 4.2), 1.15)
+	ripple_tween.tween_property(material, "albedo_color:a", 0.0, 1.15)
+	ripple_tween.chain().tween_callback(ring.queue_free)
+
