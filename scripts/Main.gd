@@ -36,7 +36,7 @@ func _ready() -> void:
 	world = WorldCity.new()
 	world.name = "WorldCity"
 	hud.view_vp.add_child(world)
-	blind_gestures.setup(hud, world)
+	blind_gestures.setup(hud, world, audio)
 
 	hud.view_container.gui_input.connect(world.on_view_input)
 	hud.choice_selected.connect(_on_choice)
@@ -192,7 +192,7 @@ func _on_choice(index: int) -> void:
 	if mission.current_scene_id() == "p4" and index == 0:
 		_swim_action_busy = true
 		mission.paused = true
-		audio.play_cue("water")
+		audio.play_cue("splash")
 		await world.animate_swim_rescue()
 		mission.paused = false
 		_swim_action_busy = false
