@@ -411,7 +411,7 @@ func apply_style() -> void:
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
 		for move_button in _reader_move_buttons:
-			move_button.visible = _screen_reader_active()
+			move_button.visible = false
 		_action_column.visible = true
 	if _choices != null and _decision_active:
 		_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
