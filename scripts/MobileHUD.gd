@@ -83,6 +83,22 @@ signal native_accessibility_setup_requested
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
 
+# Prepared contextual control families for current and future story scenes.
+const CONTEXT_ACTION_PRESETS := {
+	"explore": ["interact", "jump"], "rescue": ["rescue", "interact"],
+	"decision": ["decide", "interact"], "conversation": ["talk", "listen", "interact"],
+	"observation": ["inspect", "photograph", "interact"], "navigation": ["map", "compass", "interact"],
+	"wildlife": ["observe", "record", "interact"], "first_aid": ["first_aid", "call_help", "interact"],
+	"river": ["jump", "cross", "rescue"], "climb": ["climb", "balance", "interact"],
+	"vehicle": ["enter_vehicle", "exit_vehicle", "interact"], "boat": ["board_boat", "paddle", "leave_boat"],
+	"weather": ["shelter", "check_weather", "interact"], "camp": ["rest", "light", "interact"],
+	"repair": ["repair", "collect", "interact"], "planting": ["plant", "water", "interact"],
+	"cleanup": ["collect", "sort", "dispose"], "tracking": ["track", "follow", "mark"],
+	"photography": ["photograph", "zoom", "review"], "puzzle": ["inspect", "choose", "confirm"],
+	"dialogue": ["talk", "listen", "decide"], "medical": ["first_aid", "reassure", "call_help"],
+	"teamwork": ["signal_team", "guide", "assist"], "finish": ["confirm", "continue", "journal"]
+}
+
 var view_container: SubViewportContainer
 var view_vp: SubViewport
 
@@ -216,10 +232,11 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 
 
 func _style_gameplay_button(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", _box(Color(0.025, 0.075, 0.055, 0.82), Color(0.82, 0.72, 0.36, 0.96), 2, 18, 6))
-	button.add_theme_stylebox_override("hover", _box(Color(0.12, 0.19, 0.11, 0.94), ACCENT, 3, 18, 6))
-	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.96), Color.WHITE, 3, 18, 6))
-	button.add_theme_stylebox_override("focus", _box(Color(0.12, 0.19, 0.11, 0.96), ACCENT, 4, 18, 6))
+	# Compact translucent tactical-forest surfaces with a clear gold focus ring.
+	button.add_theme_stylebox_override("normal", _box(Color(0.018, 0.055, 0.042, 0.88), Color(0.72, 0.67, 0.42, 0.96), 2, 12, 6))
+	button.add_theme_stylebox_override("hover", _box(Color(0.10, 0.17, 0.12, 0.97), ACCENT, 3, 12, 6))
+	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.98), Color.WHITE, 3, 12, 6))
+	button.add_theme_stylebox_override("focus", _box(Color(0.10, 0.17, 0.12, 0.98), ACCENT, 4, 12, 6))
 
 
 func _clear(box: Control) -> void:
@@ -495,8 +512,14 @@ func show_scene(info: Dictionary) -> void:
 	if _objective_label != null:
 		_objective_label.text = "MISSION: " + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
 		_objective_panel.visible = true
+	var context_actions: Array = info.get("available_actions", ["interact"])
+	if _jump_button != null:
+		_jump_button.visible = context_actions.has("jump")
 	if _rescue_button != null:
-		_rescue_button.visible = _current_scene_id == "c20"
+		_rescue_button.visible = context_actions.has("rescue")
+	if _interact_button != null:
+		_interact_button.text = "DECIDE" if context_actions.has("decide") else "INTERACT"
+		_interact_button.accessibility_name = "Decide" if context_actions.has("decide") else "Interact"
 	_scene_action_timer = 0.0
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
