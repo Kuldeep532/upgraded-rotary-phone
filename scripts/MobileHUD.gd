@@ -402,7 +402,13 @@ func speak(text: String, force: bool = false) -> void:
 		return
 	# Android may expose the installed voice under a regional language code.
 	var voice_id := ""
-	for language in ["en-IN", "en-US", "en", "hi-IN", "hi"]:
+	var has_hindi_text := false
+	for codepoint in text.to_utf32():
+		if codepoint >= 0x0900 and codepoint <= 0x097F:
+			has_hindi_text = true
+			break
+	var languages := ["hi-IN", "hi", "en-IN", "en-US", "en"] if has_hindi_text else ["en-IN", "en-US", "en", "hi-IN", "hi"]
+	for language in languages:
 		var language_voices := DisplayServer.tts_get_voices_for_language(language)
 		if not language_voices.is_empty():
 			voice_id = language_voices[0]
