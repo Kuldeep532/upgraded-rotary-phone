@@ -121,6 +121,9 @@ func on_view_input(event: InputEvent) -> void:
 		var m: InputEventMouseMotion = event
 		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			_angle -= m.relative.x * 0.01
+	elif event is InputEventScreenDrag:
+		var touch_drag := event as InputEventScreenDrag
+		_angle -= touch_drag.relative.x * 0.006
 
 
 func refresh_avatar() -> void:
