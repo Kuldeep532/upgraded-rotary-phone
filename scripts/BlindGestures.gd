@@ -72,11 +72,9 @@ func _centroid(points: Dictionary) -> Vector2:
 	return total / float(maxi(1, points.size()))
 
 func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
-	if fingers >= 3:
-		if absf(delta.y) > _threshold:
-			hud.speak("Returning to the game menu.")
-			hud.show_menu(true)
-		return
+	# Gameplay movement is handled by labelled on-screen buttons. This avoids
+	# accidental movement or menu activation while a screen reader explores controls.
+	return
 	if fingers != 1:
 		return
 	var direction := Vector2.ZERO
