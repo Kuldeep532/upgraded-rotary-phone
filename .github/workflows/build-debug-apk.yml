@@ -184,8 +184,10 @@ jobs:
           set -o pipefail
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose 2>&1 | tee godot-export.log
-          if grep -E '^(ERROR|SCRIPT ERROR):' godot-export.log; then
-            echo "Godot Android export reported errors."
+          # Godot 4.8 may emit this editor-shutdown message after a successful APK export.
+          # It is not an export failure; the APK existence check below is authoritative.
+          if grep -E '^(ERROR|SCRIPT ERROR):' godot-export.log | grep -vF 'EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit".'; then
+            echo "Godot Android export reported a real error."
             exit 1
           fi
           test -s build/JungleGuardian-debug.apk
