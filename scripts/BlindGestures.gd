@@ -55,6 +55,8 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			_points[touch.index] = touch.position
 			if _points.size() == 1:
 				_gesture_started_in_swipe_area = hud.is_in_swipe_area(touch.position)
+			else:
+				_gesture_started_in_swipe_area = _gesture_started_in_swipe_area and hud.is_in_swipe_area(touch.position)
 			if _points.size() > 1:
 				_gesture_start = _centroid(_points)
 			_finger_count = maxi(_finger_count, _points.size())
