@@ -19,7 +19,7 @@ This is a manual Android phone test. It does not start an automatic build.
 3. The lower control strip is for buttons, not swipes. Touching or dragging across a button must never be counted as a swipe.
 4. Direction buttons are single-tap walking controls.
 5. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name. Double tap the same control to activate it.
-6. The double-tap window is 1.2 seconds. A first tap only focuses and announces the control; it must not accidentally activate it.
+6. The double-tap window is 1.8 seconds. A first tap only focuses and announces the control; it must not accidentally activate it.
 7. Follow the spoken directions to the glowing gold mission marker. Interact must not open choices before the player reaches the marked location.
 8. Movement should be about 20 percent slower than normal mode, while remaining responsive.
 9. The game pauses while mission choices are open. The choices must remain available until the player deliberately selects one.
