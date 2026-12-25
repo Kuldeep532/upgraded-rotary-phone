@@ -316,7 +316,7 @@ func _on_movement_requested(direction: Vector2) -> void:
 	var move_scale := 0.8 if hud != null and hud._screen_reader_active() else 1.0
 	var report := world.move_with_direction(direction, move_scale)
 	if world.last_move_succeeded:
-		if report.to_lower().contains("jumped"):
+		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
 			audio.play_cue("splash")
 		else:
 			audio.play_cue("footstep")
