@@ -258,11 +258,8 @@ func play_cue(cue_name: String) -> void:
 		"jump", "splash":
 			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
 		"footstep":
-			# Short, warm boot-on-earth impact with a quiet gravel texture.
-			# Avoid the old sustained buzzy tones that sounded like radio static.
-			_voice(96.0, 0.095, 0.24, 0.0, 9)
-			_voice(58.0, 0.12, 0.11, 0.008, 10)
-			_voice(185.0, 0.045, 0.035, 0.012, 9)
+			play_footstep("dirt")
+
 		"crowd":
 			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
 			for i in 12:
@@ -296,6 +293,46 @@ func play_cue(cue_name: String) -> void:
 			_voice(220.0, 3.0, 0.22, 0.0, 1)
 			_voice(277.0, 3.0, 0.16, 0.2, 1)
 			_voice(330.0, 3.0, 0.14, 0.4, 1)
+
+
+func play_footstep(surface: String = "dirt") -> void:
+	if not enabled:
+		return
+	var profile := surface.to_lower()
+	var gain := 0.24
+	var low := 72.0
+	var grit := 0.0
+	match profile:
+		"mud", "muddy", "wet_soil":
+			gain = 0.32
+			low = 58.0
+			grit = 0.22
+		"stone", "paved", "rock":
+			gain = 0.30
+			low = 145.0
+			grit = 0.10
+		"gravel", "pebbles":
+			gain = 0.30
+			low = 92.0
+			grit = 0.42
+		"wood", "bridge":
+			gain = 0.28
+			low = 112.0
+			grit = 0.08
+		"water", "shallow_water":
+			play_cue("splash")
+			return
+		"grass", "leaves":
+			gain = 0.22
+			low = 82.0
+			grit = 0.30
+		_: # compacted forest earth
+			gain = 0.25
+			low = 76.0
+	_voice(low, 0.075, gain, 0.0, 4)
+	_voice(low * 1.8, 0.035, gain * 0.22, 0.006, 4)
+	if grit > 0.0:
+		_voice(420.0 + grit * 280.0, 0.045, gain * grit, 0.012, 4)
 
 
 func _notes(list: Array, vol: float = 0.6) -> void:
