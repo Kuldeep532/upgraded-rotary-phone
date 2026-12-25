@@ -21,7 +21,7 @@ var _drag_last_direction := ""
 var _drag_last_report := ""
 var _last_spoken_navigation := ""
 var _gesture_started_in_swipe_area := false
-const DOUBLE_TAP_WINDOW_MSEC := 1200
+const DOUBLE_TAP_WINDOW_MSEC := 1800
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -96,7 +96,7 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 
 
 func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
-	if delta.length() > 72.0:
+	if delta.length() > 24.0:
 		return
 	# Focus follows the finger and remains there until another control is touched
 	# or the player deliberately moves focus with a swipe.
