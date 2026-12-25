@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 			_mobile_move_elapsed = 0.0
 			world.move_with_direction(_mobile_move_axis)
 			if world.last_move_succeeded:
-				audio.play_cue("footstep")
+				audio.play_footstep(world.get_footstep_surface())
 	else:
 		_mobile_move_elapsed = 0.0
 	_try_auto_open_mission_options()
