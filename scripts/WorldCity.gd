@@ -1074,7 +1074,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 			var river_half_width := 6.0 if current == "deep_river" else 2.25
 			var landing_offset := river_half_width + 2.5
 			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
-			var near_bank := absf(absf(_player_position.x) - river_half_width) <= 4.5
+			var near_bank := absf(absf(_player_position.x) - river_half_width) <= 7.0
 			if absf(_player_position.z - river_z) <= 24.0 and near_bank and direction.x * toward_river.x > 0.5:
 				jump_player()
 				_player_position.x = -landing_offset if _player_position.x >= 0.0 else landing_offset
