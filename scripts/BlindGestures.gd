@@ -20,7 +20,8 @@ var _drag_moved := false
 var _drag_last_direction := ""
 var _drag_last_report := ""
 var _last_spoken_navigation := ""
-const DOUBLE_TAP_WINDOW_MSEC := 1000
+var _gesture_started_in_swipe_area := false
+const DOUBLE_TAP_WINDOW_MSEC := 1200
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -52,6 +53,8 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 				_drag_last_direction = ""
 				_drag_last_report = ""
 			_points[touch.index] = touch.position
+			if _points.size() == 1:
+				_gesture_started_in_swipe_area = hud.is_in_swipe_area(touch.position)
 			if _points.size() > 1:
 				_gesture_start = _centroid(_points)
 			_finger_count = maxi(_finger_count, _points.size())
@@ -74,18 +77,19 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 				# Menu taps are classified separately from swipes. A little finger
 				# drift must not turn a deliberate double tap into navigation.
 				_handle_reader_tap(delta, _gesture_end)
-			elif delta.length() >= _threshold:
+			elif delta.length() >= _threshold and _gesture_started_in_swipe_area:
 				_handle_reader_swipe(delta, fingers)
-			elif fingers == 1:
+			elif fingers == 1 and not _drag_moved:
 				_handle_reader_tap(delta, _gesture_end)
+			_gesture_started_in_swipe_area = false
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
 		var previous_position: Vector2 = _points[event.index]
 		_points[event.index] = event.position
 		_gesture_end = _centroid(_points)
-		if _points.size() == 1 and hud._in_story and not hud._blocked and not hud._decision_active:
+		if _points.size() == 1 and _gesture_started_in_swipe_area and hud._in_story and not hud._blocked and not hud._decision_active:
 			_drag_accumulator += event.position - previous_position
-			if _drag_accumulator.length() >= 14.0:
+			if _drag_accumulator.length() >= 22.0:
 				_move_reader_by_drag(_drag_accumulator)
 				_drag_accumulator = Vector2.ZERO
 		get_viewport().set_input_as_handled()
@@ -100,19 +104,36 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 	if target == null:
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
-		hud.speak("No control is under your finger. Swipe to move between controls, or touch the control you want.", false)
 		return
 	target.grab_focus()
 	hud.accessibility_sound_requested.emit("focus")
-	# Gameplay is time-sensitive: one tap activates a game action or choice.
-	# Setup and menu screens retain the familiar focus-then-double-tap pattern.
 	if hud._in_story:
-		_last_reader_tap_msec = 0
-		_last_reader_tap_control_id = 0
-		if target is BaseButton:
-			(target as BaseButton).pressed.emit()
-		elif target is LineEdit:
-			(target as LineEdit).grab_focus()
+		# Direction buttons are single-tap; all other game actions use a double tap.
+		if hud._reader_move_buttons.has(target):
+			_last_reader_tap_msec = 0
+			_last_reader_tap_control_id = 0
+			var move_name := String(target.accessibility_name)
+			if move_name.is_empty() and target is BaseButton:
+				move_name = (target as BaseButton).text
+			hud.speak(move_name, false)
+			if target is BaseButton:
+				(target as BaseButton).pressed.emit()
+			return
+		var gameplay_id := target.get_instance_id()
+		var gameplay_now := Time.get_ticks_msec()
+		if _last_reader_tap_control_id == gameplay_id and _last_reader_tap_msec > 0 and gameplay_now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
+			_last_reader_tap_msec = 0
+			_last_reader_tap_control_id = 0
+			_activate_focused_control()
+		else:
+			_last_reader_tap_msec = gameplay_now
+			_last_reader_tap_control_id = gameplay_id
+			var gameplay_name := String(target.accessibility_name)
+			if gameplay_name.is_empty() and target is BaseButton:
+				gameplay_name = (target as BaseButton).text
+			if gameplay_name.is_empty():
+				gameplay_name = "Control"
+			hud.speak(gameplay_name + ". Double tap to activate.", false)
 		return
 	var target_id := target.get_instance_id()
 	var now := Time.get_ticks_msec()
@@ -173,7 +194,7 @@ func _activate_focused_control() -> void:
 
 func _move_reader_by_drag(delta: Vector2) -> void:
 	var direction := delta.normalized()
-	var report := world.move_with_direction(direction)
+	var report := world.move_with_direction(direction, 0.8)
 	var direction_name := ""
 	if absf(direction.x) >= absf(direction.y):
 		direction_name = "right" if direction.x > 0.0 else "left"
@@ -267,7 +288,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 			else:
 				direction = Vector2.UP if delta.y < 0.0 else Vector2.DOWN
 				direction_name = "forward" if delta.y < 0.0 else "back"
-			var report := world.move_with_direction(direction)
+			var report := world.move_with_direction(direction, 0.8)
 			if audio != null and world.last_move_succeeded:
 				if report.to_lower().contains("jump"):
 					audio.play_cue("splash")
