@@ -447,16 +447,16 @@ func _build() -> void:
 	var quick_actions := VBoxContainer.new()
 	quick_actions.add_theme_constant_override("separation", 8)
 	_quick_actions_panel.add_child(quick_actions)
-	var guide_button := _button("MISSION GUIDE", func(): _close_quick_actions(); mission_guide_requested.emit(), 17, 58.0)
+	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
 	quick_actions.add_child(guide_button)
-	var camera_button := _button("LOOK AROUND", func(): _close_quick_actions(); camera_view_requested.emit(), 17, 58.0)
+	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
 	camera_button.accessibility_name = "Look Around"
 	camera_button.accessibility_description = "Change the camera view around the ranger."
 	quick_actions.add_child(camera_button)
-	quick_actions.add_child(_button("JOURNAL", func(): _close_quick_actions(); _open_log(), 17, 58.0))
-	quick_actions.add_child(_button("SETTINGS", func(): _close_quick_actions(); show_settings(), 17, 58.0))
+	quick_actions.add_child(_button("JOURNAL", _quick_open_journal, 17, 58.0))
+	quick_actions.add_child(_button("SETTINGS", _quick_open_settings, 17, 58.0))
 	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
 
 	# One-tap switch for the game's own reader; never changes Android TalkBack.
@@ -466,13 +466,8 @@ func _build() -> void:
 	_reader_toggle_button.accessibility_name = "Game screen reader off"
 	_reader_toggle_button.accessibility_description = "Turns only the game's spoken guidance on or off. Android TalkBack is not changed."
 	_style_gameplay_button(_reader_toggle_button)
-	_reader_toggle_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_reader_toggle_button.offset_left = -210.0
-	_reader_toggle_button.offset_right = -16.0
-	_reader_toggle_button.offset_top = 124.0
-	_reader_toggle_button.offset_bottom = 184.0
-	_reader_toggle_button.visible = false
-	add_child(_reader_toggle_button)
+	_reader_toggle_button.visible = true
+	quick_actions.add_child(_reader_toggle_button)
 
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
@@ -504,6 +499,8 @@ func apply_style() -> void:
 	# The live world is shown during play; the menu surface stays forest green.
 	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open and _in_story and not _decision_active
 	if _reader_toggle_button != null:
 		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
 		_reader_toggle_button.visible = _in_story
@@ -572,6 +569,26 @@ func set_in_story(value: bool) -> void:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
 		view_container.visible = value or bool(GameManager.settings.get("view_3d", false))
+
+
+func _quick_mission_guide() -> void:
+	_close_quick_actions()
+	mission_guide_requested.emit()
+
+
+func _quick_camera_view() -> void:
+	_close_quick_actions()
+	camera_view_requested.emit()
+
+
+func _quick_open_journal() -> void:
+	_close_quick_actions()
+	_open_log()
+
+
+func _quick_open_settings() -> void:
+	_close_quick_actions()
+	show_settings()
 
 
 func toggle_quick_actions() -> void:
@@ -1140,7 +1157,7 @@ func _focus_setup_reader_choice(control: Control) -> void:
 func _announce_welcome_screen() -> void:
 	if not _screen_reader_active():
 		return
-	speak("Welcome to Jungle Guardian. The game's built-in screen reader is ready. Choose Continue with Game Screen Reader to keep spoken guidance on, Continue without spoken guidance for normal play, or Enter Name to set up your character.", true, 0.82)
+	speak("Welcome to Jungle Guardian. The game's built-in screen reader is ready. Choose Disable Screen Reader to turn off the game's spoken guidance, Keep Screen Reader On to continue, or Enter Name to set up your character.", true, 0.82)
 
 
 func _continue_in_normal_mode() -> void:
@@ -1239,7 +1256,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. Tap the exact Interact button to open mission choices; taps elsewhere do nothing. Swipe to focus an option, then double tap the same option to confirm it. In Profile, Settings and other menus, double tap the same control to activate it."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. Focus Interact and double tap it to open mission choices. Swipe to focus an option, then double tap the same option to confirm it. Use More for optional actions. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
@@ -1303,7 +1320,8 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	screen_reader_option.add_theme_font_size_override("font_size", 26)
 	# The phone's TalkBack service remains controlled by Android settings.
 	box.add_child(screen_reader_option)
-	var reader_setup_button := _button("Disable Screen Reader" if screen_reader_option.button_pressed else "Enable Screen Reader", func():
+	var reader_setup_button: Button
+	reader_setup_button = _button("Disable Screen Reader" if screen_reader_option.button_pressed else "Enable Screen Reader", func():
 		var turn_on := not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
 		GameManager.complete_accessibility_setup(true, turn_on)
 		screen_reader_option.button_pressed = turn_on
