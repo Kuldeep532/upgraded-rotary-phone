@@ -268,7 +268,8 @@ func show_setting(setting_name: String) -> void:
 	_flash_timer = 1.0 if setting_name == "storm" else 6.0
 
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var scene_seed := ProceduralAssetSeeds.seed_for(setting_name, String(_scene_info.get("scene_id", "")), "landscape")
+	rng.seed = scene_seed
 	_tree_positions.clear()
 	_sway_nodes.clear()
 	_clouds.clear()
@@ -1606,7 +1607,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		if habitat in habitats:
 			candidates.append(String(species_name))
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	rng.seed = ProceduralAssetSeeds.seed_for(current, scene_id, "wildlife")
 	# A fresh natural community is selected per story scene. Density is capped
 	# for mobile performance, while the species library itself is intentionally broad.
 	var spawn_count := mini(rng.randi_range(12, 19), candidates.size())
