@@ -279,7 +279,7 @@ func _on_mission_guide_requested() -> void:
 	if not nearby.is_empty():
 		route += " Nearby guidance: " + nearby
 	if hud._decision_active:
-		hud.speak("Mission choices are open. Swipe to focus an option, then double tap the same option to confirm it.", true)
+		hud.speak("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.", true)
 		return
 	hud.speak("Mission guide. Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
 
