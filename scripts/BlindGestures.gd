@@ -21,7 +21,7 @@ var _drag_last_direction := ""
 var _drag_last_report := ""
 var _last_spoken_navigation := ""
 var _gesture_started_in_swipe_area := false
-const DOUBLE_TAP_WINDOW_MSEC := 1800
+const DOUBLE_TAP_WINDOW_MSEC := 900
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -126,7 +126,7 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 		if _last_reader_tap_control_id == gameplay_id and _last_reader_tap_msec > 0 and gameplay_now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
 			_last_reader_tap_msec = 0
 			_last_reader_tap_control_id = 0
-			_activate_focused_control()
+			_activate_focused_control(target)
 		else:
 			_last_reader_tap_msec = gameplay_now
 			_last_reader_tap_control_id = gameplay_id
@@ -177,8 +177,11 @@ func _reader_control_at(position: Vector2) -> Control:
 			best_area = area
 	return best
 
-func _activate_focused_control() -> void:
-	var focused := get_viewport().gui_get_focus_owner()
+func _activate_focused_control(control: Control = null) -> void:
+	# Use the exact control under the user's finger. Focus ownership can update
+	# one frame later on Android, so querying the viewport here can activate
+	# nothing (or a previously focused control).
+	var focused: Control = control if control != null else get_viewport().gui_get_focus_owner()
 	if focused == null or not focused.is_visible_in_tree():
 		hud.speak("No control is selected. Swipe to move between controls.", false)
 		return
