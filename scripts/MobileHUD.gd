@@ -247,7 +247,9 @@ func _clear(box: Control) -> void:
 
 
 func _screen_reader_active() -> bool:
-	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+	# Keep the game's custom focus/gesture reader on setup and menu screens.
+	# During gameplay Android TalkBack provides the stable accessibility focus.
+	return not _in_story and bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
 
 
 func _toggle_game_reader() -> void:
@@ -375,6 +377,9 @@ func _build() -> void:
 	_movement_controls.offset_bottom = -8.0
 	_touch_joystick = TouchVirtualJoystick.new()
 	_touch_joystick.name = "MovementJoystick"
+	_touch_joystick.accessibility_name = "Joystick"
+	_touch_joystick.accessibility_description = "Use this joystick to walk around the game world. Move your finger from the centre toward the direction you want to travel, then release to stop."
+	_touch_joystick.focus_mode = Control.FOCUS_ALL
 	_touch_joystick.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
@@ -423,7 +428,7 @@ func _build() -> void:
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_camera_button.accessibility_name = "Look Around"
-	_camera_button.accessibility_description = "Change the camera view around the ranger. This control is shown in normal play; Screen Reader Mode keeps it in More."
+	_camera_button.accessibility_description = "Change the camera view around the ranger."
 	_style_gameplay_button(_camera_button)
 	_action_column.add_child(_camera_button)
 	_more_button = _button("MORE", toggle_quick_actions, 18, 58.0)
@@ -538,7 +543,9 @@ func set_in_story(value: bool) -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = false
 	if _objective_panel != null:
-		_objective_panel.visible = value
+		# Keep mission text out of the persistent gameplay view. The objective
+		# is spoken with the scene narration and choices appear only on Interact.
+		_objective_panel.visible = false
 	if _movement_controls != null:
 		_movement_controls.visible = value and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
@@ -648,7 +655,9 @@ func show_scene(info: Dictionary) -> void:
 		var chapter_number := int(info.get("mission_chapter", 0))
 		var chapter_text := ("CAMPAIGN " + str(chapter_number) + "  |  " if chapter_number > 0 else "")
 		_objective_label.text = String(info.get("mission_kind", "FIELD OPERATION")) + "\n" + chapter_text + "OBJECTIVE " + str(int(info.get("mission_stage", 1))) + "\n" + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
-		_objective_panel.visible = true
+		# Do not leave a text box covering the world during exploration.
+		# The mission objective is announced when the scene begins.
+		_objective_panel.visible = false
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
 		_jump_button.visible = context_actions.has("jump")
@@ -763,6 +772,10 @@ func announce_action(text: String) -> void:
 
 
 func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
+	# Avoid competing with Android TalkBack during gameplay. Story narration
+	# remains available through the separate narration/TTS channel.
+	if _in_story:
+		return
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
 		return
 	_speak_system_voice(text, speech_rate)
