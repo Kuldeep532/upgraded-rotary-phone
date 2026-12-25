@@ -996,7 +996,6 @@ func show_settings() -> void:
 	profile_name.custom_minimum_size = Vector2(0, 76)
 	profile_name.add_theme_font_size_override("font_size", 28)
 	profile_name.focus_mode = Control.FOCUS_ALL
-	profile_name.focus_entered.connect(func(): announce_action("Your name. " + profile_name.placeholder_text))
 	box.add_child(profile_name)
 	box.add_child(_button("Save Name", func():
 		GameManager.set_setting("player_name", profile_name.text.strip_edges())
@@ -1308,10 +1307,6 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	name_input.custom_minimum_size = Vector2(0, 76)
 	name_input.add_theme_font_size_override("font_size", 28)
 	name_input.focus_mode = Control.FOCUS_ALL
-	name_input.focus_entered.connect(func():
-		announce_action("Character name, optional. " + name_input.placeholder_text)
-		accessibility_sound_requested.emit("focus")
-	)
 	box.add_child(name_input)
 	var note := _label(23, Color(0.8, 0.95, 1.0))
 	note.text = "Choose an avatar. The character's role and story lines will follow your choice. You can change both later."
