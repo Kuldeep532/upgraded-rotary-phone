@@ -142,7 +142,7 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 	if _last_reader_tap_control_id == target_id and _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
-		_activate_focused_control()
+		_activate_focused_control(target)
 	else:
 		_last_reader_tap_msec = now
 		_last_reader_tap_control_id = target_id
