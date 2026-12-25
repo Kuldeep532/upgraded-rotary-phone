@@ -247,9 +247,9 @@ func _clear(box: Control) -> void:
 
 
 func _screen_reader_active() -> bool:
-	# Keep the game's custom focus/gesture reader on setup and menu screens.
-	# During gameplay Android TalkBack provides the stable accessibility focus.
-	return not _in_story and bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+	# The game's own reader remains active during gameplay as well as menus.
+	# Android TalkBack remains an independent service controlled by Android.
+	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
 
 
 func _toggle_game_reader() -> void:
@@ -772,11 +772,9 @@ func announce_action(text: String) -> void:
 
 
 func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
-	# Avoid competing with Android TalkBack during gameplay. Story narration
-	# remains available through the separate narration/TTS channel.
-	if _in_story:
-		return
-	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
+	# The in-game reader provides fast control feedback during gameplay.
+	# TalkBack itself remains independent and is never toggled by the game.
+	if not _screen_reader_active():
 		return
 	_speak_system_voice(text, speech_rate)
 
