@@ -1812,6 +1812,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		head_mesh.radius = 0.2 * size
 		head_mesh.height = 0.3 * size
 		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.34 * size, 0.72 * size, 0.02))
+		var wing_nodes: Array[MeshInstance3D] = []
 		if kind in ["bird", "peacock", "hornbill", "owl", "raptor"]:
 			var beak := PrismMesh.new()
 			beak.size = Vector3(0.16 * size, 0.11 * size, 0.2 * size)
@@ -1881,7 +1882,6 @@ func _populate_wildlife(scene_id: String) -> void:
 				_animal_part(root, mane, Color(0.38, 0.2, 0.08), Vector3(0.22 * size, 0.7 * size, 0.0), Vector3(0.75, 1.0, 1.0))
 		# Predator species are peaceful observation-only inhabitants. They do not
 		# chase, approach, damage or attack the player or other animals.
-		var wing_nodes: Array[MeshInstance3D] = []
 		if kind in ["bird", "peacock", "hornbill", "owl", "raptor"]:
 			# Birds perch above the ground, then make gentle short flights.
 			root.position.y = rng.randf_range(1.8, 4.0)
