@@ -249,9 +249,16 @@ func _clear(box: Control) -> void:
 
 func is_in_swipe_area(screen_position: Vector2) -> bool:
 	# Menus use their normal full-screen swipe navigation. During gameplay,
-	# only the upper playfield accepts swipes; the lower strip belongs to buttons.
+	# visible buttons always take priority over gestures, wherever they sit.
 	if not _in_story:
 		return true
+	for node in find_children("*", "Control", true, false):
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree() or not (control is BaseButton):
+			continue
+		var local_position := control.get_global_transform_with_canvas().affine_inverse() * screen_position
+		if control.get_rect().has_point(local_position):
+			return false
 	var viewport_size := get_viewport().get_visible_rect().size
 	return screen_position.y >= 0.0 and screen_position.y <= viewport_size.y * 0.62
 
