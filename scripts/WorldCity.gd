@@ -1093,50 +1093,41 @@ func jump_player() -> String:
 		_avatar_moving_timer = 0.28
 	return "Jumping."
 
-func describe_priority_surroundings() -> String:
-	# Keep automatic spoken guidance short: only nearby route hazards and
-	# obstacles that can change the player's next move are announced.
-	var parts: Array[String] = []
-	var guidance := get_movement_guidance()
-	if not guidance.is_empty():
-		parts.append(guidance)
+func describe_mission_route() -> String:
 	var scene_id := String(_scene_info.get("scene_id", ""))
 	match scene_id:
 		"p3":
-			parts.append("Water route directions: the first mission choice is the marked supervised jump, moving diagonally left and forward. The second choice is the longer woodland and footbridge route around the pool. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
+			return "Water route: use the marked platform, jump forward and move diagonally left with the guide. Alternative route: stay on firm ground and follow the woodland footbridge around the pool."
 		"p4":
-			parts.append("Rescue route directions: the first mission choice is the guided pool jump, moving diagonally left and forward with the safety tether. The second choice stays on the bank and uses the rescue team and pole. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
+			return "Rescue route: the guided water route uses the marked pool and safety tether. Alternative route: stay on the bank, focus Rescue and use the rescue line from firm ground."
 		"p8":
-			parts.append("Swimming route directions: the first mission choice is the marked low platform and straight-ahead guided swim. The second choice follows the dry path around the lake. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
+			return "Swimming route: jump from the marked low platform and swim with the guide. Alternative route: stay dry and follow the lakeside path around the lake."
+	return get_movement_guidance()
+
+
+func describe_priority_surroundings() -> String:
+	# Only announce an immediate hazard or a route change that affects the next move.
+	var parts: Array[String] = []
+	var guidance := get_movement_guidance()
+	if guidance.to_lower().contains("high cliff") or guidance.to_lower().contains("stairs"):
+		parts.append(guidance)
 
 	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
 		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
 			if absf(_player_position.x) <= 2.6:
-				parts.append("River directly ahead. Do not move forward into the water. Swipe left or right to follow the bank and look for a marked safe route. If a supervised water-jump mission is available, focus Interact and double tap it to hear the exact jump action and its alternative route before deciding.")
-			else:
+				parts.append("River ahead. Stop here. Move left or right along the firm bank to find the marked crossing.")
+			elif absf(_player_position.x) <= 7.0:
 				var river_side := "left" if _player_position.x > 0.0 else "right"
-				parts.append("River nearby on your " + river_side + ". Keep to firm ground and follow the bank toward the marked route.")
+				parts.append("River close on your " + river_side + ". Stay on firm ground and follow the bank.")
 
 	var tree_ahead := false
-	var tree_left := false
-	var tree_right := false
 	for tree_pos in _tree_positions:
 		var relative := tree_pos - _player_position
-		if relative.length() > 7.5:
-			continue
-		if relative.z < 0.0 and absf(relative.x) <= 3.2:
+		if relative.length() <= 7.5 and relative.z < 0.0 and absf(relative.x) <= 3.2:
 			tree_ahead = true
-		elif absf(relative.x) > absf(relative.z):
-			if relative.x < 0.0:
-				tree_left = true
-			else:
-				tree_right = true
+			break
 	if tree_ahead:
 		parts.append("Tree ahead. Move left or right.")
-	elif tree_left:
-		parts.append("Tree nearby on your left")
-	elif tree_right:
-		parts.append("Tree nearby on your right")
 
 	return ". ".join(parts) + ("." if not parts.is_empty() else "")
 
