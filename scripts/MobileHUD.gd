@@ -98,7 +98,7 @@ const CONTEXT_ACTION_PRESETS := {
 	"cleanup": ["collect", "sort", "dispose"], "tracking": ["track", "follow", "mark"],
 	"photography": ["photograph", "zoom", "review"], "puzzle": ["inspect", "choose", "confirm"],
 	"dialogue": ["talk", "listen", "decide"], "medical": ["first_aid", "reassure", "call_help"],
-	"teamwork": ["signal_team", "guide", "assist"], "finish": ["confirm", "continue", "journal"]
+	"teamwork": ["signal_team", "guide", "assist"], "finish": ["confirm", "continue", "review"]
 }
 
 var view_container: SubViewportContainer
@@ -119,7 +119,6 @@ var _in_story: bool = false
 var _choice_count: int = 0
 var _current_text: String = ""
 var _current_options: Array = []
-var _log_lines: Array = []
 var _fb_tween: Tween
 var _summary_auto_advance: Tween
 var _erase_armed: bool = false
@@ -734,10 +733,6 @@ func _announce_action_prompt() -> void:
 	if _screen_reader_active() and _choices.get_child_count() > 0:
 		# Opening a list never changes the user's focus. The player chooses an option explicitly.
 		announce_action("Mission actions opened. " + str(_choices.get_child_count()) + " options are available. Touch an option to hear its name, then double tap that option to select it.")
-
-
-func set_log(lines: Array) -> void:
-	_log_lines = lines
 
 
 func show_site_hint(message: String, seconds: float = 3.2) -> void:
