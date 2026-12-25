@@ -554,8 +554,7 @@ func apply_style() -> void:
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
-	var on: bool = bool(GameManager.settings["view_3d"])
-	view_container.visible = _in_story or on
+	view_container.visible = _in_story
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		DisplayServer.tts_stop()
 
@@ -610,7 +609,7 @@ func set_in_story(value: bool) -> void:
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
-		view_container.visible = value or bool(GameManager.settings.get("view_3d", false))
+		view_container.visible = value
 
 
 func _quick_mission_guide() -> void:
@@ -1069,7 +1068,7 @@ func show_settings() -> void:
 			DisplayServer.tts_stop()
 	, 27, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		_add_toggle(box, "Show 3D world in menus", "view_3d")
+		# Menus and profile screens remain separate from the 3D gameplay view.
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
 		box.add_child(text_label)
