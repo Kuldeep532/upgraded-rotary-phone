@@ -884,7 +884,7 @@ func handle_system_back() -> void:
 				show_exit_confirmation()
 			return
 		close_modal()
-		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "guardian_journal"]:
+		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "guardian_journal", "credits"]:
 			show_settings()
 		elif previous_modal == "settings":
 			show_menu(_in_story)
@@ -1121,6 +1121,7 @@ func show_settings() -> void:
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
 	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
+	box.add_child(_button("Game Credits", _show_game_credits, 26, 84.0))
 	box.add_child(_button("Social media", _show_social_media, 26, 84.0))
 	box.add_child(_button("About Jungle Guardian", _show_about, 26, 84.0))
 	box.add_child(_button("Contact Us", _show_contact, 26, 84.0))
@@ -1182,6 +1183,40 @@ func _open_awards() -> void:
 	box.add_child(progress)
 	box.add_child(_button("Open guardian journal", _open_guardian_journal, 26, 84.0))
 	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+
+func _show_game_credits() -> void:
+	var box := _open_modal("credits")
+	box.add_child(_head("GAME CREDITS", 42, ACCENT))
+
+	var developer := _label(30, GOOD)
+	developer.text = "Developer\nKuldeep Kumar Yadav"
+	box.add_child(developer)
+
+	box.add_child(HSeparator.new())
+	box.add_child(_head("ART AND 3D ASSETS", 30, ACCENT))
+	var tree_credit := _label(25, Color.WHITE)
+	tree_credit.text = "Deni S. — Gravel Rally tree pack (27 trees, 3 seasons)\nUsed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)."
+	tree_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(tree_credit)
+	box.add_child(_button("Open tree pack source and licence", func():
+		OS.shell_open("https://sketchfab.com/3d-models/gravel-rally-tree-pack-27-trees-3-seasons-65da19fc1a4449a988f8dbaf2513ae59")
+	, 24, 84.0))
+
+	var bark_credit := _label(24, Color(0.8, 0.95, 1.0))
+	bark_credit.text = "Bark texture scans: Poly Haven — CC0."
+	box.add_child(bark_credit)
+	box.add_child(_button("Open Poly Haven", func():
+		OS.shell_open("https://polyhaven.com/")
+	, 24, 76.0))
+
+	box.add_child(HSeparator.new())
+	var note := _label(22, Color(0.8, 0.95, 1.0))
+	note.text = "Third-party asset credits are listed here with their creators and licence details. This list will be updated when more art packs are added."
+	box.add_child(note)
+	box.add_child(_button("Back to Profile and Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
