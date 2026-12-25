@@ -32,13 +32,9 @@ func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralA
 func _input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	# During gameplay Android TalkBack owns touch exploration and focus.
-	# The custom reader must never consume touches, grab focus, or reinterpret
-	# TalkBack gestures while the player is moving or choosing an action.
-	if hud._in_story:
-		return
-	# The built-in reader is limited to setup and menu screens.
-	if not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
+	# When enabled, the game's reader owns gameplay touch exploration and
+	# action selection. TalkBack remains a separate Android accessibility service.
+	if not hud._screen_reader_active():
 		return
 	_handle_builtin_reader_input(event)
 
@@ -108,11 +104,15 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 		return
 	target.grab_focus()
 	hud.accessibility_sound_requested.emit("focus")
-	# Direction buttons are movement controls: one tap moves once.
-	if hud._in_story and hud._reader_move_buttons.has(target):
+	# Gameplay is time-sensitive: one tap activates a game action or choice.
+	# Setup and menu screens retain the familiar focus-then-double-tap pattern.
+	if hud._in_story:
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
-		(target as BaseButton).pressed.emit()
+		if target is BaseButton:
+			(target as BaseButton).pressed.emit()
+		elif target is LineEdit:
+			(target as LineEdit).grab_focus()
 		return
 	var target_id := target.get_instance_id()
 	var now := Time.get_ticks_msec()
