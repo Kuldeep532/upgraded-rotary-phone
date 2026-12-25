@@ -98,6 +98,78 @@ jobs:
           print(f"Sketch tree pack prepared: {len(list(destination.rglob('*')))} files")
           PY
 
+      - name: Inspect all newly uploaded Sketch packs before choosing game assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import stat
+          import zipfile
+
+          sketch_root = Path("assets/Sketch")
+          temp_root = Path("/tmp/sketch-pack-audit").resolve()
+          shutil.rmtree(temp_root, ignore_errors=True)
+          temp_root.mkdir(parents=True, exist_ok=True)
+          archives = sorted(sketch_root.glob("*.zip"))
+          if not archives:
+              print("No unprocessed Sketch ZIP files were found.")
+          report = [
+              "# Sketch pack inventory",
+              "",
+              "This report lists archive contents for review. It does not copy unused models into the game.",
+              ""
+          ]
+          for archive_path in archives:
+              pack_name = archive_path.stem
+              target_root = (temp_root / pack_name).resolve()
+              target_root.mkdir(parents=True, exist_ok=True)
+              report += [f"## {archive_path.name}", "", f"- Compressed size: {archive_path.stat().st_size:,} bytes"]
+              with zipfile.ZipFile(archive_path) as archive:
+                  entries = archive.infolist()
+                  if not entries or len(entries) > 20000:
+                      raise SystemExit(f"Unexpected file count in {archive_path.name}")
+                  expanded = sum(item.file_size for item in entries)
+                  if expanded > 1024 * 1024 * 1024:
+                      raise SystemExit(f"Expanded archive is larger than 1 GiB: {archive_path.name}")
+                  report += [f"- Files and folders: {len(entries):,}", f"- Expanded size: {expanded:,} bytes", ""]
+                  for item in entries:
+                      name = item.filename.replace("\\", "/")
+                      rel = Path(name)
+                      mode = item.external_attr >> 16
+                      if rel.is_absolute() or ".." in rel.parts or stat.S_ISLNK(mode):
+                          raise SystemExit(f"Unsafe path in {archive_path.name}")
+                      dest = (target_root / rel).resolve()
+                      if dest != target_root and target_root not in dest.parents:
+                          raise SystemExit(f"Unsafe path in {archive_path.name}")
+                      if item.is_dir():
+                          dest.mkdir(parents=True, exist_ok=True)
+                      else:
+                          dest.parent.mkdir(parents=True, exist_ok=True)
+                          with archive.open(item) as source, dest.open("wb") as output:
+                              shutil.copyfileobj(source, output)
+
+              files = [p for p in target_root.rglob("*") if p.is_file()]
+              ext_counts = {}
+              for p in files:
+                  ext = p.suffix.lower() or "[no extension]"
+                  ext_counts[ext] = ext_counts.get(ext, 0) + 1
+              report += ["File types:"]
+              report += [f"- {ext}: {count}" for ext, count in sorted(ext_counts.items())]
+              report += ["", "Scene/model candidates:"]
+              candidates = [p for p in files if p.suffix.lower() in {".gltf", ".glb", ".obj", ".fbx", ".dae", ".blend", ".tscn", ".scn", ".usd", ".usdz"}]
+              if candidates:
+                  for p in sorted(candidates)[:250]:
+                      report.append(f"- {p.relative_to(target_root)} ({p.stat().st_size:,} bytes)")
+              else:
+                  report.append("- No directly recognized scene/model files found.")
+              report.append("")
+          Path("assets/Sketch/SketchPackInventory.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+          print(f"Inventory written for {len(archives)} Sketch ZIP archive(s).")
+          PY
+          rm -rf /tmp/sketch-pack-audit
+
       - name: Check the optional game ZIP
         if: inputs.game_archive != ''
         shell: bash
