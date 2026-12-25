@@ -51,6 +51,7 @@ func _ready() -> void:
 		settings["accessibility_enabled"] = false
 		settings["voice_enabled"] = false
 		settings["auto_read"] = false
+		settings["view_3d"] = false
 		settings["screen_reader_preference_set"] = true
 		settings["screen_reader_default_off_migrated"] = true
 		save_game()
@@ -67,7 +68,7 @@ func _default_settings() -> Dictionary:
 		"volume": 0.7,
 		"text_size": 36,
 		"auto_read": false,
-		"view_3d": true,
+		"view_3d": false,
 		"reduce_motion": true,
 		"avatar": "",
 		"player_name": "",
