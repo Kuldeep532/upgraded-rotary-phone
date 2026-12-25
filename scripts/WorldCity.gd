@@ -1103,16 +1103,16 @@ func describe_priority_surroundings() -> String:
 	var scene_id := String(_scene_info.get("scene_id", ""))
 	match scene_id:
 		"p3":
-			parts.append("Water route directions: the first mission choice is the marked supervised jump, moving diagonally left and forward. The second choice is the longer woodland and footbridge route around the pool. Tap the exact Interact button to hear the choices; double tap the selected option to confirm it.")
+			parts.append("Water route directions: the first mission choice is the marked supervised jump, moving diagonally left and forward. The second choice is the longer woodland and footbridge route around the pool. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
 		"p4":
-			parts.append("Rescue route directions: the first mission choice is the guided pool jump, moving diagonally left and forward with the safety tether. The second choice stays on the bank and uses the rescue team and pole. Tap the exact Interact button to hear the choices; double tap the selected option to confirm it.")
+			parts.append("Rescue route directions: the first mission choice is the guided pool jump, moving diagonally left and forward with the safety tether. The second choice stays on the bank and uses the rescue team and pole. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
 		"p8":
-			parts.append("Swimming route directions: the first mission choice is the marked low platform and straight-ahead guided swim. The second choice follows the dry path around the lake. Tap the exact Interact button to hear the choices; double tap the selected option to confirm it.")
+			parts.append("Swimming route directions: the first mission choice is the marked low platform and straight-ahead guided swim. The second choice follows the dry path around the lake. Touch Interact once to focus it, then double tap the same button to hear the mission choices. Focus an option and double tap it to confirm.")
 
 	if bool(_cfg.get("river", false)) and not bool(_cfg.get("fall", false)):
 		if absf(_player_position.z) <= 18.0 and absf(_player_position.x) <= 9.0:
 			if absf(_player_position.x) <= 2.6:
-				parts.append("River directly ahead. Do not move forward into the water. Swipe left or right to follow the bank and look for a marked safe route. If a supervised water-jump mission is available, open Interact to hear the exact jump action and its alternative route before deciding.")
+				parts.append("River directly ahead. Do not move forward into the water. Swipe left or right to follow the bank and look for a marked safe route. If a supervised water-jump mission is available, focus Interact and double tap it to hear the exact jump action and its alternative route before deciding.")
 			else:
 				var river_side := "left" if _player_position.x > 0.0 else "right"
 				parts.append("River nearby on your " + river_side + ". Keep to firm ground and follow the bank toward the marked route.")
