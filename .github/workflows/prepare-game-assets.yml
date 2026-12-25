@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       game_archive:
-        description: "Game ZIP already uploaded inside incoming/"
-        required: true
-        default: "incoming/game-upload.zip"
+        description: "Optional game ZIP already uploaded inside incoming/"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -23,7 +23,83 @@ jobs:
       - name: Get uploaded game
         uses: actions/checkout@v4
 
-      - name: Check the game ZIP
+      - name: Extract the Sketch tree pack for future builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+          import stat
+          import zipfile
+
+          archive_path = Path("assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip")
+          destination = Path("assets/Sketch/GravelRallyTrees").resolve()
+          if not archive_path.is_file():
+              scene = destination / "scene.gltf"
+              if scene.is_file():
+                  print("Sketch tree pack is already extracted and ready.")
+                  raise SystemExit(0)
+              raise SystemExit("The Sketch ZIP and its prepared scene are both missing.")
+
+          temp_root = Path("/tmp/sketch-tree-pack-extract").resolve()
+          shutil.rmtree(temp_root, ignore_errors=True)
+          shutil.rmtree(destination, ignore_errors=True)
+          temp_root.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile(archive_path) as archive:
+              entries = archive.infolist()
+              if not entries or len(entries) > 5000:
+                  raise SystemExit("The Sketch ZIP has an unexpected number of files.")
+              if sum(item.file_size for item in entries) > 500 * 1024 * 1024:
+                  raise SystemExit("The Sketch ZIP expands beyond the permitted asset size.")
+              for item in entries:
+                  name = item.filename.replace("\\", "/")
+                  path = Path(name)
+                  mode = item.external_attr >> 16
+                  if path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
+                      raise SystemExit("The Sketch ZIP contains an unsafe file path.")
+                  target = (temp_root / path).resolve()
+                  if target != temp_root and temp_root not in target.parents:
+                      raise SystemExit("The Sketch ZIP attempts to write outside its folder.")
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(archive.read(item))
+
+          scenes = list(temp_root.rglob("scene.gltf"))
+          if len(scenes) != 1:
+              raise SystemExit(f"Expected exactly one scene.gltf, found {len(scenes)}.")
+          shutil.copytree(scenes[0].parent, destination)
+          scene_file = destination / "scene.gltf"
+          document = json.loads(scene_file.read_text(encoding="utf-8"))
+          for section in ("buffers", "images"):
+              for item in document.get(section, []):
+                  uri = item.get("uri", "")
+                  if not uri or uri.startswith("data:"):
+                      continue
+                  dependency = (destination / uri).resolve()
+                  if destination not in dependency.parents or not dependency.is_file():
+                      raise SystemExit(f"Sketch dependency is missing or unsafe: {uri}")
+
+          scene_text = scene_file.read_text(encoding="utf-8")
+          for season in ("Spring_", "Summer_", "Autumn_"):
+              if season not in scene_text:
+                  raise SystemExit(f"The Sketch scene is missing the {season} tree group.")
+          if not any(destination.rglob("*.bin")):
+              raise SystemExit("The Sketch scene has no geometry data file.")
+          if not any(destination.rglob("*.png")):
+              raise SystemExit("The Sketch tree textures were not extracted.")
+
+          archive_path.unlink()
+          shutil.rmtree(temp_root, ignore_errors=True)
+          print(f"Sketch tree pack prepared: {len(list(destination.rglob('*')))} files")
+          PY
+
+      - name: Check the optional game ZIP
+        if: inputs.game_archive != ''
         shell: bash
         env:
           GAME_ARCHIVE: ${{ inputs.game_archive }}
@@ -32,6 +108,7 @@ jobs:
           test -f "$GAME_ARCHIVE" || { echo "The game ZIP was not found. Check its file name."; exit 1; }
 
       - name: Extract game safely
+        if: inputs.game_archive != ''
         shell: bash
         env:
           GAME_ARCHIVE: ${{ inputs.game_archive }}
@@ -55,7 +132,6 @@ jobs:
           children = list(destination.iterdir())
           source = children[0] if len(children) == 1 and children[0].is_dir() else destination
 
-          # Preserve the game's directory structure and replace matching project files.
           for item in sorted(source.rglob("*")):
               if not item.is_file():
                   continue
@@ -63,10 +139,10 @@ jobs:
               target = Path(relative)
               target.parent.mkdir(parents=True, exist_ok=True)
               target.write_bytes(item.read_bytes())
-
           PY
 
       - name: Remove uploaded ZIP and temporary files
+        if: inputs.game_archive != ''
         shell: bash
         env:
           GAME_ARCHIVE: ${{ inputs.game_archive }}
@@ -74,15 +150,15 @@ jobs:
           rm -f "$GAME_ARCHIVE"
           rm -rf prepared_game
 
-      - name: Save the organized game to main
+      - name: Save the prepared assets to main
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "There are no new game files to save."
+            echo "There are no new files to save."
           else
-            git commit -m "Add and organize game project"
+            git commit -m "Prepare Sketch tree assets and organize game files"
             git push
           fi
