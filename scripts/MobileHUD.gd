@@ -474,6 +474,9 @@ func apply_style() -> void:
 	# The live world is shown during play; the menu surface stays forest green.
 	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
+	if _reader_toggle_button != null:
+		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
+		_reader_toggle_button.visible = _in_story
 	if _movement_controls != null:
 		_movement_controls.visible = _in_story and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
