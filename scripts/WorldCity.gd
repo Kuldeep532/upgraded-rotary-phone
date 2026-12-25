@@ -1231,26 +1231,30 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	var mid_offset := Vector3(0.0, -0.12, -3.0)
 	var exit_offset := Vector3.ZERO
 	var arc_height := 1.15
-	var stroke_time := 0.72
+	var stroke_time := 1.05
+	var swim_strokes := 4
 	match scene_id:
 		"p3":
 			entry_offset = Vector3(-0.5, 0.0, -0.8)
 			mid_offset = Vector3(-2.2, -0.1, -2.4)
 			exit_offset = Vector3(-5.5, 0.0, -2.8)
 			arc_height = 1.45
-			stroke_time = 0.62
+			stroke_time = 1.05
+			swim_strokes = 4
 		"p4":
 			entry_offset = Vector3(-0.45, 0.0, -0.4)
 			mid_offset = Vector3(-8.1, -0.08, -2.8)
 			exit_offset = Vector3(-16.2, 0.0, -3.4)
 			arc_height = 0.9
-			stroke_time = 0.78
+			stroke_time = 1.15
+			swim_strokes = 5
 		"p8":
 			entry_offset = Vector3(0.0, 0.0, -1.0)
 			mid_offset = Vector3(0.0, -0.18, -6.0)
 			exit_offset = Vector3(0.0, 0.0, -12.5)
 			arc_height = 1.7
-			stroke_time = 0.84
+			stroke_time = 1.25
+			swim_strokes = 6
 	var bank_position := _player_position
 	var start_rotation := _avatar_rig.rotation
 	_avatar_rig.set_water_pose(true)
@@ -1262,6 +1266,15 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	tween.tween_property(_avatar_rig, "position", bank_position + mid_offset + Vector3(0.0, 0.25, 0.0), stroke_time)
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.12, stroke_time)
 	_spawn_water_ripple(bank_position + mid_offset)
+	# Several strokes keep the player visibly swimming before reaching the bank.
+	for stroke_index in range(swim_strokes):
+		var progress := float(stroke_index + 1) / float(swim_strokes + 1)
+		var swim_point: Vector3 = mid_offset.lerp(exit_offset, progress)
+		tween.tween_property(_avatar_rig, "position", bank_position + swim_point + Vector3(0.0, 0.34, 0.0), 0.62)
+		tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.18, 0.62)
+		tween.tween_property(_avatar_rig, "position", bank_position + swim_point + Vector3(0.0, 0.12, 0.0), 0.62)
+		tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.08, 0.62)
+		tween.tween_interval(0.18)
 	tween.tween_property(_avatar_rig, "position", bank_position + exit_offset + Vector3(0.0, 0.75, 0.0), 0.32)
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.12, 0.32)
 	var far_bank_position := bank_position + exit_offset
