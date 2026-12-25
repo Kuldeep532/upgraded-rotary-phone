@@ -533,7 +533,9 @@ func apply_style() -> void:
 		_quick_actions_panel.visible = _quick_actions_open and _in_story and not _decision_active
 	if _reader_toggle_button != null:
 		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
-		_reader_toggle_button.visible = _in_story
+		_reader_toggle_button.visible = false
+	if _more_button != null:
+		_more_button.visible = not _in_story
 	if _movement_controls != null:
 		_movement_controls.visible = _in_story and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
@@ -541,10 +543,10 @@ func apply_style() -> void:
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
 		for move_button in _reader_move_buttons:
-			move_button.visible = _in_story and _screen_reader_active()
+			move_button.visible = false
 		_action_column.visible = true
 		if _camera_button != null:
-			_camera_button.visible = not _screen_reader_active()
+			_camera_button.visible = _in_story and not _screen_reader_active()
 	if _choices != null and _decision_active:
 		_choices.modulate = Color.WHITE
 		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
@@ -683,7 +685,7 @@ func show_scene(info: Dictionary) -> void:
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
 		_current_objective_display = chapter_text + mission_title + "\n" + objective_text
 		_objective_label.text = _current_objective_display
-		_objective_panel.visible = true
+		_objective_panel.visible = false
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
 		_jump_button.visible = context_actions.has("jump")
