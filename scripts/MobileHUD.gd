@@ -147,6 +147,7 @@ var _touch_joystick: TouchVirtualJoystick
 var _reader_move_buttons: Array[Button] = []
 var _objective_panel: PanelContainer
 var _objective_label: Label
+var _site_hint_tween: Tween
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
@@ -423,7 +424,7 @@ func _build() -> void:
 	_style_gameplay_button(_interact_button)
 	_interact_button.add_theme_stylebox_override("normal", _box(Color(0.22, 0.16, 0.035, 0.96), Color(1.0, 0.82, 0.25), 3, 18, 10))
 	_interact_button.add_theme_stylebox_override("focus", _box(Color(0.30, 0.22, 0.04, 0.99), Color(1.0, 0.92, 0.42), 5, 18, 10))
-	_interact_button.accessibility_description = "Open the mission actions for this exact scene."
+	_interact_button.accessibility_description = "Walk to the glowing gold mission marker. This opens the mission actions only when you are at the marked location."
 	_action_column.add_child(_interact_button)
 	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
 	_jump_button.custom_minimum_size = Vector2(112.0, 58.0)
@@ -719,6 +720,21 @@ func _announce_action_prompt() -> void:
 
 func set_log(lines: Array) -> void:
 	_log_lines = lines
+
+
+func show_site_hint(message: String, seconds: float = 3.2) -> void:
+	if _objective_label == null or _objective_panel == null:
+		return
+	_objective_label.text = message
+	_objective_panel.visible = true
+	if _site_hint_tween != null and _site_hint_tween.is_valid():
+		_site_hint_tween.kill()
+	_site_hint_tween = create_tween()
+	_site_hint_tween.tween_interval(seconds)
+	_site_hint_tween.tween_callback(func():
+		if _objective_panel != null:
+			_objective_panel.visible = false
+	)
 
 
 func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
