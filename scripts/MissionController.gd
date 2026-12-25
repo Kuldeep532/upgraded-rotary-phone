@@ -5,7 +5,6 @@ extends Node
 
 signal scene_shown(info: Dictionary)
 signal feedback(text: String, good: bool)
-signal log_changed(lines: Array)
 signal story_finished(result: Dictionary)
 signal story_failed(result: Dictionary)
 
@@ -25,7 +24,6 @@ var _possible: int = 0
 var _tips: int = 0
 var _scene_count: int = 0
 var _elapsed: float = 0.0
-var _log: Array = []
 var _free_adventure: bool = false
 var _checkpoint_elapsed: float = 0.0
 
@@ -51,8 +49,6 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_tips = int(saved.get("tips", 0))
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
-	var saved_log: Array = saved.get("log", [])
-	_log = saved_log.duplicate(true)
 	_current = String(saved.get("current", story.get("start", "")))
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
@@ -76,7 +72,6 @@ func _save_checkpoint() -> void:
 		"tips": _tips,
 		"scene_count": _scene_count,
 		"elapsed": _elapsed,
-		"log": _log.duplicate(true)
 	})
 
 
@@ -100,7 +95,6 @@ func _begin_story_data(data: Dictionary) -> void:
 	_tips = 0
 	_scene_count = 0
 	_elapsed = 0.0
-	_log.clear()
 	_setting = String(story["setting"])
 	paused = false
 	active = true
@@ -191,7 +185,6 @@ func _show(id: String) -> void:
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
 	})
-	log_changed.emit(get_log_lines())
 	_save_checkpoint()
 
 
@@ -208,7 +201,6 @@ func choose(index: int) -> void:
 		var xa: Array = x
 		best = maxi(best, int(xa[2]))
 	var pts: int = int(c[2])
-	_log.append("> " + String(c[0]))
 	if pts <= 1:
 		_fail_decision(s, c, pts)
 		return
@@ -276,7 +268,6 @@ func _finish() -> void:
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey"))}
 	var unlocked: Array = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
-	result["journal_entries"] = GameManager.guardian_journal.size()
 	GameManager.clear_journey_checkpoint()
 	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
 	GameManager.current_story_index = 0 if _free_adventure else (nxt if nxt >= 0 else story_index)
@@ -303,13 +294,3 @@ func _process(delta: float) -> void:
 			_save_checkpoint()
 
 
-func get_log_lines() -> Array:
-	var lines: Array = []
-	if story.is_empty():
-		return lines
-	lines.append(String(story["title"]))
-	lines.append("Safety mastery: %d%%" % mastery())
-	lines.append("")
-	for l in _log:
-		lines.append(String(l))
-	return lines
