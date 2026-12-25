@@ -236,6 +236,8 @@ func _announce_navigation_change(report: String) -> void:
 		or lower.contains("waterfall")
 		or lower.contains("narva")
 		or lower.contains("climbing")
+		or lower.contains("gold marker")
+		or lower.contains("mission site")
 	)
 	if actionable:
 		hud.speak(clean, false, 0.88)
