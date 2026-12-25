@@ -70,6 +70,7 @@ func _ready() -> void:
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.rescue_requested.connect(_on_rescue_requested)
+	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.exit_requested.connect(_exit_game)
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
@@ -259,6 +260,12 @@ func _on_rescue_requested() -> void:
 	mission.paused = false
 	_swim_action_busy = false
 	mission.choose(0)
+
+
+func _on_camera_view_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	hud.speak(world.cycle_camera_view(), true)
 
 
 func _on_inspect_requested() -> void:
