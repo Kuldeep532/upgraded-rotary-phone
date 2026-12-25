@@ -19,6 +19,10 @@ var _reader_close_pending := false
 var _reader_disable_armed_until_msec := 0
 var _last_reader_tap_msec := 0
 var _last_reader_tap_control_id := 0
+var _drag_accumulator := Vector2.ZERO
+var _drag_moved := false
+var _drag_last_direction := ""
+var _drag_last_report := ""
 const DOUBLE_TAP_WINDOW_MSEC := 650
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
@@ -109,6 +113,10 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 				_gesture_start = touch.position
 				_gesture_end = touch.position
 				_finger_count = 0
+				_drag_accumulator = Vector2.ZERO
+				_drag_moved = false
+				_drag_last_direction = ""
+				_drag_last_report = ""
 			_points[touch.index] = touch.position
 			if _points.size() > 1:
 				_gesture_start = _centroid(_points)
@@ -123,15 +131,23 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			var delta := _gesture_end - _gesture_start
 			var fingers := _finger_count
 			_finger_count = 0
-			if delta.length() >= _threshold:
+			if _drag_moved and fingers == 1 and hud._in_story and not hud._decision_active:
+				hud.speak("Moving " + _drag_last_direction + ". " + _drag_last_report, false, 0.82)
+			elif delta.length() >= _threshold:
 				_handle_reader_swipe(delta, fingers)
 			else:
 				if fingers == 1:
 					_handle_reader_tap(delta)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
+		var previous_position: Vector2 = _points[event.index]
 		_points[event.index] = event.position
 		_gesture_end = _centroid(_points)
+		if _points.size() == 1 and hud._in_story and not hud._blocked and not hud._decision_active:
+			_drag_accumulator += event.position - previous_position
+			if _drag_accumulator.length() >= 14.0:
+				_move_reader_by_drag(_drag_accumulator)
+				_drag_accumulator = Vector2.ZERO
 		get_viewport().set_input_as_handled()
 
 
@@ -180,7 +196,12 @@ func _reader_control_at(position: Vector2) -> Control:
 	var best_area := INF
 	for node in root.find_children("*", "Control", true, false):
 		var control := node as Control
-		if control == null or not control.is_visible_in_tree() or not control.get_global_rect().has_point(position):
+		if control == null or not control.is_visible_in_tree():
+			continue
+		# Touch positions are viewport coordinates; Control rectangles are canvas-local.
+		# Convert explicitly so taps remain accurate inside scaled CanvasLayers/SubViewports.
+		var local_position := control.get_global_transform_with_canvas().affine_inverse() * position
+		if not control.get_rect().has_point(local_position):
 			continue
 		if not (control is BaseButton or control is LineEdit or control is Range):
 			continue
@@ -207,6 +228,25 @@ func _activate_focused_control() -> void:
 		(focused as LineEdit).grab_focus()
 	else:
 		hud.announce_action(String(focused.accessibility_name))
+
+
+func _move_reader_by_drag(delta: Vector2) -> void:
+	var direction := delta.normalized()
+	var report := world.move_with_direction(direction)
+	var direction_name := ""
+	if absf(direction.x) >= absf(direction.y):
+		direction_name = "right" if direction.x > 0.0 else "left"
+	else:
+		direction_name = "back" if direction.y > 0.0 else "forward"
+	_drag_moved = true
+	_drag_last_direction = direction_name
+	_drag_last_report = report
+	if audio != null and world.last_move_succeeded:
+		if report.to_lower().contains("jump"):
+			audio.play_cue("splash")
+		else:
+			audio.play_cue("footstep")
+	_last_surroundings = world.describe_priority_surroundings()
 
 
 func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
