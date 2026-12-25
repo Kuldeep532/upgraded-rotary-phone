@@ -1,43 +1,47 @@
 # Accessibility and Gameplay Test Guide
 
-This is a manual Android phone test. These steps do not start an automatic build.
+This is a manual Android phone test. It does not start an automatic build.
 
-## Before testing
+## Normal Gameplay Mode
 
-- Install the latest game build.
-- Choose the game's built-in Screen Reader Mode during setup if you want spoken game controls.
-- Android TalkBack is a separate phone feature. Do not use TalkBack and the game's reader together during the first gameplay test because both can interpret the same touch gestures.
+1. Keep the game's Screen Reader Mode off.
+2. Use the left joystick to walk continuously. Release it to stop.
+3. Follow the gold mission marker through the forest to the current mission location.
+4. Interact becomes useful only when you reach the marker. Tap Interact once to open the choices.
+5. Tap the option you want once. No extra Select or Confirm button is required.
+6. Tap Jump, Rescue or More once when needed.
+7. The game pauses while choices are open. There is no forced countdown.
 
 ## Game Screen Reader Mode
 
-1. Enable the game's Screen Reader Mode before starting a level.
-2. Drag one finger across the open world to move. Lift your finger to stop.
-3. Touch Interact once to open the mission choices.
-4. Touch the option you want once. It should be selected immediately; no second confirmation tap is required.
-5. Touch Jump, Rescue or a direction button once to perform that action.
-6. Use a two-finger swipe left or right to move focus between controls. A two-finger swipe up focuses Mission Interact.
-7. Confirm that focus stays on the control you selected. Ordinary movement, narration finishing and scene ambience must not move focus.
-8. Confirm that speech is limited to controls, important route changes and immediate hazards. It should not repeatedly describe ordinary scenery.
-9. Try the four-finger shortcuts: left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads Mission Guide.
-10. In swimming scenes, confirm that the splash is followed by several swimming strokes and then a clear exit onto the far bank.
+1. Enable the game's built-in Screen Reader Mode before starting a level. Android TalkBack is a separate service and is not controlled by the game.
+2. During gameplay, use the upper 62 percent of the screen as the swipe area. Drag there to walk and use two-finger swipes there to browse controls.
+3. The lower control strip is for buttons, not swipes. Touching or dragging across a button must never be counted as a swipe.
+4. Direction buttons are single-tap walking controls.
+5. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name. Double tap the same control to activate it.
+6. The double-tap window is 1.2 seconds. A first tap only focuses and announces the control; it must not accidentally activate it.
+7. Follow the spoken directions to the glowing gold mission marker. Interact must not open choices before the player reaches the marked location.
+8. Movement should be about 20 percent slower than normal mode, while remaining responsive.
+9. The game pauses while mission choices are open. The choices must remain available until the player deliberately selects one.
+10. Ordinary movement, narration finishing and scene ambience must not steal focus or cause repeated announcements.
+11. Try four-finger shortcuts in the upper swipe area: left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads Mission Guide.
+12. In swimming scenes, confirm that the splash is followed by several swimming strokes and a clear exit onto the far bank.
+
+## Physical Mission Locations
+
+- Opening forest chapter: reach the marked trail fork.
+- First waterfall chapter scene: follow the winding trail and climb to the mountain lookout.
+- River chapter: follow the bank to the marked firm-ground river site. Do not enter moving water to reach the mission marker.
+- Storm chapter: reach the marked shelter route.
+- Forest recovery chapter: reach the marked work area.
+- Final mystery chapter: reach the ranger-station marker.
 
 ## Android TalkBack
 
 - TalkBack remains controlled from Android settings. The game never turns it on or off.
-- TalkBack can be used for setup and menu navigation, but fast gameplay is designed around the game's built-in reader and its one-tap game actions.
-- If TalkBack is enabled during gameplay, its touch gestures may compete with the game's reader. For the intended fast gameplay experience, turn TalkBack off and keep the game's Screen Reader Mode on.
-
-## Normal Gameplay Mode
-
-1. Keep the game's Screen Reader Mode off. TalkBack may also remain off.
-2. Use the large joystick on the lower-left side. Push and hold it in the direction you want to walk; release it to stop.
-3. Tap Interact once to open the current mission's choices.
-4. Tap the choice you want once. There is no extra Select or Confirm button.
-5. Tap Jump when it appears for the current scene.
-6. Tap Rescue when it appears in the river-rescue mission. Follow the on-screen and spoken instruction to stay on the bank and use the rescue line.
-7. Tap Look Around to change the camera view.
-8. Use More for Mission Guide, Journal, Settings and Game Menu.
+- TalkBack can be used for setup and menu navigation. The fast accessible gameplay scheme uses the game's built-in reader.
+- If TalkBack and the game's reader are both active during gameplay, their touch gestures may compete. Test the game's reader by itself first.
 
 ## Report a problem
 
-Note the scene, the control you touched, what you expected, and what happened. For focus problems, note whether the game's reader or Android TalkBack was enabled.
+Note the scene, whether normal mode or Screen Reader Mode was active, the control you touched, what you expected, and what happened. For focus problems, also note whether the touch began in the upper swipe area or on a button.
