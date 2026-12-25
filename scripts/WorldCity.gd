@@ -1411,6 +1411,28 @@ func _climb_cliff(destination: Vector3) -> String:
 	return "Climbing the stairs on the " + side + ". You are moving up the cliff."
 
 
+func get_footstep_surface() -> String:
+	# Surface is sampled at the ranger's feet, not inferred from the story text.
+	if _player_position.y > 0.8:
+		return "rock"
+	if bool(_cfg.get("river", false)):
+		var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else 2.25)
+		if absf(absf(_player_position.x) - half_width) < 2.2 and absf(_player_position.z) < 24.0:
+			return "gravel"
+	if absf(_player_position.x) < _trail_width * 0.55 and _trail_points.size() > 1:
+		var nearest := _nearest_trail_point(_player_position)
+		var trail_point: Vector3 = nearest.get("point", _player_position)
+		if Vector2(trail_point.x - _player_position.x, trail_point.z - _player_position.z).length() < 2.1:
+			return "gravel" if current in ["mountain", "waterfall", "sunset_ridge"] else "dirt"
+	if current in ["storm", "hut", "lakeside"] or _weather_state in ["rain", "heavy_rain", "drizzle"]:
+		return "mud"
+	if current in ["bamboo_grove", "autumn_forest"]:
+		return "leaves"
+	if current in ["deep_river", "river"]:
+		return "gravel"
+	return "grass"
+
+
 func get_movement_guidance() -> String:
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var nearest := _nearest_trail_point(_player_position)
