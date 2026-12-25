@@ -147,13 +147,14 @@ var _touch_joystick: TouchVirtualJoystick
 var _reader_move_buttons: Array[Button] = []
 var _objective_panel: PanelContainer
 var _objective_label: Label
+var _current_objective_display: String = ""
 var _site_hint_tween: Tween
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
-	{"title": "Move and activate", "body": "In Screen Reader Mode, drag or swipe only in the upper swipe area to move and browse. The lower control strip is reserved for buttons. Direction buttons move with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name; double tap the same control to activate it. Normal mode keeps fast single-tap actions."},
-	{"title": "Screen reader safety gestures", "body": "All gameplay swipes work only in the upper swipe area. Two-finger swipe up focuses Mission Interact. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. Touching a button never counts as a swipe."},
-	{"title": "Play and explore", "body": "Reach the glowing gold mission marker in the forest before opening mission choices. Interact works only when you are close to the marker. In Screen Reader Mode, use the upper swipe area to move; the lower button area is reserved for controls. Direction buttons move with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Normal players use the joystick and fast single taps. The world pauses while choices are open, with no forced countdown."},
+	{"title": "Move and activate", "body": "In Screen Reader Mode, drag or swipe only in the upper swipe area to move and browse. The lower control strip is reserved for buttons. Direction buttons move with one tap. Touch Jump, Rescue, More or a mission choice once to hear its name; double tap the same control to activate it. Normal mode keeps fast single-tap actions."},
+	{"title": "Screen reader safety gestures", "body": "All gameplay swipes work only in the upper swipe area. Two-finger swipe up repeats the Mission Guide. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. Touching a button never counts as a swipe."},
+	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive; no Start or Interact button is needed. In Screen Reader Mode, use the upper swipe area to move; the lower button area is reserved for controls. Direction buttons move with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Normal players use the joystick and fast single taps. The world pauses while choices are open, with no forced countdown."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -433,6 +434,7 @@ func _build() -> void:
 	_interact_button.add_theme_stylebox_override("focus", _box(Color(0.30, 0.22, 0.04, 0.99), Color(1.0, 0.92, 0.42), 5, 18, 10))
 	_interact_button.accessibility_description = "Walk to the glowing gold mission marker. This opens the mission actions only when you are at the marked location."
 	_action_column.add_child(_interact_button)
+	_interact_button.visible = false
 	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
 	_jump_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_style_gameplay_button(_jump_button)
@@ -675,18 +677,18 @@ func show_scene(info: Dictionary) -> void:
 	if _objective_label != null:
 		var chapter_number := int(info.get("mission_chapter", 0))
 		var chapter_text := ("CAMPAIGN " + str(chapter_number) + "  |  " if chapter_number > 0 else "")
-		_objective_label.text = String(info.get("mission_kind", "FIELD OPERATION")) + "\n" + chapter_text + "OBJECTIVE " + str(int(info.get("mission_stage", 1))) + "\n" + String(info.get("header", "Forest mission")) + "\nCURRENT TASK: " + String(info.get("objective", "Explore the marked area and inspect the next mission action."))
-		# Do not leave a text box covering the world during exploration.
-		# The mission objective is announced when the scene begins.
-		_objective_panel.visible = false
+		var mission_title := String(info.get("header", "Forest mission"))
+		var objective_text := String(info.get("objective", "Reach the marked mission location."))
+		_current_objective_display = chapter_text + mission_title + "\n" + objective_text
+		_objective_label.text = _current_objective_display
+		_objective_panel.visible = true
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
 		_jump_button.visible = context_actions.has("jump")
 	if _rescue_button != null:
 		_rescue_button.visible = context_actions.has("rescue")
 	if _interact_button != null:
-		_interact_button.text = "DECIDE" if context_actions.has("decide") else "INTERACT"
-		_interact_button.accessibility_name = "Decide" if context_actions.has("decide") else "Interact"
+		_interact_button.visible = false
 	_scene_action_timer = 0.0
 	_text.text = _current_text
 	_scroll.scroll_vertical = 0
@@ -740,7 +742,11 @@ func show_site_hint(message: String, seconds: float = 3.2) -> void:
 	_site_hint_tween.tween_interval(seconds)
 	_site_hint_tween.tween_callback(func():
 		if _objective_panel != null:
-			_objective_panel.visible = false
+			if _in_story and not _current_objective_display.is_empty():
+				_objective_label.text = _current_objective_display
+				_objective_panel.visible = true
+			else:
+				_objective_panel.visible = false
 	)
 
 
