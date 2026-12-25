@@ -322,7 +322,10 @@ func animate(delta: float, moving: bool = false, danger: bool = false) -> void:
 			continue
 		var base_position: Vector3 = _base_positions.get(part.get_instance_id(), part.position)
 		if base_position.y > 0.85 and base_position.y < 1.5:
-			part.position.y = base_position.y + breath
+			var gait_phase := _time * 7.2
+			part.position.y = base_position.y + breath + absf(sin(gait_phase)) * 0.012 * _swing
+			part.position.x = base_position.x + sin(gait_phase) * 0.012 * _swing
+			part.rotation.z = sin(gait_phase) * 0.018 * _swing
 	for side in [-1, 1]:
 		var arm: Array = _limbs.get("arm_" + str(side), [])
 		if arm.size() >= 4:
