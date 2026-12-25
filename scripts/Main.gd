@@ -410,11 +410,15 @@ func _on_thunder() -> void:
 
 
 func _on_next_story() -> void:
+	if mission.story_index < 0:
+		# Endless adventures continue with a newly generated journey each time.
+		_start_story(-1)
+		return
 	var n: int = GameManager.next_story_index_after(mission.story_index)
 	if n >= 0:
 		_start_story(n)
 	else:
-		hud.show_menu(false)
+		_start_story(-1)
 
 
 func _on_replay() -> void:
