@@ -32,8 +32,12 @@ func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralA
 func _input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	# The built-in reader handles gestures only while explicitly enabled.
-	# Otherwise Android TalkBack and the normal controls receive untouched input.
+	# During gameplay Android TalkBack owns touch exploration and focus.
+	# The custom reader must never consume touches, grab focus, or reinterpret
+	# TalkBack gestures while the player is moving or choosing an action.
+	if hud._in_story:
+		return
+	# The built-in reader is limited to setup and menu screens.
 	if not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
 		return
 	_handle_builtin_reader_input(event)
