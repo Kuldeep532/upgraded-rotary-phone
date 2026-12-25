@@ -1225,6 +1225,20 @@ func _show_game_credits() -> void:
 		OS.shell_open("https://creativecommons.org/licenses/by/4.0/")
 	, 24, 76.0))
 
+	var terrain_credit := _label(25, Color.WHITE)
+	terrain_credit.text = "This work is based on \"Low Poly Terrain Pack | 750+ Modular Assets\" by Mister Cheese. Used under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)."
+	terrain_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(terrain_credit)
+	box.add_child(_button("Open 750+ Terrain Pack source and licence", func():
+		OS.shell_open("https://sketchfab.com/3d-models/low-poly-terrain-pack-750-modular-assets-5628e41aaedf4355bec30fb2f13d8354")
+	, 24, 84.0))
+	box.add_child(_button("Open creator profile: Mister Cheese", func():
+		OS.shell_open("https://sketchfab.com/Mister-Cheese")
+	, 24, 76.0))
+	box.add_child(_button("Open CC BY 4.0 licence", func():
+		OS.shell_open("https://creativecommons.org/licenses/by/4.0/")
+	, 24, 76.0))
+
 	var bark_credit := _label(24, Color(0.8, 0.95, 1.0))
 	bark_credit.text = "Bark texture scans: Poly Haven — CC0."
 	box.add_child(bark_credit)
