@@ -45,14 +45,14 @@ var _sync_provider: RefCounted = null
 func _ready() -> void:
 	settings = _default_settings()
 	load_game()
-	# The built-in reader starts on by default. The first setup screen offers
-	# a clearly labelled Disable Screen Reader action; Android TalkBack is separate.
-	if not bool(settings.get("screen_reader_default_on_migrated", false)):
-		settings["accessibility_enabled"] = true
-		settings["voice_enabled"] = true
+	# Keep the built-in reader off by default. Players can enable it later
+	# from Settings; this migration also turns off older saves that enabled it by default.
+	if not bool(settings.get("screen_reader_default_off_migrated", false)):
+		settings["accessibility_enabled"] = false
+		settings["voice_enabled"] = false
 		settings["auto_read"] = false
 		settings["screen_reader_preference_set"] = true
-		settings["screen_reader_default_on_migrated"] = true
+		settings["screen_reader_default_off_migrated"] = true
 		save_game()
 	# Create local storage on first launch, before the player finishes setup.
 	if not FileAccess.file_exists(SAVE_PATH):
