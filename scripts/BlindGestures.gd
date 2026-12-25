@@ -72,40 +72,11 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	# When the built-in reader is off, leave all touch events to Android TalkBack
-	# and the normal game controls. Never consume the phone's focus gestures.
+	# The built-in reader handles gestures only while explicitly enabled.
+	# Otherwise Android TalkBack and the normal controls receive untouched input.
 	if not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
 		return
 	_handle_builtin_reader_input(event)
-	return
-	if event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			if _points.is_empty():
-				_gesture_start = touch.position
-				_gesture_end = touch.position
-			_points[touch.index] = touch.position
-			_finger_count = maxi(_finger_count, _points.size())
-			return
-		if _points.has(touch.index):
-			_points.erase(touch.index)
-			_gesture_end = touch.position
-		if not _points.is_empty():
-			return
-		var delta := _gesture_end - _gesture_start
-		var fingers := _finger_count
-		_finger_count = 0
-		if delta.length() < _threshold:
-			return
-		if hud._in_story and not hud._blocked:
-			_handle_gameplay_gesture(delta, fingers)
-		elif bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
-			_handle_menu_gesture(delta, fingers)
-		if hud._in_story or (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
-			get_viewport().set_input_as_handled()
-	elif event is InputEventScreenDrag and _points.has(event.index):
-		_points[event.index] = event.position
-		_gesture_end = _centroid(_points)
 
 func _handle_builtin_reader_input(event: InputEvent) -> void:
 	# The game reader owns its own touch gestures; no phone TalkBack service is needed.
@@ -160,31 +131,21 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 	if delta.length() > 72.0:
 		return
-	# Use the release point: it is the most reliable point inside the control
-	# after small finger movement during a tap.
+	# Focus follows the finger and remains there until another control is touched
+	# or the player deliberately moves focus with a swipe.
 	var target := _reader_control_at(tap_position)
-	if hud._in_story and not hud._decision_active:
-		if target == hud._reader_toggle_button:
-			target.grab_focus()
-			_activate_focused_control()
-			return
-		_last_reader_tap_msec = 0
-		_last_reader_tap_control_id = 0
-		if target == hud._interact_button:
-			hud.inspect_requested.emit()
-		elif target == hud._jump_button:
-			hud.jump_requested.emit()
-		elif target == hud._rescue_button and hud._rescue_button.visible:
-			hud.rescue_requested.emit()
-		else:
-			hud.speak("No action was activated. At the lower right, Jump is above Interact. Tap Interact to open mission choices. In the river rescue scene, Rescue/Pull is below Interact.", true)
-		return
 	if target == null:
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
-		hud.speak("No control is under your finger. Swipe to focus an option, or tap directly on the option you want.", false)
+		hud.speak("No control is under your finger. Swipe to move between controls, or touch the control you want.", false)
 		return
 	target.grab_focus()
+	# Direction buttons are movement controls: one tap moves once.
+	if hud._in_story and hud._reader_move_buttons.has(target):
+		_last_reader_tap_msec = 0
+		_last_reader_tap_control_id = 0
+		(target as BaseButton).pressed.emit()
+		return
 	var target_id := target.get_instance_id()
 	var now := Time.get_ticks_msec()
 	if _last_reader_tap_control_id == target_id and _last_reader_tap_msec > 0 and now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
@@ -287,15 +248,20 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		return
 	if fingers == 2:
 		_reader_disable_armed_until_msec = 0
-		if not vertical and delta.x < -_threshold:
+		if vertical and delta.y < -_threshold:
+			if hud._in_story and not hud._decision_active:
+				_focus_control(hud._interact_button, "Mission Interact")
+			else:
+				_move_focus(1)
+		elif not vertical and delta.x < -_threshold:
+			_move_focus(-1)
+		elif not vertical and delta.x > _threshold:
+			_move_focus(1)
+		elif vertical and delta.y > _threshold:
 			var repeat_text := _last_surroundings
 			if repeat_text.is_empty():
 				repeat_text = "No new nearby hazard or direction has been announced."
 			hud.speak(repeat_text, true)
-		elif not vertical and delta.x > _threshold:
-			hud.speak(world.describe_surroundings(), true)
-		elif vertical and delta.y < -_threshold:
-			hud.speak("Screen reader help. During free exploration, one-finger swipes follow the changing trail: up moves forward along its bends, down moves back, and left or right moves across the trail. The spoken guide announces the next bend and the rising mountain path. At the lower right, Jump is above Interact. Tap Interact to open mission choices; tapping elsewhere does nothing. In the river rescue scene, Rescue/Pull appears below Interact. While choices are open, swipe to focus an option or tap it directly, then double tap that same option to confirm. In menus, double tap the same control to open it. Two fingers swipe left repeats the last announcement. Two fingers swipe right describes nearby surroundings. Three fingers down, then three fingers up, turns the reader off. Four fingers down opens the exit confirmation.", true)
 		return
 	if fingers == 1:
 		_reader_disable_armed_until_msec = 0
@@ -386,11 +352,23 @@ func _available_buttons() -> Array[Control]:
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
 			continue
+		if hud._in_story and not hud._decision_active and hud._reader_move_buttons.has(control):
+			continue
 		if control is BaseButton or control is LineEdit or control is Range:
 			if control is BaseButton and (control as BaseButton).disabled:
 				continue
 			result.append(control)
 	return result
+
+
+func _focus_control(control: Control, spoken_name: String) -> void:
+	if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
+		hud.speak(spoken_name + " is not available in this scene.", true)
+		return
+	control.grab_focus()
+	_last_reader_tap_msec = 0
+	_last_reader_tap_control_id = 0
+	hud.speak(spoken_name + ". Double tap to activate.", true)
 
 
 func _move_focus(direction: int) -> void:
