@@ -442,7 +442,7 @@ func _build() -> void:
 	_quick_actions_panel.offset_left = -260.0
 	_quick_actions_panel.offset_right = -12.0
 	_quick_actions_panel.offset_top = -600.0
-	_quick_actions_panel.offset_bottom = -170.0
+	_quick_actions_panel.offset_bottom = -100.0
 	add_child(_quick_actions_panel)
 	var quick_actions := VBoxContainer.new()
 	quick_actions.add_theme_constant_override("separation", 8)
@@ -457,6 +457,7 @@ func _build() -> void:
 	quick_actions.add_child(camera_button)
 	quick_actions.add_child(_button("JOURNAL", _quick_open_journal, 17, 58.0))
 	quick_actions.add_child(_button("SETTINGS", _quick_open_settings, 17, 58.0))
+	quick_actions.add_child(_button("GAME MENU", _quick_open_menu, 17, 58.0))
 	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
 
 	# One-tap switch for the game's own reader; never changes Android TalkBack.
@@ -591,6 +592,11 @@ func _quick_open_settings() -> void:
 	show_settings()
 
 
+func _quick_open_menu() -> void:
+	_close_quick_actions()
+	toggle_menu()
+
+
 func toggle_quick_actions() -> void:
 	if not _in_story or _decision_active:
 		return
@@ -598,7 +604,7 @@ func toggle_quick_actions() -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = _quick_actions_open
 	if _quick_actions_open:
-		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings and Close are available. Swipe to focus a control and double tap to activate.", true)
+		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Swipe to focus a control and double tap to activate.", true)
 	else:
 		speak("Quick actions closed.", true)
 
