@@ -950,6 +950,7 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 	var grass_material := StandardMaterial3D.new()
 	grass_material.albedo_color = Color(0.19, 0.39, 0.12)
 	grass_material.roughness = 1.0
+	grass_material.vertex_color_use_as_albedo = true
 	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	grass_blade.material = grass_material
 	var grass_multimesh := MultiMesh.new()
