@@ -101,6 +101,8 @@ var _trail_points: Array[Vector3] = []
 var _trail_width: float = 3.0
 var _mission_site_position := Vector3.ZERO
 var _mission_site_marker: MeshInstance3D
+var _mission_site_beacon: MeshInstance3D
+var _mission_site_light: OmniLight3D
 
 
 func _ready() -> void:
@@ -766,9 +768,20 @@ func _configure_mission_site() -> void:
 	beacon.height = 2.2
 	var beacon_node := _mi(beacon, Color(1.0, 0.82, 0.28), _mission_site_position + Vector3(0.0, 1.25, 0.0))
 	beacon_node.name = "MissionSiteBeacon"
+	var marker_material := _mission_site_marker.material_override as StandardMaterial3D
+	marker_material.emission_enabled = true
+	marker_material.emission = Color(1.0, 0.62, 0.08)
+	_mission_site_beacon = beacon_node
 	var material := beacon_node.material_override as StandardMaterial3D
 	material.emission_enabled = true
 	material.emission = Color(0.9, 0.58, 0.08)
+	_mission_site_light = OmniLight3D.new()
+	_mission_site_light.name = "MissionSiteGlow"
+	_mission_site_light.light_color = Color(1.0, 0.72, 0.2)
+	_mission_site_light.light_energy = 1.5
+	_mission_site_light.omni_range = 5.5
+	_mission_site_light.position = _mission_site_position + Vector3(0.0, 1.6, 0.0)
+	_stage.add_child(_mission_site_light)
 
 
 func is_at_mission_site() -> bool:
@@ -997,6 +1010,13 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree():
 		return
 	_world_time += delta
+	if is_instance_valid(_mission_site_marker):
+		_mission_site_marker.rotation.y += delta * 0.42
+		_mission_site_marker.position.y = _mission_site_position.y + 0.22 + sin(_world_time * 2.0) * 0.045
+	if is_instance_valid(_mission_site_beacon):
+		_mission_site_beacon.scale.y = 0.88 + absf(sin(_world_time * 1.8)) * 0.22
+	if is_instance_valid(_mission_site_light):
+		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	if active:
 		_update_episode_environment(delta)
@@ -1525,10 +1545,12 @@ func _populate_wildlife(scene_id: String) -> void:
 		var root := Node3D.new()
 		root.name = "Wildlife_" + species.replace(" ", "_")
 		var angle := rng.randf_range(0.0, TAU)
-		var radius := rng.randf_range(7.0, 24.0)
-		root.position = Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		var radius := rng.randf_range(5.5, 13.5)
+		# Keep wildlife around the player's current trail area so the procedural
+		# creatures are actually visible, not scattered beyond the camera view.
+		root.position = _player_position + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		if bool(_cfg.get("river", false)) and absf(root.position.x) < 5.2:
-			root.position.x = -5.8 if root.position.x < 0.0 else 5.8
+			root.position.x = -6.2 if _player_position.x < 0.0 else 6.2
 		_stage.add_child(root)
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
