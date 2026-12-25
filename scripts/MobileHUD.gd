@@ -645,8 +645,7 @@ func _announce_screen_content(force: bool = false) -> void:
 	if not _screen_reader_active():
 		return
 
-	# Read the complete tutorial when requested. Menus always establish a useful
-	# starting focus, even when automatic reading of every screen is disabled.
+	# Read requested tutorial text, but never grab focus just because a screen opened.
 	if _modal_kind == "screen_reader_tutorial" and _dim.visible:
 		var lesson_parts: Array[String] = []
 		for node in _modal_box.find_children("*", "Label", true, false):
@@ -657,17 +656,8 @@ func _announce_screen_content(force: bool = false) -> void:
 			speak(". ".join(lesson_parts), force, 0.82)
 		return
 
-	var search_root: Node = _modal_box if _dim.visible else (_choices if _decision_active else self)
-	for node in search_root.find_children("*", "Control", true, false):
-		var control := node as Control
-		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
-			continue
-		if control is BaseButton and (control as BaseButton).disabled:
-			continue
-		_suppress_focus_announcement = true
-		control.grab_focus()
-		_suppress_focus_announcement = false
-		return
+	# Focus is user-owned: swipe or touch selects a control. Opening a menu,
+	# announcement, or speech completion must never move it automatically.
 
 
 
