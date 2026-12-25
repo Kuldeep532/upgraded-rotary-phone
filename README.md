@@ -77,3 +77,15 @@ A manual-only GitHub Actions workflow builds the Kitten TTS Android add-on and e
 4. Wait for the build to finish, then download the **JungleGuardian-debug-APK** artifact from that run.
 
 The APK artifact is kept for seven days. The workflow builds the debug APK only; it does not publish a release or upload anything to an app store.
+
+
+## Third-party art credits
+
+The forest uses the **Gravel Rally tree pack (27 trees, 3 seasons)** by **deni_spa (Deni S.)**, shared under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** licence:
+- Model: https://sketchfab.com/3d-models/gravel-rally-tree-pack-27-trees-3-seasons-65da19fc1a4449a988f8dbaf2513ae59
+- Creator: https://sketchfab.com/deni_spa
+- Licence: https://creativecommons.org/licenses/by/4.0/
+
+Bark texture scans in the pack are credited to **Poly Haven (CC0)**: https://polyhaven.com/
+
+The game extracts the bundled tree pack to its private app storage on first use, loads the spring, summer and autumn variants, and reuses those models across forest environments. The same attribution is available in **Settings → Game Credits**.
