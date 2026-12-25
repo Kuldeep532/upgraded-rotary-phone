@@ -644,9 +644,21 @@ func announce_action(text: String) -> void:
 
 
 func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
-	if text.strip_edges().is_empty():
-		return
 	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
+		return
+	_speak_system_voice(text, speech_rate)
+
+
+func speak_story_narration(text: String, speech_rate: float = 0.9) -> void:
+	# Story fallback voice is independent from the optional screen reader.
+	# This keeps Hindi narration audible even when accessibility mode is off.
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		return
+	_speak_system_voice(text, speech_rate)
+
+
+func _speak_system_voice(text: String, speech_rate: float) -> void:
+	if text.strip_edges().is_empty():
 		return
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		return
