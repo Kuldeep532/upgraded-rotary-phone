@@ -157,11 +157,34 @@ jobs:
                   ext_counts[ext] = ext_counts.get(ext, 0) + 1
               report += ["File types:"]
               report += [f"- {ext}: {count}" for ext, count in sorted(ext_counts.items())]
-              report += ["", "Scene/model candidates:"]
+              report += ["", "Included licence/readme text:"]
+              text_files = [p for p in files if p.suffix.lower() in {".txt", ".md", ".license", ".licence"} or "license" in p.name.lower() or "licence" in p.name.lower()]
+              if text_files:
+                  for p in sorted(text_files):
+                      report += [f"### {p.relative_to(target_root)}", "[BEGIN INCLUDED TEXT]"]
+                      try:
+                          report.append(p.read_text(encoding="utf-8", errors="replace")[:20000])
+                      except OSError as exc:
+                          report.append(f"Could not read this text file: {exc}")
+                      report += ["[END INCLUDED TEXT]", ""]
+              else:
+                  report.append("- No separate licence/readme text file found.")
+              report += ["", "Scene/model candidates and named contents:"]
               candidates = [p for p in files if p.suffix.lower() in {".gltf", ".glb", ".obj", ".fbx", ".dae", ".blend", ".tscn", ".scn", ".usd", ".usdz"}]
               if candidates:
                   for p in sorted(candidates)[:250]:
                       report.append(f"- {p.relative_to(target_root)} ({p.stat().st_size:,} bytes)")
+                      if p.suffix.lower() == ".gltf":
+                          try:
+                              import json
+                              document = json.loads(p.read_text(encoding="utf-8"))
+                              for section in ("scenes", "nodes", "meshes", "materials"):
+                                  values = document.get(section, [])
+                                  names = [str(item.get("name", f"(unnamed {section[:-1]})")) for item in values[:1000]]
+                                  if names:
+                                      report.append(f"  - {section}: " + ", ".join(names))
+                          except Exception as exc:
+                              report.append(f"  - Could not inspect GLTF names: {exc}")
               else:
                   report.append("- No directly recognized scene/model files found.")
               report.append("")
