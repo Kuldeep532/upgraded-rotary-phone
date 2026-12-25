@@ -72,9 +72,12 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
-		_handle_builtin_reader_input(event)
+	# When the built-in reader is off, leave all touch events to Android TalkBack
+	# and the normal game controls. Never consume the phone's focus gestures.
+	if not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))):
 		return
+	_handle_builtin_reader_input(event)
+	return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
@@ -161,6 +164,10 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 	# after small finger movement during a tap.
 	var target := _reader_control_at(tap_position)
 	if hud._in_story and not hud._decision_active:
+		if target == hud._reader_toggle_button:
+			target.grab_focus()
+			_activate_focused_control()
+			return
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
 		if target == hud._interact_button:
