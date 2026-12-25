@@ -45,12 +45,11 @@ var _sync_provider: RefCounted = null
 func _ready() -> void:
 	settings = _default_settings()
 	load_game()
-	# Enable the game's own reader once by default, including for existing saves.
-	# A player's later choice to turn it off is preserved on future launches.
+	# Keep the built-in reader off by default. Android TalkBack remains independent.
 	if not bool(settings.get("screen_reader_preference_set", false)):
-		settings["accessibility_enabled"] = true
-		settings["voice_enabled"] = true
-		settings["auto_read"] = true
+		settings["accessibility_enabled"] = false
+		settings["voice_enabled"] = false
+		settings["auto_read"] = false
 		settings["screen_reader_preference_set"] = true
 		save_game()
 	# Create local storage on first launch, before the player finishes setup.
@@ -65,14 +64,14 @@ func _default_settings() -> Dictionary:
 		"sound": true,
 		"volume": 0.7,
 		"text_size": 36,
-		"auto_read": true,
+		"auto_read": false,
 		"view_3d": true,
 		"reduce_motion": true,
 		"avatar": "",
 		"player_name": "",
 		"setup_completed": false,
-		"accessibility_enabled": true,
-		"voice_enabled": true,
+		"accessibility_enabled": false,
+		"voice_enabled": false,
 		"live_narration_enabled": true,
 		"gameplay_tutorial_seen": false,
 		"screen_reader_intro_seen": false,
