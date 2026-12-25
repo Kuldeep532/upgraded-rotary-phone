@@ -432,7 +432,7 @@ func _build() -> void:
 	_style_gameplay_button(_interact_button)
 	_interact_button.add_theme_stylebox_override("normal", _box(Color(0.22, 0.16, 0.035, 0.96), Color(1.0, 0.82, 0.25), 3, 18, 10))
 	_interact_button.add_theme_stylebox_override("focus", _box(Color(0.30, 0.22, 0.04, 0.99), Color(1.0, 0.92, 0.42), 5, 18, 10))
-	_interact_button.accessibility_description = "Walk to the glowing gold mission marker. This opens the mission actions only when you are at the marked location."
+	_interact_button.accessibility_description = "Walk to the glowing gold mission marker. Mission choices open automatically when you arrive."
 	_action_column.add_child(_interact_button)
 	_interact_button.visible = false
 	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
@@ -1312,7 +1312,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick and tap action buttons once. In Screen Reader Mode, move and browse only in the upper swipe area; touch controls in the lower button area. Walking direction buttons work with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Walk to the glowing gold mission marker; the choices open automatically when you arrive. The world pauses while choices are open and there is no forced countdown. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick and tap action buttons once. In Screen Reader Mode, move and browse only in the upper swipe area; touch controls in the lower button area. Walking direction buttons work with one tap. Touch Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Walk to the glowing gold mission marker; the choices open automatically when you arrive. The world pauses while choices are open and there is no forced countdown. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
