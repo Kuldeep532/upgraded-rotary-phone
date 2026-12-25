@@ -252,11 +252,21 @@ func _apply_scene_performance() -> void:
 		actor.apply_scene_action(cast_action)
 
 func show_setting(setting_name: String) -> void:
-	# Jungle chapters use several distinct forest identities, not one repeated backdrop.
+	# The story scene's authored set label decides the environment automatically.
+	# No player-facing forest picker is used; aliases keep scene labels flexible.
+	var scene_key := String(_scene_info.get("scene_id", "opening"))
+	var label_profiles := {
+		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
+		"marsh": "lakeside", "swamp": "lakeside", "stream": "river",
+		"forest_stream": "river", "dense_forest": "jungle",
+		"bamboo": "bamboo_grove", "bamboo_grove": "bamboo_grove",
+		"autumn_woodland": "autumn_forest", "night_forest": "forest_night"
+	}
+	setting_name = String(label_profiles.get(setting_name, setting_name))
 	if setting_name == "jungle":
-		var scene_key := String(_scene_info.get("scene_id", "opening"))
 		var forest_variants := ["jungle", "bamboo_grove", "autumn_forest", "jungle", "meadow"]
-		setting_name = forest_variants[absi(scene_key.hash()) % forest_variants.size()]
+		var story_seed := String(_scene_info.get("header", "")) + scene_key
+		setting_name = forest_variants[absi(story_seed.hash()) % forest_variants.size()]
 	if is_instance_valid(_cam):
 		_cam.current = true
 	current = setting_name
@@ -1104,12 +1114,91 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			reed.height = rng.randf_range(0.8, 1.5)
 			var reed_node := _mi(reed, Color(0.28, 0.42, 0.16), Vector3(rng.randf_range(-7.0, 7.0), 0.65, rng.randf_range(-13.0, 13.0)))
 			reed_node.rotation_degrees.z = rng.randf_range(-12.0, 12.0)
-	if setting_name in ["forest_night", "jungle", "bamboo_grove"]:
+	if setting_name in ["forest_night", "jungle", "bamboo_grove", "autumn_forest"]:
 		for i in range(10):
 			var nest := SphereMesh.new()
 			nest.radius = 0.22
 			nest.height = 0.12
 			_mi(nest, Color(0.3, 0.2, 0.12), Vector3(rng.randf_range(-22.0, 22.0), rng.randf_range(3.0, 6.0), rng.randf_range(-22.0, 22.0)))
+
+	# Woodland ponds are independent water features, not replacements for rivers.
+	# Their shore details are decorative and do not alter the walkable ground.
+	if setting_name in ["jungle", "bamboo_grove", "autumn_forest", "meadow", "forest_night", "lakeside"]:
+		var pond_count := 2 if setting_name in ["jungle", "lakeside"] else 1
+		for pond_index in range(pond_count):
+			var pond_center := Vector3(
+				-15.0 if pond_index == 0 else 17.0,
+				0.035,
+				rng.randf_range(-17.0, 18.0)
+			)
+			if pond_center.distance_to(_player_position) < 10.0:
+				pond_center.z += 16.0
+			if bool(_cfg.get("river", false)) and absf(pond_center.x) < 10.0:
+				pond_center.x = 15.0 if pond_center.x >= 0.0 else -15.0
+			var pond_radius := rng.randf_range(2.4, 3.8)
+			var pond_mesh := CylinderMesh.new()
+			pond_mesh.top_radius = pond_radius
+			pond_mesh.bottom_radius = pond_radius * 0.94
+			pond_mesh.height = 0.08
+			var pond_water := _mi(pond_mesh, Color.WHITE, pond_center)
+			pond_water.name = "Forest_Pond_Water"
+			pond_water.scale = Vector3(1.35, 1.0, 0.82)
+			pond_water.material_override = _water_mat(Color(0.08, 0.34, 0.39))
+			var shore_ring := TorusMesh.new()
+			shore_ring.inner_radius = pond_radius * 0.88
+			shore_ring.outer_radius = pond_radius * 1.12
+			var shore_node := _mi(shore_ring, Color(0.43, 0.36, 0.23), pond_center + Vector3(0.0, -0.015, 0.0))
+			shore_node.scale = Vector3(1.35, 1.0, 0.82)
+			for rock_index in range(10):
+				var rock_angle := float(rock_index) * TAU / 10.0 + rng.randf_range(-0.18, 0.18)
+				var shore_rock := SphereMesh.new()
+				var rock_size := rng.randf_range(0.18, 0.42)
+				shore_rock.radius = rock_size
+				shore_rock.height = rock_size * 0.7
+				var rock_node := _mi(shore_rock, Color(0.34, 0.34, 0.29), pond_center + Vector3(cos(rock_angle) * pond_radius * 1.25, 0.13, sin(rock_angle) * pond_radius * 1.25))
+				rock_node.scale = Vector3(1.3, 0.75, 1.0)
+			for reed_index in range(5):
+				var reed := CylinderMesh.new()
+				reed.top_radius = 0.018
+				reed.bottom_radius = 0.04
+				reed.height = rng.randf_range(0.65, 1.15)
+				var reed_angle := rng.randf_range(0.0, TAU)
+				var reed_node := _mi(reed, Color(0.24, 0.42, 0.14), pond_center + Vector3(cos(reed_angle) * pond_radius * 0.92, reed.height * 0.5, sin(reed_angle) * pond_radius * 0.92))
+				reed_node.rotation_degrees.z = rng.randf_range(-12.0, 12.0)
+			for pad_index in range(3):
+				var lily_pad := CylinderMesh.new()
+				lily_pad.top_radius = rng.randf_range(0.22, 0.34)
+				lily_pad.bottom_radius = lily_pad.top_radius
+				lily_pad.height = 0.035
+				var pad_angle := rng.randf_range(0.0, TAU)
+				var pad := _mi(lily_pad, Color(0.16, 0.42, 0.2), pond_center + Vector3(cos(pad_angle) * pond_radius * 0.45, 0.09, sin(pad_angle) * pond_radius * 0.45))
+				pad.rotation_degrees.y = rng.randf_range(0.0, 360.0)
+
+	# Small forest-floor life: mushrooms, fern-like leaves and fallen twigs.
+	for mushroom_index in range(12):
+		var mushroom_position := Vector3(rng.randf_range(-24.0, 24.0), 0.0, rng.randf_range(-22.0, 24.0))
+		if mushroom_position.distance_to(_player_position) < 3.0:
+			continue
+		var stem := CylinderMesh.new()
+		stem.top_radius = 0.045
+		stem.bottom_radius = 0.065
+		stem.height = 0.22
+		_mi(stem, Color(0.78, 0.72, 0.58), mushroom_position + Vector3(0.0, 0.11, 0.0))
+		var cap := SphereMesh.new()
+		cap.radius = 0.16
+		cap.height = 0.11
+		_mi(cap, Color(0.62, 0.28, 0.16) if mushroom_index % 2 == 0 else Color(0.72, 0.58, 0.32), mushroom_position + Vector3(0.0, 0.25, 0.0))
+	for fern_index in range(12):
+		var fern_position := Vector3(rng.randf_range(-25.0, 25.0), 0.0, rng.randf_range(-23.0, 25.0))
+		if fern_position.distance_to(_player_position) < 4.0:
+			continue
+		for leaf_index in range(4):
+			var fern_leaf := SphereMesh.new()
+			fern_leaf.radius = 0.32
+			fern_leaf.height = 0.08
+			var leaf_angle := float(leaf_index) * TAU / 4.0
+			var leaf_node := _mi(fern_leaf, Color(0.1, 0.34 + rng.randf_range(0.0, 0.16), 0.12), fern_position + Vector3(cos(leaf_angle) * 0.28, 0.18, sin(leaf_angle) * 0.28))
+			leaf_node.rotation_degrees.y = rad_to_deg(leaf_angle)
 
 func _make_rain() -> void:
 	var p := CPUParticles3D.new()
@@ -1680,10 +1769,10 @@ func _populate_wildlife(scene_id: String) -> void:
 	}
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
-		"a": ["woodland", "grassland", "meadow"],
-		"b": ["woodland", "grassland"],
+		"a": ["woodland", "grassland", "meadow", "wetland"],
+		"b": ["woodland", "grassland", "wetland"],
 		"c": ["woodland", "wetland"],
-		"d": ["woodland", "dry_forest", "grassland"],
+		"d": ["woodland", "dry_forest", "grassland", "wetland"],
 		"e": ["woodland", "meadow", "wetland"],
 		"f": ["woodland", "wetland", "grassland"]
 	}
@@ -1731,7 +1820,8 @@ func _populate_wildlife(scene_id: String) -> void:
 				var wing := SphereMesh.new()
 				wing.radius = 0.22 * size
 				wing.height = 0.09 * size
-				_animal_part(root, wing, coat.darkened(0.16), Vector3(-0.02 * size, 0.55 * size, side * 0.23 * size), Vector3(1.0, 0.42, 1.25))
+				var wing_node := _animal_part(root, wing, coat.darkened(0.16), Vector3(-0.02 * size, 0.55 * size, side * 0.23 * size), Vector3(1.0, 0.42, 1.25))
+				wing_nodes.append(wing_node)
 			if kind == "peacock":
 				var train := SphereMesh.new()
 				train.radius = 0.42 * size
@@ -1759,7 +1849,8 @@ func _populate_wildlife(scene_id: String) -> void:
 				var wing := SphereMesh.new()
 				wing.radius = (0.23 if kind != "dragonfly" else 0.3) * size
 				wing.height = 0.035 * size
-				_animal_part(root, wing, coat.lightened(0.2), Vector3(0.0, 0.72 * size, side * 0.22 * size), Vector3(1.3, 0.4, 1.0))
+				var wing_node := _animal_part(root, wing, coat.lightened(0.2), Vector3(0.0, 0.72 * size, side * 0.22 * size), Vector3(1.3, 0.4, 1.0))
+				wing_nodes.append(wing_node)
 		else:
 			for side in [-1.0, 1.0]:
 				var leg_mesh := CapsuleMesh.new()
@@ -1790,8 +1881,22 @@ func _populate_wildlife(scene_id: String) -> void:
 				_animal_part(root, mane, Color(0.38, 0.2, 0.08), Vector3(0.22 * size, 0.7 * size, 0.0), Vector3(0.75, 1.0, 1.0))
 		# Predator species are peaceful observation-only inhabitants. They do not
 		# chase, approach, damage or attack the player or other animals.
+		var wing_nodes: Array[MeshInstance3D] = []
+		if kind in ["bird", "peacock", "hornbill", "owl", "raptor"]:
+			# Birds perch above the ground, then make gentle short flights.
+			root.position.y = rng.randf_range(1.8, 4.0)
+			for side in [-1.0, 1.0]:
+				var eye := SphereMesh.new()
+				eye.radius = 0.035 * size
+				eye.height = 0.035 * size
+				_animal_part(root, eye, Color(0.025, 0.025, 0.02), Vector3(0.43 * size, 0.79 * size, side * 0.105 * size))
+			var tail_feather := CapsuleMesh.new()
+			tail_feather.radius = 0.035 * size
+			tail_feather.height = 0.5 * size
+			var tail_node := _animal_part(root, tail_feather, coat.darkened(0.12), Vector3(-0.46 * size, 0.54 * size, 0.0))
+			tail_node.rotation_degrees.z = 72.0
 		var wander := Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
-		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position})
+		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position, "wings": wing_nodes})
 		_visible_animal_names.append(species)
 func _animal_part(parent: Node3D, mesh: Mesh, colour: Color, position_value: Vector3, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -1880,9 +1985,16 @@ func _update_episode_environment(delta: float) -> void:
 			animal.position.x += wander.x * delta
 			animal.position.z += wander.z * delta
 			var home: Vector3 = entry["home"]
-			if Vector2(animal.position.x - home.x, animal.position.z - home.z).length() > 2.0:
+			var is_flying := kind in ["bird", "peacock", "hornbill", "owl", "raptor", "butterfly", "moth", "dragonfly"]
+			if Vector2(animal.position.x - home.x, animal.position.z - home.z).length() > (3.8 if is_flying else 2.0):
 				entry["wander"] = -wander
-			animal.rotation.y += delta * 0.06 * sin(_world_time * 0.42 + phase)
+			animal.rotation.y += delta * (0.16 if is_flying else 0.06) * sin(_world_time * 0.42 + phase)
+			var wings: Array = entry.get("wings", [])
+			for wing_index in range(wings.size()):
+				var wing_node: MeshInstance3D = wings[wing_index]
+				if is_instance_valid(wing_node):
+					var flap := sin(_world_time * (10.0 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 13.0) + phase)
+					wing_node.rotation.x = flap * (0.48 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 0.7) * (-1.0 if wing_index == 0 else 1.0)
 
 
 func _update_wildlife_calls(delta: float) -> void:
