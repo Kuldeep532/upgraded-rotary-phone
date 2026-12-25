@@ -1211,6 +1211,17 @@ func _show_game_credits() -> void:
 		OS.shell_open("https://creativecommons.org/licenses/by/4.0/")
 	, 24, 76.0))
 
+	var old_tree_credit := _label(25, Color.WHITE)
+	old_tree_credit.text = "Big Old Tree model by iGauravRajput. Sketchfab lists this model under Creative Commons Attribution (CC BY). Credit the creator and link to the original model."
+	old_tree_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(old_tree_credit)
+	box.add_child(_button("Open Big Old Tree source and licence", func():
+		OS.shell_open("https://sketchfab.com/3d-models/low-poly-big-old-tree-3d-model-free-0fa336169ce544cd9125cb8103cc228c")
+	, 24, 84.0))
+	box.add_child(_button("Open creator profile: iGauravRajput", func():
+		OS.shell_open("https://sketchfab.com/iGauravRajput")
+	, 24, 76.0))
+
 	var bark_credit := _label(24, Color(0.8, 0.95, 1.0))
 	bark_credit.text = "Bark texture scans: Poly Haven — CC0."
 	box.add_child(bark_credit)
