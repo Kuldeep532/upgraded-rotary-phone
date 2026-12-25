@@ -13,8 +13,8 @@ static func seed_at(index: int) -> int:
 
 static func seed_for(setting_name: String, scene_id: String, channel: String = "world") -> int:
 	var context := "%s|%s|%s" % [setting_name, scene_id, channel]
-	var value := hash(SEED_NAMESPACE + "." + context)
-	return value if value != 0 else 1
+	var slot := posmod(hash(context), SEED_COUNT)
+	return seed_for_slot(setting_name, scene_id, slot, channel)
 
 static func seed_for_slot(setting_name: String, scene_id: String, slot: int, channel: String = "world") -> int:
 	var selected_slot := posmod(slot, SEED_COUNT)
