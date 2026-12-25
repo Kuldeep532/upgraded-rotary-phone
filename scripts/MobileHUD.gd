@@ -1198,7 +1198,7 @@ func _show_game_credits() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_head("ART AND 3D ASSETS", 30, ACCENT))
 	var tree_credit := _label(25, Color.WHITE)
-	tree_credit.text = "Deni S. — Gravel Rally tree pack (27 trees, 3 seasons)\nUsed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)."
+	tree_credit.text = "This work is based on \"Gravel Rally tree pack (27 trees, 3 seasons)\" by deni_spa (Deni S.). Used under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)."
 	tree_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(tree_credit)
 	box.add_child(_button("Open tree pack source and licence", func():
