@@ -1826,7 +1826,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
 		body_mesh.height = 0.58 * size
-		var body_node := _animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.55, 0.9, 0.92))
+		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.55, 0.9, 0.92))
 		if kind == "deer" or species == "Indian giant squirrel":
 			# Small coat markings make familiar woodland animals easier to recognise.
 			for mark_index in range(8):
