@@ -193,7 +193,7 @@ jobs:
           PY
           rm -rf /tmp/sketch-pack-audit
 
-      - name: Keep only the selected river model and remove source archives
+      - name: Prepare selected river, water, mountain and ground assets; remove source archives
         shell: bash
         run: |
           set -euo pipefail
