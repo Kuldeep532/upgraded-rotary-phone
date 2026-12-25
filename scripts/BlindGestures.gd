@@ -1,5 +1,5 @@
 extends Node
-## Accessible menu and gameplay gestures. Four-finger gestures are never used.
+## Accessible menu and gameplay gestures. Four-finger shortcuts are available only while the game reader is on.
 
 var hud: MobileHUD
 var world: WorldCity
@@ -225,10 +225,19 @@ func _move_reader_by_drag(delta: Vector2) -> void:
 func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	var vertical := absf(delta.y) > absf(delta.x)
 	var now := Time.get_ticks_msec()
-	if fingers >= 4 and vertical and delta.y > _threshold:
+	if fingers >= 4:
 		_reader_disable_armed_until_msec = 0
-		hud.speak("Exit confirmation opened. Swipe through the choices and double tap Exit game to leave.", true)
-		hud.show_exit_confirmation()
+		_last_reader_tap_msec = 0
+		_last_reader_tap_control_id = 0
+		if vertical and delta.y < -_threshold:
+			hud.mission_guide_requested.emit()
+		elif vertical and delta.y > _threshold:
+			hud.open_quick_actions()
+		elif not vertical and delta.x < -_threshold:
+			_close_builtin_reader()
+		elif not vertical and delta.x > _threshold:
+			hud.speak("Exit confirmation opened. Swipe to focus Stay in the game or Exit game, then double tap.", true)
+			hud.show_exit_confirmation()
 		return
 	if fingers == 3 and vertical:
 		if delta.y > _threshold:
