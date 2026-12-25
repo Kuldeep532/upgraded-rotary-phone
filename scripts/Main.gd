@@ -183,8 +183,8 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 		world.animate_dialogue(maxf(1.0, float(text.length()) / 13.0 / maxf(0.6, speed)))
 	if not bool(GameManager.settings.get("live_narration_enabled", true)):
 		return
-	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
-		return
+	# Story character voices must work in ordinary gameplay too; they are
+	# separate from the optional spoken screen-reader controls.
 	_last_narration_text = text
 	# Prefer offline Kitten speech for English. Hindi dialogue uses the
 	# installed Hindi phone voice because the bundled Kitten frontend is English-only.
@@ -198,12 +198,12 @@ func _on_narration_requested(text: String, voice_role: String, speed: float) -> 
 	if not contains_devanagari and kitten_tts != null:
 		accepted = kitten_tts.speak(text, voice_role, speed)
 	if not accepted and hud != null:
-		hud.speak(text, true)
+		hud.speak_story_narration(text)
 
 
 func _on_tts_unavailable() -> void:
 	if hud != null and not _last_narration_text.is_empty():
-		hud.speak(_last_narration_text, true)
+		hud.speak_story_narration(_last_narration_text)
 
 
 func _on_tts_model_failed(_message: String) -> void:
