@@ -389,10 +389,10 @@ func _build() -> void:
 	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_movement_controls)
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_movement_controls.offset_left = 8.0
-	_movement_controls.offset_right = -8.0
-	_movement_controls.offset_top = -340.0
-	_movement_controls.offset_bottom = -8.0
+	_movement_controls.offset_left = 16.0
+	_movement_controls.offset_right = -16.0
+	_movement_controls.offset_top = -252.0
+	_movement_controls.offset_bottom = -12.0
 	_touch_joystick = TouchVirtualJoystick.new()
 	_touch_joystick.name = "MovementJoystick"
 	_touch_joystick.accessibility_name = "Joystick"
@@ -407,7 +407,7 @@ func _build() -> void:
 	_movement_controls.add_child(action_spacer)
 	_action_column = GridContainer.new()
 	_action_column.name = "ActionButtons"
-	_action_column.columns = 1
+	_action_column.columns = 2
 	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
 	_action_column.add_theme_constant_override("h_separation", 8)
@@ -601,6 +601,8 @@ func set_in_story(value: bool) -> void:
 	_scene_action_timer = 0.0
 	if _top_bar != null:
 		_top_bar.visible = not value
+	if _more_button != null:
+		_more_button.visible = not value
 	if _reader_toggle_button != null:
 		# Screen reader controls are available only in Settings.
 		_reader_toggle_button.visible = false
@@ -665,6 +667,17 @@ func _close_quick_actions() -> void:
 
 
 func show_scene(info: Dictionary) -> void:
+	# Gameplay is a clean full-screen world: no main-menu or profile controls remain visible.
+	if _top_bar != null:
+		_top_bar.visible = false
+	if _more_button != null:
+		_more_button.visible = false
+	if _reader_toggle_button != null:
+		_reader_toggle_button.visible = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+	if _objective_panel != null:
+		_objective_panel.visible = false
 	# Mission choices open automatically when the player reaches the marked mission location.
 	_decision_active = false
 	_quick_actions_open = false
@@ -1102,6 +1115,7 @@ func show_settings() -> void:
 	comfort_note.text = "Take regular breaks, look away from the screen and stop playing if your eyes feel tired or uncomfortable. These settings can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
 	box.add_child(comfort_note)
 	_add_toggle(box, "Sound and background music", "sound")
+	_add_toggle(box, "Story spoken audio", "live_narration_enabled")
 	var volume_label := _label(25, Color.WHITE)
 	volume_label.text = "Sound volume"
 	box.add_child(volume_label)
