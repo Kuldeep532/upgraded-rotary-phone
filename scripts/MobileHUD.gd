@@ -1221,6 +1221,9 @@ func _show_game_credits() -> void:
 	box.add_child(_button("Open creator profile: iGauravRajput", func():
 		OS.shell_open("https://sketchfab.com/iGauravRajput")
 	, 24, 76.0))
+	box.add_child(_button("Open Creative Commons Attribution licence", func():
+		OS.shell_open("https://creativecommons.org/licenses/by/4.0/")
+	, 24, 76.0))
 
 	var bark_credit := _label(24, Color(0.8, 0.95, 1.0))
 	bark_credit.text = "Bark texture scans: Poly Haven — CC0."
