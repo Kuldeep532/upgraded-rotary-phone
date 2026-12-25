@@ -273,9 +273,10 @@ func _on_mission_guide_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked:
 		return
 	var objective := String(_current_scene_info.get("objective", "Follow the marked route and complete the current field operation.")).strip_edges()
-	var route := world.describe_priority_surroundings()
-	if route.is_empty():
-		route = world.describe_surroundings()
+	var route := world.describe_mission_route()
+	var nearby := world.describe_priority_surroundings()
+	if not nearby.is_empty():
+		route += " Nearby guidance: " + nearby
 	if hud._decision_active:
 		hud.speak("Mission choices are open. Swipe to focus an option, then double tap the same option to confirm it.", true)
 		return
