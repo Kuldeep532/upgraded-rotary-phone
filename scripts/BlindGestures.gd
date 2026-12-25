@@ -209,7 +209,7 @@ func _move_reader_by_drag(delta: Vector2) -> void:
 	_drag_last_direction = direction_name
 	_drag_last_report = report
 	if audio != null and world.last_move_succeeded:
-		if report.to_lower().contains("jump"):
+		if report.to_lower().contains("jump") or report.to_lower().contains("crossed the river"):
 			audio.play_cue("splash")
 		else:
 			audio.play_cue("footstep")
