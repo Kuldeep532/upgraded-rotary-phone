@@ -1002,6 +1002,11 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
 	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
+	if GameManager.completed_count() >= StoryData.count():
+		box.add_child(_button("Start Endless Forest Journey", func():
+			close_modal()
+			story_chosen.emit(-1)
+		, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume current level", close_modal, 28, 88.0))
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
@@ -1029,12 +1034,16 @@ func _continue_campaign() -> void:
 	var box := _open_modal("campaign_complete")
 	box.add_child(_head("Journey complete!", 42, GOOD))
 	var finished := _label(28, Color.WHITE)
-	finished.text = "You have completed every level. You can begin the journey again whenever you like."
+	finished.text = "You have completed all seven chapters. Endless forest journeys are now available."
 	box.add_child(finished)
-	box.add_child(_button("Play again", func():
+	box.add_child(_button("Start Endless Forest Journey", func():
+		close_modal()
+		story_chosen.emit(-1)
+	, 28, 92.0))
+	box.add_child(_button("Replay Chapter One", func():
 		close_modal()
 		story_chosen.emit(0)
-	, 28, 92.0))
+	, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
