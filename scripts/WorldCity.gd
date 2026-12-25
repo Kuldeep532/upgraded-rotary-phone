@@ -1195,6 +1195,10 @@ func describe_priority_surroundings() -> String:
 	if tree_ahead:
 		parts.append("Tree ahead. Move left or right.")
 
+	var marker_distance := Vector2(_player_position.x - _mission_site_position.x, _player_position.z - _mission_site_position.z).length()
+	if marker_distance <= 9.0:
+		parts.append(get_mission_site_guidance())
+
 	return ". ".join(parts) + ("." if not parts.is_empty() else "")
 
 
