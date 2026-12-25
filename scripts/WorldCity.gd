@@ -252,6 +252,11 @@ func _apply_scene_performance() -> void:
 		actor.apply_scene_action(cast_action)
 
 func show_setting(setting_name: String) -> void:
+	# Jungle chapters use several distinct forest identities, not one repeated backdrop.
+	if setting_name == "jungle":
+		var scene_key := String(_scene_info.get("scene_id", "opening"))
+		var forest_variants := ["jungle", "bamboo_grove", "autumn_forest", "jungle", "forest_night"]
+		setting_name = forest_variants[absi(scene_key.hash()) % forest_variants.size()]
 	if is_instance_valid(_cam):
 		_cam.current = true
 	current = setting_name
@@ -292,15 +297,9 @@ func show_setting(setting_name: String) -> void:
 	_mi(ground, _cfg["ground"], Vector3.ZERO)
 
 	if has_river:
-		var rm := PlaneMesh.new()
 		var deep_channel := setting_name == "deep_river"
-		if setting_name == "lakeside":
-			rm.size = Vector2(14.0, 14.0)
-		else:
-			rm.size = Vector2(12.0 if deep_channel else 4.5, 48.0 if deep_channel else 40.0)
-		var water := _mi(rm, Color.WHITE, Vector3(0.0, 0.05, 14.0 if has_fall else 0.0))
 		var water_color := Color(0.025, 0.12, 0.19) if deep_channel else (Color(0.18, 0.72, 0.82) if setting_name == "crystal_lake" else Color(0.12, 0.45, 0.7))
-		water.material_override = _water_mat(water_color)
+		_build_river_surface(rng, setting_name, water_color, has_fall)
 		if deep_channel:
 			for side in [-1.0, 1.0]:
 				for n in 8:
@@ -655,6 +654,50 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 		var cluster_color := Color(0.82, rng.randf_range(0.3, 0.52), 0.06) if current == "autumn_forest" else Color(0.07, minf(0.72, g + 0.08), 0.18)
 		var leaf_cluster := _mi(cluster, cluster_color, p + offset)
 		_sway_nodes.append(leaf_cluster)
+
+
+func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, water_color: Color, has_fall: bool) -> void:
+	# A triangulated, gently winding channel gives the river a real 3D surface
+	# instead of a single flat PlaneMesh. The shader adds moving highlights.
+	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else 2.25)
+	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else 20.0)
+	var center_z := 14.0 if has_fall else 0.0
+	var columns := 15
+	var rows := 49
+	var phase := rng.randf_range(0.0, TAU)
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for row in range(rows):
+		var along := float(row) / float(rows - 1)
+		var z := center_z - half_length + along * half_length * 2.0
+		var bend := sin(along * TAU * 1.25 + phase) * (0.42 if setting_name != "lakeside" else 0.8)
+		var width := half_width * (0.88 + 0.12 * sin(along * TAU * 2.0 + phase * 0.7))
+		for column in range(columns):
+			var across := float(column) / float(columns - 1) * 2.0 - 1.0
+			var x := bend + across * width
+			var shallow_lift := (1.0 - absf(across)) * 0.10
+			var ripple_height := sin(along * TAU * 5.0 + across * 7.0 + phase) * 0.018
+			vertices.append(Vector3(x, 0.055 + shallow_lift + ripple_height, z))
+			uvs.append(Vector2(float(column) / float(columns - 1), along))
+	for row in range(rows - 1):
+		for column in range(columns - 1):
+			var a := row * columns + column
+			var b := a + 1
+			var c := a + columns
+			var d := c + 1
+			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var river_mesh := ArrayMesh.new()
+	river_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var river := _mi(river_mesh, Color.WHITE, Vector3.ZERO)
+	river.name = "3D_Winding_River_Surface"
+	river.material_override = _water_mat(water_color)
+	river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void:
