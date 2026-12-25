@@ -1479,8 +1479,11 @@ func show_summary(r: Dictionary) -> void:
 	box.add_child(journal_note)
 	if bool(r.get("all_done", false)):
 		var fin := _label(32, GOOD)
-		fin.text = "You finished every story. Thank you for being a Forest Guardian!"
+		fin.text = "You finished all seven story chapters. Endless forest journeys are now open."
 		box.add_child(fin)
+		box.add_child(_button("Continue to Endless Forest", _on_next, 28, 96.0))
+	elif bool(r.get("fresh_adventure", false)):
+		box.add_child(_button("Start Another Endless Journey", _on_next, 28, 96.0))
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
 		var next_note := _label(25, Color(0.8, 0.95, 1.0))
 		next_note.text = "The next level will start automatically in 20 seconds. You can continue sooner."
