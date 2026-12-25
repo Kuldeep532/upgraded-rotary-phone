@@ -193,6 +193,73 @@ jobs:
           PY
           rm -rf /tmp/sketch-pack-audit
 
+      - name: Keep only the selected river model and remove source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "assets/Sketch/low_poly_terrain_pack____750_modular_assets.zip"
+          test -f "assets/Sketch/low-poly-big-old-tree-3d-model-free.zip"
+          mkdir -p /tmp/terrain-source assets/Sketch/TerrainWater
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, stat, zipfile
+          archive = Path("assets/Sketch/low_poly_terrain_pack____750_modular_assets.zip")
+          root = Path("/tmp/terrain-source").resolve()
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  rel = Path(item.filename.replace("\\\\", "/"))
+                  mode = item.external_attr >> 16
+                  if rel.is_absolute() or ".." in rel.parts or stat.S_ISLNK(mode):
+                      raise SystemExit("Unsafe path in terrain archive.")
+                  target = (root / rel).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit("Terrain archive path escapes its folder.")
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+          scenes = list(root.rglob("scene.gltf"))
+          licenses = [p for p in root.rglob("*") if p.is_file() and p.name.lower() in {"license.txt","licence.txt"}]
+          if len(scenes) != 1 or len(licenses) != 1:
+              raise SystemExit("Terrain scene or its licence file is missing.")
+          Path("/tmp/terrain-scene-path").write_text(str(scenes[0]))
+          Path("assets/Sketch/TerrainWater/license.txt").write_text(licenses[0].read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+          PY
+          mkdir -p /tmp/gltf-trim
+          cd /tmp/gltf-trim
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @gltf-transform/core @gltf-transform/functions
+          cat > trim.mjs <<'JS'
+          import { NodeIO } from '@gltf-transform/core';
+          import { prune } from '@gltf-transform/functions';
+          import fs from 'node:fs';
+          const input = fs.readFileSync('/tmp/terrain-scene-path','utf8').trim();
+          const io = new NodeIO();
+          const doc = await io.read(input);
+          const nodes = doc.getRoot().listNodes();
+          const chosen = nodes.find(n => n.getName() === 'macro_river_01_108');
+          if (!chosen) throw new Error('The selected macro_river_01 model was not found.');
+          const parent = chosen.getParent();
+          if (!parent) throw new Error('The selected river model has no parent node.');
+          for (const sibling of parent.listChildren()) {
+            if (sibling !== chosen) parent.removeChild(sibling);
+          }
+          await prune(doc);
+          await io.write('/home/runner/work/upgraded-rotary-phone/upgraded-rotary-phone/assets/Sketch/TerrainWater/river_01.glb', doc);
+          JS
+          node trim.mjs
+          cd -
+          test -s assets/Sketch/TerrainWater/river_01.glb
+          size=$(stat -c%s assets/Sketch/TerrainWater/river_01.glb)
+          if [ "$size" -gt 52428800 ]; then
+            echo "Selected river model is unexpectedly larger than 50 MB; source archives are being kept."
+            exit 1
+          fi
+          rm -f "assets/Sketch/low_poly_terrain_pack____750_modular_assets.zip" "assets/Sketch/low-poly-big-old-tree-3d-model-free.zip"
+          rm -rf /tmp/terrain-source /tmp/gltf-trim
+          echo "Selected river model and licence saved. Both source ZIP files removed."
       - name: Check the optional game ZIP
         if: inputs.game_archive != ''
         shell: bash
