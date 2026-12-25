@@ -189,8 +189,11 @@ func _apply_settings() -> void:
 	audio.volume = float(GameManager.settings["volume"])
 	audio.set_enabled(bool(GameManager.settings["sound"]))
 	world.reduce_motion = bool(GameManager.settings.get("reduce_motion", true))
-	if not bool(GameManager.settings.get("live_narration_enabled", true)) and kitten_tts != null:
-		kitten_tts.stop()
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		if kitten_tts != null:
+			kitten_tts.stop()
+		# Stop an already-playing system-voice story line as soon as the option is turned off.
+		DisplayServer.tts_stop()
 
 
 func _on_narration_requested(text: String, voice_role: String, speed: float) -> void:
