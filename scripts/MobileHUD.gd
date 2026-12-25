@@ -1204,6 +1204,12 @@ func _show_game_credits() -> void:
 	box.add_child(_button("Open tree pack source and licence", func():
 		OS.shell_open("https://sketchfab.com/3d-models/gravel-rally-tree-pack-27-trees-3-seasons-65da19fc1a4449a988f8dbaf2513ae59")
 	, 24, 84.0))
+	box.add_child(_button("Open creator profile: deni_spa", func():
+		OS.shell_open("https://sketchfab.com/deni_spa")
+	, 24, 76.0))
+	box.add_child(_button("Open CC BY 4.0 licence", func():
+		OS.shell_open("https://creativecommons.org/licenses/by/4.0/")
+	, 24, 76.0))
 
 	var bark_credit := _label(24, Color(0.8, 0.95, 1.0))
 	bark_credit.text = "Bark texture scans: Poly Haven — CC0."
