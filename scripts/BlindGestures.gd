@@ -267,7 +267,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	if fingers == 2:
 		if vertical and delta.y < -_threshold:
 			if hud._in_story and not hud._decision_active:
-				_focus_control(hud._interact_button, "Mission Interact")
+				hud.mission_guide_requested.emit()
 			else:
 				_move_focus(1)
 		elif not vertical and delta.x < -_threshold:
