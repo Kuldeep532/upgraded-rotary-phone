@@ -235,24 +235,45 @@ jobs:
           import { NodeIO } from '@gltf-transform/core';
           import { prune } from '@gltf-transform/functions';
           import fs from 'node:fs';
-          const input = fs.readFileSync('/tmp/terrain-scene-path','utf8').trim();
-          const io = new NodeIO();
-          const doc = await io.read(input);
-          const nodes = doc.getRoot().listNodes();
-          const chosen = nodes.find(n => n.getName() === 'macro_river_01_108');
-          if (!chosen) throw new Error('The selected macro_river_01 model was not found.');
-          let branch = chosen;
-          let parent = branch.getParent();
-          if (!parent) throw new Error('The selected river model has no parent node.');
-          while (parent) {
-            for (const sibling of parent.listChildren()) {
-              if (sibling !== branch) parent.removeChild(sibling);
+          import path from 'node:path';
+
+          const source = fs.readFileSync('/tmp/terrain-scene-path', 'utf8').trim();
+          const outputRoot = path.join(process.env.GITHUB_WORKSPACE, 'assets/Sketch/TerrainWater');
+          const selections = [
+            ['macro_river_01_108', 'river_01.glb'],
+            ['macro_stream_01_102', 'stream_01.glb'],
+            ['macro_lake_01_87', 'lake_01.glb'],
+            ['macro_mountain_01_14', 'mountain_01.glb'],
+            ['tile_forest_meadow_01_204', 'forest_meadow_01.glb'],
+            ['tile_mountain_meadow_01_456', 'mountain_meadow_01.glb'],
+          ];
+
+          for (const [nodeName, fileName] of selections) {
+            const io = new NodeIO();
+            const doc = await io.read(source);
+            const chosen = doc.getRoot().listNodes().find(node => node.getName() === nodeName);
+            if (!chosen) throw new Error(`Required scene asset was not found: ${nodeName}`);
+
+            let branch = chosen;
+            let parent = branch.getParent();
+            if (!parent) throw new Error(`Selected asset has no parent: ${nodeName}`);
+            while (parent) {
+              for (const sibling of parent.listChildren()) {
+                if (sibling !== branch) parent.removeChild(sibling);
+              }
+              branch = parent;
+              parent = branch.getParent();
             }
-            branch = parent;
-            parent = branch.getParent();
+
+            await prune(doc);
+            const output = path.join(outputRoot, fileName);
+            await io.write(output, doc);
+            const size = fs.statSync(output).size;
+            if (size === 0 || size > 50 * 1024 * 1024) {
+              throw new Error(`Prepared asset has an invalid size: ${fileName} (${size} bytes)`);
+            }
+            console.log(`Prepared ${fileName}: ${size} bytes`);
           }
-          await prune(doc);
-          await io.write('/home/runner/work/upgraded-rotary-phone/upgraded-rotary-phone/assets/Sketch/TerrainWater/river_01.glb', doc);
           JS
           node trim.mjs
           cd -
