@@ -1069,14 +1069,20 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				_sync_avatar()
 				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
 		else:
+			# The river runs along the Z axis. Cross it from either firm bank
+			# and land beyond the actual water width (deep rivers are wider).
+			var river_half_width := 6.0 if current == "deep_river" else 2.25
+			var landing_offset := river_half_width + 2.5
 			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
-			if absf(_player_position.z - river_z) <= 18.0 and direction.x * toward_river.x > 0.5:
+			var near_bank := absf(absf(_player_position.x) - river_half_width) <= 4.5
+			if absf(_player_position.z - river_z) <= 24.0 and near_bank and direction.x * toward_river.x > 0.5:
 				jump_player()
-				_player_position.x = -5.0 if _player_position.x >= 0.0 else 5.0
+				_player_position.x = -landing_offset if _player_position.x >= 0.0 else landing_offset
 				_sync_avatar()
-				return "River on your " + ("left" if toward_river == Vector2.LEFT else "right") + ". You jumped in that direction and crossed to the far bank."
-			if absf(_player_position.z - river_z) <= 18.0:
-				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
+				last_move_succeeded = true
+				return "You crossed the river and landed on the firm far bank."
+			if absf(_player_position.z - river_z) <= 24.0 and absf(_player_position.x) <= river_half_width + 4.5:
+				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Stay on the bank and swipe toward the water to cross at this marked route."
 	if bool(_cfg.get("fall", false)) and _trail_points.size() <= 1 and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
 	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.0))
