@@ -258,11 +258,6 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		"runs": int(prev.get("runs", 0)) + 1,
 		"last_tips": int(result.get("tips", 0)),
 	}
-	var title := String(result.get("title", ""))
-	if title == "" and current_story_index >= 0 and current_story_index < StoryData.count():
-		title = String(StoryData.get_story(current_story_index).get("title", "Forest journey"))
-	if title == "":
-		title = "Forest journey"
 	if not bool(achievements.get("first_journey", false)):
 		achievements["first_journey"] = true
 		newly_unlocked.append("First Guardian: completed your first journey.")
@@ -328,7 +323,6 @@ func complete_accessibility_setup(accessibility_on: bool, voice_on: bool) -> voi
 
 func reset_progress() -> void:
 	story_results.clear()
-	guardian_journal.clear()
 	achievements.clear()
 	journey_checkpoint.clear()
 	total_play_seconds = 0.0
