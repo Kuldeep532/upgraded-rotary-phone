@@ -316,9 +316,6 @@ func _build() -> void:
 	_title = _label(32, ACCENT)
 	_title.text = "Jungle Guardian"
 	top.add_child(_title)
-	var log_btn := _button("JOURNAL", _open_log, 24, 72.0)
-	log_btn.custom_minimum_size = Vector2(130, 72)
-	top.add_child(log_btn)
 	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
 	top.add_child(menu_btn)
@@ -484,7 +481,6 @@ func _build() -> void:
 	camera_button.accessibility_name = "Look Around"
 	camera_button.accessibility_description = "Change the camera view around the ranger."
 	quick_actions.add_child(camera_button)
-	quick_actions.add_child(_button("JOURNAL", _quick_open_journal, 17, 58.0))
 	quick_actions.add_child(_button("SETTINGS", _quick_open_settings, 17, 58.0))
 	quick_actions.add_child(_button("GAME MENU", _quick_open_menu, 17, 58.0))
 	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
@@ -624,11 +620,6 @@ func _quick_camera_view() -> void:
 	camera_view_requested.emit()
 
 
-func _quick_open_journal() -> void:
-	_close_quick_actions()
-	_open_log()
-
-
 func _quick_open_settings() -> void:
 	_close_quick_actions()
 	show_settings()
@@ -646,7 +637,7 @@ func toggle_quick_actions() -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = _quick_actions_open
 	if _quick_actions_open:
-		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Touch an action to hear its name, then double tap to open it.", true)
+		speak("Quick actions opened. Mission Guide, Look Around, Settings, Game Menu and Close are available. Touch an action to hear its name, then double tap to open it.", true)
 	else:
 		speak("Quick actions closed.", true)
 
@@ -657,7 +648,7 @@ func open_quick_actions() -> void:
 	_quick_actions_open = true
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = true
-	speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings and Close are available.", true)
+	speak("Quick actions opened. Mission Guide, Look Around, Settings and Close are available.", true)
 
 
 func _close_quick_actions() -> void:
@@ -897,7 +888,7 @@ func handle_system_back() -> void:
 				show_exit_confirmation()
 			return
 		close_modal()
-		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "guardian_journal", "credits"]:
+		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "credits"]:
 			show_settings()
 		elif previous_modal == "settings":
 			show_menu(_in_story)
@@ -1018,7 +1009,6 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
-	box.add_child(_button("Guardian journal and achievements", _open_guardian_journal, 26, 88.0))
 	if GameManager.completed_count() >= StoryData.count():
 		box.add_child(_button("Start Endless Forest Journey", func():
 			close_modal()
@@ -1195,7 +1185,6 @@ func _open_awards() -> void:
 	var progress := _label(24, Color.WHITE)
 	progress.text = "Awards unlocked: %d of %d" % [unlocked_count, names.size()]
 	box.add_child(progress)
-	box.add_child(_button("Open guardian journal", _open_guardian_journal, 26, 84.0))
 	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
@@ -1571,9 +1560,6 @@ func show_summary(r: Dictionary) -> void:
 		var award := _label(28, GOOD)
 		award.text = "New achievement unlocked:\n" + "\n".join(PackedStringArray(unlocked))
 		box.add_child(award)
-	var journal_note := _label(24, Color(0.8, 0.95, 1.0))
-	journal_note.text = "Guardian journal entries saved: %d" % int(r.get("journal_entries", GameManager.guardian_journal.size()))
-	box.add_child(journal_note)
 	if bool(r.get("all_done", false)):
 		var fin := _label(32, GOOD)
 		fin.text = "You finished all seven story chapters. Endless forest journeys are now open."
@@ -1607,59 +1593,6 @@ func _on_replay() -> void:
 
 
 
-func _open_guardian_journal() -> void:
-	var box := _open_modal("guardian_journal")
-	box.add_child(_head("GUARDIAN JOURNAL", 42, ACCENT))
-	var intro := _label(24, Color(0.8, 0.95, 1.0))
-	intro.text = "Your completed journeys, learning scores and achievements are kept on this device."
-	box.add_child(intro)
-	var unlocked_names: Array[String] = []
-	var names := {
-		"first_journey": "First Guardian — completed your first journey",
-		"three_star": "Careful Guardian — earned three stars",
-		"halfway_guardian": "Forest Friend — completed three journeys",
-		"all_journeys": "Guardian of the Forest — completed every journey"
-	}
-	for key in names:
-		if bool(GameManager.achievements.get(key, false)):
-			unlocked_names.append(String(names[key]))
-	var awards := _label(26, Color.WHITE)
-	awards.text = "Achievements unlocked: %d of %d" % [unlocked_names.size(), names.size()]
-	if not unlocked_names.is_empty():
-		awards.text += "\n" + "\n".join(PackedStringArray(unlocked_names))
-	box.add_child(awards)
-	box.add_child(_head("Completed journeys", 32, ACCENT))
-	if GameManager.guardian_journal.is_empty():
-		var empty := _label(26, Color.WHITE)
-		empty.text = "Your journal is waiting. Complete a journey to add your first entry."
-		box.add_child(empty)
-	else:
-		for entry in GameManager.guardian_journal:
-			var item: Dictionary = entry
-			var line := _label(25, Color.WHITE)
-			line.text = "%s\nSafety mastery: %d%% | Stars: %d\nTime: %s | Gentle tips: %d" % [
-				String(item.get("title", "Forest journey")), int(item.get("score", 0)),
-				int(item.get("stars", 1)), GameManager.format_time(float(item.get("time", 0.0))),
-				int(item.get("tips", 0))]
-			box.add_child(line)
-	box.add_child(_button("Close journal", close_modal))
-	call_deferred("_announce_screen_content")
-
-func _open_log() -> void:
-	if _dim.visible and _modal_kind == "log":
-		close_modal()
-		return
-	if _dim.visible or not _in_story:
-		return
-	var box := _open_modal("log")
-	box.add_child(_head("STORY LOG", 40, ACCENT))
-	var l := _label(28, Color.WHITE)
-	l.text = "\n".join(PackedStringArray(_log_lines))
-	box.add_child(l)
-	box.add_child(_button("Close", close_modal))
-
-	call_deferred("_announce_screen_content")
-
 func _on_choice(index: int) -> void:
 	if _blocked:
 		return
@@ -1681,5 +1614,3 @@ func _input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_M, KEY_ESCAPE:
 			toggle_menu()
-		KEY_L:
-			_open_log()
