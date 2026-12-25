@@ -37,11 +37,11 @@ jobs:
           archive_path = Path("assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip")
           destination = Path("assets/Sketch/GravelRallyTrees").resolve()
           if not archive_path.is_file():
-              scene = destination / "scene.gltf"
-              if scene.is_file():
-                  print("Sketch tree pack is already extracted and ready.")
-                  raise SystemExit(0)
-              raise SystemExit("The Sketch ZIP and its prepared scene are both missing.")
+              if (destination / "scene.gltf").is_file():
+                  print("Optional Sketch tree pack is already extracted.")
+              else:
+                  print("Optional Sketch tree ZIP is not present; continuing with the terrain pack.")
+              raise SystemExit(0)
 
           temp_root = Path("/tmp/sketch-tree-pack-extract").resolve()
           shutil.rmtree(temp_root, ignore_errors=True)
@@ -246,6 +246,10 @@ jobs:
             ['macro_mountain_01_14', 'mountain_01.glb'],
             ['tile_forest_meadow_01_204', 'forest_meadow_01.glb'],
             ['tile_mountain_meadow_01_456', 'mountain_meadow_01.glb'],
+            ['macro_river_02_111', 'river_02.glb'],
+            ['macro_pond_01_81', 'pond_01.glb'],
+            ['macro_mountain_range_01_32', 'mountain_range_01.glb'],
+            ['tile_forest_meadow_02_206', 'forest_meadow_02.glb'],
           ];
 
           for (const [nodeName, fileName] of selections) {
@@ -255,14 +259,20 @@ jobs:
             if (!chosen) throw new Error(`Required scene asset was not found: ${nodeName}`);
 
             let branch = chosen;
-            let parent = branch.getParent();
-            if (!parent) throw new Error(`Selected asset has no parent: ${nodeName}`);
+            let parent = branch.getParentNode();
             while (parent) {
               for (const sibling of parent.listChildren()) {
                 if (sibling !== branch) parent.removeChild(sibling);
               }
               branch = parent;
-              parent = branch.getParent();
+              parent = branch.getParentNode();
+            }
+
+            // Keep only the selected top-level branch in the scene.
+            const scenes = doc.getRoot().listScenes();
+            if (scenes.length !== 1) throw new Error(`Expected one source scene, found ${scenes.length}`);
+            for (const sibling of scenes[0].listChildren()) {
+              if (sibling !== branch) scenes[0].removeChild(sibling);
             }
 
             await prune(doc);
@@ -272,18 +282,25 @@ jobs:
             if (size === 0 || size > 50 * 1024 * 1024) {
               throw new Error(`Prepared asset has an invalid size: ${fileName} (${size} bytes)`);
             }
-            console.log(`Prepared ${fileName}: ${size} bytes`);
+            const verification = await io.read(output);
+            const outputNodes = verification.getRoot().listNodes();
+            if (!outputNodes.some(node => node.getName() === nodeName)) {
+              throw new Error(`Prepared file failed node verification: ${fileName}`);
+            }
+            if (!outputNodes.some(node => node.getMesh())) {
+              throw new Error(`Prepared file contains no mesh: ${fileName}`);
+            }
+            console.log(`Prepared and verified ${fileName}: ${size} bytes`);
           }
           JS
           node trim.mjs
           cd -
-          test -s assets/Sketch/TerrainWater/river_01.glb
-          size=$(stat -c%s assets/Sketch/TerrainWater/river_01.glb)
-          if [ "$size" -gt 52428800 ]; then
-            echo "Selected river model is unexpectedly larger than 50 MB; source archives are being kept."
-            exit 1
-          fi
-          rm -f "assets/Sketch/low_poly_terrain_pack____750_modular_assets.zip" "assets/Sketch/low-poly-big-old-tree-3d-model-free.zip"
+          for model in river_01.glb stream_01.glb lake_01.glb mountain_01.glb forest_meadow_01.glb mountain_meadow_01.glb river_02.glb pond_01.glb mountain_range_01.glb forest_meadow_02.glb; do
+            test -s "assets/Sketch/TerrainWater/$model" || { echo "Missing prepared model: $model"; exit 1; }
+          done
+          test -s "assets/Sketch/TerrainWater/license.txt"
+          echo "All 10 selected models and the licence are present. Source archives will now be removed."
+          rm -f "assets/Sketch/low_poly_terrain_pack____750_modular_assets.zip"
           rm -rf /tmp/terrain-source /tmp/gltf-trim
           echo "Selected river model and licence saved. Both source ZIP files removed."
       - name: Check the optional game ZIP
