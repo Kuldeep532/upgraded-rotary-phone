@@ -208,12 +208,12 @@ func _on_tts_unavailable() -> void:
 
 func _on_tts_model_failed(_message: String) -> void:
 	if hud != null and not _last_narration_text.is_empty():
-		hud.speak(_last_narration_text, true)
+		hud.speak_story_narration(_last_narration_text)
 
 
 func _on_tts_speech_failed(_message: String) -> void:
 	if hud != null and not _last_narration_text.is_empty():
-		hud.speak(_last_narration_text, true)
+		hud.speak_story_narration(_last_narration_text)
 
 
 func _on_accessibility_sound_requested(sound_name: String) -> void:
