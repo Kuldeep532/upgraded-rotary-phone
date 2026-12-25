@@ -559,22 +559,24 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 func _load_tree_pack() -> void:
 	if _tree_pack_loaded:
 		return
-	var zip_reader := ZIPReader.new()
-	if zip_reader.open(TREE_PACK_ZIP) != OK:
-		return
-	for archive_path in zip_reader.get_files():
-		if archive_path.ends_with("/"):
-			continue
-		var output_path := TREE_PACK_CACHE.path_join(archive_path)
-		var output_folder := output_path.get_base_dir()
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_folder))
-		var output_file := FileAccess.open(output_path, FileAccess.WRITE)
-		if output_file == null:
-			zip_reader.close()
+	var cache_ready := FileAccess.file_exists(TREE_PACK_CACHE.path_join("scene.gltf")) and FileAccess.file_exists(TREE_PACK_CACHE.path_join("scene.bin")) and FileAccess.file_exists(TREE_PACK_CACHE.path_join("textures/leaves_ovate_baseColor.png"))
+	if not cache_ready:
+		var zip_reader := ZIPReader.new()
+		if zip_reader.open(TREE_PACK_ZIP) != OK:
 			return
-		output_file.store_buffer(zip_reader.read_file(archive_path))
-		output_file.close()
-	zip_reader.close()
+		for archive_path in zip_reader.get_files():
+			if archive_path.ends_with("/"):
+				continue
+			var output_path := TREE_PACK_CACHE.path_join(archive_path)
+			var output_folder := output_path.get_base_dir()
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_folder))
+			var output_file := FileAccess.open(output_path, FileAccess.WRITE)
+			if output_file == null:
+				zip_reader.close()
+				return
+			output_file.store_buffer(zip_reader.read_file(archive_path))
+			output_file.close()
+		zip_reader.close()
 
 	var gltf_path := TREE_PACK_CACHE.path_join("scene.gltf")
 	var gltf_document := GLTFDocument.new()
