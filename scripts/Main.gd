@@ -274,26 +274,33 @@ func _on_mission_guide_requested() -> void:
 		return
 	var objective := String(_current_scene_info.get("objective", "Follow the marked route and complete the current field operation.")).strip_edges()
 	var route := world.describe_mission_route()
+	var site_guidance := world.get_mission_site_guidance() if world != null else ""
 	var nearby := world.describe_priority_surroundings()
 	if not nearby.is_empty():
 		route += " Nearby guidance: " + nearby
 	if hud._decision_active:
 		hud.speak("Mission choices are open. Swipe to focus an option, then double tap the same option to confirm it.", true)
 		return
-	hud.speak("Mission guide. Current task: " + objective + ". Route guidance: " + route + ". Use two fingers and swipe up to focus Mission Interact, or swipe left and right to browse the action buttons.", true)
+	hud.speak("Mission guide. Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
 
 
 func _on_inspect_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	# The player decides when to open the mission choices; there is no timed prompt.
+	if not world.is_at_mission_site():
+		var guidance := world.get_mission_site_guidance()
+		hud.show_feedback(guidance, false, 3.2)
+		hud.announce_action(guidance)
+		return
+	# Choices open only at the physical site. The world pauses until a choice is made.
 	hud.open_action_prompt()
 
 
 func _on_movement_requested(direction: Vector2) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	var report := world.move_with_direction(direction)
+	var move_scale := 0.8 if hud != null and hud._screen_reader_active() else 1.0
+	var report := world.move_with_direction(direction, move_scale)
 	if world.last_move_succeeded:
 		if report.to_lower().contains("jumped"):
 			audio.play_cue("splash")
