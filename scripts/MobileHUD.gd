@@ -455,7 +455,7 @@ func _build() -> void:
 	_more_button.add_theme_stylebox_override("normal", _box(Color(0.035, 0.075, 0.12, 0.96), Color(0.48, 0.76, 0.92), 2, 18, 10))
 	_more_button.add_theme_stylebox_override("focus", _box(Color(0.06, 0.14, 0.21, 0.99), Color(0.72, 0.9, 1.0), 4, 18, 10))
 	_more_button.accessibility_name = "More actions"
-	_more_button.accessibility_description = "Open optional mission tools, journal and settings."
+	_more_button.accessibility_description = "Open the mission guide, camera and settings."
 	_style_gameplay_button(_more_button)
 	_action_column.add_child(_more_button)
 
@@ -1259,7 +1259,7 @@ func _show_game_credits() -> void:
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Last updated: December 2026\n\nJungle Guardian is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements, journal entries and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Guardian server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
+		"Last updated: December 2026\n\nJungle Guardian is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Guardian server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
 
 
 func _show_terms() -> void:
