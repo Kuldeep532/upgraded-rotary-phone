@@ -147,8 +147,8 @@ var _objective_label: Label
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
-	{"title": "Move and activate", "body": "During free exploration, place one finger on the world and keep it on the screen while sliding left, right, up or down. The ranger keeps moving as your finger moves; lift your finger when you want to stop. A short swipe also moves once. To open mission actions, tap the exact Interact button at the lower right; tapping the world does nothing. When choices are open, swipe to hear and focus each option, then double tap that same option to confirm it. The mission stays paused until you choose."},
-	{"title": "Screen reader safety gestures", "body": "Turning the reader off takes two deliberate steps. First swipe down with three fingers. The game announces that an off request is waiting. Then swipe up with three fingers within five seconds to confirm. A three-finger left or right swipe cancels the request. A two-finger swipe up reads this gesture help. A two-finger swipe left repeats the last announcement. A two-finger swipe right describes nearby surroundings. To leave the game, swipe down with four fingers; this opens the exit confirmation. Swipe to the Exit game action and double tap the same control. These gestures work only while the built-in screen reader is on."},
+	{"title": "Move and activate", "body": "During free exploration, place one finger on the world and keep it on the screen while sliding left, right, up or down. The ranger keeps moving as your finger moves; lift your finger when you want to stop. Movement buttons work with one tap. Mission actions such as Interact, Jump, Rescue and Look Around are selected first and activated by double tapping the same control. Two-finger swipe up focuses Mission Interact; two-finger swipe left or right moves between action controls. When mission choices are open, swipe to focus an option and double tap that same option to confirm it."},
+	{"title": "Screen reader safety gestures", "body": "Two-finger swipe up focuses Mission Interact during play, or moves to the first available menu control. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. To turn the reader off, swipe down with three fingers, then swipe up with three fingers within five seconds. A three-finger left or right swipe cancels. Four-finger swipe down opens the exit confirmation. These gestures work only while the built-in screen reader is on."},
 	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The spoken guide explains the trail, nearby obstacles and the next direction. The movement, Jump, Interact and Look Around controls remain visible on screen. Tap Interact to open mission choices; double tap the selected option to confirm it. Use Look Around to rotate the camera and see the world from another side. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
@@ -607,7 +607,10 @@ func _announce_action_prompt() -> void:
 	if _screen_reader_active() and _choices.get_child_count() > 0:
 		var first_action := _choices.get_child(0) as Button
 		if first_action != null:
-			announce_action("Mission action required. " + first_action.text)
+			# Opening the mission action panel is an intentional context change;
+			# establish its first option once, then leave focus under user control.
+			first_action.grab_focus()
+			announce_action("Mission action required. " + first_action.text + ". Double tap to confirm.")
 
 
 func set_log(lines: Array) -> void:
