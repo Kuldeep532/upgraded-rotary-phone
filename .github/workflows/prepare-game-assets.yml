@@ -241,10 +241,15 @@ jobs:
           const nodes = doc.getRoot().listNodes();
           const chosen = nodes.find(n => n.getName() === 'macro_river_01_108');
           if (!chosen) throw new Error('The selected macro_river_01 model was not found.');
-          const parent = chosen.getParent();
+          let branch = chosen;
+          let parent = branch.getParent();
           if (!parent) throw new Error('The selected river model has no parent node.');
-          for (const sibling of parent.listChildren()) {
-            if (sibling !== chosen) parent.removeChild(sibling);
+          while (parent) {
+            for (const sibling of parent.listChildren()) {
+              if (sibling !== branch) parent.removeChild(sibling);
+            }
+            branch = parent;
+            parent = branch.getParent();
           }
           await prune(doc);
           await io.write('/home/runner/work/upgraded-rotary-phone/upgraded-rotary-phone/assets/Sketch/TerrainWater/river_01.glb', doc);
