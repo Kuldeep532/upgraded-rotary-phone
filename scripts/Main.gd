@@ -147,7 +147,7 @@ func _notification(what: int) -> void:
 		if mission != null and mission.active and not still_blocked:
 			audio.begin_gameplay()
 			if not _current_scene_info.is_empty():
-				audio.set_ambience(String(_current_scene_info.get("setting", "jungle")), String(_current_scene_info.get("text", "")))
+				audio.set_ambience(world.current, String(_current_scene_info.get("text", "")))
 
 
 func _show_native_accessibility_setup() -> bool:
@@ -392,7 +392,7 @@ func _on_scene(info: Dictionary) -> void:
 	world.set_scene_context(info)
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
-	audio.set_ambience(String(info["setting"]), String(info.get("text", "")))
+	audio.set_ambience(world.current, String(info.get("text", "")))
 
 
 func _on_feedback(text: String, good: bool) -> void:
