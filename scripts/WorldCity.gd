@@ -734,8 +734,10 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	var right := tangent.cross(Vector3.UP).normalized()
 	var proposed := _player_position + right * direction.x * distance + tangent * -direction.y * distance
 	var next_nearest := _nearest_trail_point(proposed)
-	if float(next_nearest["distance"]) > _trail_width * 0.5 + 0.65:
-		return "The winding trail edge is nearby. Return toward the marked path before continuing."
+	# Keep the marked route easy to follow without making it a narrow invisible
+	# corridor. Players may step aside to explore nearby clear ground and rejoin.
+	if float(next_nearest["distance"]) > maxf(_trail_width * 0.5 + 0.65, 4.8):
+		return "The open ground ends here. Turn gently toward the marked trail to continue exploring."
 	if proposed.x < -24.0 or proposed.x > 24.0 or proposed.z < -30.0 or proposed.z > 24.0:
 		return "The marked trail ends here. Turn back toward the mountain route."
 	proposed.y = float(next_nearest["point"].y)
