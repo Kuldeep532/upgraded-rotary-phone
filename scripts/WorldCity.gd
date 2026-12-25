@@ -61,6 +61,7 @@ var _env: Environment
 var _sun: DirectionalLight3D
 var _cfg: Dictionary = {}
 var _angle: float = 0.0
+var _camera_view_index: int = 0
 var _flash: float = 0.0
 var _flash_timer: float = 8.0
 var _base_ambient: float = 0.6
@@ -126,10 +127,18 @@ func on_view_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var m: InputEventMouseMotion = event
 		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-			_angle = clampf(_angle - m.relative.x * 0.006, -0.9, 0.9)
+			_angle = wrapf(_angle - m.relative.x * 0.006, -PI, PI)
 	elif event is InputEventScreenDrag:
 		var touch_drag := event as InputEventScreenDrag
-		_angle = clampf(_angle - touch_drag.relative.x * 0.004, -0.9, 0.9)
+		_angle = wrapf(_angle - touch_drag.relative.x * 0.004, -PI, PI)
+
+
+func cycle_camera_view() -> String:
+	_camera_view_index = (_camera_view_index + 1) % 4
+	var views := [0.0, PI * 0.5, PI, -PI * 0.5]
+	var labels := ["behind the ranger", "on the ranger's right", "in front of the ranger", "on the ranger's left"]
+	_angle = views[_camera_view_index]
+	return "Camera changed. You are now viewing the forest from " + String(labels[_camera_view_index]) + "."
 
 
 func refresh_avatar() -> void:
@@ -674,7 +683,7 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 		var fraction := float(climb_step) / 4.0
 		_trail_points.append(Vector3(
 			lerpf(current_x, mountain_x, fraction),
-			fraction * 7.0,
+			fraction * 13.5,
 			lerpf(current_z, -25.0, fraction)
 		))
 	var hill := CylinderMesh.new()
@@ -683,6 +692,19 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 	hill.height = 14.0
 	var hill_node := _mi(hill, Color(0.24, 0.32, 0.27), Vector3(mountain_x, 7.0, -25.0))
 	hill_node.name = "ClimbableTrailMountain"
+	var summit_pad := CylinderMesh.new()
+	summit_pad.top_radius = 2.2
+	summit_pad.bottom_radius = 2.2
+	summit_pad.height = 0.22
+	_mi(summit_pad, Color(0.48, 0.43, 0.28), Vector3(mountain_x, 13.72, -25.0))
+	var summit_pole := CylinderMesh.new()
+	summit_pole.top_radius = 0.055
+	summit_pole.bottom_radius = 0.075
+	summit_pole.height = 2.1
+	_mi(summit_pole, Color(0.86, 0.82, 0.68), Vector3(mountain_x + 0.9, 14.85, -25.0))
+	var summit_flag := BoxMesh.new()
+	summit_flag.size = Vector3(1.25, 0.72, 0.08)
+	_mi(summit_flag, Color(1.0, 0.78, 0.12), Vector3(mountain_x + 1.55, 15.35, -25.0))
 	for i in range(_trail_points.size() - 1):
 		var a := _trail_points[i]
 		var b := _trail_points[i + 1]
@@ -1036,6 +1058,8 @@ func get_movement_guidance() -> String:
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var nearest := _nearest_trail_point(_player_position)
 		var segment_index := int(nearest["index"])
+		if _player_position.y >= 11.5:
+			return "You reached the mountain lookout. The gold flag marks the viewpoint. Use Look Around to view the forest from another side, or tap Interact to hear the next story action. To return to the lower trail, move backward."
 		if segment_index < _trail_points.size() - 2:
 			var current_tangent: Vector3 = nearest["tangent"]
 			var next_segment := _trail_points[segment_index + 2] - _trail_points[segment_index + 1]
