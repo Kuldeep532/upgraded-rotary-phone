@@ -255,7 +255,7 @@ func show_setting(setting_name: String) -> void:
 	# Jungle chapters use several distinct forest identities, not one repeated backdrop.
 	if setting_name == "jungle":
 		var scene_key := String(_scene_info.get("scene_id", "opening"))
-		var forest_variants := ["jungle", "bamboo_grove", "autumn_forest", "jungle", "forest_night"]
+		var forest_variants := ["jungle", "bamboo_grove", "autumn_forest", "jungle", "meadow"]
 		setting_name = forest_variants[absi(scene_key.hash()) % forest_variants.size()]
 	if is_instance_valid(_cam):
 		_cam.current = true
