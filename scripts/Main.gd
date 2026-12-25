@@ -96,7 +96,6 @@ func _ready() -> void:
 
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
-	mission.log_changed.connect(hud.set_log)
 	mission.story_finished.connect(_on_story_finished)
 	mission.story_failed.connect(_on_story_failed)
 
