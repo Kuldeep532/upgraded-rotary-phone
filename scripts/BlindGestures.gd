@@ -97,7 +97,10 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			return
 		if _points.has(touch.index):
 			_points[touch.index] = touch.position
-			_gesture_end = _centroid(_points)
+			# Capture the final centroid while every finger is still down.
+			# Later finger releases must not replace it with a single-finger point.
+			if _points.size() == _finger_count:
+				_gesture_end = _centroid(_points)
 			_points.erase(touch.index)
 		if _points.is_empty():
 			var delta := _gesture_end - _gesture_start
