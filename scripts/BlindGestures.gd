@@ -23,7 +23,7 @@ var _drag_accumulator := Vector2.ZERO
 var _drag_moved := false
 var _drag_last_direction := ""
 var _drag_last_report := ""
-const DOUBLE_TAP_WINDOW_MSEC := 650
+const DOUBLE_TAP_WINDOW_MSEC := 1000
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
@@ -133,11 +133,14 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			_finger_count = 0
 			if _drag_moved and fingers == 1 and hud._in_story and not hud._decision_active:
 				hud.speak("Moving " + _drag_last_direction + ". " + _drag_last_report, false, 0.82)
+			elif fingers == 1 and not hud._in_story and delta.length() <= 72.0:
+				# Menu taps are classified separately from swipes. A little finger
+				# drift must not turn a deliberate double tap into navigation.
+				_handle_reader_tap(delta, _gesture_end)
 			elif delta.length() >= _threshold:
 				_handle_reader_swipe(delta, fingers)
-			else:
-				if fingers == 1:
-					_handle_reader_tap(delta)
+			elif fingers == 1:
+				_handle_reader_tap(delta, _gesture_end)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
 		var previous_position: Vector2 = _points[event.index]
@@ -151,10 +154,12 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _handle_reader_tap(delta: Vector2) -> void:
-	if delta.length() > 24.0:
+func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
+	if delta.length() > 72.0:
 		return
-	var target := _reader_control_at(_gesture_start)
+	# Use the release point: it is the most reliable point inside the control
+	# after small finger movement during a tap.
+	var target := _reader_control_at(tap_position)
 	if hud._in_story and not hud._decision_active:
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
