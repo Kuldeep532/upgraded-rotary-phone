@@ -118,8 +118,8 @@ func _ready() -> void:
 			# Resume an interrupted first-time setup instead of opening an empty menu.
 			hud.show_avatar_setup(true)
 	else:
-		# Use the game's own spoken guidance; phone TalkBack is not required.
-		hud.show_accessibility_setup()
+		# First launch goes directly to the clean avatar and name profile setup.
+		hud.show_avatar_setup(true)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
