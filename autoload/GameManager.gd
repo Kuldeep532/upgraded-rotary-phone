@@ -26,7 +26,6 @@ var current_story_index: int = 0
 var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
 var journey_checkpoint: Dictionary = {}
-var guardian_journal: Array = []
 var achievements: Dictionary = {}
 var settings: Dictionary = {}
 var clock_running: bool = false
@@ -264,17 +263,6 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		title = String(StoryData.get_story(current_story_index).get("title", "Forest journey"))
 	if title == "":
 		title = "Forest journey"
-	guardian_journal.append({
-		"story_id": story_id,
-		"title": title,
-		"score": int(result.get("score", 0)),
-		"stars": int(result.get("stars", 1)),
-		"time": float(result.get("time", 0.0)),
-		"tips": int(result.get("tips", 0)),
-		"completed_unix": int(Time.get_unix_time_from_system())
-	})
-	if guardian_journal.size() > 100:
-		guardian_journal.pop_front()
 	if not bool(achievements.get("first_journey", false)):
 		achievements["first_journey"] = true
 		newly_unlocked.append("First Guardian: completed your first journey.")
@@ -366,7 +354,6 @@ func save_game() -> bool:
 		"safety_sessions_completed": safety_sessions_completed,
 		"story_results": story_results,
 		"journey_checkpoint": journey_checkpoint,
-		"guardian_journal": guardian_journal,
 		"achievements": achievements,
 		"settings": settings,
 	}
@@ -412,9 +399,6 @@ func load_game() -> bool:
 	var cp: Variant = d.get("journey_checkpoint", {})
 	if typeof(cp) == TYPE_DICTIONARY:
 		journey_checkpoint = cp
-	var journal: Variant = d.get("guardian_journal", [])
-	if typeof(journal) == TYPE_ARRAY:
-		guardian_journal = journal
 	var saved_achievements: Variant = d.get("achievements", {})
 	if typeof(saved_achievements) == TYPE_DICTIONARY:
 		achievements = saved_achievements
