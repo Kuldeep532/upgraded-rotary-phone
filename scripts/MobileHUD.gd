@@ -567,7 +567,7 @@ func set_in_story(value: bool) -> void:
 		_quick_actions_panel.visible = false
 	if _objective_panel != null:
 		# Keep mission text out of the persistent gameplay view. The objective
-		# is spoken with the scene narration and choices appear only on Interact.
+		# is spoken with the scene narration and choices open automatically when the player reaches the marked mission location.
 		_objective_panel.visible = false
 	if _movement_controls != null:
 		_movement_controls.visible = value and not _decision_active
@@ -660,7 +660,7 @@ func _close_quick_actions() -> void:
 
 
 func show_scene(info: Dictionary) -> void:
-	# Mission choices are manual. The player explores until choosing Interact.
+	# Mission choices open automatically when the player reaches the marked mission location.
 	_decision_active = false
 	_quick_actions_open = false
 	if _quick_actions_panel != null:
@@ -701,7 +701,7 @@ func show_scene(info: Dictionary) -> void:
 		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
-	# Story narration is separate. Options remain available through the Interact action.
+	# Story narration is separate. Options open automatically when the player reaches the marked mission location.
 
 
 func open_action_prompt() -> void:
@@ -1312,7 +1312,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick and tap action buttons once. In Screen Reader Mode, move and browse only in the upper swipe area; touch controls in the lower button area. Walking direction buttons work with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Reach the glowing gold mission marker before Interact opens the choices. The world pauses while choices are open and there is no forced countdown. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick and tap action buttons once. In Screen Reader Mode, move and browse only in the upper swipe area; touch controls in the lower button area. Walking direction buttons work with one tap. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name, then double tap the same control to activate it. Walk to the glowing gold mission marker; the choices open automatically when you arrive. The world pauses while choices are open and there is no forced countdown. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
