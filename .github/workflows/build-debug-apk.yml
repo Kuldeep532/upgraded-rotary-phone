@@ -20,6 +20,76 @@ jobs:
         with:
           ref: main
 
+      - name: Extract and prepare the Sketch tree pack before Godot import
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+          import stat
+          import zipfile
+
+          archive_path = Path("assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip")
+          temp_root = Path("/tmp/sketch-tree-pack-extract").resolve()
+          destination = Path("assets/Sketch/GravelRallyTrees").resolve()
+          if not archive_path.is_file() or archive_path.stat().st_size == 0:
+              raise SystemExit("The Sketch tree ZIP is missing or empty.")
+          shutil.rmtree(temp_root, ignore_errors=True)
+          shutil.rmtree(destination, ignore_errors=True)
+          temp_root.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile(archive_path) as archive:
+              entries = archive.infolist()
+              if not entries or len(entries) > 5000:
+                  raise SystemExit("The Sketch ZIP has an unexpected number of files.")
+              total_size = sum(item.file_size for item in entries)
+              if total_size > 500 * 1024 * 1024:
+                  raise SystemExit("The Sketch ZIP expands beyond the permitted asset size.")
+              for item in entries:
+                  name = item.filename.replace("\\\\", "/")
+                  path = Path(name)
+                  mode = item.external_attr >> 16
+                  if path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
+                      raise SystemExit("The Sketch ZIP contains an unsafe file path.")
+                  target = (temp_root / path).resolve()
+                  if target != temp_root and temp_root not in target.parents:
+                      raise SystemExit("The Sketch ZIP attempts to write outside its folder.")
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(archive.read(item))
+
+          scenes = list(temp_root.rglob("scene.gltf"))
+          if len(scenes) != 1:
+              raise SystemExit(f"Expected exactly one scene.gltf, found {len(scenes)}.")
+          scene_source = scenes[0].parent
+          shutil.copytree(scene_source, destination)
+          scene_file = destination / "scene.gltf"
+          document = json.loads(scene_file.read_text(encoding="utf-8"))
+          for section in ("buffers", "images"):
+              for item in document.get(section, []):
+                  uri = item.get("uri", "")
+                  if not uri or uri.startswith("data:"):
+                      continue
+                  dependency = (destination / uri).resolve()
+                  if destination not in dependency.parents or not dependency.is_file():
+                      raise SystemExit(f"Sketch asset dependency is missing or unsafe: {uri}")
+          scene_text = scene_file.read_text(encoding="utf-8")
+          for season in ("Spring_", "Summer_", "Autumn_"):
+              if season not in scene_text:
+                  raise SystemExit(f"The Sketch scene is missing the {season} tree group.")
+          if not any(destination.rglob("*.bin")):
+              raise SystemExit("The Sketch scene has no geometry data file.")
+          if not any((destination / "textures").rglob("*.png")) if (destination / "textures").exists() else True:
+              raise SystemExit("The Sketch tree textures were not extracted.")
+          print(f"Prepared Sketch tree pack: {len(list(destination.rglob('*')))} files")
+          PY
+          rm -f assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip
+          rm -rf /tmp/sketch-tree-pack-extract
+
       - name: Check game and Android export settings
         shell: bash
         run: |
@@ -43,6 +113,9 @@ jobs:
               "Android minimum SDK 24": 'gradle_build/min_sdk=24' in preset,
               "Procedural audio script": Path("scripts/ProceduralAudio.gd").is_file(),
               "Bundled rain audio replacement": Path("assets/sounds/ribhavagrawal-heavy-rain-233883.mp3").is_file(),
+              "Pre-extracted Sketch scene": Path("assets/Sketch/GravelRallyTrees/scene.gltf").is_file(),
+              "Sketch geometry data": any(Path("assets/Sketch/GravelRallyTrees").rglob("*.bin")),
+              "Sketch tree archive excluded from runtime package": not Path("assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip").exists(),
               "Kitten TTS plugin configuration": Path("addons/KittenTTSAndroid/plugin.cfg").is_file(),
               "Kitten TTS export script": Path("addons/KittenTTSAndroid/export_plugin.gd").is_file(),
               "Kitten TTS Android source": Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").is_file(),
