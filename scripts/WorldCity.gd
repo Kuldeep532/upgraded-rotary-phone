@@ -943,6 +943,46 @@ func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
 
 
 func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> void:
+	# Dense grass is drawn through one MultiMesh instead of hundreds of nodes.
+	# This adds natural ground detail while keeping draw calls and scene size low.
+	var grass_blade := QuadMesh.new()
+	grass_blade.size = Vector2(0.16, 0.62)
+	var grass_material := StandardMaterial3D.new()
+	grass_material.albedo_color = Color(0.19, 0.39, 0.12)
+	grass_material.roughness = 1.0
+	grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	grass_blade.material = grass_material
+	var grass_multimesh := MultiMesh.new()
+	grass_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	grass_multimesh.use_colors = true
+	grass_multimesh.mesh = grass_blade
+	var grass_positions: Array[Vector3] = []
+	var grass_colors: Array[Color] = []
+	var grass_amount := 520 if setting_name in ["jungle", "meadow", "bamboo_grove"] else 340
+	for blade_index in range(grass_amount):
+		var grass_x := rng.randf_range(-29.0, 29.0)
+		var grass_z := rng.randf_range(-28.0, 29.0)
+		if bool(_cfg.get("river", false)) and absf(grass_x) < 5.2:
+			continue
+		grass_positions.append(Vector3(grass_x, rng.randf_range(0.18, 0.34), grass_z))
+		var green_shift := rng.randf_range(-0.07, 0.09)
+		grass_colors.append(Color(
+			clampf(0.17 + green_shift * 0.35, 0.08, 0.3),
+			clampf(0.34 + green_shift, 0.2, 0.52),
+			clampf(0.1 + green_shift * 0.2, 0.05, 0.2)
+		))
+	grass_multimesh.instance_count = grass_positions.size()
+	for blade_index in range(grass_positions.size()):
+		var blade_scale := rng.randf_range(0.72, 1.42)
+		var blade_basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, blade_scale, 1.0))
+		grass_multimesh.set_instance_transform(blade_index, Transform3D(blade_basis, grass_positions[blade_index]))
+		grass_multimesh.set_instance_color(blade_index, grass_colors[blade_index])
+	var grass_instance := MultiMeshInstance3D.new()
+	grass_instance.name = "ProceduralRealisticGrass"
+	grass_instance.multimesh = grass_multimesh
+	grass_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stage.add_child(grass_instance)
+
 	var flower_count := 34 if setting_name == "meadow" else 12
 	for i in range(24):
 		var p := Vector3(rng.randf_range(-28.0, 28.0), 0.0, rng.randf_range(-25.0, 28.0))
