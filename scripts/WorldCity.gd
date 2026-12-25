@@ -791,7 +791,7 @@ func is_at_mission_site() -> bool:
 
 func get_mission_site_guidance() -> String:
 	if is_at_mission_site():
-		return "You have reached the mission site. Interact is ready."
+		return "You have reached the mission site. Mission choices are opening now."
 	var offset := _mission_site_position - _player_position
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var current_point := _nearest_trail_point(_player_position)
@@ -802,7 +802,7 @@ func get_mission_site_guidance() -> String:
 		var side := "left" if offset.x < 0.0 else "right"
 		return "Stay on firm ground and follow the riverbank toward the gold marker on your " + side + ". Do not enter the water."
 	var direction := "ahead" if offset.z < -1.5 else ("behind you" if offset.z > 1.5 else ("left" if offset.x < 0.0 else "right"))
-	return "Move " + direction + " toward the glowing gold mission marker. Interact will work when you reach it."
+	return "Move " + direction + " toward the glowing gold mission marker. Mission choices open automatically when you reach it."
 
 
 func _nearest_trail_point(position: Vector3) -> Dictionary:
@@ -1145,7 +1145,7 @@ func get_movement_guidance() -> String:
 		var nearest := _nearest_trail_point(_player_position)
 		var segment_index := int(nearest["index"])
 		if _player_position.y >= 11.5:
-			return "You reached the mountain lookout. The gold flag marks the viewpoint. Use Look Around to view the forest from another side, or tap Interact to hear the next story action. To return to the lower trail, move backward."
+			return "You reached the mountain lookout. The gold flag marks the viewpoint. Use Look Around to view the forest from another side, or walk to the gold mission marker to open the next story choices. To return to the lower trail, move backward."
 		if segment_index < _trail_points.size() - 2:
 			var current_tangent: Vector3 = nearest["tangent"]
 			var next_segment := _trail_points[segment_index + 2] - _trail_points[segment_index + 1]
