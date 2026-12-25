@@ -20,6 +20,16 @@ jobs:
         with:
           ref: main
 
+      - name: Keep source Sketch archives out of the game build
+        shell: bash
+        run: |
+          set -euo pipefail
+          find assets/Sketch -type f -iname '*.zip' -delete
+          if find assets/Sketch -type f -iname '*.zip' -print -quit | grep -q .; then
+            echo "A source ZIP archive is still present in the game assets."
+            exit 1
+          fi
+
       - name: Check game and Android export settings
         shell: bash
         run: |
@@ -45,7 +55,7 @@ jobs:
               "Bundled rain audio replacement": Path("assets/sounds/ribhavagrawal-heavy-rain-233883.mp3").is_file(),
               "Pre-extracted Sketch scene": Path("assets/Sketch/GravelRallyTrees/scene.gltf").is_file(),
               "Sketch geometry data": any(Path("assets/Sketch/GravelRallyTrees").rglob("*.bin")),
-              "Sketch tree archive excluded from runtime package": not Path("assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip").exists(),
+              "Sketch source ZIP archives excluded from runtime package": not any(Path("assets/Sketch").rglob("*.zip")),
               "Kitten TTS plugin configuration": Path("addons/KittenTTSAndroid/plugin.cfg").is_file(),
               "Kitten TTS export script": Path("addons/KittenTTSAndroid/export_plugin.gd").is_file(),
               "Kitten TTS Android source": Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").is_file(),
