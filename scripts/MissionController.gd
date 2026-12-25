@@ -152,13 +152,13 @@ func _show(id: String) -> void:
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if objective.is_empty():
-		objective = "Reach the glowing gold mission marker at the current field location. Interact becomes available when you arrive."
+		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
 	var objective_parts := objective.split(".")
 	if not objective_parts.is_empty():
 		objective = String(objective_parts[0]).strip_edges()
 	if objective.length() > 150:
 		objective = objective.substr(0, 147).strip_edges() + "..."
-	scene_text = "Mission objective: " + objective + ".\n\nReach the glowing gold mission marker before opening mission actions. Interact works only when you are close to the marker.\n\n" + scene_text
+	scene_text = "Mission objective: " + objective + ".\n\nWalk to the glowing gold mission marker. Mission choices open automatically when you arrive; no Start or Interact button is needed.\n\n" + scene_text
 	if id == "c20":
 		scene_text += "\n\nA dedicated Rescue button appears in the lower-right action cluster. Use it to throw the rescue line from firm ground and pull the volunteer to safety. Do not enter the moving water."
 	var ch: Array = s["c"]
