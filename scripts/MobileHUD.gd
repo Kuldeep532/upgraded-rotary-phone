@@ -745,6 +745,8 @@ func show_site_hint(message: String, seconds: float = 3.2) -> void:
 
 
 func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
+	if _in_story:
+		return
 	_feedback.text = text
 	_feedback.add_theme_color_override("font_color", GOOD if good else ACCENT)
 	_feedback.visible = true
