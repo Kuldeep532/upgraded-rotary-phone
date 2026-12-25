@@ -135,6 +135,9 @@ var _jump_button: Button
 var _interact_button: Button
 var _reader_toggle_button: Button
 var _rescue_button: Button
+var _more_button: Button
+var _quick_actions_panel: PanelContainer
+var _quick_actions_open: bool = false
 var _current_scene_id: String = ""
 var _top_bar: HBoxContainer
 var _suppress_focus_announcement: bool = false
@@ -148,8 +151,8 @@ var _objective_label: Label
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
 	{"title": "Move and activate", "body": "During free exploration, place one finger on the world and keep it on the screen while sliding left, right, up or down. The ranger keeps moving as your finger moves; lift your finger when you want to stop. Movement buttons work with one tap. Mission actions such as Interact, Jump, Rescue and Look Around are selected first and activated by double tapping the same control. Two-finger swipe up focuses Mission Interact; two-finger swipe left or right moves between action controls. When mission choices are open, swipe to focus an option and double tap that same option to confirm it."},
-	{"title": "Screen reader safety gestures", "body": "Two-finger swipe up focuses Mission Interact during play, or moves to the first available menu control. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. To turn the reader off, swipe down with three fingers, then swipe up with three fingers within five seconds. A three-finger left or right swipe cancels. Four-finger swipe down opens the exit confirmation. These gestures work only while the built-in screen reader is on."},
-	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The spoken guide explains the trail, nearby obstacles and the next direction. The movement, Jump, Interact and Look Around controls remain visible on screen. Tap Interact to open mission choices; double tap the selected option to confirm it. Use Look Around to rotate the camera and see the world from another side. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
+	{"title": "Screen reader safety gestures", "body": "Two-finger swipe up focuses Mission Interact during play, or moves to the first available menu control. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. To turn the reader off, swipe down with three fingers, then swipe up with three fingers within five seconds. A three-finger left or right swipe cancels. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. These gestures work only while the built-in screen reader is on."},
+	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The spoken guide explains the trail, nearby obstacles and the next direction. Only Interact and currently relevant actions remain visible. Use More for Mission Guide, Look Around, Journal and Settings. Tap Interact to open mission choices; double tap the selected option to confirm it. Use Look Around to rotate the camera and see the world from another side. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -255,6 +258,8 @@ func _screen_reader_active() -> bool:
 func _toggle_game_reader() -> void:
 	var turn_on := not _screen_reader_active()
 	GameManager.complete_accessibility_setup(true, turn_on)
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open and _in_story and not _decision_active
 	if _reader_toggle_button != null:
 		_reader_toggle_button.text = "Game Reader: ON" if turn_on else "Game Reader: OFF"
 		_reader_toggle_button.accessibility_name = "Game screen reader " + ("on" if turn_on else "off")
@@ -384,7 +389,7 @@ func _build() -> void:
 	_movement_controls.add_child(action_spacer)
 	_action_column = GridContainer.new()
 	_action_column.name = "ActionButtons"
-	_action_column.columns = 2
+	_action_column.columns = 1
 	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
 	_action_column.add_theme_constant_override("h_separation", 8)
@@ -402,40 +407,57 @@ func _build() -> void:
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
 		_action_column.add_child(move_button)
-	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
-	_jump_button.custom_minimum_size = Vector2(88.0, 58.0)
-	_style_gameplay_button(_jump_button)
-	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
-	_action_column.add_child(_jump_button)
+	# Keep the mission action first in the focus order. Contextual actions
+	# appear only when their scene needs them.
 	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 15, 58.0)
-	_interact_button.custom_minimum_size = Vector2(88.0, 58.0)
+	_interact_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_style_gameplay_button(_interact_button)
 	_interact_button.accessibility_description = "Open the mission actions for this exact scene."
 	_action_column.add_child(_interact_button)
-	var action_spacer_cell := Control.new()
-	action_spacer_cell.custom_minimum_size = Vector2(88.0, 58.0)
-	action_spacer_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_action_column.add_child(action_spacer_cell)
+	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
+	_jump_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_style_gameplay_button(_jump_button)
+	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
+	_action_column.add_child(_jump_button)
 	_rescue_button = _button("RESCUE", func(): rescue_requested.emit(), 16, 58.0)
-	_rescue_button.custom_minimum_size = Vector2(88.0, 58.0)
+	_rescue_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_style_gameplay_button(_rescue_button)
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
-	var camera_button := _button("LOOK AROUND", func(): camera_view_requested.emit(), 15, 58.0)
-	camera_button.name = "CameraViewButton"
-	camera_button.custom_minimum_size = Vector2(104.0, 58.0)
-	camera_button.accessibility_name = "Look Around"
-	camera_button.accessibility_description = "Change the camera view around the ranger to see the forest from another direction."
-	_style_gameplay_button(camera_button)
-	_action_column.add_child(camera_button)
-	var guide_button := _button("MISSION GUIDE", func(): mission_guide_requested.emit(), 15, 58.0)
-	guide_button.name = "MissionGuideButton"
-	guide_button.custom_minimum_size = Vector2(104.0, 58.0)
+	_more_button = _button("MORE", toggle_quick_actions, 18, 58.0)
+	_more_button.name = "MoreActionsButton"
+	_more_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_more_button.accessibility_name = "More actions"
+	_more_button.accessibility_description = "Open optional mission tools, journal and settings."
+	_style_gameplay_button(_more_button)
+	_action_column.add_child(_more_button)
+
+	_quick_actions_panel = PanelContainer.new()
+	_quick_actions_panel.name = "QuickActionsPanel"
+	_quick_actions_panel.visible = false
+	_quick_actions_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_quick_actions_panel.add_theme_stylebox_override("panel", _box(Color(0.015, 0.045, 0.03, 0.96), ACCENT, 2, 12, 10))
+	_quick_actions_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_quick_actions_panel.offset_left = -260.0
+	_quick_actions_panel.offset_right = -12.0
+	_quick_actions_panel.offset_top = -390.0
+	_quick_actions_panel.offset_bottom = -170.0
+	add_child(_quick_actions_panel)
+	var quick_actions := VBoxContainer.new()
+	quick_actions.add_theme_constant_override("separation", 8)
+	_quick_actions_panel.add_child(quick_actions)
+	var guide_button := _button("MISSION GUIDE", func(): _close_quick_actions(); mission_guide_requested.emit(), 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
-	guide_button.accessibility_description = "Speak the current mission objective, the next route direction, nearby hazards and available action guidance."
-	_style_gameplay_button(guide_button)
-	_action_column.add_child(guide_button)
+	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
+	quick_actions.add_child(guide_button)
+	var camera_button := _button("LOOK AROUND", func(): _close_quick_actions(); camera_view_requested.emit(), 17, 58.0)
+	camera_button.accessibility_name = "Look Around"
+	camera_button.accessibility_description = "Change the camera view around the ranger."
+	quick_actions.add_child(camera_button)
+	quick_actions.add_child(_button("JOURNAL", func(): _close_quick_actions(); _open_log(), 17, 58.0))
+	quick_actions.add_child(_button("SETTINGS", func(): _close_quick_actions(); show_settings(), 17, 58.0))
+	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
 
 	# One-tap switch for the game's own reader; never changes Android TalkBack.
 	_reader_toggle_button = _button("Game Reader: OFF", _toggle_game_reader, 18, 58.0)
@@ -511,6 +533,9 @@ func apply_style() -> void:
 
 func set_in_story(value: bool) -> void:
 	_in_story = value
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
 	if _objective_panel != null:
 		_objective_panel.visible = value
 	if _movement_controls != null:
@@ -549,9 +574,39 @@ func set_in_story(value: bool) -> void:
 		view_container.visible = value or bool(GameManager.settings.get("view_3d", false))
 
 
+func toggle_quick_actions() -> void:
+	if not _in_story or _decision_active:
+		return
+	_quick_actions_open = not _quick_actions_open
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open
+	if _quick_actions_open:
+		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings and Close are available. Swipe to focus a control and double tap to activate.", true)
+	else:
+		speak("Quick actions closed.", true)
+
+
+func open_quick_actions() -> void:
+	if not _in_story or _decision_active:
+		return
+	_quick_actions_open = true
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = true
+	speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings and Close are available.", true)
+
+
+func _close_quick_actions() -> void:
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+
+
 func show_scene(info: Dictionary) -> void:
 	# Mission choices are manual. The player explores until choosing Interact.
 	_decision_active = false
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
 	_scene_action_timer = 0.0
 	_scroll.visible = false
 	_status.visible = false
@@ -593,6 +648,9 @@ func open_action_prompt() -> void:
 	if not _in_story or _decision_active or _choices.get_child_count() == 0:
 		return
 	_scene_action_timer = 0.0
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
 	_decision_active = true
 	action_prompt_changed.emit(true)
 	_movement_controls.visible = false
@@ -1060,12 +1118,23 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
 	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Welcome. The game's own spoken screen reader is OFF by default. Android TalkBack remains available. You can turn the game reader on or off at any time with one tap during play."
+	intro.text = "Welcome. The game's spoken screen reader is ON for this first setup. Android TalkBack remains independent. The first option disables only the game's own screen reader; otherwise continue with spoken guidance."
 	box.add_child(intro)
-	box.add_child(_button("Continue with Game Screen Reader OFF", _continue_in_normal_mode, 28, 104.0))
-	box.add_child(_button("Turn Game Screen Reader ON", _enable_screen_reader_from_welcome, 28, 104.0))
+	var disable_reader := _button("Disable Screen Reader", _continue_in_normal_mode, 28, 104.0)
+	disable_reader.accessibility_name = "Disable Screen Reader"
+	disable_reader.accessibility_description = "Turn off the game's built-in spoken screen reader. Android TalkBack will not be changed."
+	box.add_child(disable_reader)
+	var keep_reader := _button("Keep Screen Reader ON", _enable_screen_reader_from_welcome, 28, 104.0)
+	keep_reader.accessibility_name = "Keep Screen Reader On"
+	box.add_child(keep_reader)
 	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
-	# Do not steal Android TalkBack focus during first launch.
+	# This is the one intentional setup focus: the user can disable the reader.
+	call_deferred("_focus_setup_reader_choice", disable_reader)
+
+
+func _focus_setup_reader_choice(control: Control) -> void:
+	if control != null and control.is_visible_in_tree():
+		control.grab_focus()
 
 
 func _announce_welcome_screen() -> void:
@@ -1234,6 +1303,17 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	screen_reader_option.add_theme_font_size_override("font_size", 26)
 	# The phone's TalkBack service remains controlled by Android settings.
 	box.add_child(screen_reader_option)
+	var reader_setup_button := _button("Disable Screen Reader" if screen_reader_option.button_pressed else "Enable Screen Reader", func():
+		var turn_on := not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
+		GameManager.complete_accessibility_setup(true, turn_on)
+		screen_reader_option.button_pressed = turn_on
+		reader_setup_button.text = "Disable Screen Reader" if turn_on else "Enable Screen Reader"
+		reader_setup_button.accessibility_name = reader_setup_button.text
+		announce_action("Game screen reader " + ("enabled" if turn_on else "disabled") + ". Android TalkBack is unchanged.")
+	, 27, 88.0)
+	reader_setup_button.accessibility_name = reader_setup_button.text
+	reader_setup_button.accessibility_description = "Switch only the game's built-in screen reader on or off."
+	box.add_child(reader_setup_button)
 	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input, screen_reader_option), 30, 112.0))
 	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input, screen_reader_option), 30, 112.0))
 	if GameManager.has_selected_avatar():
