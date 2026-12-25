@@ -74,8 +74,7 @@ var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _tree_pack_variants: Dictionary = {}
 var _tree_pack_loaded: bool = false
-const TREE_PACK_ZIP := "res://assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip"
-const TREE_PACK_CACHE := "user://sketch_assets/gravel_rally_trees"
+const TREE_PACK_SCENE := "res://assets/Sketch/GravelRallyTrees/scene.gltf"
 var _sway_nodes: Array[MeshInstance3D] = []
 var _clouds: Array[MeshInstance3D] = []
 var _avatar_eyes: Array[MeshInstance3D] = []
@@ -559,32 +558,18 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 func _load_tree_pack() -> void:
 	if _tree_pack_loaded:
 		return
-	var cache_ready := FileAccess.file_exists(TREE_PACK_CACHE.path_join("scene.gltf")) and FileAccess.file_exists(TREE_PACK_CACHE.path_join("scene.bin")) and FileAccess.file_exists(TREE_PACK_CACHE.path_join("textures/leaves_ovate_baseColor.png"))
-	if not cache_ready:
-		var zip_reader := ZIPReader.new()
-		if zip_reader.open(TREE_PACK_ZIP) != OK:
-			return
-		for archive_path in zip_reader.get_files():
-			if archive_path.ends_with("/"):
-				continue
-			var output_path := TREE_PACK_CACHE.path_join(archive_path)
-			var output_folder := output_path.get_base_dir()
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_folder))
-			var output_file := FileAccess.open(output_path, FileAccess.WRITE)
-			if output_file == null:
-				zip_reader.close()
-				return
-			output_file.store_buffer(zip_reader.read_file(archive_path))
-			output_file.close()
-		zip_reader.close()
+	if not FileAccess.file_exists(TREE_PACK_SCENE):
+		push_warning("Prepared Sketch tree scene is missing; using the built-in forest trees.")
+		return
 
-	var gltf_path := TREE_PACK_CACHE.path_join("scene.gltf")
 	var gltf_document := GLTFDocument.new()
 	var gltf_state := GLTFState.new()
-	if gltf_document.append_from_file(gltf_path, gltf_state) != OK:
+	if gltf_document.append_from_file(TREE_PACK_SCENE, gltf_state) != OK:
+		push_warning("Prepared Sketch tree scene could not be loaded; using the built-in forest trees.")
 		return
 	var imported_scene := gltf_document.generate_scene(gltf_state)
 	if imported_scene == null:
+		push_warning("Prepared Sketch tree scene could not be created; using the built-in forest trees.")
 		return
 
 	var seasonal_groups := {
@@ -605,11 +590,12 @@ func _load_tree_pack() -> void:
 			_tree_pack_variants[season_name] = variants
 
 	imported_scene.free()
-	if _tree_pack_variants.is_empty():
+	if _tree_pack_variants.size() != 3:
+		_tree_pack_variants.clear()
+		push_warning("One or more Sketch seasons are unavailable; using the built-in forest trees.")
 		return
 	_tree_pack_loaded = true
 	show_setting(current if not current.is_empty() else "jungle")
-
 
 func _find_tree_group(root: Node, name_prefix: String) -> Node:
 	if root.name.begins_with(name_prefix):
