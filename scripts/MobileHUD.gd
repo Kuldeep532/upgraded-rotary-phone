@@ -555,7 +555,7 @@ func open_action_prompt() -> void:
 	action_prompt_changed.emit(true)
 	_movement_controls.visible = false
 	_choices.visible = true
-	_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+	_choices.modulate = Color.WHITE
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	call_deferred("_announce_action_prompt")
 
