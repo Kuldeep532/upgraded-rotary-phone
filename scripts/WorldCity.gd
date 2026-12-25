@@ -736,8 +736,12 @@ func _configure_mission_site() -> void:
 	if scene_id.begins_with("a"):
 		_mission_site_position = _trail_points[mini(2, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -7.0)
 	elif scene_id.begins_with("b"):
-		# The waterfall chapter leads to the mountain lookout by the marked trail.
-		_mission_site_position = _trail_points[_trail_points.size() - 1] if not _trail_points.is_empty() else Vector3(0.0, 13.8, -25.0)
+		# The opening waterfall mission requires the full climb to the summit.
+		# Later waterfall tasks use a nearer marked trail point beside the falls.
+		if scene_id == "b1" and not _trail_points.is_empty():
+			_mission_site_position = _trail_points[_trail_points.size() - 1]
+		else:
+			_mission_site_position = _trail_points[mini(2, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -7.0)
 	elif scene_id.begins_with("c"):
 		# River tasks begin at a marked launch point on firm ground.
 		_mission_site_position = Vector3(7.2, 0.0, 2.0)
