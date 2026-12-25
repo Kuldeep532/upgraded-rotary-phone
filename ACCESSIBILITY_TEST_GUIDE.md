@@ -22,13 +22,24 @@ This guide is a manual phone test. No automated build or workflow is started by 
 10. Try the four-finger shortcuts: left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads Mission Guide.
 11. Open Quick Actions and confirm its buttons can be selected and activated without focus jumping.
 
-## Android TalkBack Mode
+## Android TalkBack Gameplay Mode
 
-1. Turn the game's built-in reader off from Profile and Settings.
-2. Turn Android TalkBack on.
-3. Reopen the game and move through menu controls with TalkBack.
-4. Confirm button names and descriptions are read, and that the selected control remains stable.
-5. Open and close a menu, then confirm TalkBack can continue navigating the visible controls.
+1. Turn Android TalkBack on before opening the game.
+2. Complete setup. The game's custom reader is used only on setup and menu screens.
+3. Start a level. Confirm the game does not intercept gameplay touches or move accessibility focus.
+4. Explore the world with the joystick. TalkBack should identify it as "Joystick" and explain that it moves the ranger.
+5. Confirm the mission text panel and persistent story text are hidden while exploring.
+6. Move through the visible action controls. Confirm TalkBack reads only meaningful names such as Interact, Jump, Rescue and Look Around—not separate left/right movement buttons.
+7. Open Interact and verify the mission choices appear only when requested.
+8. Choose an option and confirm TalkBack focus remains stable after the scene changes.
+9. Walk around for at least two minutes. Confirm there are no repeated focus jumps or duplicate game-reader announcements.
+10. Open and close a menu, then confirm TalkBack can continue navigating the visible controls.
+
+## Built-in Reader Setup and Menu Mode
+
+1. With Android TalkBack off, enable the game's built-in reader on the setup or menu screen.
+2. Navigate setup and menu controls, confirming focus changes only after deliberate touch or swipe.
+3. Start a level and confirm the custom reader stops intercepting touch input so Android TalkBack can own gameplay focus.
 
 ## Normal Gameplay Mode
 
