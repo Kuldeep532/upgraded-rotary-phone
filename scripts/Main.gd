@@ -335,6 +335,10 @@ func _on_choice(index: int) -> void:
 		await world.animate_swim_rescue(scene_id)
 		mission.paused = false
 		_swim_action_busy = false
+	# Interact pauses the world while choices are open. Release the pause before
+	# applying the selected choice; MissionController.choose() rejects paused input.
+	mission.paused = false
+	world.active = mission.active and not hud._blocked and not _application_paused
 	mission.choose(index)
 
 
