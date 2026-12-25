@@ -575,8 +575,10 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
+		# Directional text buttons are removed from the gameplay HUD.
+		# Screen Reader Mode uses the same one-finger directional swipes as requested.
 		for move_button in _reader_move_buttons:
-			move_button.visible = _screen_reader_active()
+			move_button.visible = false
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = value and not _screen_reader_active()
