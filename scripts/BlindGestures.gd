@@ -297,7 +297,7 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 				direction_name = "forward" if delta.y < 0.0 else "back"
 			var report := world.move_with_direction(direction, 0.8)
 			if audio != null and world.last_move_succeeded:
-				if report.to_lower().contains("jump"):
+				if report.to_lower().contains("jump") or report.to_lower().contains("crossed the river"):
 					audio.play_cue("splash")
 				else:
 					audio.play_cue("footstep")
