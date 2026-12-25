@@ -132,6 +132,7 @@ var _direction_pad: VBoxContainer
 var _action_column: GridContainer
 var _jump_button: Button
 var _interact_button: Button
+var _reader_toggle_button: Button
 var _rescue_button: Button
 var _current_scene_id: String = ""
 var _top_bar: HBoxContainer
@@ -248,6 +249,18 @@ func _clear(box: Control) -> void:
 
 func _screen_reader_active() -> bool:
 	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+
+
+func _toggle_game_reader() -> void:
+	var turn_on := not _screen_reader_active()
+	GameManager.complete_accessibility_setup(true, turn_on)
+	if _reader_toggle_button != null:
+		_reader_toggle_button.text = "Game Reader: ON" if turn_on else "Game Reader: OFF"
+		_reader_toggle_button.accessibility_name = "Game screen reader " + ("on" if turn_on else "off")
+	if turn_on:
+		speak("Game screen reader on. Android TalkBack remains independent.", true)
+	else:
+		DisplayServer.tts_stop()
 
 
 func _request_move(direction: Vector2) -> void:
@@ -416,6 +429,21 @@ func _build() -> void:
 	_style_gameplay_button(camera_button)
 	_action_column.add_child(camera_button)
 
+	# One-tap switch for the game's own reader; never changes Android TalkBack.
+	_reader_toggle_button = _button("Game Reader: OFF", _toggle_game_reader, 18, 58.0)
+	_reader_toggle_button.name = "GameReaderToggle"
+	_reader_toggle_button.custom_minimum_size = Vector2(190.0, 58.0)
+	_reader_toggle_button.accessibility_name = "Game screen reader off"
+	_reader_toggle_button.accessibility_description = "Turns only the game's spoken guidance on or off. Android TalkBack is not changed."
+	_style_gameplay_button(_reader_toggle_button)
+	_reader_toggle_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_reader_toggle_button.offset_left = -210.0
+	_reader_toggle_button.offset_right = -16.0
+	_reader_toggle_button.offset_top = 124.0
+	_reader_toggle_button.offset_bottom = 184.0
+	_reader_toggle_button.visible = false
+	add_child(_reader_toggle_button)
+
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
 	_dim.visible = false
@@ -501,6 +529,9 @@ func set_in_story(value: bool) -> void:
 	_scene_action_timer = 0.0
 	if _top_bar != null:
 		_top_bar.visible = not value
+	if _reader_toggle_button != null:
+		_reader_toggle_button.visible = value
+		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
@@ -888,20 +919,15 @@ func show_settings() -> void:
 		announce_action("Name saved")
 		show_settings()
 	, 26, 84.0))
-	var screen_reader_on := bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
-	var enable_reader := _button("Enable Screen Reader Mode", func():
-		GameManager.complete_accessibility_setup(true, true)
+	var screen_reader_on := _screen_reader_active()
+	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if screen_reader_on else "ON"), func():
+		GameManager.complete_accessibility_setup(true, not screen_reader_on)
 		show_settings()
-		call_deferred("_announce_screen_content")
-	, 27, 88.0)
-	enable_reader.disabled = screen_reader_on
-	box.add_child(enable_reader)
-	var disable_reader := _button("Disable Screen Reader Mode", func():
-		GameManager.complete_accessibility_setup(true, false)
-		show_settings()
-	, 27, 88.0)
-	disable_reader.disabled = not screen_reader_on
-	box.add_child(disable_reader)
+		if not screen_reader_on:
+			call_deferred("_announce_screen_content")
+		else:
+			DisplayServer.tts_stop()
+	, 27, 88.0))
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		_add_toggle(box, "Show 3D world in menus", "view_3d")
 		var text_label := _label(25, Color.WHITE)
@@ -1030,15 +1056,12 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
 	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Welcome. The game's own spoken screen reader is enabled by default. Choose Continue to play with it, or turn it off if you prefer silent play."
+	intro.text = "Welcome. The game's own spoken screen reader is OFF by default. Android TalkBack remains available. You can turn the game reader on or off at any time with one tap during play."
 	box.add_child(intro)
-	var continue_button := _button("Continue with Game Screen Reader", _enable_screen_reader_from_welcome, 30, 104.0)
-	box.add_child(continue_button)
-	box.add_child(_button("Continue without spoken guidance", _continue_in_normal_mode, 27, 104.0))
+	box.add_child(_button("Continue with Game Screen Reader OFF", _continue_in_normal_mode, 28, 104.0))
+	box.add_child(_button("Turn Game Screen Reader ON", _enable_screen_reader_from_welcome, 28, 104.0))
 	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
-	# Keep the first action keyboard and assistive-technology focusable.
-	continue_button.call_deferred("grab_focus")
-	call_deferred("_announce_welcome_screen")
+	# Do not steal Android TalkBack focus during first launch.
 
 
 func _announce_welcome_screen() -> void:
