@@ -99,6 +99,8 @@ var _visible_animal_names: Array[String] = []
 var _wildlife_call_timer: float = 6.0
 var _trail_points: Array[Vector3] = []
 var _trail_width: float = 3.0
+var _mission_site_position := Vector3.ZERO
+var _mission_site_marker: MeshInstance3D
 
 
 func _ready() -> void:
@@ -359,6 +361,7 @@ func show_setting(setting_name: String) -> void:
 
 	_build_mountains(rng, setting_name)
 	_build_trail_route(rng, setting_name)
+	_configure_mission_site()
 	_build_ground_details(rng, setting_name)
 	_build_wildlife_habitat(rng, setting_name)
 	_build_campfire()
@@ -397,8 +400,10 @@ func show_setting(setting_name: String) -> void:
 		ol.position = Vector3(3.4, 1.4, -0.4)
 		_stage.add_child(ol)
 
-	var avatar_x := 8.1 if setting_name == "deep_river" else (3.8 if String(_scene_info.get("scene_id", "")) == "c20" else 1.5)
-	_player_position = Vector3(avatar_x, 0.0, 3.0)
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	var avatar_x := 8.1 if bool(_cfg.get("river", false)) else 1.5
+	var avatar_z := 10.0 if scene_id.begins_with("c") and bool(_cfg.get("river", false)) else 3.0
+	_player_position = Vector3(avatar_x, 0.0, avatar_z)
 	_avatar_rig = ProceduralRanger.new()
 	_avatar_rig.name = "StoryRanger"
 	_stage.add_child(_avatar_rig)
@@ -726,6 +731,63 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 			_mi(marker, Color(0.92, 0.72, 0.22), a + Vector3(-_trail_width * 0.65, 0.45, 0.0))
 
 
+func _configure_mission_site() -> void:
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	if scene_id.begins_with("a"):
+		_mission_site_position = _trail_points[mini(2, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -7.0)
+	elif scene_id.begins_with("b"):
+		# The waterfall chapter leads to the mountain lookout by the marked trail.
+		_mission_site_position = _trail_points[_trail_points.size() - 1] if not _trail_points.is_empty() else Vector3(0.0, 13.8, -25.0)
+	elif scene_id.begins_with("c"):
+		# River tasks begin at a marked launch point on firm ground.
+		_mission_site_position = Vector3(7.2, 0.0, 2.0)
+	elif scene_id.begins_with("d"):
+		var hut_near := _nearest_trail_point(Vector3(5.0, 0.0, -2.0))
+		_mission_site_position = hut_near.get("point", Vector3(5.0, 0.0, -2.0))
+	elif scene_id.begins_with("e"):
+		_mission_site_position = _trail_points[mini(3, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(-5.0, 0.0, -5.0)
+	elif scene_id.begins_with("f"):
+		_mission_site_position = Vector3(0.0, 0.0, 0.0)
+	else:
+		_mission_site_position = _trail_points[mini(1, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -5.0)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.85
+	ring.outer_radius = 1.08
+	_mission_site_marker = _mi(ring, Color(1.0, 0.78, 0.18), _mission_site_position + Vector3(0.0, 0.22, 0.0))
+	_mission_site_marker.name = "MissionSiteMarker"
+	_mission_site_marker.rotation_degrees.x = 90.0
+	var beacon := CylinderMesh.new()
+	beacon.top_radius = 0.06
+	beacon.bottom_radius = 0.06
+	beacon.height = 2.2
+	var beacon_node := _mi(beacon, Color(1.0, 0.82, 0.28), _mission_site_position + Vector3(0.0, 1.25, 0.0))
+	beacon_node.name = "MissionSiteBeacon"
+	var material := beacon_node.material_override as StandardMaterial3D
+	material.emission_enabled = true
+	material.emission = Color(0.9, 0.58, 0.08)
+
+
+func is_at_mission_site() -> bool:
+	var horizontal_distance := Vector2(_player_position.x - _mission_site_position.x, _player_position.z - _mission_site_position.z).length()
+	return horizontal_distance <= 3.0 and absf(_player_position.y - _mission_site_position.y) <= 3.2
+
+
+func get_mission_site_guidance() -> String:
+	if is_at_mission_site():
+		return "You have reached the mission site. Interact is ready."
+	var offset := _mission_site_position - _player_position
+	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
+		var current_point := _nearest_trail_point(_player_position)
+		var target_point := _nearest_trail_point(_mission_site_position)
+		if int(target_point.get("index", 0)) > int(current_point.get("index", 0)):
+			return "Follow the marked forest trail forward to the glowing gold mission marker. The mission will open when you reach it."
+	if bool(_cfg.get("river", false)):
+		var side := "left" if offset.x < 0.0 else "right"
+		return "Stay on firm ground and follow the riverbank toward the gold marker on your " + side + ". Do not enter the water."
+	var direction := "ahead" if offset.z < -1.5 else ("behind you" if offset.z > 1.5 else ("left" if offset.x < 0.0 else "right"))
+	return "Move " + direction + " toward the glowing gold mission marker. Interact will work when you reach it."
+
+
 func _nearest_trail_point(position: Vector3) -> Dictionary:
 	var best_distance := INF
 	var best_point := _trail_points[0] if not _trail_points.is_empty() else Vector3.ZERO
@@ -968,7 +1030,7 @@ func _process(delta: float) -> void:
 	_env.ambient_light_energy = _base_ambient + _flash * 0.9
 
 
-func move_with_direction(direction: Vector2) -> String:
+func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String:
 	last_move_succeeded = false
 	if _avatar_body == null:
 		return "The path is not ready."
@@ -993,7 +1055,7 @@ func move_with_direction(direction: Vector2) -> String:
 				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
 	if bool(_cfg.get("fall", false)) and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
-	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2)
+	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.0))
 
 
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
@@ -1003,7 +1065,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _climb_in_progress:
 		return "The climb is already in progress."
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
-		return _move_on_trail(direction, maxf(distance, 1.4))
+		return _move_on_trail(direction, maxf(distance, 0.8))
 	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 	var next := _player_position + move
 	next.x = clampf(next.x, -24.0, 24.0)
