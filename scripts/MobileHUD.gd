@@ -3,14 +3,14 @@ extends CanvasLayer
 
 class TouchVirtualJoystick extends Control:
 	signal axis_changed(value: Vector2)
-	const RADIUS := 54.0
+	const RADIUS := 66.0
 	var direction := Vector2.ZERO
 	var _knob_offset := Vector2.ZERO
 	var _touch_index := -1
 	var _mouse_active := false
 
 	func _ready() -> void:
-		custom_minimum_size = Vector2(144.0, 144.0)
+		custom_minimum_size = Vector2(168.0, 168.0)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		queue_redraw()
 
@@ -135,12 +135,12 @@ var _jump_button: Button
 var _interact_button: Button
 var _reader_toggle_button: Button
 var _rescue_button: Button
+var _camera_button: Button
 var _more_button: Button
 var _quick_actions_panel: PanelContainer
 var _quick_actions_open: bool = false
 var _current_scene_id: String = ""
 var _top_bar: HBoxContainer
-var _suppress_focus_announcement: bool = false
 var _decision_active: bool = false
 var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
@@ -229,11 +229,6 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 	)
 	b.pressed.connect(cb)
 	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
-	b.focus_entered.connect(func():
-		if not _suppress_focus_announcement:
-			announce_action(b.text)
-			accessibility_sound_requested.emit("focus")
-	)
 	return b
 
 
@@ -376,7 +371,7 @@ func _build() -> void:
 	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_movement_controls.offset_left = 8.0
 	_movement_controls.offset_right = -8.0
-	_movement_controls.offset_top = -158.0
+	_movement_controls.offset_top = -340.0
 	_movement_controls.offset_bottom = -8.0
 	_touch_joystick = TouchVirtualJoystick.new()
 	_touch_joystick.name = "MovementJoystick"
@@ -425,6 +420,12 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
+	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
+	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_camera_button.accessibility_name = "Look Around"
+	_camera_button.accessibility_description = "Change the camera view around the ranger. This control is shown in normal play; Screen Reader Mode keeps it in More."
+	_style_gameplay_button(_camera_button)
+	_action_column.add_child(_camera_button)
 	_more_button = _button("MORE", toggle_quick_actions, 18, 58.0)
 	_more_button.name = "MoreActionsButton"
 	_more_button.custom_minimum_size = Vector2(112.0, 58.0)
@@ -514,6 +515,8 @@ func apply_style() -> void:
 		for move_button in _reader_move_buttons:
 			move_button.visible = _in_story and _screen_reader_active()
 		_action_column.visible = true
+		if _camera_button != null:
+			_camera_button.visible = not _screen_reader_active()
 	if _choices != null and _decision_active:
 		_choices.modulate = Color.WHITE
 		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
@@ -545,6 +548,8 @@ func set_in_story(value: bool) -> void:
 		for move_button in _reader_move_buttons:
 			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
+		if _camera_button != null:
+			_camera_button.visible = value and not _screen_reader_active()
 	if _scroll != null:
 		_scroll.visible = not value
 		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
@@ -688,10 +693,8 @@ func _announce_action_prompt() -> void:
 	if _screen_reader_active() and _choices.get_child_count() > 0:
 		var first_action := _choices.get_child(0) as Button
 		if first_action != null:
-			# Opening the mission action panel is an intentional context change;
-			# establish its first option once, then leave focus under user control.
-			first_action.grab_focus()
-			announce_action("Mission action required. " + first_action.text + ". Double tap to confirm.")
+			# Opening a list never changes the user's focus. The player chooses an option explicitly.
+			announce_action("Mission actions opened. First option: " + first_action.text + ". Swipe to focus an option, then double tap the same option to confirm.")
 
 
 func set_log(lines: Array) -> void:
@@ -921,10 +924,6 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 			GameManager.set_setting("auto_read", on)
 		announce_action(text + (", on" if on else ", off"))
 		accessibility_sound_requested.emit("click")
-	)
-	cb.focus_entered.connect(func():
-		announce_action(cb.text + (", on" if cb.button_pressed else ", off"))
-		accessibility_sound_requested.emit("focus")
 	)
 	box.add_child(cb)
 
