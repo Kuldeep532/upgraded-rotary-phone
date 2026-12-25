@@ -150,7 +150,9 @@ func _show(id: String) -> void:
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You lead explanations, guide visitors and teach safe choices." if String(GameManager.settings.get("avatar", "")) == "female" else "You plan routes, check field information and coordinate practical tasks."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
-	var objective := String(s.get("objective", s.get("text", ""))).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	if objective.is_empty():
+		objective = "Tap Interact to open the mission choices and choose your next action. The mountain is scenery, not the current mission target."
 	var objective_parts := objective.split(".")
 	if not objective_parts.is_empty():
 		objective = String(objective_parts[0]).strip_edges()
