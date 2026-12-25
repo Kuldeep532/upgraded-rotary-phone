@@ -683,7 +683,7 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 		var fraction := float(climb_step) / 4.0
 		_trail_points.append(Vector3(
 			lerpf(current_x, mountain_x, fraction),
-			fraction * 13.5,
+			fraction * 13.8,
 			lerpf(current_z, -25.0, fraction)
 		))
 	var hill := CylinderMesh.new()
