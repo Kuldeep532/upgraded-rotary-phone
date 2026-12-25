@@ -998,6 +998,16 @@ func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
 			_sway_nodes.append(leaf_node)
 
 
+func _is_forest_pond_area(position_value: Vector3, setting_name: String) -> bool:
+	if setting_name not in ["jungle", "bamboo_grove", "autumn_forest", "meadow", "forest_night", "lakeside"]:
+		return false
+	if Vector2(position_value.x + 15.0, position_value.z + 8.0).length() < 4.6:
+		return true
+	if setting_name in ["jungle", "lakeside"] and Vector2(position_value.x - 17.0, position_value.z - 8.0).length() < 4.6:
+		return true
+	return false
+
+
 func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> void:
 	# Dense grass is drawn through one MultiMesh instead of hundreds of nodes.
 	# This adds natural ground detail while keeping draw calls and scene size low.
@@ -1019,7 +1029,10 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 	for blade_index in range(grass_amount):
 		var grass_x := rng.randf_range(-29.0, 29.0)
 		var grass_z := rng.randf_range(-28.0, 29.0)
+		var grass_position := Vector3(grass_x, 0.0, grass_z)
 		if bool(_cfg.get("river", false)) and absf(grass_x) < 5.2:
+			continue
+		if _is_forest_pond_area(grass_position, setting_name):
 			continue
 		grass_positions.append(Vector3(grass_x, rng.randf_range(0.18, 0.34), grass_z))
 		var green_shift := rng.randf_range(-0.07, 0.09)
@@ -1045,6 +1058,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		var p := Vector3(rng.randf_range(-28.0, 28.0), 0.0, rng.randf_range(-25.0, 28.0))
 		if bool(_cfg.get("river", false)) and absf(p.x) < 4.0:
 			continue
+		if _is_forest_pond_area(p, setting_name):
+			continue
 		var rock := SphereMesh.new()
 		var size := rng.randf_range(0.25, 0.8)
 		rock.radius = size
@@ -1053,6 +1068,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 	for i in range(28):
 		var p := Vector3(rng.randf_range(-27.0, 27.0), 0.0, rng.randf_range(-25.0, 28.0))
 		if bool(_cfg.get("river", false)) and absf(p.x) < 4.5:
+			continue
+		if _is_forest_pond_area(p, setting_name):
 			continue
 		var bush := SphereMesh.new()
 		var radius := rng.randf_range(0.45, 0.95)
@@ -1064,6 +1081,8 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 	for i in range(flower_count):
 		var p := Vector3(rng.randf_range(-25.0, 25.0), 0.0, rng.randf_range(-24.0, 25.0))
 		if bool(_cfg.get("river", false)) and absf(p.x) < 5.0:
+			continue
+		if _is_forest_pond_area(p, setting_name):
 			continue
 		var stem := CylinderMesh.new()
 		stem.top_radius = 0.025
@@ -1129,7 +1148,7 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			var pond_center := Vector3(
 				-15.0 if pond_index == 0 else 17.0,
 				0.035,
-				rng.randf_range(-17.0, 18.0)
+				-8.0 if pond_index == 0 else 8.0
 			)
 			if pond_center.distance_to(_player_position) < 10.0:
 				pond_center.z += 16.0
