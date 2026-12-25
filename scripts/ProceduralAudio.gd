@@ -320,7 +320,9 @@ func play_footstep(surface: String = "dirt") -> void:
 			low = 112.0
 			grit = 0.08
 		"water", "shallow_water":
-			play_cue("splash")
+			_voice(210.0, 0.11, 0.22, 0.0, 4)
+			_voice(680.0, 0.055, 0.12, 0.008, 4)
+			_voice(1180.0, 0.035, 0.06, 0.018, 4)
 			return
 		"grass", "leaves":
 			gain = 0.22
