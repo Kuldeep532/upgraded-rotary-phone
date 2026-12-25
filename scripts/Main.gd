@@ -71,6 +71,7 @@ func _ready() -> void:
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.rescue_requested.connect(_on_rescue_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
+	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.exit_requested.connect(_exit_game)
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
@@ -266,6 +267,19 @@ func _on_camera_view_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
 	hud.speak(world.cycle_camera_view(), true)
+
+
+func _on_mission_guide_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked:
+		return
+	var objective := String(_current_scene_info.get("objective", "Follow the marked route and complete the current field operation.")).strip_edges()
+	var route := world.describe_priority_surroundings()
+	if route.is_empty():
+		route = world.describe_surroundings()
+	if hud._decision_active:
+		hud.speak("Mission choices are open. Swipe to focus an option, then double tap the same option to confirm it.", true)
+		return
+	hud.speak("Mission guide. Current task: " + objective + ". Route guidance: " + route + ". Use two fingers and swipe up to focus Mission Interact, or swipe left and right to browse the action buttons.", true)
 
 
 func _on_inspect_requested() -> void:
