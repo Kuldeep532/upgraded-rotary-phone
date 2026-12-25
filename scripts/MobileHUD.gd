@@ -152,7 +152,7 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
 	{"title": "Move and activate", "body": "During free exploration, drag one finger across the open world to move; lift to stop. The accessible direction buttons work with one tap. During gameplay, touch Interact, Jump, Rescue, Look Around or a mission choice once to activate it immediately. Two-finger swipe up focuses Mission Interact; two-finger swipe left or right moves between controls. When choices are open, touch the option you want once to select it."},
 	{"title": "Screen reader safety gestures", "body": "Two-finger swipe up focuses Mission Interact during play, or moves to the first available menu control. Two-finger swipe left and right moves to the previous and next accessible control. Two-finger swipe down repeats the latest route or hazard guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. These gestures work only while the built-in screen reader is on."},
-	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The reader stays quiet during ordinary movement and announces only a nearby hazard or a useful route change. Use Mission Guide whenever you want the full objective and available route alternatives. Only Interact and currently relevant actions remain visible. Use More for Mission Guide, Look Around, Journal and Settings. Focus Interact and double tap it to open mission choices; focus an option and double tap it to confirm. Use Look Around to rotate the camera and see the world from another side. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
+	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, drag one finger across the open world to move continuously; lift to stop. The reader stays quiet during ordinary movement and announces only a nearby hazard or a useful route change. Use Mission Guide whenever you want the full objective and available route alternatives. Touch Interact once to open mission choices, then touch the option you want once to select it. Touch Jump, Rescue and other available actions once to activate them. Use More for Mission Guide, Look Around, Journal and Settings. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -616,7 +616,7 @@ func toggle_quick_actions() -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = _quick_actions_open
 	if _quick_actions_open:
-		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Swipe to focus a control and double tap to activate.", true)
+		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Touch an action once to open it.", true)
 	else:
 		speak("Quick actions closed.", true)
 
@@ -700,10 +700,8 @@ func open_action_prompt() -> void:
 func _announce_action_prompt() -> void:
 	_announce_screen_content()
 	if _screen_reader_active() and _choices.get_child_count() > 0:
-		var first_action := _choices.get_child(0) as Button
-		if first_action != null:
-			# Opening a list never changes the user's focus. The player chooses an option explicitly.
-			announce_action("Mission actions opened. " + str(_choices.get_child_count()) + " options are available. Touch the option you want once to select it.")
+		# Opening a list never changes the user's focus. The player chooses an option explicitly.
+		announce_action("Mission actions opened. " + str(_choices.get_child_count()) + " options are available. Touch the option you want once to select it.")
 
 
 func set_log(lines: Array) -> void:
@@ -1272,7 +1270,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and the right-side Jump and Interact buttons for actions. In Screen Reader Mode, swipe left or right to move sideways, swipe up to move forward and down to move back. Focus Interact and double tap it to open mission choices. Swipe to focus an option, then double tap the same option to confirm it. Use More for optional actions. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
+	body.text = "Explore the full-screen 3D world. In normal mode, use the left-side joystick to move and tap the available action buttons once. In Screen Reader Mode, drag one finger across the open world to move; use two-finger swipes to browse controls. Touch Interact once to open mission choices, then touch your chosen option once to select it. Touch Jump or Rescue once when available. Use More for optional actions. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
