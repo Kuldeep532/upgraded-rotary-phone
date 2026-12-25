@@ -13,7 +13,7 @@ The safety break is enabled by default and has no in-game off switch. After 45 m
 The break deadline, session count and journey checkpoint are stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
 ## Campaign and gameplay
 
-The eight campaign chapters are the main story. The main menu focuses on Continue Campaign, the seven story chapters, Endless Forest Journeys, the Guardian Journal and Settings. There is no separate Nature Explorer or Endless Adventure entry in the main menu. The forest, river, waterfall, mountain, bamboo grove, sunset ridge, crystal lake, autumn woodland and night-forest environments are used inside campaign scenes.
+The eight campaign chapters are the main story. The main menu focuses on Continue Campaign, the campaign chapters and Settings. There is no separate Nature Explorer or Endless Adventure entry in the main menu. The forest, river, waterfall, mountain, bamboo grove, sunset ridge, crystal lake, autumn woodland and night-forest environments are used inside campaign scenes.
 
 Each level begins with an immediate story hook and a decision. Choosing an option moves the story forward without a forced waiting timer. The campaign uses four decision outcomes: 3 is the safest response; 2 is a balanced response that continues with a lesson; 1 ends the current run and returns the campaign to Level 1; 0 is a critical failure and ends the run immediately. The first-level fallen trail marker is a special dead end that blocks progress to Level 2 until Level 1 is restarted. Failure screens explain the consequence and show a practical real-life lesson.
 
@@ -24,7 +24,7 @@ Chapter Seven continues the Northwatch mystery from Chapter Six and explains why
 
 ## Living world: day, night, weather, cold and wildlife
 
-Each campaign level represents a three-hour story span and automatically moves through three simulated day-and-night cycles. The player does not choose the clock or weather. Conditions can change while a scene is active: clear skies, mist, drizzle, rain, heavy rain and cold winds can appear at changing intervals. Night becomes colder, and river and lake surfaces respond with stronger or calmer movement as weather changes. The story's location and local conditions influence the atmosphere.
+The forest environment is selected automatically from each story scene’s `set` label. Forest scenes can include woodland ponds, small streams, wetland edges, reeds, lily pads, mushrooms, ferns, fallen logs, rocks and seasonal ground cover. These details are decorative and do not change the safe walking surface. Bird and insect models include animated wings and gentle flight movement; animal coats include species-specific markings.\n\nEach campaign level represents a three-hour story span and automatically moves through three simulated day-and-night cycles. The player does not choose the clock or weather. Conditions can change while a scene is active: clear skies, mist, drizzle, rain, heavy rain and cold winds can appear at changing intervals. Night becomes colder, and river and lake surfaces respond with stronger or calmer movement as weather changes. The story's location and local conditions influence the atmosphere.
 
 Every level has a marked stone-ring campfire site. During a cold, dry and calm night, the campfire lights automatically at that designated site. It is not lit during rain, strong wind or unsafe storm conditions. This is a visual story feature; players should never light fires outside permitted, supervised fire areas in real life.
 
@@ -61,11 +61,9 @@ Progress and preferences are saved locally on the device.
 
 The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. The seven authored story chapters and the existing pre-generated character-dialogue audio are preserved. The saved-journey system stores the generated scene sequence as well as the player's current scene, so the random supplementary adventure does not get regenerated when a journey is resumed.
 
-### Guardian journal and achievements
-- Completed journeys are recorded locally with their title, safety mastery, stars, completion time and gentle-tip count.
+### Achievements
 - Four persistent achievements recognise the first completed journey, a three-star result, three completed campaign stories and completion of all campaign stories.
-- The menu includes an accessible Guardian Journal screen, and newly earned achievements appear on the completion screen.
-- Journal history is limited to the latest 100 entries. Progress remains on the device; no account or network connection is required.
+- Newly earned achievements appear on the completion screen. Progress remains on the device; no account or network connection is required.
 
 ## Android debug build
 
