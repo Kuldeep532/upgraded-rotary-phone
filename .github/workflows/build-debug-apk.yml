@@ -48,7 +48,7 @@ jobs:
               if total_size > 500 * 1024 * 1024:
                   raise SystemExit("The Sketch ZIP expands beyond the permitted asset size.")
               for item in entries:
-                  name = item.filename.replace("\\\\", "/")
+                  name = item.filename.replace("\\", "/")
                   path = Path(name)
                   mode = item.external_attr >> 16
                   if path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
@@ -83,7 +83,8 @@ jobs:
                   raise SystemExit(f"The Sketch scene is missing the {season} tree group.")
           if not any(destination.rglob("*.bin")):
               raise SystemExit("The Sketch scene has no geometry data file.")
-          if not any((destination / "textures").rglob("*.png")) if (destination / "textures").exists() else True:
+          texture_files = list(destination.rglob("*.png"))
+          if not texture_files:
               raise SystemExit("The Sketch tree textures were not extracted.")
           print(f"Prepared Sketch tree pack: {len(list(destination.rglob('*')))} files")
           PY
