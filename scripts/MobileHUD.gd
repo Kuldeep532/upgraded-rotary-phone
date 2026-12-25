@@ -77,6 +77,7 @@ signal action_prompt_changed(paused: bool)
 signal jump_requested
 signal inspect_requested
 signal rescue_requested
+signal camera_view_requested
 signal exit_requested
 signal native_accessibility_setup_requested
 
@@ -146,7 +147,7 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "Jungle Guardian has its own built-in spoken game reader. It does not require Android TalkBack and does not turn TalkBack on. The game uses the speech voice available on your phone, while the game controls what is spoken and how quickly it speaks. Keep TalkBack off if you do not need it."},
 	{"title": "Move and activate", "body": "During free exploration, place one finger on the world and keep it on the screen while sliding left, right, up or down. The ranger keeps moving as your finger moves; lift your finger when you want to stop. A short swipe also moves once. To open mission actions, tap the exact Interact button at the lower right; tapping the world does nothing. When choices are open, swipe to hear and focus each option, then double tap that same option to confirm it. The mission stays paused until you choose."},
 	{"title": "Screen reader safety gestures", "body": "Turning the reader off takes two deliberate steps. First swipe down with three fingers. The game announces that an off request is waiting. Then swipe up with three fingers within five seconds to confirm. A three-finger left or right swipe cancels the request. A two-finger swipe up reads this gesture help. A two-finger swipe left repeats the last announcement. A two-finger swipe right describes nearby surroundings. To leave the game, swipe down with four fingers; this opens the exit confirmation. Swipe to the Exit game action and double tap the same control. These gestures work only while the built-in screen reader is on."},
-	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The spoken guide explains the trail, nearby obstacles and the next direction. Tap the exact Interact button to open mission choices; tapping elsewhere never starts a mission. Double tap the same focused option to confirm it. In normal mode, use the left joystick and the compact Jump and Interact buttons. A Rescue button appears only in the river rescue scene."},
+	{"title": "Play and explore", "body": "Explore the 3D world for as long as you like. In Screen Reader Mode, keep one finger on the screen and slide it to steer continuously; lift to stop. The spoken guide explains the trail, nearby obstacles and the next direction. The movement, Jump, Interact and Look Around controls remain visible on screen. Tap Interact to open mission choices; double tap the selected option to confirm it. Use Look Around to rotate the camera and see the world from another side. In normal mode, use the left joystick and the compact Jump, Interact and Look Around buttons. A Rescue button appears only in the river rescue scene."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -407,6 +408,13 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
+	var camera_button := _button("LOOK AROUND", func(): camera_view_requested.emit(), 15, 58.0)
+	camera_button.name = "CameraViewButton"
+	camera_button.custom_minimum_size = Vector2(104.0, 58.0)
+	camera_button.accessibility_name = "Look Around"
+	camera_button.accessibility_description = "Change the camera view around the ranger to see the forest from another direction."
+	_style_gameplay_button(camera_button)
+	_action_column.add_child(camera_button)
 
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.88)
@@ -440,14 +448,15 @@ func apply_style() -> void:
 	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
 	if _movement_controls != null:
 		_movement_controls.visible = _in_story and not _decision_active
-		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		# Keep essential controls visible even when spoken guidance is enabled.
+		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
 		for move_button in _reader_move_buttons:
-			move_button.visible = false
+			move_button.visible = _in_story and _screen_reader_active()
 		_action_column.visible = true
 	if _choices != null and _decision_active:
-		_choices.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		_choices.modulate = Color.WHITE
 		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
@@ -467,7 +476,8 @@ func set_in_story(value: bool) -> void:
 		_objective_panel.visible = value
 	if _movement_controls != null:
 		_movement_controls.visible = value and not _decision_active
-		_movement_controls.modulate = Color(1, 1, 1, 0) if _screen_reader_active() else Color.WHITE
+		# Keep essential controls visible even when spoken guidance is enabled.
+		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
 		for move_button in _reader_move_buttons:
