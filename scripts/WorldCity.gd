@@ -1807,7 +1807,29 @@ func _populate_wildlife(scene_id: String) -> void:
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
 		body_mesh.height = 0.58 * size
-		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.55, 0.9, 0.92))
+		var body_node := _animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.55, 0.9, 0.92))
+		if kind == "deer" or species == "Indian giant squirrel":
+			# Small coat markings make familiar woodland animals easier to recognise.
+			for mark_index in range(8):
+				var spot := SphereMesh.new()
+				spot.radius = 0.045 * size
+				spot.height = 0.025 * size
+				var spot_angle := float(mark_index) * TAU / 8.0
+				var spot_node := _animal_part(root, spot, Color(0.92, 0.84, 0.68), Vector3(cos(spot_angle) * 0.22 * size, 0.58 * size, sin(spot_angle) * 0.25 * size))
+				spot_node.scale = Vector3(1.0, 0.5, 1.0)
+		elif kind == "tiger":
+			for stripe_index in range(5):
+				var stripe := CapsuleMesh.new()
+				stripe.radius = 0.025 * size
+				stripe.height = 0.28 * size
+				var stripe_node := _animal_part(root, stripe, Color(0.12, 0.075, 0.035), Vector3((-0.28 + float(stripe_index) * 0.14) * size, 0.53 * size, 0.28 * size))
+				stripe_node.rotation_degrees.x = 72.0
+		elif kind == "cat":
+			for spot_index in range(7):
+				var rosette := SphereMesh.new()
+				rosette.radius = 0.035 * size
+				rosette.height = 0.025 * size
+				_animal_part(root, rosette, Color(0.22, 0.14, 0.07), Vector3(rng.randf_range(-0.3, 0.3) * size, rng.randf_range(0.38, 0.62) * size, 0.3 * size))
 		var head_mesh := SphereMesh.new()
 		head_mesh.radius = 0.2 * size
 		head_mesh.height = 0.3 * size
