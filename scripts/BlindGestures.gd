@@ -239,21 +239,10 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 			hud.speak("Exit confirmation opened. Swipe to focus Stay in the game or Exit game, then double tap.", true)
 			hud.show_exit_confirmation()
 		return
-	if fingers == 3 and vertical:
-		if delta.y > _threshold:
-			_reader_disable_armed_until_msec = now + READER_DISABLE_CONFIRM_WINDOW_MSEC
-			hud.speak("Screen reader off request started. To confirm, swipe up with three fingers within five seconds. Swipe left or right to cancel.", true)
-			return
-		if delta.y < -_threshold:
-			if _reader_disable_armed_until_msec > now:
-				_reader_disable_armed_until_msec = 0
-				_close_builtin_reader()
-			else:
-				hud.speak("No screen reader off request is waiting. Swipe down with three fingers first.", true)
-			return
-	if fingers == 3 and not vertical:
+	# Three-finger gestures are deliberately left without game actions so
+	# Android accessibility gestures are not repurposed by the game.
+	if fingers == 3:
 		_reader_disable_armed_until_msec = 0
-		hud.speak("Screen reader off request cancelled.", true)
 		return
 	if fingers == 2:
 		_reader_disable_armed_until_msec = 0
