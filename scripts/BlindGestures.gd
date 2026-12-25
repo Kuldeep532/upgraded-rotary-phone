@@ -16,7 +16,6 @@ var _observed_scene_text := ""
 var _scene_start_position := Vector3.ZERO
 var _last_announcement_time := -10.0
 var _reader_close_pending := false
-var _reader_disable_armed_until_msec := 0
 var _last_reader_tap_msec := 0
 var _last_reader_tap_control_id := 0
 var _drag_accumulator := Vector2.ZERO
@@ -25,7 +24,6 @@ var _drag_last_direction := ""
 var _drag_last_report := ""
 const DOUBLE_TAP_WINDOW_MSEC := 1000
 const ROUTINE_ANNOUNCEMENT_GAP := 4.0
-const READER_DISABLE_CONFIRM_WINDOW_MSEC := 5000
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
@@ -224,9 +222,7 @@ func _move_reader_by_drag(delta: Vector2) -> void:
 
 func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	var vertical := absf(delta.y) > absf(delta.x)
-	var now := Time.get_ticks_msec()
 	if fingers >= 4:
-		_reader_disable_armed_until_msec = 0
 		_last_reader_tap_msec = 0
 		_last_reader_tap_control_id = 0
 		if vertical and delta.y < -_threshold:
@@ -242,10 +238,8 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 	# Three-finger gestures are deliberately left without game actions so
 	# Android accessibility gestures are not repurposed by the game.
 	if fingers == 3:
-		_reader_disable_armed_until_msec = 0
 		return
 	if fingers == 2:
-		_reader_disable_armed_until_msec = 0
 		if vertical and delta.y < -_threshold:
 			if hud._in_story and not hud._decision_active:
 				_focus_control(hud._interact_button, "Mission Interact")
@@ -262,7 +256,6 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 			hud.speak(repeat_text, true)
 		return
 	if fingers == 1:
-		_reader_disable_armed_until_msec = 0
 		_last_reader_tap_msec = 0
 		if hud._in_story and not hud._blocked and not hud._decision_active:
 			# Free-roam movement is immediate: no button focus or confirmation step.
