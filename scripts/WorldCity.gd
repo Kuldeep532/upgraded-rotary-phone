@@ -120,6 +120,9 @@ func _ready() -> void:
 	_sun.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = 70.0
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	_sun.shadow_bias = 0.045
+	_sun.shadow_normal_bias = 1.2
 	add_child(_sun)
 	_cam = Camera3D.new()
 	_cam.fov = 60.0
@@ -276,6 +279,11 @@ func show_setting(setting_name: String) -> void:
 	_stage = Node3D.new()
 	add_child(_stage)
 	_env.background_color = _cfg["sky"]
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.fog_enabled = true
+	_env.fog_light_color = _cfg["sky"].lightened(0.08)
+	_env.fog_density = 0.006 if setting_name not in ["storm", "forest_night"] else 0.012
+	_env.fog_sky_affect = 0.72
 	_sun.light_color = _cfg["sun"]
 	_sun.light_energy = float(_cfg["light"])
 	_base_ambient = 0.3 + 0.4 * float(_cfg["light"])
