@@ -78,6 +78,7 @@ signal jump_requested
 signal inspect_requested
 signal rescue_requested
 signal camera_view_requested
+signal mission_guide_requested
 signal exit_requested
 signal native_accessibility_setup_requested
 
@@ -428,6 +429,13 @@ func _build() -> void:
 	camera_button.accessibility_description = "Change the camera view around the ranger to see the forest from another direction."
 	_style_gameplay_button(camera_button)
 	_action_column.add_child(camera_button)
+	var guide_button := _button("MISSION GUIDE", func(): mission_guide_requested.emit(), 15, 58.0)
+	guide_button.name = "MissionGuideButton"
+	guide_button.custom_minimum_size = Vector2(104.0, 58.0)
+	guide_button.accessibility_name = "Mission Guide"
+	guide_button.accessibility_description = "Speak the current mission objective, the next route direction, nearby hazards and available action guidance."
+	_style_gameplay_button(guide_button)
+	_action_column.add_child(guide_button)
 
 	# One-tap switch for the game's own reader; never changes Android TalkBack.
 	_reader_toggle_button = _button("Game Reader: OFF", _toggle_game_reader, 18, 58.0)
