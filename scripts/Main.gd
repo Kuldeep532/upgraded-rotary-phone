@@ -289,7 +289,7 @@ func _on_inspect_requested() -> void:
 		return
 	if not world.is_at_mission_site():
 		var guidance := world.get_mission_site_guidance()
-		hud.show_feedback(guidance, false, 3.2)
+		hud.show_site_hint(guidance, 3.2)
 		hud.announce_action(guidance)
 		return
 	# Choices open only at the physical site. The world pauses until a choice is made.
