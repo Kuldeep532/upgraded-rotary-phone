@@ -15,20 +15,34 @@ var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
+var _auto_prompt_scene_id: String = ""
 
 
 func _process(delta: float) -> void:
-	if _mobile_move_axis == Vector2.ZERO or world == null or mission == null or not mission.active or mission.paused or hud == null or hud._blocked or hud._decision_active or _swim_action_busy:
+	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
+		_mobile_move_elapsed += delta
+		if _mobile_move_elapsed >= 0.38:
+			_mobile_move_elapsed = 0.0
+			world.move_with_direction(_mobile_move_axis)
+			if world.last_move_succeeded:
+				audio.play_cue("footstep")
+	else:
 		_mobile_move_elapsed = 0.0
-		return
-	_mobile_move_elapsed += delta
-	if _mobile_move_elapsed < 0.38:
-		return
-	_mobile_move_elapsed = 0.0
-	world.move_with_direction(_mobile_move_axis)
-	if world.last_move_succeeded:
-		audio.play_cue("footstep")
+	_try_auto_open_mission_options()
 
+
+func _try_auto_open_mission_options() -> void:
+	if world == null or mission == null or hud == null:
+		return
+	if not mission.active or mission.paused or hud._blocked or hud._decision_active or _swim_action_busy:
+		return
+	var scene_id := mission.current_scene_id()
+	if scene_id.is_empty() or scene_id == _auto_prompt_scene_id:
+		return
+	if world.is_at_mission_site():
+		_auto_prompt_scene_id = scene_id
+		audio.play_cue("discovery")
+		hud.open_action_prompt()
 
 func _ready() -> void:
 	audio = ProceduralAudio.new()
@@ -365,6 +379,7 @@ func _on_choice(index: int) -> void:
 
 
 func _on_scene(info: Dictionary) -> void:
+	_auto_prompt_scene_id = ""
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
