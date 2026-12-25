@@ -637,7 +637,7 @@ func toggle_quick_actions() -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = _quick_actions_open
 	if _quick_actions_open:
-		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Touch an action once to open it.", true)
+		speak("Quick actions opened. Mission Guide, Look Around, Journal, Settings, Game Menu and Close are available. Touch an action to hear its name, then double tap to open it.", true)
 	else:
 		speak("Quick actions closed.", true)
 
