@@ -9,12 +9,9 @@ var _gesture_start: Vector2 = Vector2.ZERO
 var _gesture_end: Vector2 = Vector2.ZERO
 var _finger_count := 0
 var _threshold := 44.0
-var _announce_timer := 0.0
 var _move_timer := 0.0
 var _last_surroundings := ""
 var _observed_scene_text := ""
-var _scene_start_position := Vector3.ZERO
-var _last_announcement_time := -10.0
 var _reader_close_pending := false
 var _last_reader_tap_msec := 0
 var _last_reader_tap_control_id := 0
@@ -22,50 +19,15 @@ var _drag_accumulator := Vector2.ZERO
 var _drag_moved := false
 var _drag_last_direction := ""
 var _drag_last_report := ""
+var _last_spoken_navigation := ""
 const DOUBLE_TAP_WINDOW_MSEC := 1000
-const ROUTINE_ANNOUNCEMENT_GAP := 4.0
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
 	world = world_target
 	audio = audio_target
 	set_process_input(true)
-	set_process(true)
-
-func _process(delta: float) -> void:
-	if hud == null or not hud._in_story or hud._blocked:
-		_announce_timer = 0.0
-		_last_surroundings = ""
-		return
-	if not bool(GameManager.settings.get("accessibility_enabled", false)) or not bool(GameManager.settings.get("voice_enabled", false)):
-		return
-	_announce_timer += delta
-	if _announce_timer < 0.5:
-		return
-	_announce_timer = 0.0
-	if hud._current_text != _observed_scene_text:
-		_observed_scene_text = hud._current_text
-		_scene_start_position = world._player_position
-		_last_surroundings = ""
-	var surroundings := world.describe_priority_surroundings()
-	if surroundings.is_empty():
-		_last_surroundings = ""
-		return
-	var now := float(Time.get_ticks_msec()) / 1000.0
-	var urgent := (
-		surroundings.contains("High cliff")
-		or surroundings.contains("River on your")
-		or surroundings.contains("River ahead")
-		or surroundings.contains("Tree ahead")
-	)
-	if surroundings == _last_surroundings or DisplayServer.tts_is_speaking():
-		return
-	var minimum_gap := 1.5 if urgent else ROUTINE_ANNOUNCEMENT_GAP
-	if now - _last_announcement_time < minimum_gap:
-		return
-	_last_surroundings = surroundings
-	_last_announcement_time = now
-	hud.speak(surroundings, false, 0.82)
+	set_process(false)
 
 func _input(event: InputEvent) -> void:
 	if hud == null:
@@ -107,7 +69,7 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			var fingers := _finger_count
 			_finger_count = 0
 			if _drag_moved and fingers == 1 and hud._in_story and not hud._decision_active:
-				hud.speak("Moving " + _drag_last_direction + ". " + _drag_last_report, false, 0.82)
+				_announce_navigation_change(_drag_last_report)
 			elif fingers == 1 and not hud._in_story and delta.length() <= 72.0:
 				# Menu taps are classified separately from swipes. A little finger
 				# drift must not turn a deliberate double tap into navigation.
@@ -141,6 +103,7 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 		hud.speak("No control is under your finger. Swipe to move between controls, or touch the control you want.", false)
 		return
 	target.grab_focus()
+	hud.accessibility_sound_requested.emit("focus")
 	# Direction buttons are movement controls: one tap moves once.
 	if hud._in_story and hud._reader_move_buttons.has(target):
 		_last_reader_tap_msec = 0
@@ -220,7 +183,37 @@ func _move_reader_by_drag(delta: Vector2) -> void:
 			audio.play_cue("splash")
 		else:
 			audio.play_cue("footstep")
-	_last_surroundings = world.describe_priority_surroundings()
+	_last_surroundings = report
+	_announce_navigation_change(report)
+
+
+
+func _announce_navigation_change(report: String) -> void:
+	var clean := report.strip_edges()
+	if clean.is_empty():
+		_last_spoken_navigation = ""
+		return
+	var scene_id := hud._current_scene_id
+	if scene_id != _observed_scene_text:
+		_observed_scene_text = scene_id
+		_last_spoken_navigation = ""
+	if clean == _last_spoken_navigation:
+		return
+	_last_spoken_navigation = clean
+	# Movement narration is reserved for actionable hazards or a meaningful route change.
+	var lower := clean.to_lower()
+	var actionable := (
+		lower.contains("river")
+		or lower.contains("tree ahead")
+		or lower.contains("high cliff")
+		or lower.contains("stairs")
+		or lower.contains("jump")
+		or lower.contains("waterfall")
+		or lower.contains("narva")
+		or lower.contains("climbing")
+	)
+	if actionable:
+		hud.speak(clean, false, 0.88)
 
 
 func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
@@ -276,8 +269,8 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 					audio.play_cue("splash")
 				else:
 					audio.play_cue("footstep")
-			_last_surroundings = world.describe_priority_surroundings()
-			hud.speak("Moving " + direction_name + ". " + report, false, 0.82)
+			_last_surroundings = report
+			_announce_navigation_change(report)
 			return
 		# During a decision, swipes browse the choices; no movement is possible.
 		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
@@ -325,8 +318,8 @@ func _handle_gameplay_gesture(delta: Vector2, fingers: int) -> void:
 			audio.play_cue("splash")
 		else:
 			audio.play_cue("footstep")
-	_last_surroundings = world.describe_surroundings()
-	hud.speak("Moving " + direction_name + ". " + report)
+	_last_surroundings = report
+	_announce_navigation_change(report)
 
 func _handle_menu_gesture(delta: Vector2, fingers: int) -> void:
 	if fingers >= 3 and absf(delta.y) > _threshold:
@@ -360,6 +353,7 @@ func _focus_control(control: Control, spoken_name: String) -> void:
 		hud.speak(spoken_name + " is not available in this scene.", true)
 		return
 	control.grab_focus()
+	hud.accessibility_sound_requested.emit("focus")
 	_last_reader_tap_msec = 0
 	_last_reader_tap_control_id = 0
 	hud.speak(spoken_name + ". Double tap to activate.", true)
@@ -378,13 +372,21 @@ func _move_focus(direction: int) -> void:
 			break
 	var next := 0 if current == -1 and direction > 0 else (controls.size() - 1 if current == -1 else posmod(current + direction, controls.size()))
 	controls[next].grab_focus()
-	if controls[next] is CheckBox or controls[next] is CheckButton:
-		var check := controls[next] as BaseButton
-		hud.announce_action(check.text + (", on" if check.button_pressed else ", off"))
+	hud.accessibility_sound_requested.emit("focus")
+	var label := String(controls[next].accessibility_name)
+	if controls[next] is BaseButton:
+		var button := controls[next] as BaseButton
+		if label.is_empty():
+			label = button.text
+		if button is CheckBox or button is CheckButton:
+			label += ", " + ("on" if button.button_pressed else "off")
 	elif controls[next] is LineEdit:
-		hud.announce_action("Text field. " + (controls[next] as LineEdit).placeholder_text)
-	elif controls[next] is Range:
-		hud.announce_action(String(controls[next].accessibility_name))
+		label = "Text field. " + (controls[next] as LineEdit).placeholder_text
+	elif controls[next] is Range and label.is_empty():
+		label = "Adjustable control"
+	if label.is_empty():
+		label = "Control"
+	hud.announce_action(label + ". Double tap to activate.")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
