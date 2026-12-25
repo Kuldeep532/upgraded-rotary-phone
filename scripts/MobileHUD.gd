@@ -1347,51 +1347,58 @@ func _open_gameplay_tutorial_from_menu() -> void:
 
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
-	box.add_child(_head("Choose your ranger", 46, ACCENT))
-	var intro := _label(28, Color.WHITE)
-	intro.text = "Choose the playable character for your journey. Your choice is saved on this device and can be changed later in the menu."
-	box.add_child(intro)
-	var name_label := _label(26, Color.WHITE)
-	name_label.text = "Your character name (optional)"
+	box.add_child(_head("PROFILE SETUP", 46, ACCENT))
+	var avatar_heading := _label(28, Color.WHITE)
+	avatar_heading.text = "1. Set up avatar — Select your character"
+	box.add_child(avatar_heading)
+	var avatar_status := _label(24, GOOD)
+	var current_avatar := String(GameManager.settings.get("avatar", ""))
+	avatar_status.text = "Selected: " + ("Arjun, Field Ranger" if current_avatar == "male" else ("Aarohi, Field Guide" if current_avatar == "female" else "No character selected"))
+	box.add_child(avatar_status)
+	box.add_child(_button("Arjun — Male character", func():
+		_select_setup_avatar("male", avatar_status)
+	, 28, 88.0))
+	box.add_child(_button("Aarohi — Female character", func():
+		_select_setup_avatar("female", avatar_status)
+	, 28, 88.0))
+	var name_label := _label(28, Color.WHITE)
+	name_label.text = "2. Enter your name"
 	box.add_child(name_label)
 	var name_input := LineEdit.new()
-	name_input.placeholder_text = "Enter your own name or keep the suggested name"
+	name_input.placeholder_text = "Enter your name"
+	name_input.accessibility_name = "Your name"
+	name_input.accessibility_description = "Enter the name you want your character to use."
 	name_input.text = String(GameManager.settings.get("player_name", ""))
 	name_input.custom_minimum_size = Vector2(0, 76)
 	name_input.add_theme_font_size_override("font_size", 28)
 	name_input.focus_mode = Control.FOCUS_ALL
 	box.add_child(name_input)
-	var note := _label(23, Color(0.8, 0.95, 1.0))
-	note.text = "Choose an avatar. The character's role and story lines will follow your choice. You can change both later."
-	box.add_child(note)
-	var screen_reader_option := CheckBox.new()
-	screen_reader_option.text = "Enable Screen Reader Mode"
-	screen_reader_option.accessibility_name = "Enable Screen Reader Mode"
-	screen_reader_option.accessibility_description = "Enables additional spoken game guidance and accessible movement controls. TalkBack itself is controlled in Android settings."
-	screen_reader_option.button_pressed = bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
-	screen_reader_option.focus_mode = Control.FOCUS_ALL
-	screen_reader_option.custom_minimum_size = Vector2(0, 76)
-	screen_reader_option.add_theme_font_size_override("font_size", 26)
-	# The phone's TalkBack service remains controlled by Android settings.
-	box.add_child(screen_reader_option)
-	var reader_setup_button: Button
-	reader_setup_button = _button("Disable Screen Reader" if screen_reader_option.button_pressed else "Enable Screen Reader", func():
-		var turn_on := not (bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
-		GameManager.complete_accessibility_setup(true, turn_on)
-		screen_reader_option.button_pressed = turn_on
-		reader_setup_button.text = "Disable Screen Reader" if turn_on else "Enable Screen Reader"
-		reader_setup_button.accessibility_name = reader_setup_button.text
-		announce_action("Game screen reader " + ("enabled" if turn_on else "disabled") + ". Android TalkBack is unchanged.")
-	, 27, 88.0)
-	reader_setup_button.accessibility_name = reader_setup_button.text
-	reader_setup_button.accessibility_description = "Switch only the game's built-in screen reader on or off."
-	box.add_child(reader_setup_button)
-	box.add_child(_button("Male avatar — Arjun, Field Ranger", _choose_avatar.bind("male", name_input, screen_reader_option), 30, 112.0))
-	box.add_child(_button("Female avatar — Aarohi, Field Guide", _choose_avatar.bind("female", name_input, screen_reader_option), 30, 112.0))
-	if GameManager.has_selected_avatar():
-		box.add_child(_button("Keep current character", close_modal))
-
+	box.add_child(_button("3. Continue", _continue_profile_setup.bind(name_input), 30, 100.0))
+	var tip := _label(22, Color(0.8, 0.95, 1.0))
+	tip.text = "Tip: If you are a blind person, enable Screen Reader Mode in Settings."
+	box.add_child(tip)
 	call_deferred("_announce_screen_content")
+
+
+func _select_setup_avatar(value: String, status: Label) -> void:
+	GameManager.set_setting("avatar", value, false)
+	if status != null:
+		status.text = "Selected: " + ("Arjun, Field Ranger" if value == "male" else "Aarohi, Field Guide")
+	announce_action(status.text if status != null else "Character selected.")
+
+
+func _continue_profile_setup(name_input: LineEdit) -> void:
+	if not GameManager.has_selected_avatar():
+		announce_action("Please select your character first.")
+		return
+	GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
+	GameManager.set_setting("setup_completed", true, false)
+	GameManager.save_game()
+	var selected_avatar := String(GameManager.settings.get("avatar", "male"))
+	close_modal()
+	avatar_selected.emit(selected_avatar)
+	show_menu(false)
+
 
 func _choose_avatar(value: String, name_input: LineEdit = null, screen_reader_option: CheckBox = null) -> void:
 	GameManager.set_setting("avatar", value, false)
