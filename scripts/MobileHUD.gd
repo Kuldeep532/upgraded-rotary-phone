@@ -247,9 +247,12 @@ func _clear(box: Control) -> void:
 
 
 func is_in_swipe_area(screen_position: Vector2) -> bool:
-	# Only the upper playfield accepts swipe navigation and drag movement.
+	# Menus use their normal full-screen swipe navigation. During gameplay,
+	# only the upper playfield accepts swipes; the lower strip belongs to buttons.
+	if not _in_story:
+		return true
 	var viewport_size := get_viewport().get_visible_rect().size
-	return not _dim.visible and screen_position.y >= 0.0 and screen_position.y <= viewport_size.y * 0.62
+	return screen_position.y >= 0.0 and screen_position.y <= viewport_size.y * 0.62
 
 
 func _screen_reader_active() -> bool:
