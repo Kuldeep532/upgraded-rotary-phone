@@ -603,8 +603,10 @@ func set_in_story(value: bool) -> void:
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _reader_toggle_button != null:
-		_reader_toggle_button.visible = value
-		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
+		# Screen reader controls are available only in Settings.
+		_reader_toggle_button.visible = false
+	if _more_button != null:
+		_more_button.visible = not value
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
@@ -748,7 +750,7 @@ func show_site_hint(message: String, seconds: float = 3.2) -> void:
 		if _objective_panel != null:
 			if _in_story and not _current_objective_display.is_empty():
 				_objective_label.text = _current_objective_display
-				_objective_panel.visible = true
+				_objective_panel.visible = false
 			else:
 				_objective_panel.visible = false
 	)
