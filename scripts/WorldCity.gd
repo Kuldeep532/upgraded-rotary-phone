@@ -1057,7 +1057,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				return "River on your " + ("left" if toward_river == Vector2.LEFT else "right") + ". You jumped in that direction and crossed to the far bank."
 			if absf(_player_position.z - river_z) <= 18.0:
 				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Swipe in that direction to jump across."
-	if bool(_cfg.get("fall", false)) and direction.y < -0.5 and _player_position.z > -2.0:
+	if bool(_cfg.get("fall", false)) and _trail_points.size() <= 1 and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
 	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.0))
 
