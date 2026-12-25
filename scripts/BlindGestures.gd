@@ -203,7 +203,7 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 
 
 func _reader_control_at(position: Vector2) -> Control:
-	var root: Node = hud._modal_box if hud._dim.visible else (hud._choices if hud._in_story and hud._decision_active else (hud._action_column if hud._in_story else hud))
+	var root: Node = hud._modal_box if hud._dim.visible else (hud._choices if hud._in_story and hud._decision_active else hud)
 	var best: Control = null
 	var best_area := INF
 	for node in root.find_children("*", "Control", true, false):
