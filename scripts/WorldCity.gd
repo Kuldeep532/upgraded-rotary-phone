@@ -72,6 +72,10 @@ var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
+var _tree_pack_variants: Dictionary = {}
+var _tree_pack_loaded: bool = false
+const TREE_PACK_ZIP := "res://assets/Sketch/gravel_rally_tree_pack_27_trees_3_seasons.zip"
+const TREE_PACK_CACHE := "user://sketch_assets/gravel_rally_trees"
 var _sway_nodes: Array[MeshInstance3D] = []
 var _clouds: Array[MeshInstance3D] = []
 var _avatar_eyes: Array[MeshInstance3D] = []
@@ -125,6 +129,7 @@ func _ready() -> void:
 	_cam.near = 0.1
 	_cam.far = 180.0
 	show_setting("jungle")
+	call_deferred("_load_tree_pack")
 
 
 func on_view_input(event: InputEvent) -> void:
@@ -551,8 +556,84 @@ func _water_mat(col: Color = Color(0.12, 0.45, 0.7)) -> ShaderMaterial:
 	return mat
 
 
+func _load_tree_pack() -> void:
+	if _tree_pack_loaded:
+		return
+	var zip_reader := ZIPReader.new()
+	if zip_reader.open(TREE_PACK_ZIP) != OK:
+		return
+	for archive_path in zip_reader.get_files():
+		if archive_path.ends_with("/"):
+			continue
+		var output_path := TREE_PACK_CACHE.path_join(archive_path)
+		var output_folder := output_path.get_base_dir()
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_folder))
+		var output_file := FileAccess.open(output_path, FileAccess.WRITE)
+		if output_file == null:
+			zip_reader.close()
+			return
+		output_file.store_buffer(zip_reader.read_file(archive_path))
+		output_file.close()
+	zip_reader.close()
+
+	var gltf_path := TREE_PACK_CACHE.path_join("scene.gltf")
+	var gltf_document := GLTFDocument.new()
+	var gltf_state := GLTFState.new()
+	if gltf_document.append_from_file(gltf_path, gltf_state) != OK:
+		return
+	var imported_scene := gltf_document.generate_scene(gltf_state)
+	if imported_scene == null:
+		return
+
+	var seasonal_groups := {
+		"spring": _find_tree_group(imported_scene, "Spring_"),
+		"summer": _find_tree_group(imported_scene, "Summer_"),
+		"autumn": _find_tree_group(imported_scene, "Autumn_")
+	}
+	for season_name in seasonal_groups:
+		var group: Node = seasonal_groups[season_name]
+		var variants: Array[Node3D] = []
+		if group != null:
+			for child in group.get_children():
+				if child is Node3D:
+					var tree_variant := (child as Node3D).duplicate() as Node3D
+					tree_variant.transform = Transform3D.IDENTITY
+					variants.append(tree_variant)
+		if not variants.is_empty():
+			_tree_pack_variants[season_name] = variants
+
+	imported_scene.free()
+	if _tree_pack_variants.is_empty():
+		return
+	_tree_pack_loaded = true
+	show_setting(current if not current.is_empty() else "jungle")
+
+
+func _find_tree_group(root: Node, name_prefix: String) -> Node:
+	if root.name.begins_with(name_prefix):
+		return root
+	for child in root.get_children():
+		var found := _find_tree_group(child, name_prefix)
+		if found != null:
+			return found
+	return null
+
+
 func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 	_tree_positions.append(p)
+	if _tree_pack_loaded:
+		var season_name := "autumn" if current in ["autumn_forest", "sunset_ridge"] else ("spring" if current in ["jungle", "meadow", "bamboo_grove", "waterfall", "lakeside"] else "summer")
+		var variants: Array = _tree_pack_variants.get(season_name, [])
+		if not variants.is_empty():
+			var tree_model := (variants[rng.randi_range(0, variants.size() - 1)] as Node3D).duplicate() as Node3D
+			tree_model.transform = Transform3D.IDENTITY
+			tree_model.name = "SketchfabTree"
+			_stage.add_child(tree_model)
+			tree_model.position = p
+			tree_model.rotation.y = rng.randf_range(0.0, TAU)
+			var tree_scale := rng.randf_range(0.72, 1.08)
+			tree_model.scale = Vector3.ONE * tree_scale
+			return
 	var h: float = rng.randf_range(2.5, 5.0)
 	var tm := CylinderMesh.new()
 	tm.top_radius = 0.18
