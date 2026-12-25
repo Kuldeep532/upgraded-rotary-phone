@@ -554,7 +554,7 @@ func apply_style() -> void:
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
 	for b in _choices.get_children():
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
-	view_container.visible = _in_story
+	view_container.visible = _in_story and not _dim.visible
 	if not bool(GameManager.settings.get("voice_enabled", false)):
 		DisplayServer.tts_stop()
 
@@ -609,7 +609,7 @@ func set_in_story(value: bool) -> void:
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
-		view_container.visible = value
+		view_container.visible = value and not _dim.visible
 
 
 func _quick_mission_guide() -> void:
@@ -939,6 +939,8 @@ func _open_modal(kind: String) -> VBoxContainer:
 	_modal_kind = kind
 	_clear(_modal_box)
 	_dim.visible = true
+	if view_container != null and _in_story:
+		view_container.visible = false
 	_update_blocked()
 	return _modal_box
 
@@ -949,6 +951,8 @@ func close_modal() -> void:
 	_summary_auto_advance = null
 	_dim.visible = false
 	_modal_kind = ""
+	if view_container != null:
+		view_container.visible = _in_story
 	_update_blocked()
 
 
