@@ -666,6 +666,7 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 	var rows := 49
 	var phase := rng.randf_range(0.0, TAU)
 	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for row in range(rows):
@@ -679,6 +680,7 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 			var shallow_lift := (1.0 - absf(across)) * 0.10
 			var ripple_height := sin(along * TAU * 5.0 + across * 7.0 + phase) * 0.018
 			vertices.append(Vector3(x, 0.055 + shallow_lift + ripple_height, z))
+			normals.append(Vector3.UP)
 			uvs.append(Vector2(float(column) / float(columns - 1), along))
 	for row in range(rows - 1):
 		for column in range(columns - 1):
@@ -690,6 +692,7 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var river_mesh := ArrayMesh.new()
