@@ -321,7 +321,7 @@ func _on_movement_requested(direction: Vector2) -> void:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
 			audio.play_cue("splash")
 		else:
-			audio.play_cue("footstep")
+			audio.play_footstep(world.get_footstep_surface())
 	hud.show_feedback(report, world.last_move_succeeded, 4.5)
 	hud.announce_action(report)
 
