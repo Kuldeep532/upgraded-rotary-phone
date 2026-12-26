@@ -689,7 +689,7 @@ func show_scene(info: Dictionary) -> void:
 		_quick_actions_panel.visible = false
 	_scene_action_timer = 0.0
 	_scroll.visible = false
-	_status.visible = false
+	_status.visible = bool(info.get("fresh_adventure", false))
 	_title.visible = false
 	_feedback.visible = false
 	_movement_controls.visible = true
@@ -726,6 +726,12 @@ func show_scene(info: Dictionary) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_choices.add_child(b)
 	# Story narration is separate. Options open automatically when the player reaches the marked mission location.
+
+
+func update_survival_clock(status: String) -> void:
+	if _in_story and _status != null:
+		_status.text = status
+		_status.visible = true
 
 
 func open_action_prompt() -> void:
@@ -1160,7 +1166,7 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(body)
 	if page == "contact":
-		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Guardian%20Support"), 26, 84.0))
+		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Survival%20Support"), 26, 84.0))
 		box.add_child(_button("Open GitHub support page", func(): OS.shell_open("https://github.com/Kuldeep532/upgraded-rotary-phone/issues"), 26, 84.0))
 	box.add_child(_button("Back to Profile and Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -1661,7 +1667,7 @@ func show_summary(r: Dictionary) -> void:
 		int(r.get("tips", 0))]
 	if bool(r.get("fresh_adventure", false)):
 		var progress: Dictionary = r.get("survival_progress", {})
-		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nSurvival Level: %d\nPoints to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
+		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nSurvival Level: %d\nMissions to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
 	box.add_child(body)
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
 	fact.text = "Nature note: " + String(r.get("fact", ""))
