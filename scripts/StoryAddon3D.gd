@@ -226,7 +226,13 @@ func _build_story_cast(info: Dictionary) -> void:
 	if selected.is_empty():
 		selected = "arjun"
 	var ids: Array[String] = [selected]
+	# Keep the special companion beside Kuldeep in every cutscene, not only
+	# when the scene happens to mention her by name.
+	if selected == "kuldeep":
+		ids.append("niharika")
 	var scene_text := String(info.get("text", "")).to_lower()
+	scene_text += " " + String(info.get("female_line", "")).to_lower()
+	scene_text += " " + String(info.get("male_line", "")).to_lower()
 	var story_people := [
 		["kavya", "kavya"], ["tara", "tara"], ["mr. dev", "dev_elder"],
 		["mr dev", "dev_elder"], ["veer", "veer"], ["mr. rao", "rao"],
@@ -237,8 +243,6 @@ func _build_story_cast(info: Dictionary) -> void:
 		var avatar_id := String(person[1])
 		if scene_text.contains(person_name) and not ids.has(avatar_id) and ids.size() < 4:
 			ids.append(avatar_id)
-	if selected == "kuldeep" and not ids.has("niharika") and ids.size() < 4:
-		ids.insert(1, "niharika")
 
 	for i in range(ids.size()):
 		var ranger := ProceduralRanger.new()
