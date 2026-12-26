@@ -10,7 +10,7 @@ signal story_failed(result: Dictionary)
 signal survival_clock_updated(status: String)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
-const SURVIVAL_RUN_LIMIT_SECONDS := 1800.0
+const SURVIVAL_RUN_LIMIT_SECONDS := 0.0
 const SURVIVAL_MISSIONS_PER_LEVEL := 5
 const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
 const REPLAY_SCENE_DETAILS := {
@@ -172,6 +172,8 @@ func mastery() -> int:
 func status_text() -> String:
 	if _free_adventure:
 		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
+		if SURVIVAL_RUN_LIMIT_SECONDS <= 0.0:
+			return "Jungle Survival Open World | Level %d | Mission %d of %d | Score %d | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, _scene_count, _setting]
 		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
 		return "Jungle Survival | Level %d | Mission %d of %d | Score %d | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, time_left, _scene_count, _setting]
 	return "Story %d of %d | Scene %d | Safety mastery %d%% | Place: %s" % [
@@ -435,7 +437,7 @@ func _process(delta: float) -> void:
 			if _survival_status_elapsed >= 1.0:
 				_survival_status_elapsed = 0.0
 				survival_clock_updated.emit(status_text())
-		if _free_adventure and _elapsed >= SURVIVAL_RUN_LIMIT_SECONDS:
+		if _free_adventure and SURVIVAL_RUN_LIMIT_SECONDS > 0.0 and _elapsed >= SURVIVAL_RUN_LIMIT_SECONDS:
 			_finish()
 			return
 		_checkpoint_elapsed += delta
