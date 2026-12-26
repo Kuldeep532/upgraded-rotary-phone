@@ -2620,7 +2620,7 @@ func get_endless_region_description() -> String:
 		return "The next region is being prepared."
 	var species: Array = _endless_region.get("species", [])
 	var wildlife := ", ".join(PackedStringArray(species.slice(0, 3)))
-	return "You have entered %s, a %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Niharika is checking the map and Daisy is listening for movement." % [String(_endless_region.get("region_name", "new region")), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
+	return "You have entered %s, a %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Niharika is checking the map, Kavyanshu is coordinating the radio and Daisy is listening for movement." % [String(_endless_region.get("region_name", "new region")), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
 
 
 func _ensure_endless_chunks(force: bool = false) -> void:
