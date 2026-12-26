@@ -724,7 +724,7 @@ func _on_wildlife_escape_timer_changed(seconds_remaining: int, species: String) 
 		return
 	if seconds_remaining <= 0:
 		return
-	var message := "%s is approaching. Move away or use the harmless sound-and-light deterrent. %d seconds remain to reach safety." % [species, seconds_remaining]
+	var message := "%s is an immediate threat. Move toward cover and create distance. If escape is blocked, use the defensive action. %d seconds remain." % [species, seconds_remaining]
 	hud.update_survival_clock(message)
 	if seconds_remaining in [15, 10, 5, 3, 2, 1]:
 		hud.announce_action(message)
