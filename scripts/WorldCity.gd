@@ -546,10 +546,15 @@ func fire_guardian_launcher() -> Dictionary:
 	var bolt_tween := create_tween()
 	bolt_tween.tween_property(bolt, "position", impact_position, 0.22)
 	bolt_tween.tween_callback(bolt.queue_free)
+	var remaining_health := int(target_entry.get("health", 1)) - 1
+	if remaining_health > 0:
+		target_entry["health"] = remaining_health
+		_animal_roots[target_index] = target_entry
+		return {"hit": true, "destroyed": false, "species": target_species, "message": "Guardian energy pulse hit " + target_species + ". Its defence is weakening; %d more hits are needed." % remaining_health}
 	_animal_roots.remove_at(target_index)
 	_visible_animal_names.erase(target_species)
 	target_node.queue_free()
-	return {"hit": true, "species": target_species, "message": target_species + " stopped by the Guardian energy pulse. The evacuation route is safer."}
+	return {"hit": true, "destroyed": true, "species": target_species, "message": target_species + " defeated by the Guardian energy pulse. The evacuation route is safer."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
@@ -2058,9 +2063,21 @@ func _populate_wildlife(scene_id: String) -> void:
 	# A fresh natural community is selected per story scene. Density is capped
 	# for mobile performance, while the species library itself is intentionally broad.
 	var spawn_count := mini(rng.randi_range(12, 19), candidates.size())
+	var survival_level := GameManager.get_survival_level()
+	if scene_id.begins_with("s"):
+		spawn_count = mini(candidates.size(), mini(24, maxi(spawn_count, 12 + int(survival_level / 4))))
 	candidates.shuffle()
-	# Keep one dinosaur encounter available in every authored story scene.
-	if candidates.has("Forest Tyrannosaur"):
+	# Survival difficulty rises with the saved Guardian Level.
+	if scene_id.begins_with("s"):
+		var dinosaur_names := ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Crested Allosaur", "Giant Carnotaurus"]
+		var required_dinosaurs := mini(4, 1 + int((survival_level - 1) / 4))
+		var added_dinosaurs := 0
+		for dinosaur_name in dinosaur_names:
+			if candidates.has(dinosaur_name) and added_dinosaurs < required_dinosaurs:
+				candidates.erase(dinosaur_name)
+				candidates.push_front(dinosaur_name)
+				added_dinosaurs += 1
+	elif candidates.has("Forest Tyrannosaur"):
 		candidates.erase("Forest Tyrannosaur")
 		candidates.push_front("Forest Tyrannosaur")
 	for index in range(spawn_count):
@@ -2216,7 +2233,10 @@ func _populate_wildlife(scene_id: String) -> void:
 			var tail_node := _animal_part(root, tail_feather, coat.darkened(0.12), Vector3(-0.46 * size, 0.54 * size, 0.0))
 			tail_node.rotation_degrees.z = 72.0
 		var wander := Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
-		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position, "wings": wing_nodes})
+		var creature_health := 1
+		if kind == "dinosaur" and scene_id.begins_with("s"):
+			creature_health = mini(5, 1 + int((survival_level - 1) / 5))
+		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position, "wings": wing_nodes, "health": creature_health})
 		_visible_animal_names.append(species)
 func _animal_part(parent: Node3D, mesh: Mesh, colour: Color, position_value: Vector3, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
@@ -2308,8 +2328,9 @@ func _update_episode_environment(delta: float) -> void:
 				if threat_distance > 3.4:
 					animal.position += toward_player.normalized() * delta * 0.42
 				elif _dinosaur_attack_cooldown <= 0.0:
-					_survival_health = maxi(0, _survival_health - 20)
-					_dinosaur_attack_cooldown = 2.8
+					var incoming_damage := mini(36, 20 + int((GameManager.get_survival_level() - 1) * 1.5))
+					_survival_health = maxi(0, _survival_health - incoming_damage)
+					_dinosaur_attack_cooldown = maxf(1.5, 2.8 - float(GameManager.get_survival_level() - 1) * 0.04)
 					survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 				animal.rotation.y = lerp_angle(animal.rotation.y, atan2(toward_player.x, toward_player.z), delta * 2.5)
 				continue
