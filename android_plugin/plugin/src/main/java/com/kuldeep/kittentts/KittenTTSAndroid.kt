@@ -10,8 +10,6 @@ import android.text.InputType
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import java.io.File
 import java.nio.ByteBuffer
@@ -80,8 +78,8 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
                 contentDescription = "Player name, optional"
                 minHeight = 56
             }
-            content.addView(nameInput)
             content.addView(TextView(activity).apply { text = "Your player name"; textSize = 17f })
+            content.addView(nameInput)
             val reader = CheckBox(activity).apply {
                 text = "Enable Screen Reader Mode in the game"
                 isChecked = readerEnabled
@@ -90,7 +88,7 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
             }
             content.addView(reader)
             val dialog = AlertDialog.Builder(activity)
-                .setTitle("Jungle Guardian profile setup")
+                .setTitle("Jungle Survival profile setup")
                 .setView(content)
                 .setCancelable(false)
                 .setPositiveButton("Continue", null)
