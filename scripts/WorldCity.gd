@@ -3004,7 +3004,7 @@ func pickup_nearby_weapon() -> Dictionary:
 			continue
 		if _player_position.distance_to(node.position) > 4.2:
 			continue
-		var choices := ["Ranger Sidearm","Ranger Carbine","Guardian Pulse Launcher"]
+		var choices := ["Ranger Sidearm","Ranger Carbine","Ranger Shotgun","Guardian Pulse Launcher"]
 		var weapon_name := String(choices[randi_range(0, choices.size() - 1)])
 		if not _owned_weapons.has(weapon_name):
 			_owned_weapons.append(weapon_name)
@@ -3068,6 +3068,13 @@ func fire_at_bandit() -> Dictionary:
 	if best_index < 0:
 		return {"success":false,"message":"No hostile bandit is within safe target range. Never fire toward civilians or wildlife."}
 	_weapon_ammo -= 1
+	var sound_name := "firearm_pistol"
+	if _selected_weapon.contains("Carbine"):
+		sound_name = "firearm_rifle"
+	elif _selected_weapon.contains("Shotgun"):
+		sound_name = "firearm_shotgun"
+	elif _selected_weapon.contains("Pulse"):
+		sound_name = "guardian_shot"
 	var entry: Dictionary = _bandit_nodes[best_index]
 	entry["health"] = int(entry.get("health", 3)) - 2
 	var actor := entry.get("node") as Node3D
@@ -3075,9 +3082,9 @@ func fire_at_bandit() -> Dictionary:
 		if is_instance_valid(actor):
 			actor.queue_free()
 		_bandit_nodes.remove_at(best_index)
-		return {"success":true,"defeated":true,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
+		return {"success":true,"defeated":true,"sound":sound_name,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
-	return {"success":true,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
+	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
 
 
 func use_food() -> Dictionary:
