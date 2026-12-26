@@ -48,7 +48,7 @@ func build(character_type: String) -> void:
 	var normalized_type := GameManager.normalize_avatar_id(raw_type)
 	_character_type = normalized_type if normalized_type != "" else raw_type
 	_is_female = GameManager.is_female_avatar(raw_type)
-	_is_ranger = _character_type in ["arjun", "kuldeep", "vedansh", "shreyansh", "custom", "aarohi", "kavya"] or raw_type in ["male", "female", "female_ranger"]
+	_is_ranger = _character_type in ["arjun", "kuldeep", "vedansh", "shreyansh", "custom", "aarohi", "kavya", "niharika"] or raw_type in ["male", "female", "female_ranger"]
 	_is_child = raw_type.contains("child") or raw_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = raw_type.contains("elder") or raw_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
