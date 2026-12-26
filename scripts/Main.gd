@@ -580,6 +580,10 @@ func _on_guardian_power_requested() -> void:
 	var power_level := maxi(1, GameManager.get_survival_level())
 	if mission.story_index >= 0:
 		power_level = maxi(power_level, mission.story_index + 1)
+	var active_scene := mission.current_scene_id()
+	var verdant_power_levels := {"vg1":1,"vg2":1,"vg3":2,"vg4":3,"vg5":4,"vg6":5,"vg7":5,"vg8":5}
+	if verdant_power_levels.has(active_scene):
+		power_level = int(verdant_power_levels[active_scene])
 	var result: Dictionary = world.activate_guardian_power(power_level)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
 	audio.play_cue("discovery")
