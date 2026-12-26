@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -26,6 +26,7 @@ const AVATAR_CATALOG := {
 
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
+const SURVIVAL_MISSIONS_PER_LEVEL := 5
 const REST_CUE_INTERVAL := 900.0
 const SAFETY_WARNING_SECONDS := 2700.0
 const SAFETY_LIMIT_SECONDS := 3600.0
@@ -82,7 +83,7 @@ func _default_settings() -> Dictionary:
 		"auto_read": false,
 		"view_3d": false,
 		"reduce_motion": true,
-		"avatar": "",
+		"avatar": "arjun",
 		"player_name": "",
 		"setup_completed": false,
 		"accessibility_enabled": false,
@@ -132,19 +133,16 @@ func get_avatar_gender(value: String = "") -> String:
 
 func get_player_name() -> String:
 	var chosen: String = String(settings.get("player_name", "")).strip_edges()
-	if chosen != "":
-		return chosen
-	var data := get_avatar_data()
-	return String(data.get("name", "Arjun"))
+	return chosen if chosen != "" else "Ranger"
 
 
 func get_player_role() -> String:
-	var data := get_avatar_data()
-	return String(data.get("role", "New Guardian"))
+	return "Field Guardian"
 
 
 func has_selected_avatar() -> bool:
-	return not get_avatar_data().is_empty()
+	# The player no longer selects a character. A default ranger model is used internally.
+	return true
 
 
 func _process(delta: float) -> void:
@@ -245,11 +243,12 @@ func get_story_count() -> int:
 
 
 func get_survival_level() -> int:
-	return 1 + int(floor(float(maxi(0, survival_score)) / 250.0))
+	# Five completed survival missions unlock the next level.
+	return 1 + int(floor(float(maxi(0, survival_runs)) / 5.0))
 
 
 func get_survival_score_to_next_level() -> int:
-	return 250 - posmod(maxi(0, survival_score), 250)
+	return 5 - posmod(maxi(0, survival_runs), 5)
 
 
 func award_survival_points(points: int) -> Dictionary:
