@@ -2774,7 +2774,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		var water_material := water.material_override as StandardMaterial3D
 		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		water_material.roughness = 0.18
-		_spawn_fish_school(chunk, pond_position, rng, int(region.get("water_depth", 1)))
+		_spawn_fish_school(chunk, pond_position, rng, int(region.get("water_depth", 1)), region.get("fish_species", []))
 	_spawn_forest_food(chunk, center, rng)
 	var beacon := CylinderMesh.new()
 	beacon.top_radius = 0.07
@@ -2787,11 +2787,13 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 
 
 
-func _spawn_fish_school(parent: Node3D, water_position: Vector3, rng: RandomNumberGenerator, depth_level: int) -> void:
+func _spawn_fish_school(parent: Node3D, water_position: Vector3, rng: RandomNumberGenerator, depth_level: int, species: Array) -> void:
 	var fish_count := rng.randi_range(2, 3) + clampi(depth_level, 1, 3)
 	for index in range(fish_count):
 		var fish := Node3D.new()
-		fish.name = "PeacefulFreshwaterFish"
+		var fish_species_name := String(species[index % species.size()]) if not species.is_empty() else "Freshwater fish"
+		fish.name = "Peaceful_" + fish_species_name.replace(" ", "_")
+		fish.set_meta("species_name", fish_species_name)
 		fish.position = water_position + Vector3(rng.randf_range(-4.5, 4.5), -0.11 - float(depth_level) * 0.08, rng.randf_range(-4.5, 4.5))
 		var body := SphereMesh.new()
 		body.radius = 0.18 + float(depth_level) * 0.045
@@ -2957,7 +2959,7 @@ func _update_bandits(delta: float) -> void:
 			_bandit_attack_cooldown = 2.4
 			_survival_health = maxi(0, _survival_health - 8)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-			combat_event.emit("A bandit has attacked. Move away or use the available action to defend yourself.", "guardian_damage")
+			
 
 
 func get_contextual_actions() -> Dictionary:
