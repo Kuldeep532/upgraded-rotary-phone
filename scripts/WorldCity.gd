@@ -2595,7 +2595,7 @@ func _update_wildlife_calls(delta: float) -> void:
 	_wildlife_call_timer -= delta
 	if _wildlife_call_timer > 0.0:
 		return
-	_wildlife_call_timer = randf_range(7.5, 14.0)
+	_wildlife_call_timer = randf_range(18.0, 30.0)
 	var nearest: Dictionary = {}
 	var nearest_distance := 999.0
 	for entry in _animal_roots:
@@ -2606,7 +2606,7 @@ func _update_wildlife_calls(delta: float) -> void:
 		if distance <= 13.0 and distance < nearest_distance:
 			nearest_distance = distance
 			nearest = entry
-	if nearest.is_empty() or randf() < 0.20:
+	if nearest.is_empty() or randf() < 0.55:
 		return
 	wildlife_call_requested.emit(String(nearest.get("species", "forest bird")), String(nearest.get("kind", "bird")), nearest_distance)
 
