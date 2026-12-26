@@ -176,6 +176,9 @@ func _on_play_offline_requested() -> void:
 	if hud == null:
 		return
 	GameManager.set_setting("account_mode", "guest", false)
+	GameManager.set_setting("account_username", "Guest", false)
+	GameManager.set_setting("account_full_name", "", false)
+	GameManager.set_setting("account_email", "", false)
 	GameManager.save_game()
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
@@ -202,7 +205,7 @@ func _on_profile_guest_requested() -> void:
 func _on_profile_completion_requested() -> void:
 	if account_gate == null:
 		return
-	if _online_profile.is_empty():
+	if _online_profile.is_empty() or String(GameManager.settings.get("account_mode", "guest")) != "online":
 		hud.show_feedback("Log in to an online account to complete its profile. Guest details stay on this phone.", true, 4.0)
 		return
 	account_gate.open_profile_completion(_online_profile)
