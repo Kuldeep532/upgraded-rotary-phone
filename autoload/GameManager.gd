@@ -448,6 +448,8 @@ func load_game() -> bool:
 	var saved_avatar := String(settings.get("avatar", ""))
 	if saved_avatar in ["male", "female"]:
 		settings["avatar"] = normalize_avatar_id(saved_avatar)
+	elif saved_avatar != "" and normalize_avatar_id(saved_avatar) == "":
+		settings["avatar"] = "aarohi" if saved_avatar in ["nira", "anaya"] else "arjun"
 	settings_changed.emit()
 	return true
 
