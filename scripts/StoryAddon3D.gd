@@ -281,6 +281,14 @@ func _build_story_cast(info: Dictionary) -> void:
 		stage.add_child(aira)
 		animal_cast.append(aira)
 
+	if animal_id == "kavyanshu_german_shepherd" and (animal_owner == "kavyanshu" or selected == "vedansh"):
+		var dog := load("res://scripts/GermanShepherdCompanion.gd").new() as Node3D
+		dog.call("build_companion")
+		dog.position = Vector3(-0.65, 0.0, -2.8)
+		dog.scale = Vector3(0.82, 0.82, 0.82)
+		stage.add_child(dog)
+		animal_cast.append(dog)
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(overlay):
 		return
