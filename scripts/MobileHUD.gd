@@ -148,6 +148,8 @@ var _objective_panel: PanelContainer
 var _objective_label: Label
 var _current_objective_display: String = ""
 var _site_hint_tween: Tween
+var _avatar_preview_viewport: SubViewport
+var _avatar_preview: ProceduralRanger
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Settings. Android TalkBack remains available and is never switched off by the game. For faster gameplay guidance, the built-in Game Screen Reader is recommended because it is designed around the game's movement and action controls."},
@@ -166,6 +168,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(_avatar_preview):
+		_avatar_preview.animate(delta, false, false)
 	if _modal_kind != "safety_break" or _safety_label == null:
 		return
 	_safety_update_elapsed += delta
@@ -1440,6 +1444,8 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 	var current_data := GameManager.get_avatar_data()
 	avatar_status.text = "Selected: " + (String(current_data.get("name", "")) + " — " + String(current_data.get("role", "")) if not current_data.is_empty() else "No character selected")
 	box.add_child(avatar_status)
+	var preview_id := String(current_data.get("id", "arjun"))
+	_build_avatar_preview(box, preview_id)
 
 	box.add_child(_head("MALE CHARACTERS", 30, Color(0.62, 0.82, 1.0)))
 	for avatar in GameManager.get_avatar_options("male"):
@@ -1474,7 +1480,66 @@ func _select_setup_avatar(value: String, status: Label) -> void:
 	var data := GameManager.get_avatar_data(avatar_id)
 	if status != null:
 		status.text = "Selected: " + String(data.get("name", "Character")) + " — " + String(data.get("role", ""))
+	_refresh_avatar_preview(avatar_id)
 	announce_action(status.text if status != null else "Character selected.")
+
+
+func _build_avatar_preview(parent: VBoxContainer, avatar_id: String) -> void:
+	var preview_heading := _label(22, Color(0.8, 0.95, 1.0))
+	var data := GameManager.get_avatar_data(avatar_id)
+	preview_heading.text = "3D character preview: " + String(data.get("name", "Arjun"))
+	parent.add_child(preview_heading)
+	var preview_container := SubViewportContainer.new()
+	preview_container.name = "AvatarPreviewContainer"
+	preview_container.stretch = true
+	preview_container.custom_minimum_size = Vector2(0, 280)
+	preview_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(preview_container)
+	_avatar_preview_viewport = SubViewport.new()
+	_avatar_preview_viewport.name = "AvatarPreviewViewport"
+	_avatar_preview_viewport.size = Vector2i(720, 420)
+	_avatar_preview_viewport.own_world_3d = true
+	_avatar_preview_viewport.transparent_bg = false
+	_avatar_preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_container.add_child(_avatar_preview_viewport)
+	var environment := WorldEnvironment.new()
+	var world_environment := Environment.new()
+	world_environment.background_mode = Environment.BG_COLOR
+	world_environment.background_color = Color(0.025, 0.07, 0.06)
+	world_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world_environment.ambient_light_color = Color(0.78, 0.84, 0.9)
+	world_environment.ambient_light_energy = 0.85
+	environment.environment = world_environment
+	_avatar_preview_viewport.add_child(environment)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-32.0, -28.0, 0.0)
+	key_light.light_energy = 1.25
+	_avatar_preview_viewport.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(2.0, 2.4, 2.2)
+	fill_light.light_energy = 0.55
+	fill_light.omni_range = 8.0
+	_avatar_preview_viewport.add_child(fill_light)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 1.35, 4.7)
+	camera.fov = 34.0
+	camera.current = true
+	camera.look_at(Vector3(0.0, 1.05, 0.0), Vector3.UP)
+	_avatar_preview_viewport.add_child(camera)
+	_refresh_avatar_preview(avatar_id)
+
+
+func _refresh_avatar_preview(avatar_id: String) -> void:
+	if _avatar_preview_viewport == null or not is_instance_valid(_avatar_preview_viewport):
+		return
+	if is_instance_valid(_avatar_preview):
+		_avatar_preview.queue_free()
+	_avatar_preview = ProceduralRanger.new()
+	_avatar_preview.name = "SelectedAvatarPreview"
+	_avatar_preview_viewport.add_child(_avatar_preview)
+	_avatar_preview.build(avatar_id)
+	_avatar_preview.position = Vector3(0.0, 0.0, 0.0)
+	_avatar_preview.rotation.y = 0.12
 
 
 func _continue_to_name_setup() -> void:
