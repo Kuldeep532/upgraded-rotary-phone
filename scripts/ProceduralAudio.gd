@@ -273,6 +273,14 @@ func play_cue(cue_name: String) -> void:
 			_voice(68.0, 0.22, 0.42, 0.0, 2)
 			_voice(104.0, 0.16, 0.26, 0.025, 3)
 			_voice(205.0, 0.09, 0.12, 0.07, 4)
+		"guardian_shot":
+			# Short synthetic energy burst, intentionally unlike a real firearm recording.
+			_voice(980.0, 0.045, 0.22, 0.0, 5)
+			_voice(620.0, 0.12, 0.34, 0.025, 4)
+			_voice(180.0, 0.09, 0.2, 0.045, 2)
+		"guardian_hit":
+			_voice(92.0, 0.2, 0.34, 0.0, 2)
+			_voice(240.0, 0.12, 0.18, 0.035, 4)
 		"footstep":
 			play_footstep("dirt")
 
