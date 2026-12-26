@@ -2066,7 +2066,10 @@ func _render_team_status(data: Dictionary) -> void:
 		_team_invites.add_child(row)
 	if not invites.is_empty() and _modal_kind != "team":
 		if not _team_popup.visible:
+			var first_inviter := String(invites[0].get("inviter_username", "A player"))
+			_team_popup.dialog_text = first_inviter + " invited you to join an online team. Open the team screen to accept or decline."
 			_team_popup.popup_centered()
+			announce_action("New team invitation from " + first_inviter + ".")
 	if team == null:
 		_team_current_id = ""
 		_team_is_leader = false
