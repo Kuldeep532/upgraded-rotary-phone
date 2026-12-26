@@ -353,12 +353,37 @@ const EXPANSIONS: Array = [
 	[]
 ]
 
+
+const EXTRA_STORIES: Array = [
+	{
+		"id": "mountain_pass_rescue",
+		"title": "Mountain Pass Rescue",
+		"summary": "Cross a high mountain trail with Niharika, protect stranded hikers and guide a wildlife rescue team.",
+		"target_seconds": 10800.0,
+		"setting": "mountain",
+		"start": "m1",
+		"fact": "Mountain weather can change quickly. A marked route, warm layers and a clear turnaround plan help keep hikers safe.",
+		"scenes": [
+			{"id":"m1","set":"mountain","text":"Morning sunlight reaches the high ridge. {PLAYER} and Niharika join the mountain ranger team at a trail shelter. A radio report says two hikers have missed a turn near the old stone bridge. The wind is growing colder.","female_line":"पहाड़ों में मौसम तेजी से बदल सकता है। पहले रास्ते और मौसम की जानकारी जाँचते हैं।","male_line":"मैं नक्शा और रेडियो जाँचता हूँ। हम सुरक्षित रास्ते से ही आगे बढ़ेंगे।","c":[["Check the marked route, weather report and emergency supplies","m2",3],["Ask the ranger for the latest trail update","m2",2],["Start climbing without checking the weather","m2",0]],"tip":"Check mountain weather and tell someone your route before setting out."},
+			{"id":"m2","set":"mountain","text":"The path divides. One route follows a marked ridge with a handrail. The shorter route crosses a loose scree slope. Niharika spots fresh footprints near the safe trail.","female_line":"ढीली चट्टानों वाला छोटा रास्ता जोखिम भरा है। हम चिह्नित रास्ते पर रहेंगे।","male_line":"मैं पैरों के निशान की जानकारी रेंजर को देता हूँ, लेकिन रास्ते से नहीं हटूँगा।","c":[["Follow the marked ridge and report the footprints","m3",3],["Pause and ask the ranger to confirm the route","m3",2],["Take the loose scree shortcut","m3",0]],"tip":"Loose rock slopes can shift. Stay on marked trails."},
+			{"id":"m3","set":"mountain","text":"A Himalayan monal calls from a distant rocky ledge. Below it, a Himalayan tahr herd moves across the slope. Niharika reminds the team not to approach or feed wildlife.","female_line":"वन्यजीवों को दूर से देखना चाहिए। उन्हें खाना देना या उनके पास जाना ठीक नहीं है।","male_line":"मैं दूर से तस्वीर दर्ज करता हूँ और झुंड को रास्ता पार करने का समय देता हूँ।","c":[["Wait quietly at a safe distance until the animals move away","m4",3],["Record the sighting from the marked path","m4",2],["Move closer to get a better photograph","m4",0]],"tip":"Observe mountain wildlife quietly from a safe distance."},
+			{"id":"m4","set":"mountain","text":"The radio crackles. The missing hikers have reached a small rest shelter, but one person has a twisted ankle. The ranger asks your team to bring the first-aid kit and warm blanket.","female_line":"हम घायल व्यक्ति को अनावश्यक रूप से नहीं चलाएँगे। प्रशिक्षित रेंजर की मदद से प्राथमिक सहायता देंगे।","male_line":"मैं गर्म कंबल और प्राथमिक उपचार किट तैयार करता हूँ।","c":[["Confirm the shelter location and take the first-aid kit with a trained ranger","m5",3],["Ask the ranger to guide the safest approach","m5",2],["Tell the hikers to walk down alone","m5",0]],"tip":"For a serious injury, keep the person comfortable and seek trained help."},
+			{"id":"m5","set":"mountain","text":"A light snow shower begins. The ridge becomes slippery, and the team receives a warning to avoid the exposed summit route. Niharika finds the lower sheltered path on the map.","female_line":"बर्फ और तेज हवा में खुली चोटी की ओर नहीं जाएँगे। नीचे का सुरक्षित रास्ता चुनते हैं।","male_line":"मैं सभी सदस्यों की गिनती करता हूँ और रेंजर से रास्ते की पुष्टि लेता हूँ।","c":[["Use the lower sheltered route and keep the group together","m6",3],["Wait inside the marked shelter for the ranger update","m6",2],["Continue toward the exposed summit","m6",0]],"tip":"Turn back or shelter when conditions make a route unsafe."},
+			{"id":"m6","set":"mountain","text":"At the rest shelter, the injured hiker is calm and warm. The trained ranger checks the ankle and arranges a supported descent. A second radio call reports a snow leopard far across the valley.","female_line":"हिम तेंदुए को दूर से ही देखेंगे। घायल यात्री की मदद पहले पूरी करते हैं।","male_line":"मैं रास्ता खाली रखता हूँ और रेस्क्यू टीम को उतरने में मदद करता हूँ।","c":[["Give the rescue team space and guide the group along the marked descent","m7",3],["Record the distant wildlife sighting after the rescue is underway","m7",2],["Leave the injured hiker to follow the animal","m7",0]],"tip":"People in need come first; never approach or pursue wild predators."},
+			{"id":"m7","set":"mountain","text":"The hikers reach the base shelter safely. Niharika checks the team list while the ranger records the weather change and trail condition. The mountain monal calls again from the ridge.","female_line":"सब सुरक्षित पहुँच गए। अब मौसम और रास्ते की स्थिति का रिकॉर्ड पूरा करते हैं।","male_line":"मैं रेस्क्यू का विवरण दर्ज करता हूँ और अगली टीम के लिए चेतावनी लगाता हूँ।","c":[["Complete the rescue report and close the unsafe upper route until it is checked","m8",3],["Thank the team and confirm the hikers have support","m8",2]],"tip":"A clear incident report helps the next team make safer decisions."},
+			{"id":"m8","set":"dawn","text":"The clouds begin to clear. The hikers are safe, the wildlife has been left undisturbed, and the ranger team has marked the route for inspection. Niharika smiles: another careful mission completed together.","female_line":"आज हमने मिलकर लोगों की मदद की और वन्यजीवों का सम्मान भी रखा।","male_line":"यह अभियान टीमवर्क, धैर्य और सही निर्णय की अच्छी सीख है।","c":[["Save the mountain trail report and return with the ranger team","END",3],["Rest at the base shelter before the next assignment","END",2]],"tip":"Good mountain rescue work protects people, wildlife and the environment."}
+		]
+	}
+]
+
 static func count() -> int:
-	return STORIES.size()
+	return STORIES.size() + EXTRA_STORIES.size()
 
 
 static func get_story(index: int) -> Dictionary:
-	var i: int = clampi(index, 0, STORIES.size() - 1)
+	var i: int = clampi(index, 0, count() - 1)
+	if i >= STORIES.size():
+		return EXTRA_STORIES[i - STORIES.size()].duplicate(true)
 	var s: Dictionary = STORIES[i].duplicate(true)
 	s["scenes"] = s["scenes"].duplicate(true)
 	s["scenes"].append_array(EXPANSIONS[i])
