@@ -48,7 +48,7 @@ func build(character_type: String) -> void:
 	var normalized_type := GameManager.normalize_avatar_id(raw_type)
 	_character_type = normalized_type if normalized_type != "" else raw_type
 	_is_female = GameManager.is_female_avatar(raw_type)
-	_is_ranger = _character_type in ["arjun", "kuldeep", "vedansh", "shreyansh", "custom", "aarohi", "kavya", "niharika"] or raw_type in ["male", "female", "female_ranger"]
+	_is_ranger = _character_type in ["arjun", "kuldeep", "vedansh", "shreyansh", "custom", "aarohi", "kavya", "niharika", "kavyanshu"] or raw_type in ["male", "female", "female_ranger"]
 	_is_child = raw_type.contains("child") or raw_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = raw_type.contains("elder") or raw_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
@@ -56,6 +56,7 @@ func build(character_type: String) -> void:
 		"kuldeep": _skin = Color(0.52, 0.34, 0.25)
 		"vedansh": _skin = Color(0.66, 0.42, 0.29)
 		"shreyansh": _skin = Color(0.48, 0.29, 0.21)
+		"kavyanshu": _skin = Color(0.6, 0.37, 0.25)
 		"kavya", "niharika", "female_ranger": _skin = Color(0.64, 0.39, 0.27)
 		"sita", "elder_woman": _skin = Color(0.56, 0.36, 0.26)
 	_build_body()
@@ -131,6 +132,14 @@ func _build_body() -> void:
 		"niharika":
 			jacket = Color(0.22, 0.30, 0.43)
 			sand = Color(0.54, 0.42, 0.31)
+		"kavyanshu":
+			# Kavyanshu's distinct field jacket, radio harness and rescue-team insignia.
+			_box(Vector3(0.56, 0.12, 0.38), Color(0.22, 0.38, 0.26), Vector3(0, 1.42, 0.02))
+			_box(Vector3(0.16, 0.3, 0.07), Color(0.32, 0.52, 0.34), Vector3(0.28, 1.17, 0.1))
+			_box(Vector3(0.075, 0.42, 0.045), Color(0.72, 0.76, 0.68), Vector3(-0.19, 1.13, 0.205))
+			_box(Vector3(0.2, 0.24, 0.13), Color(0.12, 0.2, 0.16), Vector3(-0.24, 0.91, 0.18))
+			_sphere(0.06, 0.08, Color(0.92, 0.72, 0.3), Vector3(0.22, 1.38, 0.18))
+			_box(Vector3(0.12, 0.12, 0.07), Color(0.14, 0.68, 0.76), Vector3(-0.24, 0.9, 0.28))
 		"tara", "school_girl":
 			jacket = Color(0.42, 0.19, 0.42)
 			sand = Color(0.72, 0.48, 0.28)
