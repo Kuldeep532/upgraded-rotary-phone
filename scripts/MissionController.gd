@@ -142,7 +142,7 @@ func _show(id: String) -> void:
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
-		var role_detail := "You lead explanations, guide visitors and teach safe choices." if String(GameManager.settings.get("avatar", "")) == "female" else "You plan routes, check field information and coordinate practical tasks."
+		var role_detail := "You lead explanations, guide visitors and teach safe choices." if GameManager.is_female_avatar() else "You plan routes, check field information and coordinate practical tasks."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if objective.is_empty():
