@@ -1156,6 +1156,7 @@ func show_settings() -> void:
 	box.add_child(_button("Save Animal Choice", func():
 		var selected_animal := "aira" if animal_choice.selected == 1 else ""
 		GameManager.set_setting("animal_companion", selected_animal, false)
+		GameManager.set_setting("animal_choice_set", true, false)
 		if selected_animal == "aira":
 			GameManager.set_setting("animal_owner", "Kavya", false)
 		GameManager.save_game()
