@@ -671,10 +671,8 @@ func _on_endless_region_discovered(region: Dictionary) -> void:
 	audio.play_cue("discovery")
 	if world != null:
 		audio.set_ambience(world.current, String(_current_scene_info.get("text", "")))
-	if hud._screen_reader_active() or _system_screen_reader_active:
-		hud.announce_action(message)
-	else:
-		hud.show_feedback(message, true, 6.0)
+	hud.show_feedback(message, true, 6.0)
+	hud.announce_action(message)
 
 
 func _on_thunder() -> void:
