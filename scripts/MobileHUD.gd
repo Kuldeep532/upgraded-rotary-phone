@@ -320,7 +320,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
-	_title.text = "Jungle Guardian"
+	_title.text = "Jungle Survival"
 	top.add_child(_title)
 	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
@@ -904,7 +904,10 @@ func handle_system_back() -> void:
 		elif previous_modal == "settings":
 			show_menu(_in_story)
 		elif previous_modal == "profile_name":
-			show_avatar_setup(true)
+			if bool(GameManager.settings.get("setup_completed", false)):
+				show_menu(_in_story)
+			else:
+				show_exit_confirmation()
 		elif previous_modal == "avatar":
 			if bool(GameManager.settings.get("setup_completed", false)):
 				show_menu(_in_story)
@@ -1009,23 +1012,23 @@ func show_menu(in_story: bool) -> void:
 	_in_story = in_story
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("JUNGLE GUARDIAN", 48, ACCENT))
+	box.add_child(_head("JUNGLE SURVIVAL", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
-	var ranger_line := "Character: " + GameManager.get_player_name() + " — " + GameManager.get_player_role() if GameManager.has_selected_avatar() else "Character not selected"
+	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
 	info.text = ranger_line + "\n" + "%s | Journey time %s | Stories completed %d/%d | Stars %d" % [
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	var survival_info := _label(24, Color(0.82, 0.94, 0.86))
-	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d points to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
+	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d missions to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
 	box.add_child(info)
 	box.add_child(survival_info)
 	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
-	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
-	box.add_child(_button("Start Endless Survival Mode", func():
+	
+	box.add_child(_button("Jungle Survival — Endless Missions", func():
 		close_modal()
 		story_chosen.emit(-1)
 	, 28, 92.0))
@@ -1143,7 +1146,7 @@ func show_settings() -> void:
 	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
 	box.add_child(_button("Game Credits", _show_game_credits, 26, 84.0))
 	box.add_child(_button("Social media", _show_social_media, 26, 84.0))
-	box.add_child(_button("About Jungle Guardian", _show_about, 26, 84.0))
+	box.add_child(_button("About Jungle Survival", _show_about, 26, 84.0))
 	box.add_child(_button("Contact Us", _show_contact, 26, 84.0))
 	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -1300,17 +1303,17 @@ func _show_game_credits() -> void:
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Last updated: December 2026\n\nJungle Guardian is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Guardian server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
+		"Last updated: December 2026\n\nJungle Survival is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Survival server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
 
 
 func _show_terms() -> void:
 	_show_information_page("terms", "TERMS AND CONDITIONS",
-		"Last updated: December 2026\n\nBy using Jungle Guardian, you agree to use the game for personal entertainment, exploration and general learning. The stories and situations are fictionalised learning experiences and may simplify real-world events.\n\nSafety comes first. The game is not professional training and is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate emergency service.\n\nYou are responsible for using the game in a way that is appropriate for your age, health and surroundings. Take breaks, use comfortable screen settings and stop if you feel discomfort. Do not use the game while driving, walking near traffic or doing another activity that needs your attention.\n\nGame progress is stored locally on your device. Uninstalling the game or clearing its storage may permanently remove that progress. External links are provided for convenience; their content and availability are controlled by their respective owners.\n\nThe game is provided as available. Features may vary by device and may change in future updates. These terms should be reviewed alongside applicable local laws.")
+		"Last updated: December 2026\n\nBy using Jungle Survival, you agree to use the game for personal entertainment, exploration and general learning. The stories and situations are fictionalised learning experiences and may simplify real-world events.\n\nSafety comes first. The game is not professional training and is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate emergency service.\n\nYou are responsible for using the game in a way that is appropriate for your age, health and surroundings. Take breaks, use comfortable screen settings and stop if you feel discomfort. Do not use the game while driving, walking near traffic or doing another activity that needs your attention.\n\nGame progress is stored locally on your device. Uninstalling the game or clearing its storage may permanently remove that progress. External links are provided for convenience; their content and availability are controlled by their respective owners.\n\nThe game is provided as available. Features may vary by device and may change in future updates. These terms should be reviewed alongside applicable local laws.")
 
 
 func _show_about() -> void:
-	_show_information_page("about", "ABOUT JUNGLE GUARDIAN",
-		"Jungle Guardian is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers a full-screen third-person 3D world, nature sounds, spoken story guidance, adjustable text and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
+	_show_information_page("about", "ABOUT JUNGLE SURVIVAL",
+		"Jungle Survival is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers a full-screen third-person 3D world, nature sounds, spoken story guidance, adjustable text and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
 
 
 func _show_contact() -> void:
@@ -1319,7 +1322,7 @@ func _show_contact() -> void:
 
 func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
-	box.add_child(_head("WELCOME TO JUNGLE GUARDIAN", 42, ACCENT))
+	box.add_child(_head("WELCOME TO JUNGLE SURVIVAL", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Welcome. The game's spoken screen reader is ON for this first setup. Android TalkBack remains independent. The first option disables only the game's own screen reader; otherwise continue with spoken guidance."
 	box.add_child(intro)
@@ -1344,7 +1347,7 @@ func _focus_setup_reader_choice(control: Control) -> void:
 func _announce_welcome_screen() -> void:
 	if not _screen_reader_active():
 		return
-	speak("Welcome to Jungle Guardian. The game's built-in screen reader is ready. Choose Disable Screen Reader to turn off the game's spoken guidance, Keep Screen Reader On to continue, or Enter Name to set up your character.", true, 0.82)
+	speak("Welcome to Jungle Survival. The game's built-in screen reader is ready. Choose Disable Screen Reader to turn off the game's spoken guidance, Keep Screen Reader On to continue, or Enter Name to set up your character.", true, 0.82)
 
 
 func _continue_in_normal_mode() -> void:
@@ -1475,44 +1478,7 @@ func _open_gameplay_tutorial_from_menu() -> void:
 	show_gameplay_tutorial(-1)
 
 func show_avatar_setup(_first_time: bool = false) -> void:
-	var box := _open_modal("avatar")
-	box.add_child(_head("CHOOSE YOUR CHARACTER", 44, ACCENT))
-	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose one character. Each option has its own appearance and role. Your choice stays with you throughout the journey."
-	box.add_child(intro)
-	var avatar_status := _label(25, GOOD)
-	var current_data := GameManager.get_avatar_data()
-	avatar_status.text = "Selected: " + (String(current_data.get("name", "")) + " — " + String(current_data.get("role", "")) if not current_data.is_empty() else "No character selected")
-	box.add_child(avatar_status)
-	var preview_id := String(current_data.get("id", "arjun"))
-	_build_avatar_preview(box, preview_id)
-
-	box.add_child(_head("MALE CHARACTERS", 30, Color(0.62, 0.82, 1.0)))
-	for avatar in GameManager.get_avatar_options("male"):
-		var avatar_id := String(avatar.get("id", ""))
-		var avatar_name := String(avatar.get("name", "Character"))
-		var avatar_role := String(avatar.get("role", ""))
-		var avatar_description := String(avatar.get("description", ""))
-		box.add_child(_button(avatar_name + " — " + avatar_role + ". " + avatar_description, func():
-			_select_setup_avatar(avatar_id, avatar_status)
-		, 25, 104.0))
-
-	box.add_child(_head("FEMALE CHARACTERS", 30, Color(0.96, 0.72, 0.9)))
-	for avatar in GameManager.get_avatar_options("female"):
-		var avatar_id := String(avatar.get("id", ""))
-		var avatar_name := String(avatar.get("name", "Character"))
-		var avatar_role := String(avatar.get("role", ""))
-		var avatar_description := String(avatar.get("description", ""))
-		box.add_child(_button(avatar_name + " — " + avatar_role + ". " + avatar_description, func():
-			_select_setup_avatar(avatar_id, avatar_status)
-		, 25, 104.0))
-
-	box.add_child(_button("Create a custom character and enter your own name", func():
-		_select_setup_avatar("custom", avatar_status)
-		show_name_setup()
-	, 27, 96.0))
-	box.add_child(_button("Continue to name setup", _continue_to_name_setup, 28, 96.0))
-	call_deferred("_announce_screen_content")
+	show_name_setup()
 
 
 func _select_setup_avatar(value: String, status: Label) -> void:
@@ -1600,7 +1566,7 @@ func show_name_setup() -> void:
 	var box := _open_modal("profile_name")
 	box.add_child(_head("YOUR PLAYER NAME", 44, ACCENT))
 	var intro := _label(26, Color.WHITE)
-	intro.text = "Enter the name you want the selected character to use in the story."
+	intro.text = "Choose the player name that will appear in mission briefings and story dialogue."
 	box.add_child(intro)
 	var name_input := LineEdit.new()
 	name_input.placeholder_text = "Enter your name"
@@ -1611,16 +1577,14 @@ func show_name_setup() -> void:
 	name_input.add_theme_font_size_override("font_size", 28)
 	name_input.focus_mode = Control.FOCUS_ALL
 	box.add_child(name_input)
-	box.add_child(_button("Back to character selection", func(): show_avatar_setup(true), 26, 88.0))
+	if bool(GameManager.settings.get("setup_completed", false)):
+		box.add_child(_button("Back to menu", func(): show_menu(false), 26, 88.0))
 	box.add_child(_button("Save profile and continue", _continue_profile_setup.bind(name_input), 30, 100.0))
 	call_deferred("_announce_screen_content")
 
 
 func _continue_profile_setup(name_input: LineEdit) -> void:
-	if not GameManager.has_selected_avatar():
-		announce_action("Please select your character first.")
-		show_avatar_setup(true)
-		return
+	GameManager.set_setting("avatar", "arjun", false)
 	GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
@@ -1697,7 +1661,7 @@ func show_summary(r: Dictionary) -> void:
 		int(r.get("tips", 0))]
 	if bool(r.get("fresh_adventure", false)):
 		var progress: Dictionary = r.get("survival_progress", {})
-		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nGuardian Level: %d\nPoints to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
+		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nSurvival Level: %d\nPoints to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
 	box.add_child(body)
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
 	fact.text = "Nature note: " + String(r.get("fact", ""))
