@@ -89,9 +89,6 @@ var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
 var _wildlife_attack_cooldown: float = 0.0
-var _wildlife_escape_remaining: float = -1.0
-var _wildlife_escape_species: String = ""
-var _wildlife_escape_emit_elapsed: float = 0.0
 var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
 var _aircraft_root: Node3D
@@ -576,9 +573,6 @@ func _get_deterrent_name() -> String:
 func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
 	_wildlife_attack_cooldown = 0.0
-	_wildlife_escape_remaining = -1.0
-	_wildlife_escape_species = ""
-	_wildlife_escape_emit_elapsed = 0.0
 	_wildlife_threat_state = "clear"
 	_selected_deterrent_name = "Sonic Deterrent"
 	_selected_weapon = ""
