@@ -157,7 +157,7 @@ func mastery() -> int:
 
 func status_text() -> String:
 	if _free_adventure:
-		return "Fresh adventure | Scene %d | Care and knowledge %d%% | Place: %s" % [_scene_count, mastery(), _setting]
+		return "Endless survival | Guardian Level %d | Score %d | Scene %d | Place: %s" % [GameManager.get_survival_level(), GameManager.survival_score, _scene_count, _setting]
 	return "Story %d of %d | Scene %d | Safety mastery %d%% | Place: %s" % [
 		story_index + 1, StoryData.count(), _scene_count, mastery(), _setting]
 
@@ -257,6 +257,8 @@ func _show(id: String) -> void:
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
+	if context_text.contains("dinosaur") or context_text.contains("tyrannosaur") or context_text.contains("raptor"):
+		available_actions.append("shoot")
 	if ch.size() > 1:
 		available_actions.append("decide")
 	scene_shown.emit({
@@ -360,7 +362,14 @@ func _finish() -> void:
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey"))}
-	var unlocked: Array = GameManager.record_story_result(String(story["id"]), result)
+	var unlocked: Array = []
+	if _free_adventure:
+		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count)
+		result["survival_progress"] = survival_progress
+		if bool(survival_progress.get("level_up", false)):
+			unlocked.append("Guardian Level %d unlocked." % int(survival_progress.get("level", 1)))
+	else:
+		unlocked = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
 	GameManager.clear_journey_checkpoint()
 	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
