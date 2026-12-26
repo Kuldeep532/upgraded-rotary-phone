@@ -545,7 +545,7 @@ func _build() -> void:
 	_action_column.add_child(_equip_button)
 	_attack_button = _context_button("ATTACK", "Defend yourself against a nearby hostile bandit.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
-	_fire_button = _context_button("FIRE", "Fire the selected ranger weapon only at a hostile bandit.", func(): fire_requested.emit())
+	_fire_button = _context_button("FIRE", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
 	_weapon_cycle_button = _context_button("WEAPONS", "Change between the ranger weapons you have collected.", func(): weapon_cycle_requested.emit())
 	_action_column.add_child(_weapon_cycle_button)
