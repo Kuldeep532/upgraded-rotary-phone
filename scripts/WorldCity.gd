@@ -618,7 +618,9 @@ func activate_guardian_power(level: int) -> Dictionary:
 			return {"success":last_move_succeeded,"name":"Vine Dash","tier":tier,"message":"Vine Dash: a controlled burst carries you along the forest route. " + dash_result}
 		3:
 			_guardian_shield_timer = 10.0
-			return {"success":true,"name":"Bark Shield","tier":tier,"message":"Bark Shield active for ten seconds. The living energy layer reduces incoming damage while you move toward safety."}
+			if is_instance_valid(_niharika_rig):
+				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.72, 1.0))
+			return {"success":true,"name":"Bark Shield","tier":tier,"message":"Bark Shield and Niharika's Aegis field are active for ten seconds. The living energy layer reduces incoming damage while you move toward safety."}
 		4:
 			var nearest_name := "no nearby threat"
 			var nearest_distance := 999.0
