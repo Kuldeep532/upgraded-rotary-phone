@@ -308,6 +308,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
 	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
 	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
+	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
 	GameManager.save_game()
 	hud.set_team_access_token(account_gate.get_access_token())
 	hud.visible = true
@@ -351,6 +352,7 @@ func _on_play_offline_requested() -> void:
 		GameManager.set_setting("animal_companion", "", false)
 		GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.set_setting("is_admin", false, false)
+	GameManager.set_setting("is_account_manager", false, false)
 	GameManager.save_game()
 	hud.set_team_access_token("")
 	hud.visible = true
