@@ -207,7 +207,7 @@ func _render_mode() -> void:
 	_email_row.visible = _mode in ["login", "reset", "complete"]
 	_full_name_row.visible = _mode == "complete"
 	_password_row.visible = _mode == "login"
-		_main_button.visible = _mode != "welcome"
+	_main_button.visible = _mode != "welcome"
 	_switch_button.visible = _mode in ["login", "reset"]
 	_reset_button.visible = _mode == "login"
 	_guest_button.visible = _mode == "welcome"
