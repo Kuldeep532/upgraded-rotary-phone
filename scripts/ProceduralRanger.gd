@@ -354,6 +354,16 @@ func _build_avatar_style() -> void:
 			_box(Vector3(0.13, 0.11, 0.07), Color(0.86, 0.72, 0.38), Vector3(-0.27, 0.9, 0.3))
 			_sphere(0.045, 0.06, Color(0.22, 0.76, 0.88), Vector3(0.29, 1.35, 0.2))
 			_box(Vector3(0.055, 0.3, 0.045), Color(0.82, 0.88, 0.94), Vector3(0.3, 1.12, 0.12))
+			var protector_tag := Label3D.new()
+			protector_tag.name = "ProtectorInsignia"
+			protector_tag.text = "PROTECTOR"
+			protector_tag.font_size = 34
+			protector_tag.pixel_size = 0.0013
+			protector_tag.modulate = Color(0.76, 0.9, 1.0)
+			protector_tag.outline_size = 5
+			protector_tag.position = Vector3(0.0, 1.12, 0.31)
+			protector_tag.no_depth_test = true
+			add_child(protector_tag)
 		"tara", "school_girl":
 			_box(Vector3(0.42, 0.07, 0.32), Color(0.58, 0.24, 0.54), Vector3(0, 1.42, 0.02))
 			for side in [-1.0, 1.0]:
