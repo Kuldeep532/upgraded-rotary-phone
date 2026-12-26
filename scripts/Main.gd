@@ -520,7 +520,7 @@ func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active:
 		return
 	var result := world.fire_at_bandit()
-	_show_world_action_result(result, "guardian_shot")
+	_show_world_action_result(result, "gunshot_realistic")
 
 
 func _on_weapon_cycle_requested() -> void:
@@ -704,7 +704,6 @@ func _on_scene(info: Dictionary) -> void:
 func _on_feedback(text: String, good: bool) -> void:
 	hud.show_feedback(text, good)
 	live_announcer.announce_event(text)
-	audio.play_cue("good" if good else "tip")
 
 
 func _on_wildlife_call_requested(species: String, _kind: String, distance: float) -> void:
