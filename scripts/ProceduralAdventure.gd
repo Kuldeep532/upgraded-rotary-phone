@@ -105,10 +105,10 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 
 
 static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
-	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge"]
+	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge", "Whispering Bamboo Range", "Sunstone Plateau", "Silverroot Ravine", "Moonlit Marshlands"]
 	var species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops", "Giant Carnotaurus", "Crested Allosaur"]
-	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village"]
-	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm"]
+	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village", "Eastwatch Station", "Meadowlight Haven", "Stonebridge Base"]
+	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm", "a lightning squall", "dense river mist"]
 	var gear := ["Guardian Pulse Launcher", "Pulse Carbine", "Resonance Blaster", "Guardian Sound Emitter"]
 	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh", "Niharika", "Kavyanshu"]
 	var route: String = routes[rng.randi_range(0, routes.size() - 1)]
