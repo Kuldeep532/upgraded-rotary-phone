@@ -8,6 +8,7 @@ var _time := 0.0
 
 func build_aira() -> void:
 	name = "Aira"
+	set_meta("companion_role", "Trail Scout and Early-Warning Companion")
 	_body = Node3D.new()
 	_body.name = "AiraBody"
 	add_child(_body)
