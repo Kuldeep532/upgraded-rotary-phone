@@ -2634,6 +2634,14 @@ func _update_wildlife_escape_timer(delta: float) -> void:
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_species = String(entry.get("species", "dangerous wildlife"))
+	for entry in _bandit_nodes:
+		var hostile_actor := entry.get("node") as Node3D
+		if not is_instance_valid(hostile_actor):
+			continue
+		var hostile_distance := _player_position.distance_to(hostile_actor.position)
+		if hostile_distance < closest_distance:
+			closest_distance = hostile_distance
+			closest_species = "Hostile person: " + String(entry.get("name", "armed intruder"))
 	if closest_species.is_empty():
 		if _wildlife_escape_remaining >= 0.0:
 			_wildlife_escape_remaining = -1.0
