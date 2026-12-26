@@ -219,13 +219,15 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 func _on_play_offline_requested() -> void:
 	if hud == null:
 		return
+	var keep_guest_companion := String(GameManager.settings.get("account_mode", "guest")) == "guest" and String(GameManager.settings.get("account_username", "Guest")) == "Guest"
 	GameManager.set_setting("account_mode", "guest", false)
 	GameManager.set_setting("account_username", "Guest", false)
 	GameManager.set_setting("account_full_name", "", false)
 	GameManager.set_setting("account_email", "", false)
-	GameManager.set_setting("animal_owner", "", false)
-	GameManager.set_setting("animal_companion", "", false)
-	GameManager.set_setting("animal_choice_set", false, false)
+	if not keep_guest_companion:
+		GameManager.set_setting("animal_owner", "", false)
+		GameManager.set_setting("animal_companion", "", false)
+		GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.set_setting("is_admin", false, false)
 	GameManager.save_game()
 	hud.set_team_access_token("")
