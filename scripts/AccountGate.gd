@@ -401,6 +401,8 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	var error_key := ""
 	if typeof(parsed) == TYPE_DICTIONARY:
 		error_key = String(parsed.get("error", ""))
+	if _pending_action == "admin_create":
+		admin_account_created.emit({"error": error_key})
 	if _pending_action == "refresh":
 		if response_code == 401 or response_code == 404:
 			_clear_saved_session()
