@@ -174,7 +174,7 @@ func _on_admin_account_created(result: Dictionary) -> void:
 	if result.has("error"):
 		hud.show_feedback("The family account could not be created. Check administrator access and the account details.", false)
 		return
-	hud.show_feedback("Family account created. Share the username and temporary password privately with that member.", true, 6.0)
+	hud.show_feedback("Player account created. Share the username and temporary password privately with that player.", true, 6.0)
 	hud.show_profile()
 
 
