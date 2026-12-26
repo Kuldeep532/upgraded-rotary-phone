@@ -204,7 +204,7 @@ func _show(id: String) -> void:
 		"Find the highlighted ranger marker. The next decision appears automatically at the marked location.",
 		"Walk toward the gold mission point shown in the world. You do not need to press Start or Interact.",
 		"Use the glowing field marker as your guide. The scene will open when you reach the correct place.",
-		"Head for the active mission marker. Its position belongs to this scene and may differ on a fresh replay."
+		"Head for the active mission marker. The order of decisions may change on a fresh replay."
 	]
 	var guidance := String(marker_guidance[_decision_rng.randi_range(0, marker_guidance.size() - 1)])
 	scene_text = "Mission objective: " + objective + ".\n\n" + guidance + "\n\n" + scene_text
