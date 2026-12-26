@@ -2874,7 +2874,7 @@ func _refresh_bandit_encounter() -> void:
 		if story_text.contains(word):
 			is_hostile_mission = true
 			break
-	if not is_hostile_mission or (not story_text.contains("members are guarding") and String(_scene_info.get("scene_id", "")) != "s3"):
+	if not is_hostile_mission or (not story_text.contains("members are guarding") and String(_scene_info.get("scene_id", "")) not in ["s3", "s6"]):
 		return
 	var names := ["Gang lookout","Supply robber","Gang leader"]
 	for index in range(3):
