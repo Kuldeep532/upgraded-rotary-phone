@@ -41,7 +41,11 @@ jobs:
           expected_package = "com.kuldeep.jungleguardian"
 
           checks = {
-              "Game title": 'config/name="Jungle Guardian"' in project,
+              "Game title": 'config/name="Jungle Survival"' in project,
+              "Android launcher title": 'package/name="Jungle Survival"' in preset,
+              "Internet permission": "permissions/internet=true" in preset,
+              "Optional location permissions": "permissions/access_coarse_location=true" in preset and "permissions/access_fine_location=true" in preset,
+              "Location service source": "fun requestCurrentLocation()" in Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").read_text(encoding="utf-8"),
               "Project icon setting": 'config/icon="res://icon.svg"' in project,
               "Project icon file": Path("icon.svg").is_file(),
               "Main game scene setting": 'run/main_scene="res://scenes/Main.tscn"' in project,
@@ -196,7 +200,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/JungleGuardian-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose 2>&1 | tee godot-export.log
+          godot --headless --path . --export-debug "Android" build/JungleSurvival-debug.apk --audio-driver Dummy --rendering-method gl_compatibility --verbose 2>&1 | tee godot-export.log
           # Godot 4.8 may emit this editor-shutdown message after a successful APK export.
           # It is not an export failure; the APK existence check below is authoritative.
           if grep -E '^(ERROR|SCRIPT ERROR):' godot-export.log | grep -vF 'EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit".'; then
@@ -208,7 +212,7 @@ jobs:
       - name: Share the debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: JungleGuardian-debug-APK
+          name: JungleSurvival-debug-APK
           path: build/JungleGuardian-debug.apk
           if-no-files-found: error
           retention-days: 7

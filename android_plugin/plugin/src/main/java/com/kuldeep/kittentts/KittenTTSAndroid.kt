@@ -7,6 +7,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityManager
 import android.media.AudioAttributes
@@ -58,8 +59,12 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
 
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var locationManager: LocationManager? = null
+    private val locationHandler = Handler(Looper.getMainLooper())
+    private var locationTimeout: Runnable? = null
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
+            locationTimeout?.let { locationHandler.removeCallbacks(it) }
+            locationTimeout = null
             val payload = JSONObject().put("latitude", location.latitude).put("longitude", location.longitude).put("accuracy", location.accuracy.toDouble()).put("timestamp", location.time).put("provider", location.provider ?: "device").toString()
             emitSignal(LOCATION_UPDATED.name, payload)
             stopLocationUpdates()
@@ -159,6 +164,12 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
                 return
             }
             manager.requestSingleUpdate(provider, locationListener, Looper.getMainLooper())
+            locationTimeout?.let { locationHandler.removeCallbacks(it) }
+            locationTimeout = Runnable {
+                stopLocationUpdates()
+                emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_TIMEOUT").toString())
+            }
+            locationHandler.postDelayed(locationTimeout!!, 20000L)
         } catch (_: SecurityException) {
             emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_PERMISSION_REQUIRED").toString())
         } catch (_: Exception) {
@@ -168,6 +179,8 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun stopLocationUpdates() {
+        locationTimeout?.let { locationHandler.removeCallbacks(it) }
+        locationTimeout = null
         try { locationManager?.removeUpdates(locationListener) } catch (_: Exception) {}
     }
 

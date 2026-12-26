@@ -1157,6 +1157,9 @@ func show_profile() -> void:
 	else:
 		box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
 	box.add_child(_button("Get my current location", func(): location_requested.emit(), 26, 84.0))
+	var location_note := _label(19, Color(0.76, 0.88, 0.9))
+	location_note.text = "Optional: the game requests one location reading only after you press this button. It is not saved to your profile or shared with your team."
+	box.add_child(location_note)
 	if bool(GameManager.settings.get("is_admin", false)):
 		box.add_child(_button("Admin: Add Player", show_admin_panel, 26, 84.0))
 	box.add_child(_button("Settings", show_settings, 26, 84.0))
