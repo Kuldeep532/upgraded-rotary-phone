@@ -1071,6 +1071,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile", show_profile, 28, 92.0))
+	box.add_child(_button("Play Online with Teams", func(): team_requested.emit(), 28, 92.0))
 	
 	box.add_child(_button("Jungle Survival — Endless Missions", func():
 		close_modal()
@@ -1149,6 +1150,8 @@ func show_profile() -> void:
 	box.add_child(_button("Log in", func(): login_requested.emit(), 28, 88.0))
 	box.add_child(_button("Continue with Guest", func(): guest_requested.emit(), 28, 88.0))
 	box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+	if bool(GameManager.settings.get("is_admin", false)):
+		box.add_child(_button("Admin: Add Family Member", show_admin_panel, 26, 84.0))
 	box.add_child(_button("Settings", show_settings, 26, 84.0))
 	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -1175,29 +1178,38 @@ func show_settings() -> void:
 		show_settings()
 	, 26, 84.0))
 	var animal_label := _label(25, Color.WHITE)
-	animal_label.text = "Animal companion"
+	animal_label.text = "Animal companion (optional)"
 	box.add_child(animal_label)
 	var animal_choice := OptionButton.new()
 	animal_choice.add_item("No animal companion", 0)
-	var is_kavya_account := String(GameManager.settings.get("animal_owner", "")).to_lower() == "kavya"
-	animal_choice.add_item("Aira — Kavya's cat" if is_kavya_account else "More companions will be added later", 1)
-	animal_choice.set_item_disabled(1, not is_kavya_account)
+	animal_choice.add_item("Aira — Cat", 1)
+	animal_choice.add_item("German Shepherd", 2)
 	animal_choice.custom_minimum_size = Vector2(0, 76)
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
-	animal_choice.accessibility_description = "Animal companions are optional. Choose no companion or Aira the cat."
-	animal_choice.select(1 if String(GameManager.settings.get("animal_companion", "")) == "aira" else 0)
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Aira the cat, or a German Shepherd."
+	var current_animal := String(GameManager.settings.get("animal_companion", ""))
+	animal_choice.select(1 if current_animal == "aira" else (2 if current_animal == "kavyanshu_german_shepherd" else 0))
+	var is_kuldeep_account := String(GameManager.settings.get("account_username", "")).to_lower() == "kuldeep"
+	if is_kuldeep_account:
+		animal_choice.set_item_disabled(1, true)
+		animal_choice.set_item_disabled(2, true)
+		animal_choice.select(0)
 	box.add_child(animal_choice)
-	box.add_child(_button("Save Animal Choice", func():
-		var selected_animal := "aira" if animal_choice.selected == 1 else ""
-		GameManager.set_setting("animal_companion", selected_animal, false)
-		GameManager.set_setting("animal_choice_set", true, false)
-		if selected_animal == "aira":
-			GameManager.set_setting("animal_owner", "Kavya", false)
-		GameManager.save_game()
-		announce_action("Animal choice saved")
-		show_settings()
-	, 26, 84.0))
+	if not is_kuldeep_account:
+		box.add_child(_button("Save Animal Choice", func():
+			var selected_animal := "" if animal_choice.selected == 0 else ("aira" if animal_choice.selected == 1 else "kavyanshu_german_shepherd")
+			GameManager.set_setting("animal_companion", selected_animal, false)
+			GameManager.set_setting("animal_owner", String(GameManager.settings.get("account_username", "Guest")).to_lower(), false)
+			GameManager.set_setting("animal_choice_set", true, false)
+			GameManager.save_game()
+			announce_action("Animal choice saved")
+			show_settings()
+		, 26, 84.0))
+	else:
+		var no_animal_note := _label(21, Color(0.72, 0.88, 0.8))
+		no_animal_note.text = "Your story companion is Niharika. No animal is assigned to your character."
+		box.add_child(no_animal_note)
 	var screen_reader_on := _screen_reader_active()
 	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if screen_reader_on else "ON"), func():
 		GameManager.complete_accessibility_setup(true, not screen_reader_on)
