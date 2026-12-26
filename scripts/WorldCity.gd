@@ -2770,7 +2770,12 @@ func _build_vehicle_fleet() -> void:
 		{"name":"All-terrain Quad Bike","kind":"atv","colour":Color(0.76,0.48,0.12),"position":Vector3(-22.0,0.0,-16.0)},
 		{"name":"Forest Dirt Bike","kind":"bike","colour":Color(0.72,0.18,0.1),"position":Vector3(22.0,0.0,-16.0)},
 		{"name":"Ranger Tractor","kind":"tractor","colour":Color(0.28,0.48,0.16),"position":Vector3(-12.0,0.0,21.0)},
-		{"name":"Field Shuttle Bus","kind":"bus","colour":Color(0.72,0.62,0.24),"position":Vector3(12.0,0.0,21.0)}
+		{"name":"Field Shuttle Bus","kind":"bus","colour":Color(0.72,0.62,0.24),"position":Vector3(12.0,0.0,21.0)},
+		{"name":"River Rescue Boat","kind":"boat","colour":Color(0.12,0.38,0.62),"position":Vector3(-4.0,0.0,-17.0)},
+		{"name":"Amphibious Ranger Carrier","kind":"amphibious","colour":Color(0.22,0.42,0.32),"position":Vector3(4.0,0.0,-17.0)},
+		{"name":"Electric Forest Buggy","kind":"buggy","colour":Color(0.18,0.58,0.46),"position":Vector3(-6.0,0.0,24.0)},
+		{"name":"Mountain Rescue Snowmobile","kind":"snowmobile","colour":Color(0.82,0.34,0.12),"position":Vector3(6.0,0.0,24.0)},
+		{"name":"Tracked Rescue Crawler","kind":"crawler","colour":Color(0.32,0.34,0.28),"position":Vector3(0.0,0.0,26.0)}
 	]
 	for item in fleet:
 		var root := Node3D.new()
@@ -2790,7 +2795,7 @@ func _build_vehicle_fleet() -> void:
 
 func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
 	var body_size := Vector3(2.7,0.72,4.2)
-	if kind in ["van","truck","bus"]:
+	if kind in ["van","truck","bus","amphibious","crawler"]:
 		body_size = Vector3(2.8,1.45,5.2 if kind != "bus" else 7.0)
 	elif kind == "atv":
 		body_size = Vector3(1.8,0.52,2.4)
@@ -2818,7 +2823,9 @@ func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
 		cabin_node.position = Vector3(0.0,1.52,-0.25)
 		root.add_child(cabin_node)
 	var wheel_positions := []
-	if kind == "bike":
+	if kind == "boat":
+		wheel_positions = []
+	elif kind == "bike":
 		wheel_positions = [Vector3(0.0,0.38,-0.92),Vector3(0.0,0.38,0.92)]
 	else:
 		var half_x := 1.05 if kind != "atv" else 0.72
@@ -2837,7 +2844,28 @@ func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
 		rubber.albedo_color = Color(0.035,0.04,0.04)
 		wheel_node.material_override = rubber
 		root.add_child(wheel_node)
-	if kind in ["jeep","suv","van","truck"]:
+	if kind in ["snowmobile","crawler"]:
+		for side in [-1.0, 1.0]:
+			var track_mesh := BoxMesh.new()
+			track_mesh.size = Vector3(0.28, 0.42, body_size.z * 0.82)
+			var track_node := MeshInstance3D.new()
+			track_node.mesh = track_mesh
+			track_node.position = Vector3(side * 1.0, 0.34, 0.0)
+			var track_material := StandardMaterial3D.new()
+			track_material.albedo_color = Color(0.045, 0.05, 0.05)
+			track_node.material_override = track_material
+			root.add_child(track_node)
+	if kind == "boat":
+		var bow := SphereMesh.new()
+		bow.radius = 0.8
+		bow.height = 1.0
+		var bow_node := MeshInstance3D.new()
+		bow_node.mesh = bow
+		bow_node.scale = Vector3(1.35, 0.42, 1.75)
+		bow_node.position = Vector3(0.0, 0.52, -1.8)
+		bow_node.material_override = body_mat
+		root.add_child(bow_node)
+	if kind in ["jeep","suv","van","truck","amphibious","crawler"]:
 		var beacon := BoxMesh.new()
 		beacon.size = Vector3(0.62,0.12,0.22)
 		var beacon_node := MeshInstance3D.new()
@@ -2954,8 +2982,12 @@ func _update_vehicle_activity(delta: float) -> void:
 		var sound_kind := "vehicle_engine"
 		if nearest_kind in ["van", "truck", "bus", "tractor"]:
 			sound_kind = "vehicle_engine_diesel"
-		elif nearest_kind in ["atv", "bike"]:
+		elif nearest_kind in ["atv", "bike", "buggy"]:
 			sound_kind = "vehicle_engine_bike"
+		elif nearest_kind == "boat":
+			sound_kind = "vehicle_engine_boat"
+		elif nearest_kind in ["snowmobile", "crawler"]:
+			sound_kind = "vehicle_engine_heavy"
 		vehicle_sound_requested.emit(sound_kind)
 
 
