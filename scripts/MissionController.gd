@@ -356,6 +356,27 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
 	story_failed.emit(result)
 
 
+func fail_survival_run() -> void:
+	if not active or not _free_adventure:
+		return
+	active = false
+	paused = false
+	_current = ""
+	GameManager.set_clock_running(false)
+	GameManager.clear_journey_checkpoint()
+	story_failed.emit({
+		"title": String(story.get("title", "Survival operation")),
+		"decision": "The Guardian's health reached zero.",
+		"lesson": "Use the Guardian launcher before the dinosaur reaches you, stay aware of Daisy's warning and use the marked safe routes.",
+		"consequence": "The dinosaur reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
+		"failure_kind": "survival",
+		"level_number": GameManager.get_survival_level(),
+		"time": _elapsed,
+		"score": mastery(),
+		"tips": _tips
+	})
+
+
 func _finish() -> void:
 	active = false
 	_current = ""
