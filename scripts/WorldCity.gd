@@ -2186,7 +2186,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
 		"a": ["woodland", "grassland", "meadow", "wetland"],
-		"s": ["woodland", "grassland", "wetland"],
+		"s": ["woodland", "grassland", "wetland", "mountain", "meadow", "dry_forest"],
 		"b": ["woodland", "grassland", "wetland"],
 		"c": ["woodland", "wetland"],
 		"d": ["woodland", "dry_forest", "grassland", "wetland"],
@@ -2650,6 +2650,18 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 		_endless_chunks.erase(key)
 	var previous_region_seed := int(_endless_region.get("seed", -1))
 	_endless_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
+	var region_setting := String(_endless_region.get("setting", "jungle"))
+	if SETTINGS.has(region_setting):
+		current = region_setting
+		_cfg = SETTINGS[region_setting]
+		_env.background_color = _cfg["sky"]
+		_env.fog_light_color = _cfg["sky"].lightened(0.08)
+		_sun.light_color = _cfg["sun"]
+		_sun.light_energy = float(_cfg["light"])
+		_base_ambient = 0.3 + 0.4 * float(_cfg["light"])
+		_env.ambient_light_energy = _base_ambient
+	if not force and int(_endless_region.get("seed", -1)) != previous_region_seed:
+		_populate_wildlife(String(_scene_info.get("scene_id", "s1")))
 	if force or int(_endless_region.get("seed", -1)) != previous_region_seed:
 		endless_region_discovered.emit(_endless_region.duplicate(true))
 
