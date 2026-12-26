@@ -2669,7 +2669,7 @@ func _update_daisy_alerts() -> void:
 	if closest <= 10.0 and not _daisy_threat_alerted:
 		_daisy_threat_alerted = true
 		var animal_id := String(GameManager.settings.get("animal_companion", ""))
-		var animal_names := {"aira": "Aira the cat", "kavyanshu_german_shepherd": "German Shepherd", "labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
+		var animal_names := {"aira": "Aira the cat", "kavyanshu_german_shepherd": "German Shepherd", "labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony", "wolf": "Wolf Scout", "red_panda": "Red Panda Scout", "deer": "Deer Companion", "falcon": "Falcon Scout"}
 		var companion_name := String(animal_names.get(animal_id, "animal"))
 		daisy_alert_requested.emit("Your " + companion_name + " companion has noticed a dangerous animal nearby. Stay alert and use the Mission Guide to locate a safe route.")
 	elif closest > 15.0:
