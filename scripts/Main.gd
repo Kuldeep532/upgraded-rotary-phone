@@ -693,7 +693,14 @@ func _on_scene(info: Dictionary) -> void:
 		kitten_tts.stop()
 	hud.show_scene(info)
 	live_announcer.resume()
-	live_announcer.announce_scene(info)
+	if hud._screen_reader_active():
+		live_announcer.announce_scene(info)
+	else:
+		var selected_avatar := String(GameManager.settings.get("avatar", "male"))
+		var female_selected := GameManager.is_female_avatar(selected_avatar)
+		var character_line := String(info.get("female_line", "") if female_selected else info.get("male_line", ""))
+		var talkback_scene_text := String(info.get("text", "")) + " " + String(info.get("objective", "")) + " " + character_line
+		hud.announce_action(talkback_scene_text)
 	world.set_scene_context(info)
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
