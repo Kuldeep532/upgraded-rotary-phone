@@ -3246,7 +3246,8 @@ func fire_at_bandit() -> Dictionary:
 		for index in range(_animal_roots.size()):
 			var wildlife_node := _animal_roots[index].get("node") as Node3D
 			var wildlife_kind := String(_animal_roots[index].get("kind", ""))
-			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar"]:
+			var wildlife_species := String(_animal_roots[index].get("species", ""))
+			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar"] or wildlife_species != _wildlife_escape_species:
 				continue
 			if is_instance_valid(wildlife_node):
 				var distance_to_wildlife := _player_position.distance_to(wildlife_node.position)
