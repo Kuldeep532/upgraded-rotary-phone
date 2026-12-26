@@ -1493,18 +1493,19 @@ func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
 	box.add_child(_head("WELCOME TO JUNGLE SURVIVAL", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
-	intro.text = "Welcome. The game's spoken screen reader is ON for this first setup. Android TalkBack remains independent. The first option disables only the game's own screen reader; otherwise continue with spoken guidance."
+	intro.text = "Welcome. Choose Keep Screen Reader ON for spoken controls and guided movement. Android TalkBack remains independent and is never switched off by the game. You can change this setting later in Profile."
 	box.add_child(intro)
+	var keep_reader := _button("Keep Screen Reader ON", _enable_screen_reader_from_welcome, 28, 104.0)
+	keep_reader.accessibility_name = "Keep Screen Reader On"
+	keep_reader.accessibility_description = "Enable spoken game controls and movement guidance. Android TalkBack remains independent."
+	box.add_child(keep_reader)
 	var disable_reader := _button("Disable Screen Reader", _continue_in_normal_mode, 28, 104.0)
 	disable_reader.accessibility_name = "Disable Screen Reader"
 	disable_reader.accessibility_description = "Turn off the game's built-in spoken screen reader. Android TalkBack will not be changed."
 	box.add_child(disable_reader)
-	var keep_reader := _button("Keep Screen Reader ON", _enable_screen_reader_from_welcome, 28, 104.0)
-	keep_reader.accessibility_name = "Keep Screen Reader On"
-	box.add_child(keep_reader)
 	box.add_child(_button("Enter Name", _enter_name_from_welcome, 30, 104.0))
-	# This is the one intentional setup focus: the user can disable the reader.
-	call_deferred("_focus_setup_reader_choice", disable_reader)
+	# Focus the spoken-guidance choice first; players can still select normal mode.
+	call_deferred("_focus_setup_reader_choice", keep_reader)
 	call_deferred("_announce_welcome_screen")
 
 

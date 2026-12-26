@@ -4,7 +4,7 @@ A story-led 3D forest adventure with a full-screen third-person world, accessibl
 
 ## First launch
 
-The game opens directly in **Guest Mode**, so players can start the adventure without signing in. Login is available only from the **Profile** page. A saved online session is checked quietly in the background; an expired or unavailable session does not block local play. Public registration is closed. Only the game administrator can create player accounts, and account details are shared privately with each invited player.
+The game opens directly in **Guest Mode**, so players can start the adventure without signing in. On first launch, an accessible welcome step explains the built-in spoken Game Screen Reader; **Keep Screen Reader ON** is the first focused choice, and normal touch mode remains available. Login is available only from the **Profile** page. A saved online session is checked quietly in the background; an expired or unavailable session does not block local play. Public registration is closed. Only the game administrator can create player accounts, and account details are shared privately with each invited player.
 
 Online accounts use a username and password. A private recovery email can be added from the Profile page; age and date of birth are not requested. The reserved family profiles are Kuldeep, Kavya, Sriyanshu and Kavyanshu. Kavya's profile starts with Aira the cat, and Kavyanshu's profile starts with a German Shepherd. Kuldeep's story companion is Niharika and no animal is assigned to that profile.
 
@@ -12,7 +12,7 @@ Guest progress and settings stay on the phone. Signing in is needed only for onl
 
 The Profile page includes Screen Reader Mode, optional one-time location lookup, account status, and a Login action for guests. Complete Profile is shown only to signed-in players. Profile email and full name are stored separately from the public player card and are not exposed to other players.
 
-Location access is optional. When a player presses **Get my current location** in Profile, Android asks for location permission and the game requests one device location reading. The coordinates and reported accuracy are shown on the phone only; they are not saved to the player profile or sent to online teams. Players can deny permission and continue playing normally.
+Location access is optional. When a player presses **Get my current location** in Profile, Android asks for location permission and the game requests one device location reading. Where Android's address lookup is available, the game also displays the nearby locality, city, district or state, and country. The coordinates and reported accuracy are shown on the phone only; they are not saved to the player profile or sent to online teams. Players can deny permission and continue playing normally.
 
 Animal companions are optional. In Settings, players can choose no animal, Aira the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout or Pony. The selected companion appears in the live world and story scenes. The choice can be changed later from Settings.
 
