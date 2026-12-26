@@ -327,6 +327,16 @@ func _build_avatar_style() -> void:
 			_box(Vector3(0.12, 0.16, 0.08), Color(0.2, 0.72, 0.82), Vector3(-0.28, 0.94, 0.29))
 			_box(Vector3(0.06, 0.32, 0.05), Color(0.82, 0.86, 0.92), Vector3(0.3, 1.12, 0.12))
 			_sphere(0.045, 0.06, Color(0.18, 0.82, 0.92), Vector3(0.3, 1.34, 0.18))
+			var creator_tag := Label3D.new()
+			creator_tag.name = "CreatorInsignia"
+			creator_tag.text = "CREATOR"
+			creator_tag.font_size = 42
+			creator_tag.pixel_size = 0.0015
+			creator_tag.modulate = Color(1.0, 0.86, 0.38)
+			creator_tag.outline_size = 6
+			creator_tag.position = Vector3(0.0, 1.13, 0.31)
+			creator_tag.no_depth_test = true
+			add_child(creator_tag)
 		"arjun":
 			_box(Vector3(0.5, 0.1, 0.34), Color(0.28, 0.42, 0.25), Vector3(0, 1.42, 0.02))
 			_sphere(0.06, 0.07, Color(0.86, 0.68, 0.28), Vector3(-0.24, 1.36, 0.2))
