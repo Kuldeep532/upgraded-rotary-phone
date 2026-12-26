@@ -475,6 +475,9 @@ func load_game() -> bool:
 		achievements = saved_achievements
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
+	# Preserve the old score-based level when upgrading saves created before mission-based levels.
+	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
+		survival_runs = int(floor(float(survival_score) / 250.0)) * SURVIVAL_MISSIONS_PER_LEVEL
 	var st: Variant = d.get("settings", {})
 	if typeof(st) == TYPE_DICTIONARY:
 		for k in st:
