@@ -41,6 +41,7 @@ func _process(delta: float) -> void:
 		if _mobile_move_elapsed >= (0.62 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 0.38):
 			_mobile_move_elapsed = 0.0
 			world.move_with_direction(_mobile_move_axis)
+			world.consume_endless_region_change()
 			if world.last_move_succeeded:
 				audio.play_footstep(world.get_footstep_surface())
 	else:
@@ -524,13 +525,15 @@ func _on_movement_requested(direction: Vector2) -> void:
 		return
 	var move_scale := 0.48 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 1.0
 	var report := world.move_with_direction(direction, move_scale)
+	var region_changed := world.consume_endless_region_change()
 	if world.last_move_succeeded:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
 			audio.play_cue("splash")
 		else:
 			audio.play_footstep(world.get_footstep_surface())
 	hud.show_feedback(report, world.last_move_succeeded, 4.5)
-	hud.announce_action(report)
+	if not region_changed:
+		hud.announce_action(report)
 
 
 func _on_avatar_selected(_value: String) -> void:
@@ -566,6 +569,8 @@ func _begin_story(index: int) -> void:
 		world.begin_endless_exploration()
 		var current_region := world.get_current_endless_region()
 		mission.start_free_adventure(seed_value, current_region)
+		_on_endless_region_discovered(world.get_current_endless_region())
+		world.consume_endless_region_change()
 	else:
 		mission.start_story(index)
 
