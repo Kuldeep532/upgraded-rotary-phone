@@ -156,7 +156,7 @@ var _avatar_preview: ProceduralRanger
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Settings. Android TalkBack remains available and is never switched off by the game. For faster gameplay guidance, the built-in Game Screen Reader is recommended because it is designed around the game's movement and action controls."},
-	{"title": "Move and activate", "body": "During free movement, swipe one finger up to move forward, down to move back, left to move left and right to move right. Swipes that begin on a game control do not move the ranger. Touch Jump, Rescue, Shoot or a mission choice once to hear its name; double tap the same control within the short Android-style double-tap interval to activate it. During a mission decision, swipe to browse choices and double tap the chosen option."},
+	{"title": "Move and activate", "body": "During free movement, swipe one finger up to move forward, down to move back, left to move left and right to move right. Swipes that begin on a game control do not move the ranger. Touch Jump, Rescue, Deterrent or a mission choice once to hear its name; double tap the same control within the short Android-style double-tap interval to activate it. During a mission decision, swipe to browse choices and double tap the chosen option."},
 	{"title": "Screen reader safety gestures", "body": "Movement swipes work in the open world area and never start on a button. Two-finger swipes browse or repeat spoken guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. The Android hardware Back button opens the game's back or pause confirmation. Touching a button never counts as a movement swipe."},
 	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive; no Start or Interact button is needed. The gameplay screen keeps the 3D world and essential action controls visible. In Game Screen Reader Mode, one-finger swipes move the ranger and double taps activate focused actions. In normal mode, use the joystick and tap action controls once. The world pauses while choices are open."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
@@ -449,11 +449,11 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
-	_weapon_button = _button("SHOOT", func(): weapon_requested.emit(), 16, 58.0)
+	_weapon_button = _button("DETER", func(): weapon_requested.emit(), 16, 58.0)
 	_weapon_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_style_gameplay_button(_weapon_button)
-	_weapon_button.accessibility_name = "Fire Guardian launcher"
-	_weapon_button.accessibility_description = "Use the fictional Guardian energy launcher against a nearby dinosaur threat. The action is available only during a dinosaur encounter."
+	_weapon_button.accessibility_name = "Activate wildlife deterrent"
+	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
 	_weapon_button.visible = false
 	_action_column.add_child(_weapon_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
@@ -1303,7 +1303,7 @@ func _show_game_credits() -> void:
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Last updated: December 2026\n\nJungle Survival is designed to work offline. The game stores your chosen character name, character selection, game settings, completed levels, achievements and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Survival server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
+		"Last updated: December 2026\n\nJungle Survival is designed to work offline. The game stores your player name, game settings, completed levels, achievements and saved journey locally on your device.\n\nThe current game does not require you to create an account. It does not send your saved game information to a Jungle Survival server, and normal play does not require access to your contacts, camera or location. Your device and operating system may independently collect usage or diagnostic information according to their own settings.\n\nThe game includes links that may open external websites or social media apps. Those services have their own privacy practices. Do not share personal or sensitive information publicly.\n\nYou can remove locally saved game information by clearing the app's storage or uninstalling the game. This also removes your progress. If a future update introduces accounts, analytics, advertising or online features, this policy should be updated before those features are enabled.\n\nFor privacy questions, use the Contact Us page.")
 
 
 func _show_terms() -> void:
