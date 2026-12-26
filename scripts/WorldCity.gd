@@ -578,6 +578,7 @@ func reset_survival_state() -> void:
 	_wildlife_escape_remaining = -1.0
 	_wildlife_escape_species = ""
 	_wildlife_escape_emit_elapsed = 0.0
+	_wildlife_threat_state = "clear"
 	_selected_deterrent_name = "Sonic Deterrent"
 	_selected_weapon = ""
 	_owned_weapons.clear()
@@ -2831,7 +2832,7 @@ func _update_vehicle_activity(delta: float) -> void:
 			_aircraft_root.position.x += delta * 9.0
 			if _aircraft_root.position.x > 76.0:
 				_aircraft_root.position = Vector3(-76.0, randf_range(23.0,31.0), randf_range(-32.0,32.0))
-				_aircraft_pass_timer = 0.0
+				_aircraft_pass_timer = 42.0
 				vehicle_sound_requested.emit("aircraft")
 			else:
 				_aircraft_root.position.z += delta * 0.8
