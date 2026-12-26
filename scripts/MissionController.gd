@@ -117,6 +117,7 @@ func _save_checkpoint() -> void:
 
 func start_free_adventure(seed_value: int = 0) -> void:
 	_free_adventure = true
+	_survival_status_elapsed = 0.0
 	story_index = -1
 	var fresh: Dictionary = ProceduralAdventure.create(seed_value)
 	if seed_value != 0:
