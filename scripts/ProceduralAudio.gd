@@ -194,6 +194,12 @@ func play_wildlife_call(species: String, distance: float = 0.0) -> void:
 	elif name.contains("owl"):
 		_voice(420.0, 0.42, gain, 0.0, 9)
 		_voice(350.0, 0.38, gain * 0.72, 0.52, 9)
+	elif name.contains("dinosaur") or name.contains("t_rex") or name.contains("dino"):
+		_voice(42.0, 1.7, gain * 0.95, 0.0, 2)
+		_voice(68.0, 1.25, gain * 0.82, 0.12, 3)
+		_voice(112.0, 0.82, gain * 0.56, 0.28, 4)
+		_voice(190.0, 0.44, gain * 0.28, 0.5, 5)
+		_voice(54.0, 1.1, gain * 0.62, 0.72, 2)
 	elif name.contains("lion"):
 		_voice(82.0, 1.15, gain * 0.82, 0.0, 6)
 		_voice(118.0, 0.9, gain * 0.58, 0.12, 6)
@@ -257,6 +263,16 @@ func play_cue(cue_name: String) -> void:
 			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.55, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
 		"jump", "splash":
 			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
+		"dinosaur_roar":
+			play_wildlife_call("dinosaur", 0.0)
+		"fight_swing":
+			_voice(310.0, 0.11, 0.24, 0.0, 4)
+			_voice(520.0, 0.075, 0.13, 0.035, 5)
+			_voice(760.0, 0.045, 0.07, 0.065, 5)
+		"fight_impact":
+			_voice(68.0, 0.22, 0.42, 0.0, 2)
+			_voice(104.0, 0.16, 0.26, 0.025, 3)
+			_voice(205.0, 0.09, 0.12, 0.07, 4)
 		"footstep":
 			play_footstep("dirt")
 
