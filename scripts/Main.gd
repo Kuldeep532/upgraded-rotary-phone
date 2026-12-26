@@ -142,6 +142,7 @@ func _ready() -> void:
 	world.wildlife_call_requested.connect(_on_wildlife_call_requested)
 	world.daisy_alert_requested.connect(_on_daisy_alert_requested)
 	world.survival_health_changed.connect(_on_survival_health_changed)
+	world.wildlife_escape_timer_changed.connect(_on_wildlife_escape_timer_changed)
 	world.endless_region_discovered.connect(_on_endless_region_discovered)
 	world.combat_event.connect(_on_world_combat_event)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
@@ -227,7 +228,7 @@ func _on_team_mission_start_requested(seed: int) -> void:
 	if mission == null or seed <= 0:
 		return
 	hud.close_modal()
-	mission.start_free_adventure(seed)
+	mission.start_free_adventure(seed, {}, false)
 
 
 func _on_admin_account_create_requested(username: String, password: String, gender: String, full_name: String) -> void:
@@ -716,6 +717,17 @@ func _on_wildlife_call_requested(species: String, _kind: String, distance: float
 	audio.play_wildlife_call(species, distance)
 
 
+
+
+func _on_wildlife_escape_timer_changed(seconds_remaining: int, species: String) -> void:
+	if hud == null or mission == null or not mission.active:
+		return
+	if seconds_remaining <= 0:
+		return
+	var message := "%s is approaching. Move away or use the harmless sound-and-light deterrent. %d seconds remain to reach safety." % [species, seconds_remaining]
+	hud.update_survival_clock(message)
+	if seconds_remaining in [15, 10, 5, 3, 2, 1]:
+		hud.announce_action(message)
 
 
 func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
