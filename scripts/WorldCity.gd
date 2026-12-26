@@ -3051,6 +3051,37 @@ func cycle_weapon() -> Dictionary:
 	return {"success":true,"message":"Selected " + _selected_weapon + ". Ammunition: " + str(_weapon_ammo) + "."}
 
 
+func _spawn_combat_flash(world_position: Vector3, flash_colour: Color) -> void:
+	if _stage == null:
+		return
+	var flash := MeshInstance3D.new()
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.28
+	flash_mesh.height = 0.28
+	flash.mesh = flash_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = flash_colour
+	material.emission_enabled = true
+	material.emission = flash_colour
+	flash.material_override = material
+	flash.position = world_position
+	_stage.add_child(flash)
+	var tween := create_tween()
+	tween.tween_property(flash, "scale", Vector3.ONE * 1.8, 0.16)
+	tween.tween_callback(flash.queue_free)
+
+
+func _spawn_stolen_supplies(drop_position: Vector3) -> void:
+	var crate := Node3D.new()
+	crate.name = "RecoveredStolenSupplies"
+	crate.position = drop_position + Vector3(1.2, 0.0, 0.6)
+	var box := BoxMesh.new()
+	box.size = Vector3(0.9, 0.55, 0.65)
+	_add_endless_mesh(crate, box, Color(0.62, 0.46, 0.22), Vector3(0.0, 0.32, 0.0))
+	_stage.add_child(crate)
+	_pickup_nodes.append({"node":crate,"type":"supplies","name":"recovered village food and medical supplies"})
+
+
 func attack_nearby_bandit() -> Dictionary:
 	if _combat_cooldown > 0.0:
 		return {"success":false,"message":"Wait for the action to finish."}
@@ -3066,9 +3097,15 @@ func attack_nearby_bandit() -> Dictionary:
 	if best_index < 0:
 		return {"success":false,"message":"No hostile bandit is close enough for a defensive strike."}
 	_combat_cooldown = 0.7
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.apply_scene_action("attack")
+	if is_instance_valid(_niharika_rig):
+		_niharika_rig.apply_scene_action("warning")
 	var entry: Dictionary = _bandit_nodes[best_index]
 	entry["health"] = int(entry.get("health", 3)) - 1
 	var actor := entry.get("node") as Node3D
+	if is_instance_valid(actor):
+		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.96, 0.58, 0.22))
 	if int(entry["health"]) <= 0:
 		if is_instance_valid(actor):
 			actor.queue_free()
@@ -3106,7 +3143,13 @@ func fire_at_bandit() -> Dictionary:
 		sound_name = "guardian_shot"
 	var entry: Dictionary = _bandit_nodes[best_index]
 	entry["health"] = int(entry.get("health", 3)) - 2
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.apply_scene_action("fire")
+	if is_instance_valid(_niharika_rig):
+		_niharika_rig.apply_scene_action("warning")
 	var actor := entry.get("node") as Node3D
+	if is_instance_valid(actor):
+		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.98, 0.76, 0.28))
 	if int(entry["health"]) <= 0:
 		if is_instance_valid(actor):
 			actor.queue_free()
