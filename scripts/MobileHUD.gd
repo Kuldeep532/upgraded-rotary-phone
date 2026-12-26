@@ -2039,7 +2039,6 @@ func _render_team_search(players: Array) -> void:
 		name_label.text = username
 		line.add_child(name_label)
 		var invite_button := _button("Invite", func(): _team_request("invite", {"username": username}), 22, 68.0)
-		invite_button.disabled = not _team_is_leader
 		line.add_child(invite_button)
 		_team_results.add_child(line)
 
