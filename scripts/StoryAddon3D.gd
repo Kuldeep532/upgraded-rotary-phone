@@ -275,7 +275,7 @@ func _build_story_cast(info: Dictionary) -> void:
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
 	if animal_id == "aira" and (animal_owner == "kavya" or selected == "kavya"):
 		var aira := load("res://scripts/AnimalCompanion.gd").new() as Node3D
-		aira.build_aira()
+		aira.call("build_aira")
 		aira.position = Vector3(-0.25, 0.0, -2.65)
 		aira.scale = Vector3(0.82, 0.82, 0.82)
 		stage.add_child(aira)
