@@ -3411,7 +3411,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			crystal.top_radius = 0.08
 			crystal.bottom_radius = rng.randf_range(0.65, 1.35)
 			crystal.height = rng.randf_range(4.0, 10.0)
-			var crystal_colour := [Color(0.18, 0.62, 0.72), Color(0.42, 0.38, 0.78), Color(0.32, 0.72, 0.58)][rng.randi_range(0, 2)]
+			var crystal_colour: Color = [Color(0.18, 0.62, 0.72), Color(0.42, 0.38, 0.78), Color(0.32, 0.72, 0.58)][rng.randi_range(0, 2)]
 			_add_endless_mesh(chunk, crystal, crystal_colour, center + Vector3(rng.randf_range(-24.0, 24.0), crystal.height * 0.5, rng.randf_range(-24.0, 24.0)))
 	elif region_setting == "canopy_highlands":
 		for canopy_index in range(12):
