@@ -78,6 +78,13 @@ signal jump_requested
 signal inspect_requested
 signal rescue_requested
 signal weapon_requested
+signal pickup_requested
+signal equip_requested
+signal attack_requested
+signal fire_requested
+signal weapon_cycle_requested
+signal eat_requested
+signal drink_requested
 signal camera_view_requested
 signal mission_guide_requested
 signal exit_requested
@@ -144,6 +151,13 @@ var _interact_button: Button
 var _reader_toggle_button: Button
 var _rescue_button: Button
 var _weapon_button: Button
+var _pickup_button: Button
+var _equip_button: Button
+var _attack_button: Button
+var _fire_button: Button
+var _weapon_cycle_button: Button
+var _eat_button: Button
+var _drink_button: Button
 var _camera_button: Button
 var _more_button: Button
 var _quick_actions_panel: PanelContainer
@@ -310,6 +324,28 @@ func is_in_swipe_area(screen_position: Vector2) -> bool:
 			return false
 	var viewport_size := get_viewport().get_visible_rect().size
 	return screen_position.y >= 0.0 and screen_position.y <= viewport_size.y * 0.62
+
+
+func _context_button(label: String, description: String, callback: Callable) -> Button:
+	var button := _button(label, callback, 16, 58.0)
+	button.custom_minimum_size = Vector2(112.0, 58.0)
+	_style_gameplay_button(button)
+	button.accessibility_name = label.capitalize()
+	button.accessibility_description = description
+	button.visible = false
+	return button
+
+
+func update_contextual_actions(actions: Dictionary) -> void:
+	if not _in_story or _decision_active:
+		return
+	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
+	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
+	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
+	if _fire_button != null: _fire_button.visible = bool(actions.get("fire", false))
+	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
+	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
+	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
 
 
 func _screen_reader_active() -> bool:
@@ -498,6 +534,20 @@ func _build() -> void:
 	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
 	_weapon_button.visible = false
 	_action_column.add_child(_weapon_button)
+	_pickup_button = _context_button("PICK UP", "Pick up nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
+	_action_column.add_child(_pickup_button)
+	_equip_button = _context_button("EQUIP", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
+	_action_column.add_child(_equip_button)
+	_attack_button = _context_button("ATTACK", "Defend yourself against a nearby hostile bandit.", func(): attack_requested.emit())
+	_action_column.add_child(_attack_button)
+	_fire_button = _context_button("FIRE", "Fire the selected ranger weapon only at a hostile bandit.", func(): fire_requested.emit())
+	_action_column.add_child(_fire_button)
+	_weapon_cycle_button = _context_button("WEAPONS", "Change between the ranger weapons you have collected.", func(): weapon_cycle_requested.emit())
+	_action_column.add_child(_weapon_cycle_button)
+	_eat_button = _context_button("EAT", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
+	_action_column.add_child(_eat_button)
+	_drink_button = _context_button("DRINK", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
+	_action_column.add_child(_drink_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_camera_button.accessibility_name = "Look Around"
