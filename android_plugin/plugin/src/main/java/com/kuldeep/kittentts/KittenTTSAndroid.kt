@@ -2,6 +2,12 @@ package com.kuldeep.kittentts
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.Looper
 import android.view.accessibility.AccessibilityManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -45,9 +51,26 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         private val SPEECH_FINISHED = SignalInfo("speech_finished")
         private val SPEECH_FAILED = SignalInfo("speech_failed", String::class.java)
         private val ACCESSIBILITY_SETUP_COMPLETED = SignalInfo("accessibility_setup_completed", String::class.java, String::class.java, Boolean::class.javaPrimitiveType!!)
+        private val LOCATION_PERMISSION_RESULT = SignalInfo("location_permission_result", Boolean::class.javaPrimitiveType!!)
+        private val LOCATION_UPDATED = SignalInfo("location_updated", String::class.java)
+        private const val LOCATION_PERMISSION_REQUEST = 8042
     }
 
     private val worker = Executors.newSingleThreadExecutor()
+    @Volatile private var locationManager: LocationManager? = null
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            val payload = JSONObject().put("latitude", location.latitude).put("longitude", location.longitude).put("accuracy", location.accuracy.toDouble()).put("timestamp", location.time).put("provider", location.provider ?: "device").toString()
+            emitSignal(LOCATION_UPDATED.name, payload)
+            stopLocationUpdates()
+        }
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {
+            emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_UNAVAILABLE").toString())
+        }
+        @Suppress("DEPRECATION")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    }
     private val ortEnvironment: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
     private val generation = AtomicInteger(0)
     @Volatile private var nanoSession: OrtSession? = null
@@ -103,6 +126,60 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
+    /** Request one current device location. Nothing is uploaded or stored by this plugin. */
+    @UsedByGodot
+    fun requestCurrentLocation() {
+        val activity = getActivity() ?: return
+        val fineGranted = activity.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarseGranted = activity.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (fineGranted || coarseGranted) {
+            emitSignal(LOCATION_PERMISSION_RESULT.name, true)
+            requestSingleLocation()
+        } else {
+            activity.requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), LOCATION_PERMISSION_REQUEST)
+        }
+    }
+
+    private fun requestSingleLocation() {
+        val activity = getActivity() ?: return
+        try {
+            val manager = activity.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            if (manager == null) {
+                emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_UNAVAILABLE").toString())
+                return
+            }
+            locationManager = manager
+            val provider = when {
+                manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                else -> null
+            }
+            if (provider == null) {
+                emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_UNAVAILABLE").toString())
+                return
+            }
+            manager.requestSingleUpdate(provider, locationListener, Looper.getMainLooper())
+        } catch (_: SecurityException) {
+            emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_PERMISSION_REQUIRED").toString())
+        } catch (_: Exception) {
+            emitSignal(LOCATION_UPDATED.name, JSONObject().put("error", "LOCATION_UNAVAILABLE").toString())
+        }
+    }
+
+    @UsedByGodot
+    fun stopLocationUpdates() {
+        try { locationManager?.removeUpdates(locationListener) } catch (_: Exception) {}
+    }
+
+    override fun onMainRequestPermissionsResult(requestCode: Int, permissions: Array<out String>?, grantResults: IntArray?) {
+        super.onMainRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCATION_PERMISSION_REQUEST) {
+            val granted = grantResults?.any { it == PackageManager.PERMISSION_GRANTED } == true
+            emitSignal(LOCATION_PERMISSION_RESULT.name, granted)
+            if (granted) requestSingleLocation()
+        }
+    }
+
     /** Detect Android TalkBack without changing or disabling the system service. */
     @UsedByGodot
     fun isTalkBackEnabled(): Boolean {
@@ -114,7 +191,9 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
     override fun getPluginName(): String = PLUGIN_NAME
     override fun getPluginSignals(): MutableSet<SignalInfo> = mutableSetOf(
         MODEL_READY, MODEL_FAILED, SPEECH_STARTED, SPEECH_FINISHED, SPEECH_FAILED,
-        ACCESSIBILITY_SETUP_COMPLETED
+        ACCESSIBILITY_SETUP_COMPLETED,
+        LOCATION_PERMISSION_RESULT,
+        LOCATION_UPDATED
     )
 
     /** Load all local assets. Voice and lexicon data are read once and kept in memory. */
@@ -505,6 +584,7 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
     }
 
     override fun onMainDestroy() {
+        stopLocationUpdates()
         stopSpeech()
         worker.execute {
             try { nanoSession?.close(); nanoSession = null } catch (_: Exception) {}

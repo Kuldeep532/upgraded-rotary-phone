@@ -43,6 +43,7 @@ func _ready() -> void:
 	_request.timeout = 25.0
 	add_child(_request)
 	_request.request_completed.connect(_on_request_completed)
+	hide()
 	_restore_saved_session()
 
 
@@ -58,7 +59,7 @@ func create_family_account(username: String, password: String, gender: String, f
 
 
 func open_gate() -> void:
-	_mode = "welcome"
+	_mode = "login"
 	_render_mode()
 	show()
 
@@ -254,10 +255,11 @@ func _render_mode() -> void:
 func _switch_mode() -> void:
 	if _busy:
 		return
+	if _mode == "login":
+		hide()
+		return
 	if _mode == "reset":
 		_mode = "login"
-	elif _mode == "login":
-		_mode = "welcome"
 	else:
 		_mode = "login"
 	_render_mode()

@@ -85,6 +85,7 @@ signal native_accessibility_setup_requested
 signal login_requested
 signal guest_requested
 signal profile_completion_requested
+signal location_requested
 signal team_requested
 signal team_mission_start_requested(seed: int)
 signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
@@ -1073,7 +1074,8 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile", show_profile, 28, 92.0))
-	box.add_child(_button("Play Online with Teams", func(): team_requested.emit(), 28, 92.0))
+	if String(GameManager.settings.get("account_mode", "guest")) == "online":
+		box.add_child(_button("Play Online with Teams", func(): team_requested.emit(), 28, 92.0))
 	
 	box.add_child(_button("Jungle Survival — Endless Missions", func():
 		close_modal()
@@ -1149,9 +1151,11 @@ func show_profile() -> void:
 	)
 	box.add_child(reader_toggle)
 
-	box.add_child(_button("Log in", func(): login_requested.emit(), 28, 88.0))
-	box.add_child(_button("Continue with Guest", func(): guest_requested.emit(), 28, 88.0))
-	box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+	if account_mode != "online":
+		box.add_child(_button("Log in to an online account", func(): login_requested.emit(), 28, 88.0))
+	else:
+		box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+	box.add_child(_button("Get my current location", func(): location_requested.emit(), 26, 84.0))
 	if bool(GameManager.settings.get("is_admin", false)):
 		box.add_child(_button("Admin: Add Player", show_admin_panel, 26, 84.0))
 	box.add_child(_button("Settings", show_settings, 26, 84.0))
@@ -1221,24 +1225,26 @@ func show_settings() -> void:
 	animal_label.text = "Animal companion (optional)"
 	box.add_child(animal_label)
 	var animal_choice := OptionButton.new()
-	animal_choice.add_item("No animal companion", 0)
-	animal_choice.add_item("Aira — Cat", 1)
-	animal_choice.add_item("German Shepherd", 2)
+	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony"]
+	var animal_labels := ["No animal companion", "Aira — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony"]
+	for animal_index in range(animal_ids.size()):
+		animal_choice.add_item(animal_labels[animal_index], animal_index)
 	animal_choice.custom_minimum_size = Vector2(0, 76)
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
-	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Aira the cat, or a German Shepherd."
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Aira the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, or a pony."
 	var current_animal := String(GameManager.settings.get("animal_companion", ""))
-	animal_choice.select(1 if current_animal == "aira" else (2 if current_animal == "kavyanshu_german_shepherd" else 0))
+	var current_animal_index := animal_ids.find(current_animal)
+	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
 	var is_kuldeep_account := String(GameManager.settings.get("account_username", "")).to_lower() == "kuldeep"
 	if is_kuldeep_account:
-		animal_choice.set_item_disabled(1, true)
-		animal_choice.set_item_disabled(2, true)
+		for animal_index in range(1, animal_ids.size()):
+			animal_choice.set_item_disabled(animal_index, true)
 		animal_choice.select(0)
 	box.add_child(animal_choice)
 	if not is_kuldeep_account:
 		box.add_child(_button("Save Animal Choice", func():
-			var selected_animal := "" if animal_choice.selected == 0 else ("aira" if animal_choice.selected == 1 else "kavyanshu_german_shepherd")
+			var selected_animal := String(animal_ids[animal_choice.selected])
 			GameManager.set_setting("animal_companion", selected_animal, false)
 			GameManager.set_setting("animal_owner", String(GameManager.settings.get("account_username", "Guest")).to_lower(), false)
 			GameManager.set_setting("animal_choice_set", true, false)
@@ -1902,9 +1908,8 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_status_label.text = "Checking your online team…"
 	box.add_child(_team_status_label)
 	if _team_access_token.is_empty():
-		_team_status_label.text = "Log in with a family account to invite players and join online teams. Guest play remains available without an account."
-		box.add_child(_button("Log in", func(): login_requested.emit(), 26, 84.0))
-		box.add_child(_button("Back", func(): show_menu(_in_story), 26, 84.0))
+		_team_status_label.text = "Online teams are available to signed-in players. Open Profile to sign in. Guest players do not appear in online team search."
+		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
 	var search_label := _label(22, Color.WHITE)
@@ -2001,7 +2006,7 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			"ALREADY_IN_TEAM": "You are already in an active team.",
 			"PLAYER_ALREADY_IN_TEAM": "That player is already in another team.",
 			"INVITATION_ALREADY_SENT": "An invitation has already been sent to that player.",
-			"TEAM_LEADER_REQUIRED": "Only the team leader can invite players or start the mission.",
+			"TEAM_LEADER_REQUIRED": "Only the team leader can start the mission after everyone is ready.",
 			"ONLINE_ACCOUNT_REQUIRED": "Log in with a family account to use online teams.",
 			"SIGN_IN_REQUIRED": "Your online session has expired. Please log in again."
 		}

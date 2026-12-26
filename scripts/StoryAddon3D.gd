@@ -287,6 +287,13 @@ func _build_story_cast(info: Dictionary) -> void:
 		dog.scale = Vector3(0.82, 0.82, 0.82)
 		stage.add_child(dog)
 		animal_cast.append(dog)
+	elif animal_id not in ["", "aira"]:
+		var companion := load("res://scripts/AnimalCompanion.gd").new() as Node3D
+		companion.call("build_companion", animal_id)
+		companion.position = Vector3(-0.55, 0.0, -2.8)
+		companion.scale = Vector3(0.62, 0.62, 0.62)
+		stage.add_child(companion)
+		animal_cast.append(companion)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(overlay):

@@ -63,6 +63,98 @@ func build_aira() -> void:
 	_sphere("Tail tip", Vector3(0.56, 0.18, 0.14), Vector3(0.12, 0.13, 0.13), gold, _tail)
 
 
+func build_companion(kind: String) -> void:
+	_body = Node3D.new()
+	_body.name = "CompanionBody"
+	add_child(_body)
+	var fur := Color("c68a50")
+	var light_fur := Color("f0d4a8")
+	var dark_fur := Color("493329")
+	var eye := Color("1c2528")
+	match kind:
+		"labrador":
+			name = "Labrador Retriever"
+			set_meta("companion_role", "Friendly Trail Companion")
+			_sphere("Body", Vector3(0, 0.66, 0.12), Vector3(0.42, 0.52, 0.68), fur)
+			_sphere("Chest", Vector3(0, 0.7, -0.48), Vector3(0.28, 0.38, 0.2), light_fur)
+			_sphere("Head", Vector3(0, 1.38, -0.48), Vector3(0.42, 0.42, 0.4), fur)
+			_sphere("Muzzle", Vector3(0, 1.22, -0.82), Vector3(0.22, 0.16, 0.18), light_fur)
+			_sphere("Nose", Vector3(0, 1.3, -0.98), Vector3(0.08, 0.07, 0.06), dark_fur)
+			for side in [-1.0, 1.0]:
+				_sphere("Eye", Vector3(side * 0.19, 1.45, -0.82), Vector3(0.055, 0.07, 0.04), eye)
+				_sphere("Ear", Vector3(side * 0.34, 1.48, -0.42), Vector3(0.13, 0.25, 0.12), dark_fur)
+			for side in [-1.0, 1.0]:
+				for z in [-0.28, 0.42]:
+					_sphere("Paw", Vector3(side * 0.27, 0.16, z), Vector3(0.13, 0.18, 0.15), dark_fur)
+		"golden_retriever":
+			name = "Golden Retriever"
+			set_meta("companion_role", "Gentle Rescue Companion")
+			fur = Color("c88a36")
+			light_fur = Color("f4d99b")
+			_sphere("Body", Vector3(0, 0.66, 0.12), Vector3(0.43, 0.53, 0.7), fur)
+			_sphere("Chest", Vector3(0, 0.74, -0.46), Vector3(0.3, 0.38, 0.2), light_fur)
+			_sphere("Head", Vector3(0, 1.4, -0.48), Vector3(0.43, 0.42, 0.4), fur)
+			_sphere("Muzzle", Vector3(0, 1.22, -0.82), Vector3(0.22, 0.15, 0.18), light_fur)
+			_sphere("Nose", Vector3(0, 1.3, -0.98), Vector3(0.08, 0.07, 0.06), dark_fur)
+			for side in [-1.0, 1.0]:
+				_sphere("Eye", Vector3(side * 0.19, 1.45, -0.82), Vector3(0.055, 0.07, 0.04), eye)
+				_sphere("Ear", Vector3(side * 0.34, 1.48, -0.42), Vector3(0.13, 0.25, 0.12), fur.darkened(0.12))
+			for side in [-1.0, 1.0]:
+				for z in [-0.28, 0.42]:
+					_sphere("Paw", Vector3(side * 0.27, 0.16, z), Vector3(0.13, 0.18, 0.15), light_fur)
+		"red_fox":
+			name = "Red Fox Scout"
+			set_meta("companion_role", "Quiet Path Scout")
+			fur = Color("bd5424")
+			light_fur = Color("f4e4c8")
+			_sphere("Body", Vector3(0, 0.55, 0.12), Vector3(0.34, 0.38, 0.62), fur)
+			_sphere("Chest", Vector3(0, 0.72, -0.34), Vector3(0.22, 0.31, 0.16), light_fur)
+			_sphere("Head", Vector3(0, 1.22, -0.42), Vector3(0.34, 0.32, 0.32), fur)
+			_cone("Left ear", Vector3(-0.22, 1.55, -0.4), Vector3(0.13, 0.34, 0.13), fur, -0.15)
+			_cone("Right ear", Vector3(0.22, 1.55, -0.4), Vector3(0.13, 0.34, 0.13), fur, 0.15)
+			_sphere("Muzzle", Vector3(0, 1.12, -0.7), Vector3(0.18, 0.12, 0.2), light_fur)
+			_sphere("Nose", Vector3(0, 1.15, -0.88), Vector3(0.055, 0.05, 0.05), dark_fur)
+			_tail = Node3D.new()
+			_tail.position = Vector3(0, 0.64, 0.55)
+			_body.add_child(_tail)
+			_sphere("Bushy tail", Vector3(0, 0.04, 0.35), Vector3(0.24, 0.24, 0.55), fur, _tail)
+			_sphere("Tail tip", Vector3(0, 0.04, 0.78), Vector3(0.17, 0.17, 0.2), light_fur, _tail)
+		"owl":
+			name = "Owl Scout"
+			set_meta("companion_role", "Night Trail Scout")
+			fur = Color("8b6548")
+			light_fur = Color("ead8b4")
+			_sphere("Body", Vector3(0, 0.72, 0.0), Vector3(0.42, 0.55, 0.36), fur)
+			_sphere("Face", Vector3(0, 1.3, -0.2), Vector3(0.4, 0.38, 0.22), light_fur)
+			for side in [-1.0, 1.0]:
+				_sphere("Eye ring", Vector3(side * 0.17, 1.34, -0.39), Vector3(0.14, 0.15, 0.06), Color("f7edcf"))
+				_sphere("Eye", Vector3(side * 0.17, 1.34, -0.45), Vector3(0.075, 0.085, 0.045), eye)
+				_sphere("Wing", Vector3(side * 0.39, 0.72, 0.0), Vector3(0.16, 0.38, 0.22), dark_fur)
+			_cone("Beak", Vector3(0, 1.12, -0.48), Vector3(0.1, 0.2, 0.1), Color("d49a36"), 0.0)
+		"pony":
+			name = "Pony"
+			set_meta("companion_role", "Trail Riding Companion")
+			fur = Color("8b5737")
+			light_fur = Color("f0dfc5")
+			_sphere("Body", Vector3(0, 0.95, 0.08), Vector3(0.42, 0.48, 0.72), fur)
+			_sphere("Neck", Vector3(0, 1.32, -0.42), Vector3(0.22, 0.48, 0.24), fur)
+			_sphere("Head", Vector3(0, 1.72, -0.58), Vector3(0.25, 0.36, 0.28), fur)
+			_sphere("Muzzle", Vector3(0, 1.55, -0.83), Vector3(0.18, 0.13, 0.14), light_fur)
+			_cone("Left ear", Vector3(-0.16, 2.0, -0.55), Vector3(0.08, 0.22, 0.08), fur, -0.12)
+			_cone("Right ear", Vector3(0.16, 2.0, -0.55), Vector3(0.08, 0.22, 0.08), fur, 0.12)
+			for side in [-1.0, 1.0]:
+				for z in [-0.38, 0.38]:
+					_sphere("Leg", Vector3(side * 0.22, 0.32, z), Vector3(0.09, 0.35, 0.1), dark_fur)
+			_sphere("Mane", Vector3(0, 1.56, -0.32), Vector3(0.15, 0.35, 0.13), dark_fur)
+		_:
+			build_aira()
+			return
+	if _tail == null:
+		_tail = Node3D.new()
+		_tail.position = Vector3(0, 0.7, 0.52)
+		_body.add_child(_tail)
+
+
 func _material(colour: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = colour

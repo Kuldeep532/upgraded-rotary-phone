@@ -15,6 +15,7 @@ var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
+var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
 var account_gate
@@ -113,6 +114,7 @@ func _ready() -> void:
 	hud.login_requested.connect(_on_profile_login_requested)
 	hud.guest_requested.connect(_on_profile_guest_requested)
 	hud.profile_completion_requested.connect(_on_profile_completion_requested)
+	hud.location_requested.connect(_on_location_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	mission.scene_shown.connect(_on_scene)
@@ -147,7 +149,48 @@ func _ready() -> void:
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
 	hud.admin_account_create_requested.connect(_on_admin_account_create_requested)
 	add_child(account_gate)
+	_setup_location_plugin()
+	_on_play_offline_requested()
 
+
+func _setup_location_plugin() -> void:
+	if not OS.has_feature("android") or not Engine.has_singleton("KittenTTSAndroid"):
+		return
+	_location_plugin = Engine.get_singleton("KittenTTSAndroid")
+	if _location_plugin.has_signal("location_permission_result"):
+		var permission_callback := Callable(self, "_on_location_permission_result")
+		if not _location_plugin.is_connected("location_permission_result", permission_callback):
+			_location_plugin.connect("location_permission_result", permission_callback)
+	if _location_plugin.has_signal("location_updated"):
+		var location_callback := Callable(self, "_on_location_updated")
+		if not _location_plugin.is_connected("location_updated", location_callback):
+			_location_plugin.connect("location_updated", location_callback)
+
+
+func _on_location_requested() -> void:
+	if _location_plugin == null or not _location_plugin.has_method("requestCurrentLocation"):
+		hud.show_feedback("Current location is available on supported Android builds. You can continue playing without it.", false, 5.0)
+		return
+	_location_plugin.call("requestCurrentLocation")
+	hud.show_feedback("Requesting your current location. You can deny access and continue playing normally.", true, 4.0)
+
+
+func _on_location_permission_result(granted: bool) -> void:
+	if not granted and hud != null:
+		hud.show_feedback("Location access was not allowed. The game will continue normally, and no location is required.", false, 5.0)
+
+
+func _on_location_updated(payload: String) -> void:
+	if hud == null:
+		return
+	var parsed: Variant = JSON.parse_string(payload)
+	if typeof(parsed) != TYPE_DICTIONARY or parsed.has("error"):
+		hud.show_feedback("Your device could not provide a location right now. Check that Location is turned on and try again.", false, 5.0)
+		return
+	var latitude := snappedf(float(parsed.get("latitude", 0.0)), 0.0001)
+	var longitude := snappedf(float(parsed.get("longitude", 0.0)), 0.0001)
+	var accuracy := int(round(float(parsed.get("accuracy", 0.0))))
+	hud.show_feedback("Current device location: latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 9.0)
 
 
 func _on_team_requested() -> void:
@@ -548,6 +591,9 @@ func _on_scene(info: Dictionary) -> void:
 		info["text"] = String(info.get("text", "")) + " Aira, your chosen cat companion, follows the trail and watches for nearby danger."
 	elif animal_id == "kavyanshu_german_shepherd":
 		info["text"] = String(info.get("text", "")) + " Your German Shepherd companion follows close by, scans the trail and warns you about danger."
+	elif animal_id != "":
+		var companion_names := {"labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
+		info["text"] = String(info.get("text", "")) + " Your " + String(companion_names.get(animal_id, "animal")) + " companion follows the route and helps you stay aware of the forest."
 	elif String(GameManager.settings.get("avatar", "")).to_lower() == "kuldeep":
 		info["text"] = String(info.get("text", "")) + " Niharika, your trusted friend, stays beside you throughout the journey. You work together, look out for one another and never leave a teammate behind."
 	_current_scene_info = info.duplicate(true)

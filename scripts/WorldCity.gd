@@ -1391,15 +1391,19 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			leaf_node.rotation_degrees.y = rad_to_deg(leaf_angle)
 
 func _build_aira_companion() -> void:
-	if String(GameManager.settings.get("animal_companion", "")) != "aira" or _stage == null:
+	var companion_id := String(GameManager.settings.get("animal_companion", ""))
+	if companion_id.is_empty() or companion_id == "kavyanshu_german_shepherd" or _stage == null:
 		_aira_root = null
 		return
 	if is_instance_valid(_aira_root):
 		_aira_root.queue_free()
 	_aira_root = load("res://scripts/AnimalCompanion.gd").new() as Node3D
-	_aira_root.call("build_aira")
-	_aira_root.name = "Aira_Cat_Companion"
-	_aira_root.scale = Vector3(0.58, 0.58, 0.58)
+	if companion_id == "aira":
+		_aira_root.call("build_aira")
+	else:
+		_aira_root.call("build_companion", companion_id)
+	_aira_root.name = "Selected_Animal_Companion"
+	_aira_root.scale = Vector3(0.58, 0.58, 0.58) if companion_id != "pony" else Vector3(0.48, 0.48, 0.48)
 	_aira_root.position = _player_position + Vector3(-2.1, 0.0, 1.25)
 	_stage.add_child(_aira_root)
 
@@ -2460,7 +2464,7 @@ func _update_episode_environment(delta: float) -> void:
 
 
 func _update_daisy_alerts() -> void:
-	if not is_instance_valid(_daisy_root):
+	if not is_instance_valid(_daisy_root) and not is_instance_valid(_aira_root):
 		return
 	var closest := 999.0
 	for entry in _animal_roots:
@@ -2471,7 +2475,10 @@ func _update_daisy_alerts() -> void:
 			closest = minf(closest, _player_position.distance_to(animal.position))
 	if closest <= 10.0 and not _daisy_threat_alerted:
 		_daisy_threat_alerted = true
-		daisy_alert_requested.emit("Kavyanshu's German Shepherd has detected a dangerous animal nearby and is barking. Stay alert and use the Mission Guide to locate a safe route.")
+		var animal_id := String(GameManager.settings.get("animal_companion", ""))
+		var animal_names := {"aira": "Aira the cat", "kavyanshu_german_shepherd": "German Shepherd", "labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
+		var companion_name := String(animal_names.get(animal_id, "animal"))
+		daisy_alert_requested.emit("Your " + companion_name + " companion has noticed a dangerous animal nearby. Stay alert and use the Mission Guide to locate a safe route.")
 	elif closest > 15.0:
 		_daisy_threat_alerted = false
 
