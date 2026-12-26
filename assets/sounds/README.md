@@ -49,6 +49,19 @@ The game uses the sound recordings already stored in `assets/sounds`, mixed with
 
 The master sound setting and volume control apply to the music, ambience and effects. The screen-reader narration remains a separate feature.
 
+
+## Recorded firearm effects — CC0
+
+These three short recordings are used only when the player deliberately fires at a hostile bandit. They are not played during ordinary exploration.
+
+- `cc0_pistol_9mm.mp3` — ranger sidearm report.
+- `cc0_rifle_556.mp3` — ranger carbine report.
+- `cc0_shotgun_12ga.mp3` — ranger shotgun report.
+
+Source collection: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library).
+Recordists: Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney.
+Licence: CC0 1.0 Universal. The source mirror's credits record redistribution permission for these three files.
+
 ## Asset licensing
 
 Keep each original source's licence, subscription proof, attribution requirements and permitted distribution scope with the project records. This file records which assets the game references; it is not a substitute for the original licence terms.
