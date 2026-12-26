@@ -1691,7 +1691,7 @@ func show_summary(r: Dictionary) -> void:
 	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
 	var stars: int = int(r.get("stars", 1))
 	var body := _label(30, Color.WHITE)
-	body.text = "Safety skills learned: %d%%  (%s%s)\nJourney time: %s\nHelpful hints used: %d" % [
+	body.text = ("Mission performance: %d%%  (%s%s)\nMission time: %s\nHelpful hints used: %d" if bool(r.get("fresh_adventure", false)) else "Safety skills learned: %d%%  (%s%s)\nJourney time: %s\nHelpful hints used: %d") % [
 		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
 		GameManager.format_time(float(r.get("time", 0.0))),
 		int(r.get("tips", 0))]
