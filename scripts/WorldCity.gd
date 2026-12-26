@@ -600,11 +600,104 @@ func _apply_guardian_damage(amount: int) -> void:
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
+func _spawn_web_line(target: Vector3) -> void:
+	if _stage == null:
+		return
+	var line_material := StandardMaterial3D.new()
+	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_material.albedo_color = Color(0.88, 0.96, 1.0)
+	var line_mesh := ImmediateMesh.new()
+	line_mesh.surface_begin(Mesh.PRIMITIVE_LINES, line_material)
+	line_mesh.surface_add_vertex(_stage.to_local(_player_position + Vector3(0.0, 1.35, 0.0)))
+	line_mesh.surface_add_vertex(_stage.to_local(target))
+	line_mesh.surface_end()
+	var line_node := MeshInstance3D.new()
+	line_node.mesh = line_mesh
+	_stage.add_child(line_node)
+	var fade := create_tween()
+	fade.tween_interval(0.55)
+	fade.tween_callback(func():
+		if is_instance_valid(line_node):
+			line_node.queue_free()
+	)
+
+
+func _web_trap_nearest_bandit(max_distance: float, duration: float) -> Dictionary:
+	var best_index := -1
+	var best_distance := max_distance
+	for index in range(_bandit_nodes.size()):
+		var actor := _bandit_nodes[index].get("node") as Node3D
+		if is_instance_valid(actor):
+			var distance := _player_position.distance_to(actor.position)
+			if distance < best_distance:
+				best_distance = distance
+				best_index = index
+	if best_index < 0:
+		return {"success":false,"message":"No hostile target is close enough for a Web Shot."}
+	var entry: Dictionary = _bandit_nodes[best_index]
+	var target_actor := entry.get("node") as Node3D
+	entry["web_trapped_timer"] = duration
+	_bandit_nodes[best_index] = entry
+	if is_instance_valid(target_actor):
+		_spawn_web_line(target_actor.position + Vector3(0.0, 1.0, 0.0))
+		_spawn_combat_flash(target_actor.position + Vector3(0.0, 1.0, 0.0), Color(0.88, 0.96, 1.0))
+	return {"success":true,"message":"Web Shot catches the nearest hostile in a bright web. The target is held for %.0f seconds while you protect the route." % duration}
+
+
+func _web_trap_nearby_bandits(max_distance: float, duration: float) -> Dictionary:
+	var trapped_count := 0
+	for index in range(_bandit_nodes.size()):
+		var entry: Dictionary = _bandit_nodes[index]
+		var actor := entry.get("node") as Node3D
+		if not is_instance_valid(actor):
+			continue
+		if _player_position.distance_to(actor.position) <= max_distance:
+			entry["web_trapped_timer"] = duration
+			_bandit_nodes[index] = entry
+			_spawn_web_line(actor.position + Vector3(0.0, 1.0, 0.0))
+			_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.88, 0.96, 1.0))
+			trapped_count += 1
+	if trapped_count == 0:
+		return {"success":false,"message":"No hostile group is within the Web Trap radius."}
+	return {"success":true,"message":"Web Trap catches %d nearby hostile target(s) for %.0f seconds. Move to protect the people and secure the area." % [trapped_count, duration]}
+
+
+func _guardian_wall_climb() -> String:
+	if _climb_in_progress:
+		last_move_succeeded = false
+		return "The current climb is still in progress."
+	if not _endless_roaming:
+		jump_player()
+		return move_player(Vector2(0.0, -1.0), 8.0)
+	var start_position := _player_position
+	var climb_peak := start_position + Vector3(0.0, 4.5, -2.5)
+	var landing_position := start_position + Vector3(0.0, 0.0, -5.0)
+	_player_position = landing_position
+	_climb_in_progress = true
+	last_move_succeeded = true
+	_avatar_moving_timer = 0.8
+	if is_instance_valid(_avatar_rig):
+		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
+			_avatar_move_tween.kill()
+		_avatar_move_tween = create_tween()
+		_avatar_move_tween.tween_property(_avatar_rig, "position", climb_peak, 0.42).set_trans(Tween.TRANS_SINE)
+		_avatar_move_tween.tween_property(_avatar_rig, "position", landing_position, 0.34).set_trans(Tween.TRANS_SINE)
+		_avatar_move_tween.tween_callback(func():
+			_climb_in_progress = false
+			_ensure_endless_chunks()
+		)
+	else:
+		_climb_in_progress = false
+		_sync_avatar()
+		_ensure_endless_chunks()
+	return "Wall Climb carries you up a short rock face and onto the next ledge."
+
+
 func activate_guardian_power(level: int) -> Dictionary:
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
 	_guardian_power_cooldown = 4.0
-	var tier := 1 + posmod(maxi(1, level) - 1, 10)
+	var tier := 1 + posmod(maxi(1, level) - 1, 20)
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
 		1:
@@ -678,11 +771,71 @@ func activate_guardian_power(level: int) -> Dictionary:
 			else:
 				wild_echo_message += "No nearby animal movement detected."
 			return {"success":true,"name":"Wild Echo","tier":tier,"message":wild_echo_message}
-		_:
+		10:
 			_guardian_shield_timer = 7.0
 			var nova_result := activate_wildlife_deterrent()
 			var nova_message := String(nova_result.get("message", ""))
 			return {"success":true,"name":"Guardian Nova","tier":tier,"message":"Guardian Nova combines a protective shield with a wide warning pulse. " + nova_message}
+		11:
+			var web_anchor := _player_position + Vector3(0.0, 9.0, -7.0)
+			_spawn_web_line(web_anchor)
+			jump_player()
+			var swing_result := move_player(Vector2(0.0, -1.0), 13.0)
+			return {"success":last_move_succeeded,"name":"Web Swing","tier":tier,"message":"Web Swing launches a bright guardian line to an overhead anchor and carries you forward in a fast aerial arc. " + swing_result}
+		12:
+			var web_shot := _web_trap_nearest_bandit(16.0, 5.0)
+			return {"success":bool(web_shot.get("success", false)),"name":"Web Shot","tier":tier,"message":String(web_shot.get("message", "No target is in range."))}
+		13:
+			var sensed_name := "no nearby threat"
+			var sensed_distance := 999.0
+			for entry in _bandit_nodes:
+				var sensed_actor := entry.get("node") as Node3D
+				if is_instance_valid(sensed_actor):
+					var sensed_gap := _player_position.distance_to(sensed_actor.position)
+					if sensed_gap < sensed_distance:
+						sensed_distance = sensed_gap
+						sensed_name = "hostile group"
+			for entry in _animal_roots:
+				var sensed_animal := entry.get("node") as Node3D
+				if is_instance_valid(sensed_animal):
+					var sensed_gap := _player_position.distance_to(sensed_animal.position)
+					if sensed_gap < sensed_distance:
+						sensed_distance = sensed_gap
+						sensed_name = String(entry.get("species", "wildlife"))
+			var spider_report := "Spider Sense scans the nearby area. "
+			spider_report += sensed_name + " detected about " + str(snappedf(sensed_distance, 0.5)) + " metres away." if sensed_distance < 900.0 else "No nearby movement detected."
+			return {"success":true,"name":"Spider Sense","tier":tier,"message":spider_report}
+		14:
+			_guardian_shield_timer = 14.0
+			_spawn_combat_flash(_player_position + Vector3(0.0, 1.3, 0.0), Color(0.88, 0.96, 1.0))
+			return {"success":true,"name":"Web Shield","tier":tier,"message":"Web Shield surrounds you with a protective layer for fourteen seconds, reducing incoming damage."}
+		15:
+			var reflex_result := move_player(Vector2(1.0, 0.0), 9.0)
+			return {"success":last_move_succeeded,"name":"Reflex Burst","tier":tier,"message":"Reflex Burst moves you sharply sideways to evade an incoming threat. " + reflex_result}
+		16:
+			jump_player()
+			var super_jump_result := move_player(Vector2(0.0, -1.0), 12.0)
+			return {"success":last_move_succeeded,"name":"Super Jump","tier":tier,"message":"Super Jump sends you high and forward toward the next safe landing area. " + super_jump_result}
+		17:
+			var climb_message := _guardian_wall_climb()
+			return {"success":last_move_succeeded,"name":"Wall Climb","tier":tier,"message":climb_message}
+		18:
+			var health_before_rescue := _survival_health
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 12)
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 6.0)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			if is_instance_valid(_niharika_rig):
+				_spawn_web_line(_niharika_rig.position + Vector3(0.0, 1.0, 0.0))
+			return {"success":_survival_health > health_before_rescue,"name":"Rescue Line","tier":tier,"message":"Rescue Line sends a protective tether to your companion, restores up to twelve health points and raises a short defensive shield."}
+		19:
+			var area_trap := _web_trap_nearby_bandits(13.0, 7.0)
+			return {"success":bool(area_trap.get("success", false)),"name":"Web Trap","tier":tier,"message":String(area_trap.get("message", "No nearby hostile group was caught."))}
+		20:
+			jump_player()
+			_guardian_shield_timer = 8.0
+			var landing_pulse := activate_wildlife_deterrent()
+			_spawn_combat_flash(_player_position + Vector3(0.0, 0.15, 0.0), Color(0.2, 0.95, 0.65))
+			return {"success":true,"name":"Hero Landing","tier":tier,"message":"Hero Landing ends with a wide protective pulse and an eight-second shield. " + String(landing_pulse.get("message", ""))}
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
@@ -3472,6 +3625,11 @@ func _update_bandits(delta: float) -> void:
 		var actor := entry.get("node") as Node3D
 		if not is_instance_valid(actor):
 			_bandit_nodes.remove_at(index)
+			continue
+		var web_trapped_timer := float(entry.get("web_trapped_timer", 0.0))
+		if web_trapped_timer > 0.0:
+			entry["web_trapped_timer"] = maxf(0.0, web_trapped_timer - delta)
+			_bandit_nodes[index] = entry
 			continue
 		var offset := _player_position - actor.position
 		var distance := offset.length()
