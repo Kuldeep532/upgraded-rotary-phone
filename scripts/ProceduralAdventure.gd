@@ -3,7 +3,7 @@ extends RefCounted
 ## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
 ## The eight authored campaign stories remain intact and available as a separate mode.
 
-static func create(seed_value: int = 0, region_data: Dictionary = {}) -> Dictionary:
+static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode: bool = true) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	if seed_value == 0:
 		rng.randomize()
@@ -17,9 +17,12 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}) -> Diction
 		var region_x := rng.randi_range(-1000000, 1000000)
 		var region_z := rng.randi_range(-1000000, 1000000)
 		region = EndlessWorldDirector.region_for(region_seed, region_x, region_z)
+	var generated: Dictionary
 	if rng.randi_range(0, 1) == 0:
-		return EndlessWorldDirector.create_mission(region, GameManager.survival_runs + 1, GameManager.get_player_name())
-	return _create_endless_survival(rng, region)
+		generated = EndlessWorldDirector.create_mission(region, GameManager.survival_runs + 1, GameManager.get_player_name())
+	else:
+		generated = _create_endless_survival(rng, region)
+	return _make_solo_variant(generated) if solo_mode else generated
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
@@ -111,6 +114,43 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 	return combined
 
 
+
+
+static func _make_solo_variant(source: Dictionary) -> Dictionary:
+	var mission := source.duplicate(true)
+	mission["mode"] = "solo"
+	mission["title"] = "Solo Mission: " + String(mission.get("title", "Forest Adventure"))
+	var scenes: Array = mission.get("scenes", [])
+	for scene_index in range(scenes.size()):
+		var scene: Dictionary = scenes[scene_index].duplicate(true)
+		for field in ["text", "objective", "tip", "female_line", "male_line"]:
+			var line := String(scene.get(field, ""))
+			line = line.replace("The team", "You and Niharika")
+			line = line.replace("the team", "you and Niharika")
+			line = line.replace("team needs", "you need")
+			line = line.replace("team must", "you must")
+			line = line.replace("team can", "you can")
+			line = line.replace("team has", "you have")
+			line = line.replace("keep the team together", "stay on your marked route")
+			line = line.replace("with the team", "with Niharika")
+			line = line.replace("the ranger team", "ranger radio support")
+			line = line.replace("the ranger unit", "ranger radio support")
+			scene[field] = line
+		var choices: Array = scene.get("c", [])
+		for choice_index in range(choices.size()):
+			var choice: Array = choices[choice_index]
+			var label := String(choice[0])
+			label = label.replace("Ask the trained ranger team to take the specialist task", "Use your field kit while Niharika guides the route")
+			label = label.replace("Ask the wildlife team to verify the signs", "Check the tracks from a safe distance using your field guide")
+			label = label.replace("Ask the ranger unit to check the area before moving the cargo", "Check the route from cover and send a radio request for backup")
+			label = label.replace("Coordinate with the ranger unit to surround and arrest the gang", "Use cover and activate the ranger emergency beacon for backup")
+			label = label.replace("the trained ranger team", "Niharika")
+			choices[choice_index] = [label, choice[1], choice[2]]
+		scene["c"] = choices
+		scenes[scene_index] = scene
+	mission["scenes"] = scenes
+	mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself, while Niharika remains your field companion and radio support can be requested when the story allows it."
+	return mission
 
 static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Dictionary = {}) -> Dictionary:
 	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge", "Whispering Bamboo Range", "Sunstone Plateau", "Silverroot Ravine", "Moonlit Marshlands"]
