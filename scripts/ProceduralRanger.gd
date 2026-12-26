@@ -56,7 +56,7 @@ func build(character_type: String) -> void:
 		"kuldeep": _skin = Color(0.52, 0.34, 0.25)
 		"vedansh": _skin = Color(0.66, 0.42, 0.29)
 		"shreyansh": _skin = Color(0.48, 0.29, 0.21)
-		"kavya", "female_ranger": _skin = Color(0.64, 0.39, 0.27)
+		"kavya", "niharika", "female_ranger": _skin = Color(0.64, 0.39, 0.27)
 		"sita", "elder_woman": _skin = Color(0.56, 0.36, 0.26)
 	_build_body()
 	_build_face()
@@ -128,6 +128,9 @@ func _build_body() -> void:
 		"kavya", "female_ranger":
 			jacket = Color(0.075, 0.27, 0.19)
 			sand = Color(0.68, 0.57, 0.37)
+		"niharika":
+			jacket = Color(0.22, 0.30, 0.43)
+			sand = Color(0.54, 0.42, 0.31)
 		"tara", "school_girl":
 			jacket = Color(0.42, 0.19, 0.42)
 			sand = Color(0.72, 0.48, 0.28)
