@@ -204,7 +204,8 @@ func _show(id: String) -> void:
 			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery.",
 			"A bell rings once from the Northwatch ridge, although the station log says nobody is there. Kavya asks you to verify the signal safely.",
 			"A new voice answers beyond the old bell. The final chapter begins with one rule: record what is heard, verify every clue and protect the team.",
-			"A distress call comes from a high mountain pass. Niharika joins you to find the hikers, respect the wildlife and guide everyone back safely."
+			"A distress call comes from a high mountain pass. Niharika joins you to find the hikers, respect the wildlife and guide everyone back safely.",
+			"A green aurora wakes beneath the Sal forest. {PLAYER} and Niharika discover the Verdant Signal and the first protective power of the Canopy Guardians."
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
@@ -271,7 +272,7 @@ func _show(id: String) -> void:
 			opts.append(choice_text)
 	# Infer only safe, story-relevant actions from the current scene.
 	var context_text := (scene_text + " " + objective + " " + " ".join(PackedStringArray(opts))).to_lower()
-	var available_actions: Array[String] = ["interact"]
+	var available_actions: Array[String] = ["interact", "power"]
 	if id in ["p3", "p4", "p8"] or context_text.contains("jump") or context_text.contains("leap"):
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
