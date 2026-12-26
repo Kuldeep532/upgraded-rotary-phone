@@ -2400,7 +2400,7 @@ func _update_daisy_alerts() -> void:
 		return
 	var closest := 999.0
 	for entry in _animal_roots:
-		if not String(entry.get("kind", "")) in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
