@@ -419,7 +419,10 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 		else:
 			_status.text = "Your account is saved on this phone. Online connection is unavailable; you can continue as a guest."
 	else:
-		_status.text = _friendly_error(error_key)
+		var friendly_message := _friendly_error(error_key)
+		_status.text = friendly_message
+		if _pending_action == "update_profile" and is_instance_valid(_email_dialog):
+			_email_dialog.dialog_text = friendly_message
 
 
 func _show_add_email_prompt() -> void:
@@ -441,7 +444,17 @@ func _show_add_email_prompt() -> void:
 	_email_dialog.dialog_text = "Add an email address so you can reset your password if you forget it. You can choose No thanks and add it later. Your email is private."
 	_email_dialog.get_ok_button().text = "Save email"
 	_email_dialog.get_cancel_button().text = "No thanks"
-	_email_dialog.min_size = Vector2i(440, 260)
+	_email_dialog.min_size = Vector2i(440, 320)
+	var popup_content := VBoxContainer.new()
+	popup_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	popup_content.offset_left = 22
+	popup_content.offset_right = -22
+	popup_content.offset_top = 112
+	popup_content.offset_bottom = -76
+	popup_content.add_theme_constant_override("separation", 8)
+	_email_dialog.add_child(popup_content)
+	var popup_label := _label("Recovery email address", 19, Color.WHITE)
+	popup_content.add_child(popup_label)
 	_email_prompt_field = LineEdit.new()
 	_email_prompt_field.placeholder_text = "Enter your email address"
 	_email_prompt_field.custom_minimum_size = Vector2(0, 64)
@@ -451,7 +464,7 @@ func _show_add_email_prompt() -> void:
 	_email_prompt_field.accessibility_name = "Recovery email address"
 	_email_prompt_field.accessibility_description = "Enter a private email address for password recovery."
 	_email_prompt_field.add_theme_font_size_override("font_size", 20)
-	_email_dialog.add_child(_email_prompt_field)
+	popup_content.add_child(_email_prompt_field)
 	_email_dialog.confirmed.connect(func():
 		_email.text = _email_prompt_field.text.strip_edges().to_lower()
 		_save_recovery_email()
