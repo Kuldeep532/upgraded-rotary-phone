@@ -111,6 +111,7 @@ func _ready() -> void:
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	mission.scene_shown.connect(_on_scene)
+	mission.survival_clock_updated.connect(hud.update_survival_clock)
 	mission.feedback.connect(_on_feedback)
 	mission.story_finished.connect(_on_story_finished)
 	mission.story_failed.connect(_on_story_failed)
@@ -338,7 +339,7 @@ func _on_mission_guide_requested() -> void:
 	if hud._decision_active:
 		hud.speak("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.", true)
 		return
-	hud.speak("Mission guide. Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
+	hud.speak("Mission guide. " + mission.status_text() + ". Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
 
 
 func _on_inspect_requested() -> void:
