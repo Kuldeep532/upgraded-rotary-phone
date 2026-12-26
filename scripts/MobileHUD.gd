@@ -1752,7 +1752,6 @@ func show_name_setup() -> void:
 
 
 func _continue_profile_setup(name_input: LineEdit) -> void:
-	GameManager.set_setting("avatar", "arjun", false)
 	GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
