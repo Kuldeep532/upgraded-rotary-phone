@@ -137,6 +137,64 @@ func build_companion(kind: String) -> void:
 				_sphere("Wing", Vector3.ZERO, Vector3(0.16, 0.38, 0.22), dark_fur, wing)
 				_wings.append(wing)
 			_cone("Beak", Vector3(0, 1.12, -0.48), Vector3(0.1, 0.2, 0.1), Color("d49a36"), 0.0)
+		"wolf":
+			name = "Wolf Scout"
+			set_meta("companion_role", "Early-warning Trail Scout")
+			fur = Color("777f86")
+			light_fur = Color("d8dce0")
+			_sphere("Body", Vector3(0, 0.62, 0.12), Vector3(0.38, 0.46, 0.64), fur)
+			_sphere("Chest", Vector3(0, 0.72, -0.38), Vector3(0.24, 0.32, 0.18), light_fur)
+			_sphere("Head", Vector3(0, 1.28, -0.48), Vector3(0.34, 0.34, 0.34), fur)
+			_cone("Left ear", Vector3(-0.22, 1.62, -0.4), Vector3(0.13, 0.34, 0.13), fur, -0.18)
+			_cone("Right ear", Vector3(0.22, 1.62, -0.4), Vector3(0.13, 0.34, 0.13), fur, 0.18)
+			_sphere("Muzzle", Vector3(0, 1.16, -0.76), Vector3(0.18, 0.13, 0.18), light_fur)
+			_sphere("Nose", Vector3(0, 1.18, -0.9), Vector3(0.06, 0.05, 0.05), dark_fur)
+		"red_panda":
+			name = "Red Panda Scout"
+			set_meta("companion_role", "Quiet Canopy Scout")
+			fur = Color("b85a2c")
+			light_fur = Color("f3e2c9")
+			_sphere("Body", Vector3(0, 0.58, 0.12), Vector3(0.34, 0.4, 0.58), fur)
+			_sphere("Face", Vector3(0, 1.2, -0.42), Vector3(0.34, 0.3, 0.3), light_fur)
+			_sphere("Mask", Vector3(0, 1.18, -0.66), Vector3(0.28, 0.16, 0.08), fur.darkened(0.3))
+			for side in [-1.0, 1.0]:
+				_cone("Ear", Vector3(side * 0.23, 1.48, -0.36), Vector3(0.13, 0.24, 0.12), fur, side * 0.12)
+				_sphere("Eye", Vector3(side * 0.14, 1.22, -0.72), Vector3(0.045, 0.05, 0.035), eye)
+			_tail = Node3D.new()
+			_tail.position = Vector3(0, 0.58, 0.52)
+			_body.add_child(_tail)
+			for ring_index in range(5):
+				var ring := SphereMesh.new()
+				ring.radius = 0.14
+				ring.height = 0.14
+				var ring_node := _mesh(ring, fur if ring_index % 2 == 0 else light_fur)
+				ring_node.position = Vector3(0, 0.02, 0.2 + float(ring_index) * 0.13)
+				_tail.add_child(ring_node)
+		"deer":
+			name = "Deer Companion"
+			set_meta("companion_role", "Gentle Forest Guide")
+			fur = Color("a96e3e")
+			light_fur = Color("f0dfc5")
+			_sphere("Body", Vector3(0, 0.72, 0.12), Vector3(0.32, 0.42, 0.62), fur)
+			_sphere("Neck", Vector3(0, 1.0, -0.36), Vector3(0.18, 0.4, 0.18), fur)
+			_sphere("Head", Vector3(0, 1.42, -0.52), Vector3(0.22, 0.28, 0.24), fur)
+			_sphere("Muzzle", Vector3(0, 1.28, -0.72), Vector3(0.16, 0.11, 0.12), light_fur)
+			for side in [-1.0, 1.0]:
+				_cone("Antler", Vector3(side * 0.13, 1.78, -0.48), Vector3(0.06, 0.34, 0.06), Color("d9c69b"), side * 0.2)
+		"falcon":
+			name = "Falcon Scout"
+			set_meta("companion_role", "Aerial Route Scout")
+			fur = Color("71675b")
+			light_fur = Color("e7ddcb")
+			_sphere("Body", Vector3(0, 0.78, 0.0), Vector3(0.32, 0.48, 0.3), fur)
+			_sphere("Face", Vector3(0, 1.28, -0.16), Vector3(0.3, 0.3, 0.2), light_fur)
+			for side in [-1.0, 1.0]:
+				var wing := Node3D.new()
+				wing.position = Vector3(side * 0.28, 0.78, 0.0)
+				_body.add_child(wing)
+				_sphere("Wing", Vector3.ZERO, Vector3(0.14, 0.34, 0.42), fur.darkened(0.1), wing)
+				_wings.append(wing)
+			_cone("Beak", Vector3(0, 1.08, -0.36), Vector3(0.09, 0.18, 0.09), Color("d49a36"), 0.0)
 		"pony":
 			name = "Pony"
 			set_meta("companion_role", "Trail Riding Companion")
