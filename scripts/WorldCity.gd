@@ -76,6 +76,7 @@ var _daisy_muzzle: MeshInstance3D
 var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
+var _weapon_cooldown: float = 0.0
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -450,6 +451,7 @@ func show_setting(setting_name: String) -> void:
 	_avatar_rig.build(String(GameManager.settings.get("avatar", "male")))
 	_avatar_rig.position = _player_position
 	_avatar_rig.set_equipment(_equipment_for_scene(String(_scene_info.get("scene_id", ""))))
+	_build_guardian_launcher()
 	# Keep non-null movement anchors for the existing gameplay checks.
 	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
 	_avatar_head = _avatar_body
@@ -464,6 +466,73 @@ func show_setting(setting_name: String) -> void:
 	_make_rain()
 	_make_cold_breath()
 	_rebuild_scene_cast()
+
+
+	
+func _build_guardian_launcher() -> void:
+	if not is_instance_valid(_avatar_rig):
+		return
+	# A clearly fictional energy launcher, built entirely from simple 3D meshes.
+	var receiver := BoxMesh.new()
+	receiver.size = Vector3(0.16, 0.17, 0.42)
+	_animal_part(_avatar_rig, receiver, Color(0.12, 0.2, 0.22), Vector3(0.38, 0.88, 0.22))
+	var barrel := BoxMesh.new()
+	barrel.size = Vector3(0.075, 0.075, 0.48)
+	_animal_part(_avatar_rig, barrel, Color(0.28, 0.36, 0.38), Vector3(0.38, 0.92, -0.2))
+	var energy_cell := SphereMesh.new()
+	energy_cell.radius = 0.095
+	energy_cell.height = 0.16
+	var cell := _animal_part(_avatar_rig, energy_cell, Color(0.12, 0.78, 0.92), Vector3(0.38, 0.75, 0.22))
+	var cell_material := cell.material_override as StandardMaterial3D
+	cell_material.emission_enabled = true
+	cell_material.emission = Color(0.08, 0.55, 0.9)
+	var grip := BoxMesh.new()
+	grip.size = Vector3(0.1, 0.22, 0.12)
+	_animal_part(_avatar_rig, grip, Color(0.08, 0.1, 0.12), Vector3(0.38, 0.7, 0.38))
+
+
+func fire_guardian_launcher() -> Dictionary:
+	if _weapon_cooldown > 0.0:
+		return {"hit": false, "message": "The Guardian launcher is recharging. Wait a moment."}
+	_weapon_cooldown = 0.65
+	var target_index := -1
+	var nearest_distance := 999.0
+	for index in range(_animal_roots.size()):
+		var entry: Dictionary = _animal_roots[index]
+		if String(entry.get("kind", "")) != "dinosaur":
+			continue
+		var target := entry.get("node") as Node3D
+		if not is_instance_valid(target):
+			continue
+		var distance := _player_position.distance_to(target.position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			target_index = index
+	if target_index < 0 or nearest_distance > 20.0:
+		return {"hit": false, "message": "No dinosaur is within the Guardian launcher's safe range. Follow Daisy's warning or move to a clearer position."}
+	var target_entry: Dictionary = _animal_roots[target_index]
+	var target_node := target_entry.get("node") as Node3D
+	var target_species := String(target_entry.get("species", "dinosaur"))
+	var impact_position := target_node.position + Vector3(0.0, 0.7, 0.0)
+	var bolt := MeshInstance3D.new()
+	var bolt_mesh := SphereMesh.new()
+	bolt_mesh.radius = 0.12
+	bolt_mesh.height = 0.24
+	bolt.mesh = bolt_mesh
+	var bolt_material := StandardMaterial3D.new()
+	bolt_material.albedo_color = Color(0.15, 0.82, 1.0)
+	bolt_material.emission_enabled = true
+	bolt_material.emission = Color(0.08, 0.62, 1.0)
+	bolt.material_override = bolt_material
+	bolt.position = _player_position + Vector3(0.38, 1.0, 0.3)
+	_stage.add_child(bolt)
+	var bolt_tween := create_tween()
+	bolt_tween.tween_property(bolt, "position", impact_position, 0.22)
+	bolt_tween.tween_callback(bolt.queue_free)
+	_animal_roots.remove_at(target_index)
+	_visible_animal_names.erase(target_species)
+	target_node.queue_free()
+	return {"hit": true, "species": target_species, "message": target_species + " stopped by the Guardian energy pulse. The evacuation route is safer."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
@@ -1387,6 +1456,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_mission_site_light):
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
+	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
 	_daisy_animation_time += delta
 	if is_instance_valid(_daisy_root):
 		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
