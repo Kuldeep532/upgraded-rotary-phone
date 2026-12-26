@@ -149,6 +149,7 @@ var _objective_label: Label
 var _current_objective_display: String = ""
 var _site_hint_tween: Tween
 var _avatar_preview_viewport: SubViewport
+var _avatar_preview_heading: Label
 var _avatar_preview: ProceduralRanger
 
 const SCREEN_READER_TUTORIAL := [
@@ -1485,10 +1486,10 @@ func _select_setup_avatar(value: String, status: Label) -> void:
 
 
 func _build_avatar_preview(parent: VBoxContainer, avatar_id: String) -> void:
-	var preview_heading := _label(22, Color(0.8, 0.95, 1.0))
+	_avatar_preview_heading = _label(22, Color(0.8, 0.95, 1.0))
 	var data := GameManager.get_avatar_data(avatar_id)
-	preview_heading.text = "3D character preview: " + String(data.get("name", "Arjun"))
-	parent.add_child(preview_heading)
+	_avatar_preview_heading.text = "3D character preview: " + String(data.get("name", "Arjun"))
+	parent.add_child(_avatar_preview_heading)
 	var preview_container := SubViewportContainer.new()
 	preview_container.name = "AvatarPreviewContainer"
 	preview_container.stretch = true
@@ -1532,6 +1533,9 @@ func _build_avatar_preview(parent: VBoxContainer, avatar_id: String) -> void:
 func _refresh_avatar_preview(avatar_id: String) -> void:
 	if _avatar_preview_viewport == null or not is_instance_valid(_avatar_preview_viewport):
 		return
+	var preview_data := GameManager.get_avatar_data(avatar_id)
+	if is_instance_valid(_avatar_preview_heading):
+		_avatar_preview_heading.text = "3D character preview: " + String(preview_data.get("name", "Character"))
 	if is_instance_valid(_avatar_preview):
 		_avatar_preview.queue_free()
 	_avatar_preview = ProceduralRanger.new()
