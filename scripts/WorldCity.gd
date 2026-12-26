@@ -6,6 +6,7 @@ extends Node3D
 
 signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
+signal daisy_alert_requested(message: String)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
@@ -77,6 +78,7 @@ var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
+var _daisy_threat_alerted: bool = false
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -1476,6 +1478,7 @@ func _process(delta: float) -> void:
 				leg_node.rotation.x = sin(dog_phase + float(leg_index % 2) * PI) * (0.48 if dog_walk else 0.035)
 	if active:
 		_update_episode_environment(delta)
+		_update_daisy_alerts()
 		_update_wildlife_calls(delta)
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
@@ -2285,6 +2288,23 @@ func _update_episode_environment(delta: float) -> void:
 				if is_instance_valid(wing_node):
 					var flap := sin(_world_time * (10.0 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 13.0) + phase)
 					wing_node.rotation.x = flap * (0.48 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 0.7) * (-1.0 if wing_index == 0 else 1.0)
+
+
+func _update_daisy_alerts() -> void:
+	if not is_instance_valid(_daisy_root):
+		return
+	var closest := 999.0
+	for entry in _animal_roots:
+		if String(entry.get("kind", "")) != "dinosaur":
+			continue
+		var animal := entry.get("node") as Node3D
+		if is_instance_valid(animal):
+			closest = minf(closest, _player_position.distance_to(animal.position))
+	if closest <= 10.0 and not _daisy_threat_alerted:
+		_daisy_threat_alerted = true
+		daisy_alert_requested.emit("Daisy has detected a dinosaur nearby and is barking. Stay alert and use the Mission Guide to locate the threat.")
+	elif closest > 15.0:
+		_daisy_threat_alerted = false
 
 
 func _update_wildlife_calls(delta: float) -> void:
