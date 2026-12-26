@@ -2002,6 +2002,8 @@ func _build_campfire() -> void:
 func _populate_wildlife(scene_id: String) -> void:
 	if _stage == null:
 		return
+	_daisy_threat_alerted = false
+	_weapon_cooldown = 0.0
 	for old_entry in _animal_roots:
 		var old_animal: Node3D = old_entry["node"]
 		if is_instance_valid(old_animal):
