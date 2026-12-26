@@ -13,6 +13,16 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_VERSION := 2
+
+const AVATAR_CATALOG := {
+	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Forest Ranger", "description": "Classic forest ranger with a green field jacket and practical gear."},
+	"veer": {"id": "veer", "name": "Veer", "gender": "male", "role": "Trail Scout", "description": "Energetic trail scout with a teal-and-amber outfit and a swept hairstyle."},
+	"rudra": {"id": "rudra", "name": "Rudra", "gender": "male", "role": "Mountain Guardian", "description": "Strong mountain guardian with a slate-blue jacket and rugged details."},
+	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Forest Guide", "description": "Nature guide with a braided hairstyle and an emerald field outfit."},
+	"tara": {"id": "tara", "name": "Tara", "gender": "female", "role": "Fairy Scout", "description": "Original fairy-inspired scout with lilac clothing, leaf details and decorative wings."},
+	"meera": {"id": "meera", "name": "Meera", "gender": "female", "role": "Moonlight Guardian", "description": "Original moonlight guardian with silver-lavender clothing and delicate wings."}
+}
+
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
 const REST_CUE_INTERVAL := 900.0
@@ -82,23 +92,56 @@ func _default_settings() -> Dictionary:
 	}
 
 
+func normalize_avatar_id(value: String) -> String:
+	var clean := value.strip_edges().to_lower()
+	if clean == "male":
+		return "arjun"
+	if clean == "female":
+		return "aarohi"
+	return clean if AVATAR_CATALOG.has(clean) else ""
+
+
+func get_avatar_data(value: String = "") -> Dictionary:
+	var avatar_id := normalize_avatar_id(value if value != "" else String(settings.get("avatar", "")))
+	return AVATAR_CATALOG.get(avatar_id, {}).duplicate(true)
+
+
+func get_avatar_options(gender: String) -> Array:
+	var options: Array = []
+	for avatar_id in AVATAR_CATALOG:
+		var item: Dictionary = AVATAR_CATALOG[avatar_id]
+		if String(item.get("gender", "")) == gender:
+			options.append(item.duplicate(true))
+	return options
+
+
+func is_female_avatar(value: String = "") -> bool:
+	var data := get_avatar_data(value)
+	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer"]
+
+
+func get_avatar_gender(value: String = "") -> String:
+	var data := get_avatar_data(value)
+	if not data.is_empty():
+		return String(data.get("gender", "male"))
+	return "female" if is_female_avatar(value) else "male"
+
+
 func get_player_name() -> String:
 	var chosen: String = String(settings.get("player_name", "")).strip_edges()
 	if chosen != "":
 		return chosen
-	return "Arjun" if String(settings.get("avatar", "")) == "male" else "Aarohi"
+	var data := get_avatar_data()
+	return String(data.get("name", "Arjun"))
 
 
 func get_player_role() -> String:
-	if String(settings.get("avatar", "")) == "female":
-		return "Field Guide and Safety Educator"
-	if String(settings.get("avatar", "")) == "male":
-		return "Field Ranger and Route Planner"
-	return "New Guardian"
+	var data := get_avatar_data()
+	return String(data.get("role", "New Guardian"))
 
 
 func has_selected_avatar() -> bool:
-	return String(settings.get("avatar", "")) in ["male", "female"]
+	return not get_avatar_data().is_empty()
 
 
 func _process(delta: float) -> void:
@@ -401,6 +444,9 @@ func load_game() -> bool:
 		for k in st:
 			if settings.has(k):
 				settings[k] = st[k]
+	var saved_avatar := String(settings.get("avatar", ""))
+	if saved_avatar in ["male", "female"]:
+		settings["avatar"] = normalize_avatar_id(saved_avatar)
 	settings_changed.emit()
 	return true
 
