@@ -38,6 +38,8 @@ var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
 var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
+var survival_score: int = 0
+var survival_runs: int = 0
 var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
@@ -242,6 +244,26 @@ func get_story_count() -> int:
 	return StoryData.count()
 
 
+func get_survival_level() -> int:
+	return 1 + int(floor(float(maxi(0, survival_score)) / 250.0))
+
+
+func get_survival_score_to_next_level() -> int:
+	return 250 - posmod(maxi(0, survival_score), 250)
+
+
+func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
+	var safe_score := clampi(score, 0, 100)
+	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
+	var old_level := get_survival_level()
+	survival_score += earned_points
+	survival_runs += 1
+	var new_level := get_survival_level()
+	achievements["survival_runs"] = survival_runs
+	save_game()
+	return {"earned": earned_points, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
+
+
 func is_story_completed(index: int) -> bool:
 	var s: Dictionary = StoryData.get_story(index)
 	var res: Dictionary = story_results.get(String(s["id"]), {})
@@ -368,6 +390,8 @@ func complete_accessibility_setup(accessibility_on: bool, voice_on: bool) -> voi
 func reset_progress() -> void:
 	story_results.clear()
 	achievements.clear()
+	survival_score = 0
+	survival_runs = 0
 	journey_checkpoint.clear()
 	total_play_seconds = 0.0
 	current_story_index = 0
@@ -393,6 +417,8 @@ func save_game() -> bool:
 		"story_results": story_results,
 		"journey_checkpoint": journey_checkpoint,
 		"achievements": achievements,
+		"survival_score": survival_score,
+		"survival_runs": survival_runs,
 		"settings": settings,
 	}
 	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
@@ -440,6 +466,8 @@ func load_game() -> bool:
 	var saved_achievements: Variant = d.get("achievements", {})
 	if typeof(saved_achievements) == TYPE_DICTIONARY:
 		achievements = saved_achievements
+	survival_score = maxi(0, int(d.get("survival_score", 0)))
+	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
 	var st: Variant = d.get("settings", {})
 	if typeof(st) == TYPE_DICTIONARY:
 		for k in st:
