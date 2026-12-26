@@ -376,7 +376,7 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY:
 		if _pending_action == "admin_create" and bool(parsed.get("success", false)):
 			admin_account_created.emit(parsed)
-			_status.text = "Family account created successfully."
+			_status.text = "Player account created successfully."
 			return
 		if parsed.has("session") and parsed.has("profile"):
 			_save_session(parsed)
