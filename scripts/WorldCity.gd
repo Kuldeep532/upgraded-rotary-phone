@@ -130,6 +130,7 @@ var _endless_seed: int = 20261226
 var _endless_chunks: Dictionary = {}
 var _endless_center_chunk := Vector2i(999999, 999999)
 var _endless_region: Dictionary = {}
+var _endless_region_changed: bool = false
 
 
 func _ready() -> void:
@@ -1706,7 +1707,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		last_move_succeeded = true
 		_sync_avatar()
 		_ensure_endless_chunks()
-		return "You continue exploring. " + get_endless_region_description()
+		return "You continue exploring."
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		return _move_on_trail(direction, maxf(distance, 0.8))
 	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
@@ -2615,6 +2616,12 @@ func get_current_endless_region() -> Dictionary:
 	return _endless_region.duplicate(true)
 
 
+func consume_endless_region_change() -> bool:
+	var changed := _endless_region_changed
+	_endless_region_changed = false
+	return changed
+
+
 func get_endless_region_description() -> String:
 	if _endless_region.is_empty():
 		return "The next region is being prepared."
@@ -2662,7 +2669,8 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 		_env.ambient_light_energy = _base_ambient
 	if not force and int(_endless_region.get("seed", -1)) != previous_region_seed:
 		_populate_wildlife(String(_scene_info.get("scene_id", "s1")))
-	if force or int(_endless_region.get("seed", -1)) != previous_region_seed:
+	if int(_endless_region.get("seed", -1)) != previous_region_seed:
+		_endless_region_changed = true
 		endless_region_discovered.emit(_endless_region.duplicate(true))
 
 
