@@ -138,7 +138,12 @@ func get_avatar_gender(value: String = "") -> String:
 
 func get_player_name() -> String:
 	var chosen: String = String(settings.get("player_name", "")).strip_edges()
-	return chosen if chosen != "" else "Ranger"
+	if chosen != "":
+		return chosen
+	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
+	if String(settings.get("avatar", "kuldeep")).to_lower() == "kuldeep" and account_mode == "guest":
+		return "Kuldeep"
+	return "Ranger"
 
 
 func get_player_role() -> String:
