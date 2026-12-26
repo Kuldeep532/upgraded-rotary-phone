@@ -154,6 +154,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("account_username", String(profile.get("username", "")), false)
 	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
 	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
+	GameManager.save_game()
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
 	var profile_character := String(profile.get("character_id", "arjun"))
@@ -175,6 +176,7 @@ func _on_play_offline_requested() -> void:
 	if hud == null:
 		return
 	GameManager.set_setting("account_mode", "guest", false)
+	GameManager.save_game()
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
 		if GameManager.has_selected_avatar():
