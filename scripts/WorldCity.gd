@@ -489,13 +489,13 @@ func _build_guardian_launcher() -> void:
 	var receiver_size := Vector3(0.16, 0.17, 0.42)
 	var barrel_size := Vector3(0.075, 0.075, 0.48)
 	var cell_colour := Color(0.12, 0.78, 0.92)
-	if story_text.contains("resonance blaster"):
-		weapon_name = "Resonance Blaster"
+	if story_text.contains("resonance beacon"):
+		weapon_name = "Resonance Beacon"
 		receiver_size = Vector3(0.22, 0.2, 0.34)
 		barrel_size = Vector3(0.13, 0.13, 0.28)
 		cell_colour = Color(0.96, 0.58, 0.18)
-	elif story_text.contains("guardian arc tool"):
-		weapon_name = "Guardian Arc Tool"
+	elif story_text.contains("guardian sound emitter"):
+		weapon_name = "Guardian Sound Emitter"
 		receiver_size = Vector3(0.18, 0.22, 0.3)
 		barrel_size = Vector3(0.1, 0.1, 0.34)
 		cell_colour = Color(0.38, 0.92, 0.58)
@@ -516,7 +516,7 @@ func _build_guardian_launcher() -> void:
 	var grip := BoxMesh.new()
 	grip.size = Vector3(0.1, 0.22, 0.12)
 	_animal_part(_avatar_rig, grip, Color(0.08, 0.1, 0.12), Vector3(0.38, 0.7, 0.38))
-	if weapon_name == "Resonance Blaster":
+	if weapon_name == "Resonance Beacon":
 		for side in [-1.0, 1.0]:
 			var emitter := CylinderMesh.new()
 			emitter.top_radius = 0.045
@@ -524,7 +524,7 @@ func _build_guardian_launcher() -> void:
 			emitter.height = 0.34
 			var emitter_node := _animal_part(_avatar_rig, emitter, cell_colour, Vector3(0.38 + side * 0.12, 0.94, -0.2))
 			emitter_node.rotation.x = PI * 0.5
-	elif weapon_name == "Guardian Arc Tool":
+	elif weapon_name == "Guardian Sound Emitter":
 		var coil := TorusMesh.new()
 		coil.inner_radius = 0.09
 		coil.outer_radius = 0.13
@@ -535,10 +535,10 @@ func _build_guardian_launcher() -> void:
 
 func _get_guardian_weapon_name() -> String:
 	var story_text := String(_scene_info.get("text", "")).to_lower()
-	if story_text.contains("resonance blaster"):
-		_selected_guardian_weapon = "Resonance Blaster"
-	elif story_text.contains("guardian arc tool"):
-		_selected_guardian_weapon = "Guardian Arc Tool"
+	if story_text.contains("resonance beacon"):
+		_selected_guardian_weapon = "Resonance Beacon"
+	elif story_text.contains("guardian sound emitter"):
+		_selected_guardian_weapon = "Guardian Sound Emitter"
 	return _selected_guardian_weapon
 
 
@@ -559,7 +559,7 @@ func fire_guardian_launcher() -> Dictionary:
 	var nearest_distance := 999.0
 	for index in range(_animal_roots.size()):
 		var entry: Dictionary = _animal_roots[index]
-		if not String(entry.get("kind", "")) in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
 			continue
 		var target := entry.get("node") as Node3D
 		if not is_instance_valid(target):
@@ -595,7 +595,6 @@ func fire_guardian_launcher() -> Dictionary:
 	_stage.add_child(wave)
 	var wave_tween := create_tween()
 	wave_tween.tween_property(wave, "scale", Vector3.ONE * 5.0, 0.42)
-	wave_tween.parallel().tween_property(wave, "modulate:a", 0.0, 0.42)
 	wave_tween.tween_callback(wave.queue_free)
 	return {"hit": true, "retreated": true, "species": target_species, "weapon": weapon_name, "message": "The sonic deterrent guided the " + target_species + " away from the trail. The animal is unharmed and the route is safer."}
 
@@ -2092,6 +2091,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
 		"a": ["woodland", "grassland", "meadow", "wetland"],
+		"s": ["woodland", "grassland", "wetland"],
 		"b": ["woodland", "grassland", "wetland"],
 		"c": ["woodland", "wetland"],
 		"d": ["woodland", "dry_forest", "grassland", "wetland"],
