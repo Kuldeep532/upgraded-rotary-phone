@@ -69,6 +69,7 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
 var _niharika_rig: ProceduralRanger
+var _daisy_root: Node3D
 var _daisy_body: MeshInstance3D
 var _daisy_head: MeshInstance3D
 var _daisy_muzzle: MeshInstance3D
@@ -1258,6 +1259,7 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 
 func _build_daisy_companion() -> void:
 	# Daisy is a friendly family companion present in every outdoor story scene.
+	var first_daisy_child := _stage.get_child_count()
 	var body := CapsuleMesh.new()
 	body.radius = 0.34
 	body.height = 1.05
@@ -1307,6 +1309,18 @@ func _build_daisy_companion() -> void:
 	var collar_node := _mi(collar, Color(0.72, 0.12, 0.16), _player_position + Vector3(-2.93, 0.67, 1.0))
 	collar_node.rotation_degrees.x = 90.0
 	collar_node.name = "Daisy_Red_Collar"
+	# Keep every dog part together so the whole character follows the player.
+	var dog_parts: Array[Node] = []
+	for child_index in range(first_daisy_child, _stage.get_child_count()):
+		dog_parts.append(_stage.get_child(child_index))
+	_daisy_root = Node3D.new()
+	_daisy_root.name = "Daisy_Companion"
+	_daisy_root.position = _player_position
+	_stage.add_child(_daisy_root)
+	for dog_part in dog_parts:
+		_stage.remove_child(dog_part)
+		_daisy_root.add_child(dog_part)
+		dog_part.position -= _player_position
 
 
 func _make_rain() -> void:
@@ -1374,18 +1388,21 @@ func _process(delta: float) -> void:
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	_daisy_animation_time += delta
-	if is_instance_valid(_daisy_body):
+	if is_instance_valid(_daisy_root):
 		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
 		var dog_phase := _daisy_animation_time * (8.0 if dog_walk else 2.4)
 		var dog_bob := absf(sin(dog_phase)) * (0.055 if dog_walk else 0.018)
-		_daisy_body.position = _player_position + Vector3(-2.4, 0.48 + dog_bob, 1.0)
-		_daisy_head.position = _player_position + Vector3(-2.95, 0.82 + dog_bob * 1.25, 1.0)
-		_daisy_muzzle.position = _player_position + Vector3(-3.12, 0.72 + dog_bob * 1.25, 1.23)
-		_daisy_tail.position = _player_position + Vector3(-1.92, 0.72 + dog_bob, 0.88)
+		_daisy_root.position = _player_position
+		_daisy_body.position = Vector3(-2.4, 0.48 + dog_bob, 1.0)
+		_daisy_head.position = Vector3(-2.95, 0.82 + dog_bob * 1.25, 1.0)
+		_daisy_muzzle.position = Vector3(-3.12, 0.72 + dog_bob * 1.25, 1.23)
+		_daisy_tail.position = Vector3(-1.92, 0.72 + dog_bob, 0.88)
 		_daisy_tail.rotation.z = deg_to_rad(-55.0 + sin(_daisy_animation_time * 5.2) * 18.0)
+		var leg_offsets := [Vector3(-2.82, 0.2, 0.78), Vector3(-2.36, 0.2, 1.18), Vector3(-2.42, 0.2, 0.78), Vector3(-2.04, 0.2, 1.18)]
 		for leg_index in range(_daisy_legs.size()):
 			var leg_node := _daisy_legs[leg_index]
 			if is_instance_valid(leg_node):
+				leg_node.position = leg_offsets[leg_index]
 				leg_node.rotation.x = sin(dog_phase + float(leg_index % 2) * PI) * (0.48 if dog_walk else 0.035)
 	if active:
 		_update_episode_environment(delta)
