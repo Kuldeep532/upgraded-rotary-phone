@@ -273,7 +273,7 @@ func _build_story_cast(info: Dictionary) -> void:
 	# enabled story cutscene, while other members remain free to choose no animal.
 	var animal_id := String(GameManager.settings.get("animal_companion", ""))
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
-	if animal_id == "aira" and (animal_owner == "kavya" or selected == "kavya"):
+	if animal_id == "aira":
 		var aira := load("res://scripts/AnimalCompanion.gd").new() as Node3D
 		aira.call("build_aira")
 		aira.position = Vector3(-0.25, 0.0, -2.65)
@@ -281,7 +281,7 @@ func _build_story_cast(info: Dictionary) -> void:
 		stage.add_child(aira)
 		animal_cast.append(aira)
 
-	if animal_id == "kavyanshu_german_shepherd" and (animal_owner == "kavyanshu" or selected == "vedansh"):
+	if animal_id == "kavyanshu_german_shepherd":
 		var dog := load("res://scripts/GermanShepherdCompanion.gd").new() as Node3D
 		dog.call("build_companion")
 		dog.position = Vector3(-0.65, 0.0, -2.8)
