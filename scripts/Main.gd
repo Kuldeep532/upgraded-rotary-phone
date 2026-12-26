@@ -17,6 +17,7 @@ var _mobile_move_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _auto_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
+var account_gate: CanvasLayer
 var _accessibility_poll_elapsed: float = 0.0
 
 
@@ -129,14 +130,41 @@ func _ready() -> void:
 
 	world.show_setting("jungle")
 	world.active = false
+	hud.visible = false
+
+	# Online account sign-in is the first screen. Offline play remains available
+	# so the original single-player campaign can still be played without internet.
+	account_gate = load("res://scripts/AccountGate.gd").new()
+	account_gate.name = "AccountGate"
+	account_gate.authenticated.connect(_on_online_account_authenticated)
+	account_gate.play_offline_requested.connect(_on_play_offline_requested)
+	add_child(account_gate)
+
+
+
+func _on_online_account_authenticated(profile: Dictionary) -> void:
+	if hud == null:
+		return
+	hud.visible = true
+	var username := String(profile.get("username", "Ranger"))
+	GameManager.set_setting("player_name", username, false)
+	GameManager.set_setting("setup_completed", true, false)
+	GameManager.save_game()
+	hud.show_menu(false)
+	if GameManager.get_safety_remaining() > 0:
+		hud.show_safety_break()
+
+
+func _on_play_offline_requested() -> void:
+	if hud == null:
+		return
+	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
 		if GameManager.has_selected_avatar():
 			hud.show_menu(false)
 		else:
-			# Resume an interrupted first-time setup instead of opening an empty menu.
 			hud.show_avatar_setup(true)
 	else:
-		# First launch goes directly to the clean avatar and name profile setup.
 		hud.show_avatar_setup(true)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
