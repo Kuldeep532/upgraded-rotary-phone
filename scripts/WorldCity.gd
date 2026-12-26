@@ -538,10 +538,10 @@ func reset_survival_state() -> void:
 
 
 func activate_wildlife_deterrent() -> Dictionary:
-	var weapon_name := _get_deterrent_name()
+	var weapon_name := "Guardian Pulse Launcher"
 	if _weapon_cooldown > 0.0:
-		return {"hit": false, "weapon": weapon_name, "message": "The sonic deterrent is recharging. Wait a moment."}
-	_weapon_cooldown = 0.8
+		return {"hit": false, "weapon": weapon_name, "message": "The launcher is recharging. Wait a moment."}
+	_weapon_cooldown = 0.55
 	var target_index := -1
 	var nearest_distance := 999.0
 	for index in range(_animal_roots.size()):
@@ -555,35 +555,35 @@ func activate_wildlife_deterrent() -> Dictionary:
 		if distance < nearest_distance:
 			nearest_distance = distance
 			target_index = index
-	if target_index < 0 or nearest_distance > 20.0:
-		return {"hit": false, "weapon": weapon_name, "message": "No dangerous animal is within range. Follow Daisy's warning and move toward the marked safe route."}
+	if target_index < 0 or nearest_distance > 22.0:
+		return {"hit": false, "weapon": weapon_name, "message": "No hostile creature is within range. Move closer to the marked threat area."}
 	var target_entry: Dictionary = _animal_roots[target_index]
 	var target_node := target_entry.get("node") as Node3D
-	var target_species := String(target_entry.get("species", "wild animal"))
-	var away := target_node.position - _player_position
-	if away.length_squared() < 0.01:
-		away = Vector3.BACK
-	# The pulse is a sound-and-light deterrent only. It never injures or removes wildlife.
-	target_node.position += away.normalized() * 12.0
-	target_entry["kind"] = "wildlife"
+	var target_species := String(target_entry.get("species", "hostile creature"))
+	var health := maxi(0, int(target_entry.get("health", 1)) - 1)
+	target_entry["health"] = health
+	var flash := MeshInstance3D.new()
+	var flash_mesh := SphereMesh.new()
+	flash_mesh.radius = 0.48
+	flash_mesh.height = 0.48
+	flash.mesh = flash_mesh
+	var flash_material := StandardMaterial3D.new()
+	flash_material.albedo_color = Color(0.2, 0.85, 1.0, 0.78)
+	flash_material.emission_enabled = true
+	flash_material.emission = Color(0.1, 0.6, 1.0)
+	flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash.material_override = flash_material
+	flash.position = target_node.position + Vector3(0.0, 0.9, 0.0)
+	_stage.add_child(flash)
+	var pulse_tween := create_tween()
+	pulse_tween.tween_property(flash, "scale", Vector3.ONE * 2.2, 0.22)
+	pulse_tween.tween_callback(flash.queue_free)
+	if health <= 0:
+		target_node.queue_free()
+		_animal_roots.remove_at(target_index)
+		return {"hit": true, "defeated": true, "species": target_species, "weapon": weapon_name, "message": target_species + " has been defeated. The route is clear. Keep your team safe and continue the mission."}
 	_animal_roots[target_index] = target_entry
-	var wave := MeshInstance3D.new()
-	var wave_mesh := TorusMesh.new()
-	wave_mesh.inner_radius = 0.28
-	wave_mesh.outer_radius = 0.42
-	wave.mesh = wave_mesh
-	var wave_material := StandardMaterial3D.new()
-	wave_material.albedo_color = Color(0.18, 0.82, 1.0, 0.65)
-	wave_material.emission_enabled = true
-	wave_material.emission = Color(0.08, 0.55, 0.95)
-	wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wave.material_override = wave_material
-	wave.position = _player_position + Vector3(0.0, 1.0, 0.0)
-	_stage.add_child(wave)
-	var wave_tween := create_tween()
-	wave_tween.tween_property(wave, "scale", Vector3.ONE * 5.0, 0.42)
-	wave_tween.tween_callback(wave.queue_free)
-	return {"hit": true, "retreated": true, "species": target_species, "weapon": weapon_name, "message": "The sonic deterrent guided the " + target_species + " away from the trail. The animal is unharmed and the route is safer."}
+	return {"hit": true, "defeated": false, "health": health, "species": target_species, "weapon": weapon_name, "message": "Direct hit on " + target_species + ". " + str(health) + " defence points remain. Stay alert for its next move."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
@@ -1389,13 +1389,21 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			leaf_node.rotation_degrees.y = rad_to_deg(leaf_angle)
 
 func _build_daisy_companion() -> void:
-	# Daisy is a friendly family companion present in every outdoor story scene.
+	# The German Shepherd belongs only to Kavyanshu. Other players, including
+	# Kuldeep and public guest players, do not receive an automatic animal.
+	if String(GameManager.settings.get("animal_companion", "")) != "kavyanshu_german_shepherd":
+		return
 	var first_daisy_child := _stage.get_child_count()
 	var body := CapsuleMesh.new()
 	body.radius = 0.34
 	body.height = 1.05
-	var body_node := _mi(body, Color(0.82, 0.68, 0.48), _player_position + Vector3(-2.4, 0.48, 1.0))
+	var body_node := _mi(body, Color(0.72, 0.48, 0.27), _player_position + Vector3(-2.4, 0.48, 1.0))
 	_daisy_body = body_node
+	var saddle := SphereMesh.new()
+	saddle.radius = 0.34
+	saddle.height = 0.3
+	var saddle_node := _mi(saddle, Color(0.08, 0.09, 0.09), _player_position + Vector3(-2.4, 0.69, 1.0))
+	saddle_node.scale = Vector3(1.5, 0.75, 1.15)
 	_daisy_legs.clear()
 	body_node.rotation_degrees.z = 90.0
 	body_node.name = "Daisy_Body"
@@ -1445,7 +1453,7 @@ func _build_daisy_companion() -> void:
 	for child_index in range(first_daisy_child, _stage.get_child_count()):
 		dog_parts.append(_stage.get_child(child_index))
 	_daisy_root = Node3D.new()
-	_daisy_root.name = "Daisy_Companion"
+	_daisy_root.name = "Kavyanshu_German_Shepherd"
 	_daisy_root.position = _player_position
 	_stage.add_child(_daisy_root)
 	for dog_part in dog_parts:
@@ -2092,8 +2100,6 @@ func _populate_wildlife(scene_id: String) -> void:
 		if habitat in habitats:
 			candidates.append(String(species_name))
 	if scene_id.begins_with("s"):
-		for inactive_species in ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Giant Carnotaurus", "Crested Allosaur"]:
-			candidates.erase(inactive_species)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ProceduralAssetSeeds.seed_for(current, scene_id, "wildlife")
 	# A fresh natural community is selected per story scene. Density is capped
@@ -2105,8 +2111,8 @@ func _populate_wildlife(scene_id: String) -> void:
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
-		var threat_species := ["Marsh crocodile", "Indian wild boar"]
-		var required_threats := 2
+		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops"]
+		var required_threats := 5
 		var added_threats := 0
 		for threat_name in threat_species:
 			if candidates.has(threat_name) and added_threats < required_threats:
@@ -2270,8 +2276,13 @@ func _populate_wildlife(scene_id: String) -> void:
 			tail_node.rotation_degrees.z = 72.0
 		var wander := Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
 		var creature_health := 1
-		if kind == "dinosaur" and scene_id.begins_with("s"):
-			creature_health = mini(5, 1 + int((survival_level - 1) / 5))
+		if scene_id.begins_with("s"):
+			if kind == "dinosaur":
+				creature_health = mini(6, 3 + int((survival_level - 1) / 4))
+			elif kind == "crocodile":
+				creature_health = mini(4, 2 + int((survival_level - 1) / 7))
+			elif kind == "wild_boar":
+				creature_health = 2
 		_animal_roots.append({"node": root, "base": root.position, "phase": rng.randf() * TAU, "wander": wander, "kind": kind, "species": species, "home": root.position, "wings": wing_nodes, "health": creature_health})
 		_visible_animal_names.append(species)
 func _animal_part(parent: Node3D, mesh: Mesh, colour: Color, position_value: Vector3, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -2397,7 +2408,7 @@ func _update_daisy_alerts() -> void:
 			closest = minf(closest, _player_position.distance_to(animal.position))
 	if closest <= 10.0 and not _daisy_threat_alerted:
 		_daisy_threat_alerted = true
-		daisy_alert_requested.emit("Daisy has detected a dangerous animal nearby and is barking. Stay alert and use the Mission Guide to locate a safe route.")
+		daisy_alert_requested.emit("Kavyanshu's German Shepherd has detected a dangerous animal nearby and is barking. Stay alert and use the Mission Guide to locate a safe route.")
 	elif closest > 15.0:
 		_daisy_threat_alerted = false
 
