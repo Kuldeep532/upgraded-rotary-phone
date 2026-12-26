@@ -170,9 +170,11 @@ func _show_native_accessibility_setup() -> bool:
 
 func _on_native_accessibility_setup_completed(player_name: String, avatar: String, screen_reader_enabled: bool) -> void:
 	GameManager.set_setting("player_name", player_name.strip_edges(), false)
-	var avatar_id := GameManager.normalize_avatar_id(avatar)
-	if avatar_id.is_empty():
-		avatar_id = "arjun"
+	var requested_gender := "female" if avatar.to_lower() == "female" else "male"
+	var current_avatar := GameManager.get_avatar_data()
+	var avatar_id := String(current_avatar.get("id", ""))
+	if avatar_id.is_empty() or GameManager.get_avatar_gender(avatar_id) != requested_gender:
+		avatar_id = "aarohi" if requested_gender == "female" else "arjun"
 	GameManager.set_setting("avatar", avatar_id, false)
 	GameManager.complete_accessibility_setup(screen_reader_enabled, screen_reader_enabled)
 	GameManager.save_game()
