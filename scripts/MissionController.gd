@@ -360,6 +360,7 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
 	GameManager.set_clock_running(false)
 	GameManager.clear_journey_checkpoint()
 	GameManager.add_karma(-15 if points == 0 else -8, "Mission decision caused avoidable harm or danger")
+	GameManager.add_karma(-15 if points == 0 else -8, "A harmful or reckless mission decision")
 	var decision := String(choice[0])
 	var lesson := String(scene.get("tip", DEFAULT_TIP))
 	var first_level_dead_end := false
