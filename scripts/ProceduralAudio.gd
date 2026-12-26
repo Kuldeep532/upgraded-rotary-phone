@@ -1,136 +1,530 @@
-## Endless Open World
+class_name ProceduralAudio
+extends Node
+## Combines natural recordings with AudioStreamGenerator effects and ambience.
+## Procedural bird calls, filtered water and rain, soft cues and crowd/clap layers remain active.
+## Every important sound is also shown as a written caption by the HUD.
 
-- Endless exploration uses deterministic coordinate-based regions. The game generates only the nearby region chunks and removes distant chunks to keep mobile memory use bounded.
-- Region combinations include forests, bamboo valleys, wetlands, mountain ridges, meadows, lakes, ponds, springs, landmarks, weather and wildlife. The coordinate and seed system supports a very large number of repeatable combinations without storing millions of maps.
-- Roaming adventures combine 39 mission themes: rescue, ranger support, wildlife observation, trail safety, supply recovery, bandit and poacher interception, village defence, puzzles, hidden waterfalls, camping, lost-pet rescue, stargazing and more. A mission beacon appears ahead after each objective; the player may explore freely and return to it when ready.
-- Endless survival has no fixed 30-minute time limit. New survival missions remain available through the existing Next Survival Mission flow.
-- Accessibility announcements describe each newly discovered region, its habitat, waterbody, landmark and weather. Mission Guide provides the beacon direction and approximate distance. Screen-reader focus is not moved automatically.
-- The three central human characters are Kuldeep (player hero), Niharika (trusted friend and field partner) and Kavyanshu (radio and rescue-team coordinator). Daisy is Kavyanshu's German Shepherd and remains with the team. Their field outfits, equipment and companion roles have been enhanced.
+const MIX_RATE := 22050.0
+const BASE_MUSIC_PATH := "res://assets/sounds/sunlight_through_the_canopy.mp3"
 
-# Jungle Survival
+var enabled: bool = true
+var volume: float = 0.7
+var _menu_music_allowed: bool = true
 
-A story-led 3D forest adventure with a full-screen third-person world, accessible story choices, built-in spoken guidance, local progress and audio.
-
-## Family-friendly protection adventures
-
-- Action missions focus on stopping armed bandits, poachers, smugglers and raiders who threaten villages, rescue teams and essential supplies. Players can fight, use cover, or coordinate an arrest with the ranger unit.
-- Combat is stylised and non-graphic. Defeated enemies disappear without blood or injury detail. The player never targets civilians or wildlife.
-- Context controls appear only when useful: Pick Up near a gatherable item, Equip near a ranger weapon case, Attack near an enemy, Fire when a weapon and target are both available, and Weapons during an active encounter.
-- Hidden ranger caches and ammunition boxes can appear in the forest. Sidearm, carbine and shotgun firing use short recorded CC0 sound effects; the sounds play only when the player fires.
-- Forest food is limited to clearly marked in-game edible plants and fruit. Clean water is collected in sealed flasks. Eating and drinking restore survival health. No animal is hunted for food.
-- Freshwater ponds contain peaceful fish. Shallow, medium and deep water regions generate different fish sizes and species. Fish are decorative wildlife and cannot be attacked.
-- Ordinary gameplay does not narrate every scene or choice. Full scene dialogue is reserved for the built-in Game Screen Reader or Android TalkBack. Routine choice chimes have been removed; important danger and action sounds remain.
-
-## First launch
-
-The game opens directly in **Guest Mode**, so players can start the adventure without signing in. On first launch, an accessible welcome step explains the built-in spoken Game Screen Reader; **Keep Screen Reader ON** is the first focused choice, and normal touch mode remains available. Login is available only from the **Profile** page. A saved online session is checked quietly in the background; an expired or unavailable session does not block local play. Public registration is closed. Only the game administrator can create player accounts, and account details are shared privately with each invited player.
-
-Online accounts use a username and password. A private recovery email can be added from the Profile page; age and date of birth are not requested. The reserved family profiles are Kuldeep, Kavya, Sriyanshu and Kavyanshu. Kavya's profile starts with Aira the cat, and Kavyanshu's profile starts with a German Shepherd. Kuldeep's story companion is Niharika and no animal is assigned to that profile.
-
-Guest progress and settings stay on the phone. Signing in is needed only for online player features. Guest players are not listed in online player search or team rosters. A team can include up to four signed-in players. Any accepted team member can search for and invite another signed-in player; the team leader starts the mission after all members are ready. Campaign progress is not uploaded as a cloud save. No age or date-of-birth information is collected.
-
-The Profile page includes Screen Reader Mode, optional one-time location lookup, account status, and a Login action for guests. Complete Profile is shown only to signed-in players. Profile email and full name are stored separately from the public player card and are not exposed to other players.
-
-Location access is optional. When a player presses **Get my current location** in Profile, Android asks for location permission and the game requests one device location reading. Where Android's address lookup is available, the game also displays the nearby locality, city, district or state, and country. The coordinates and reported accuracy are shown on the phone only; they are not saved to the player profile or sent to online teams. Players can deny permission and continue playing normally.
-
-Animal companions are optional. In Settings, players can choose no animal, Aira the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout or Pony. The selected companion appears in the live world and story scenes. The choice can be changed later from Settings.
-
-## Healthy play-time limit
-
-The safety break is enabled by default and has no in-game off switch. After 45 minutes of active gameplay, the game gives a spoken and on-screen reminder. At 60 minutes, gameplay pauses and a two-hour break screen appears. A player may complete at most three 60-minute play sessions in a rolling 24-hour period. After the third session, the game remains unavailable until the 24-hour window ends. Menus and time away from active gameplay do not count toward a session. The saved journey remains available after a break. The game saves the current story, scene, choices already made, score, learning tips and elapsed story time, then offers a clear Resume saved journey action. The story resumes at the last saved scene instead of restarting from the beginning.
-
-The break deadline, session count and journey checkpoint are stored in the game's local save file. Resetting story progress does not reset the break. However, Android's Clear Data or uninstalling the app can erase local storage, so this offline build cannot guarantee that the block survives those actions. A tamper-resistant block that survives Clear Data would need a trusted external account or service, which this project does not currently use.
-## Campaign and gameplay
-
-The nine campaign stories remain available and are never replaced by endless mode. The main menu keeps the original story campaign and adds Jungle Survival, an endless mission mode available from the beginning. Endless Survival has no fixed time limit. Five completed missions unlock the next Survival Level; levels have no fixed upper limit. Every completed mission adds score based on performance and completed scenes, while successful non-contact wildlife-deterrent actions add bonus points.
-
-Each level begins with an immediate story hook and a decision. Choosing an option moves the story forward without a forced waiting timer. The campaign uses four decision outcomes: 3 is the safest response; 2 is a balanced response that continues with a lesson; 1 ends the current run and returns the campaign to Level 1; 0 is a critical failure and ends the run immediately. The first-level fallen trail marker is a special dead end that blocks progress to Level 2 until Level 1 is restarted. Failure screens explain the consequence and show a practical real-life lesson.
-
-The river campaign includes a supervised rescue scenario. Safe choices call trained responders and use a rescue line from firm ground. Ignoring the person or entering moving water without training ends the run and explains why a rescuer must not become another casualty.
-
-Chapter Seven continues the Northwatch mystery from Chapter Six and explains why the bell was silenced. Chapter Eight, The Voice Beyond the Bell, follows the N-seven radio clue and reveals the source of the mysterious transmission. After all nine campaign stories, the campaign remains replayable while Endless Survival can continue indefinitely. Each endless mission is generated from a broad operation library covering wildlife rescue, lost-hiker searches, forest safety, bridge checks, water surveys, supply delivery, radio repair, habitat protection, shelter support, mountain patrols, cleanup, equipment searches and more. Missions use the current explored region, its waterbody, landmark, weather and wildlife. Coordinate-based world chunks support effectively unbounded travel; only nearby chunks are kept active, while distant chunks are released to protect mobile memory. The generated stories include protection of human settlements, evacuation, supply collection, shelter defense and new emergency beacons. Niharika stays beside Kuldeep as his trusted friend. Kavyanshu remains with the team as a human field member, and Daisy stays beside Kavyanshu as his German Shepherd. Optional additional animal companions remain separate from Kuldeep's profile. The original story dialogue and TTS assets remain preserved.
+var _player: AudioStreamPlayer
+var _music_player: AudioStreamPlayer
+var _ambient_players: Array[AudioStreamPlayer] = []
+var _ambient_gains: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _ambient_targets: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _ambient_paths: Array[String] = ["", "", "", "", "", ""]
+var _music_target_gain: float = 0.12
+var _effect_players: Array[AudioStreamPlayer] = []
+var _effect_index: int = 0
+var _ambient_path: String = ""
+var _pb: AudioStreamGeneratorPlayback
+var _voices: Array = []
+var _amb: String = "none"
+var _noise_target: float = 0.0
+var _noise_gain: float = 0.0
+var _lp: float = 0.0
+var _chirp_t: float = 2.0
+var _rng := RandomNumberGenerator.new()
 
 
-## Living world: day, night, weather, cold and wildlife
-
-The forest environment is selected automatically from each story scene’s `set` label. Forest scenes can include woodland ponds, small streams, wetland edges, reeds, lily pads, mushrooms, ferns, fallen logs, rocks and seasonal ground cover. These details are decorative and do not change the safe walking surface. Bird and insect models include animated wings and gentle flight movement; animal coats include species-specific markings.\n\nEach campaign level represents a three-hour story span and automatically moves through three simulated day-and-night cycles. The player does not choose the clock or weather. Conditions can change while a scene is active: clear skies, mist, drizzle, rain, heavy rain and cold winds can appear at changing intervals. Night becomes colder, and river and lake surfaces respond with stronger or calmer movement as weather changes. The story's location and local conditions influence the atmosphere.
-
-Every level has a marked stone-ring campfire site. During a cold, dry and calm night, the campfire lights automatically at that designated site. It is not lit during rain, strong wind or unsafe storm conditions. This is a visual story feature; players should never light fires outside permitted, supervised fire areas in real life.
-
-The procedural wildlife library includes 91 species and selects a varied group of 12–19 animals and birds for each story scene, matched to the local woodland, grassland, wetland, meadow or dry-forest habitat. The library includes familiar and less commonly seen Indian wildlife: chital, sambar and barking deer; blackbuck and nilgai; elephants, gaur, wild boar and marsh crocodiles; langurs, macaques, squirrels, hares, porcupines, civets and mongooses; foxes, jackals, striped hyenas, sloth bears, leopards, Bengal tigers and Asiatic lions; peafowl, junglefowl, parakeets, rollers, hornbills, flycatchers, owls, kites, eagles, herons, storks, kingfishers and many small woodland birds; turtles, frogs, lizards, butterflies, moths, dragonflies and fireflies. Mountain habitats also feature Himalayan tahr, Himalayan musk deer, snow leopard, Himalayan black bear, Himalayan monal, red panda and golden eagle. Animals are procedurally assembled from shapes with varied proportions, colours, wings, beaks, tails, horns and other visible features; their placement and gentle idle movement are generated for each scene. The original nature-observation scenes remain calm. In Jungle Survival, the first two active wildlife encounters are the Marsh Crocodile and Indian Wild Boar. They can approach the trail and reduce the player's health if the player ignores warnings. A sound-and-light deterrent guides them away from the immediate trail; animals are never touched, injured or killed. Their encounter pressure can rise as Survival Levels increase. The original wildlife-care story chapters remain focused on observation and rescue.
-
-Wildlife sound calls and the new sonic-deterrent effects are generated by the game's procedural audio system. Daisy also has a synthesized warning bark when a dangerous animal approaches. These effects are created in code and are not real-world recordings. Wildlife calls remain intermittent rather than continuous. Parakeets have bright repeated squawks; Asiatic lions have a distant low roar; tigers have a soft growl and chuff; bears have short huffs or grunts. Other birds, frogs, owls, deer, elephants and monkeys have their own lighter call patterns. Calls become quieter with distance, and only one nearby animal calls at a time. These are synthesized game effects, not field recordings; they are designed as calm nature ambience, never as attack warnings.
-
-Blind gameplay guidance announces nearby wildlife, night, cold, rain and the marked campfire along with movement guidance. Android TalkBack can be used independently of the built-in reader; gameplay and region announcements use the phone's speech engine when TalkBack is active. Announcements never move screen-reader focus automatically. In normal play, movement keeps its regular action-game pace.
-
-## Audio
-
-The game mixes up to three natural recordings at once. Forest, river, deep river, waterfall, storm, ranger hut and dawn scenes each select their own looping sound layers. Layers continue until the story moves to another scene and fade toward the new scene profile. Story text can add gentle water or crowd atmosphere. Procedural birds, distant water, wind-like textures and clapping remain alongside natural recordings. The third-person camera follows the ranger through the 3D environment, while scene and story context continue to guide the sound mix.
-
-## Game screen reader
-
-The optional built-in game screen reader is off by default and can be enabled in Settings. Android TalkBack remains available and is never switched off or changed by the game. When TalkBack is detected, movement speed is automatically reduced to make navigation easier. The game uses the phone's installed text-to-speech engine and available English voice; it does not bundle or download a separate speech model. To enable game speech, open **Settings** and turn on **Game screen reader**. Enable **Read each scene aloud** to hear scene text and choices automatically. Story text, choices, menus and controls are read by the game screen reader. Character dialogue uses only the pre-generated Kitten TTS Nano audio clips; there are no separate Listen or Play controls.
-
-On menus, swipe one finger left or right, or up and down, to move focus through available controls. Tap a control once to focus it, then double tap the same control within the 300 ms Android-style double-tap interval to activate it. During gameplay, the full-screen third-person 3D world remains clear. In Screen Reader Mode, one-finger swipes move the ranger immediately: left and right move sideways, up moves forward, and down moves back. No movement button or double tap is needed. Walk toward the glowing gold mission marker. Mission choices open automatically when you reach it; no Start or Interact button is needed. The mission pauses while the choices are open. Swipe to hear and focus the choices, then double tap the same focused option to confirm the selected mission decision. After the choice, free exploration resumes. Nearby rivers and route hazards are announced with practical direction guidance; do not move forward into a river, and use the spoken safe-route guidance. In normal mode, a compact joystick sits at the lower left, with contextual actions such as Jump, Rescue and the wildlife Deterrent control on the lower right; The Deterrent appears only during survival encounters. In the c20 river emergency, a contextual Rescue/Pull button appears with the other action controls; it throws a line from the bank and pulls the volunteer to safety without sending the player into moving water. River scenes use gravel banks, rocks, reeds and visible safe-route markers. The gameplay view shows only the 3D world and essential game controls. The objective panel, reader switch, extra menu button and non-gameplay text are hidden during active play. A four-finger swipe left turns off the built-in reader; a four-finger swipe down opens the exit confirmation.
-
-When game speech is enabled for the first time, a phone-screen-reader notice and a separate controls tutorial appear. The player can read it or close it; it will not appear again automatically after it has been closed. Both tutorials can be reopened from Settings when accessibility is enabled. A gameplay gesture lesson appears once before the first level when spoken accessibility is enabled. It can be reopened from Settings at any time, without starting a new adventure. Completing a story ends normally without an extra tutorial. These tutorials appear only when game accessibility speech is enabled; normal mode stays unchanged.
-
-## Live story narration
-
-The intended story narration engine is the bundled Kitten TTS 2 Nano English model, using its ten included voices. The game-side narration bridge selects a voice by narrator or character role and does not use Android/system TTS as a story-narration fallback. Android/system TTS is reserved for screen-reader guidance, menus, controls and tutorials. The manual audio-generation workflow reuses the existing Nano model files and must not download another model. Audio generation and Android playback still require a successful workflow run and device verification.
-
-## Accessibility
-
-Large text, high contrast, spoken scene reading, game screen reader navigation and reduced motion are available through the accessibility settings. The built-in Game Screen Reader offers game-specific spoken guidance; TalkBack remains available as the phone-level screen reader. Story text and choices remain visible on screen.
-
-Progress and preferences are saved locally on the device.
+func _ready() -> void:
+	_rng.randomize()
+	_music_player = AudioStreamPlayer.new()
+	_music_player.name = "BaseForestMusic"
+	var base_music := load(BASE_MUSIC_PATH) as AudioStreamMP3
+	if base_music != null:
+		base_music.loop = true
+		_music_player.stream = base_music
+	_music_player.volume_db = linear_to_db(maxf(0.0001, volume * 0.24))
+	add_child(_music_player)
+	if enabled and _menu_music_allowed and _music_player.stream != null:
+		_music_player.play()
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = MIX_RATE
+	gen.buffer_length = 0.12
+	_player = AudioStreamPlayer.new()
+	_player.stream = gen
+	add_child(_player)
+	_player.play()
+	_pb = _player.get_stream_playback() as AudioStreamGeneratorPlayback
+	for i in 6:
+		var ambient_player := AudioStreamPlayer.new()
+		ambient_player.name = "NaturalAmbience%d" % i
+		add_child(ambient_player)
+		_ambient_players.append(ambient_player)
+	for i in 4:
+		var effect_player := AudioStreamPlayer.new()
+		effect_player.name = "NaturalEffect%d" % i
+		add_child(effect_player)
+		_effect_players.append(effect_player)
 
 
-## Gameplay continuity update
-
-The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. All nine authored story chapters and the existing pre-generated character-dialogue audio are preserved. Endless Survival now tracks a saved score, Survival Level and completed mission count. Niharika remains beside the automatically selected field ranger and is not a selectable avatar. The non-contact wildlife deterrent, crocodile and wild-boar encounters, health system and Daisy's warning are limited to generated survival missions. The endless generator creates a fresh mission after each completed run; the original campaign checkpoint continues to save its current story scene. New regions announce their habitat, waterbody, landmark and weather, while Mission Guide reads the next beacon's direction and approximate distance without moving screen-reader focus.
-
-### Achievements
-- Four persistent achievements recognise the first completed journey, a three-star result, three completed campaign stories and completion of all campaign stories.
-- Newly earned achievements appear on the completion screen. Progress remains on the device; no account or network connection is required.
-
-## Android debug build
-
-A manual-only GitHub Actions workflow builds the Kitten TTS Android add-on and exports a debug APK with Godot 4.3. It does not run on pushes or commits.
-
-1. Open the repository's Actions page.
-2. Select **Build Debug Android APK (manual only)**.
-3. Choose **Run workflow** on the `main` branch.
-4. Wait for the build to finish, then download the **JungleGuardian-debug-APK** artifact from that run.
-
-The APK artifact is kept for seven days. The workflow builds the debug APK only; it does not publish a release or upload anything to an app store.
+func set_enabled(value: bool) -> void:
+	enabled = value
+	if _music_player != null:
+		if enabled and _menu_music_allowed and _music_player.stream != null and not _music_player.playing:
+			_music_player.play()
+		elif (not enabled or not _menu_music_allowed) and _music_player.playing:
+			_music_player.stop()
+	if not enabled:
+		for player in _ambient_players:
+			player.stop()
+		for player in _effect_players:
+			player.stop()
 
 
-## Third-party art credits
-
-The forest uses the **Gravel Rally tree pack (27 trees, 3 seasons)** by **deni_spa (Deni S.)**, shared under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** licence:
-- Model: https://sketchfab.com/3d-models/gravel-rally-tree-pack-27-trees-3-seasons-65da19fc1a4449a988f8dbaf2513ae59
-- Creator: https://sketchfab.com/deni_spa
-- Licence: https://creativecommons.org/licenses/by/4.0/
-
-Bark texture scans in the pack are credited to **Poly Haven (CC0)**: https://polyhaven.com/
-
-The game extracts the bundled tree pack to its private app storage on first use, loads the spring, summer and autumn variants, and reuses those models across forest environments. The same attribution is available in **Settings → Game Credits**.
+func begin_gameplay() -> void:
+	_menu_music_allowed = false
+	_music_target_gain = 0.0
+	if _music_player != null and _music_player.playing:
+		_music_player.stop()
 
 
-## Expanded solo and wildlife survival update
+func stop_ambience() -> void:
+	_amb = "none"
+	_noise_target = 0.0
+	_noise_gain = 0.0
+	for i in _ambient_players.size():
+		_ambient_targets[i] = 0.0
+		_ambient_gains[i] = 0.0
+		_ambient_players[i].stop()
+		_ambient_players[i].stream = null
+		_ambient_paths[i] = ""
 
-- Endless missions now have separate solo and online-team generation paths while reusing the same procedural mission patterns. Solo adventures keep Niharika as the player's field companion; online team missions retain the shared-team wording and flow.
-- Wildlife survival includes a visible and spoken 18-second escape window when a dangerous animal closes to within 10 metres. Move beyond the safe separation distance or use the non-contact sound-and-light deterrent before the countdown expires. Missing the window ends the survival run. No wildlife can be attacked, injured or killed.
-- Five additional dinosaur species join the existing forest creatures: River Spinosaurus, Forest Stegosaurus, Armoured Ankylosaur, Crested Dilophosaur and Long-clawed Therizinosaur. Their eyes, facial details and distinctive body features are procedurally modelled, and encounters vary by Survival Level.
-- The companion picker now includes Wolf Scout, Red Panda Scout, Deer Companion and Falcon Scout. Each has a lightweight procedural 3D model. Wildlife calls include additional dinosaur, crocodile and boar sound patterns generated by the game's audio system.
-- Team voice chat is not yet active. A working microphone button requires Android microphone permission plus a secure, authenticated real-time voice relay for online team rooms; the current team service only handles team and mission coordination. No non-working microphone control is shown as if it could transmit audio.
+
+func set_ambience(kind: String, scene_text: String = "") -> void:
+	_amb = kind
+	var layers: Array = []
+	var text_key := scene_text.to_lower()
+	match kind:
+		"jungle":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.58], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.28], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
+			if text_key.contains("river") or text_key.contains("stream") or text_key.contains("water"):
+				layers.append(["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.16])
+		"bamboo_grove":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.42], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.30], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.18]]
+		"autumn_forest":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.46], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.22], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.16]]
+		"forest_night":
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.28], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.12]]
+		"meadow":
+			layers = [["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.34], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.12]]
+		"mountain", "sunset_ridge":
+			layers = [["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.34], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.16]]
+		"river":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.56], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.22], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]]
+		"lakeside":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.34], ["res://assets/sounds/mixkit-sea-waves-with-birds-loop-1185.wav", 0.24], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08]]
+		"crystal_lake":
+			layers = [["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.36], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.18], ["res://assets/sounds/mixkit-sea-waves-loop-1196.wav", 0.12]]
+		"deep_river":
+			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.68], ["res://assets/sounds/nickype-river-flow_nature-sound-151039.mp3", 0.30], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
+		"waterfall":
+			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.72], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.34], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.12]]
+		"storm":
+			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.62], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.30], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.08]]
+		"hut":
+			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.22], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.08], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.10]]
+		"dawn":
+			layers = [["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.40], ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.16], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]]
+		_:
+			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.24]]
+	if text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team"):
+		layers.append(["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.18])
+	# Fade old layers out while new layers fade in; six channels allow a short overlap.
+	for i in _ambient_targets.size():
+		_ambient_targets[i] = 0.0
+	for layer in layers:
+		var path := String(layer[0])
+		var gain := float(layer[1])
+		if not ResourceLoader.exists(path):
+			continue
+		var slot := _ambient_paths.find(path)
+		if slot < 0:
+			slot = -1
+			for i in _ambient_players.size():
+				if _ambient_targets[i] <= 0.0 and _ambient_gains[i] < 0.025:
+					slot = i
+					break
+			if slot < 0:
+				var quietest := 999.0
+				for i in _ambient_players.size():
+					if _ambient_gains[i] < quietest:
+						quietest = _ambient_gains[i]
+						slot = i
+				_ambient_players[slot].stop()
+				_ambient_gains[slot] = 0.0
+				var stream: AudioStream = load(path) as AudioStream
+				if stream is AudioStreamMP3:
+					(stream as AudioStreamMP3).loop = true
+				elif stream is AudioStreamWAV:
+					(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+				_ambient_players[slot].stream = stream
+				_ambient_paths[slot] = path
+		if _ambient_players[slot].stream != null and enabled and not _ambient_players[slot].playing:
+			_ambient_players[slot].play()
+		_ambient_targets[slot] = gain
+	_music_target_gain = 0.0
+	_noise_target = 0.12 if kind in ["river", "deep_river", "waterfall"] else (0.09 if kind == "storm" else 0.025)
+	if kind == "jungle" and (text_key.contains("stream") or text_key.contains("river") or text_key.contains("water")):
+		_noise_target = 0.055
+	_chirp_t = _rng.randf_range(2.0, 4.0)
+
+func play_wildlife_call(species: String, distance: float = 0.0) -> void:
+	if not enabled:
+		return
+	var name := species.to_lower()
+	var attenuation := clampf(1.0 - distance / 17.0, 0.12, 1.0)
+	var gain := 0.24 * attenuation
+	# Calls are short, varied phrases rather than one repeated synthetic beep.
+	if name.contains("parakeet") or name.contains("parrot"):
+		_bird_phrase([1180.0, 1640.0, 1320.0, 1880.0], gain, 0.92)
+	elif name.contains("peafowl") or name.contains("peacock"):
+		_bird_phrase([720.0, 980.0, 760.0], gain * 0.9, 1.12)
+	elif name.contains("hornbill"):
+		_bird_phrase([560.0, 740.0, 610.0], gain * 0.82, 0.78)
+	elif name.contains("kingfisher"):
+		_bird_phrase([2050.0, 2480.0, 2180.0], gain * 0.78, 0.58)
+	elif name.contains("bulbul") or name.contains("flycatcher") or name.contains("roller"):
+		_bird_phrase([1450.0, 1920.0, 1720.0, 2240.0], gain * 0.82, 0.7)
+	elif name.contains("owl"):
+		_voice(420.0, 0.42, gain, 0.0, 9)
+		_voice(350.0, 0.38, gain * 0.72, 0.52, 9)
+	elif name.contains("dinosaur") or name.contains("tyrannosaur") or name.contains("t_rex") or name.contains("dino") or name.contains("saurus") or name.contains("saur"):
+		_voice(42.0, 1.7, gain * 0.95, 0.0, 2)
+		_voice(68.0, 1.25, gain * 0.82, 0.12, 3)
+		_voice(112.0, 0.82, gain * 0.56, 0.28, 4)
+		_voice(190.0, 0.44, gain * 0.28, 0.5, 5)
+		_voice(54.0, 1.1, gain * 0.62, 0.72, 2)
+	elif name.contains("lion"):
+		_voice(82.0, 1.15, gain * 0.82, 0.0, 6)
+		_voice(118.0, 0.9, gain * 0.58, 0.12, 6)
+		_voice(240.0, 0.58, gain * 0.26, 0.28, 6)
+	elif name.contains("tiger"):
+		_voice(68.0, 0.82, gain * 0.78, 0.0, 7)
+		_voice(155.0, 0.5, gain * 0.5, 0.14, 7)
+		_voice(420.0, 0.24, gain * 0.28, 0.72, 8)
+	elif name.contains("bear"):
+		_voice(105.0, 0.42, gain * 0.82, 0.0, 8)
+		_voice(145.0, 0.3, gain * 0.5, 0.38, 8)
+	elif name.contains("crocodile") or name.contains("alligator"):
+		_voice(72.0, 0.42, gain * 0.82, 0.0, 3)
+		_voice(118.0, 0.22, gain * 0.56, 0.24, 4)
+	elif name.contains("boar") or name.contains("pig"):
+		_voice(138.0, 0.24, gain * 0.76, 0.0, 8)
+		_voice(205.0, 0.16, gain * 0.52, 0.2, 9)
+	elif name.contains("wolf") or name.contains("jackal") or name.contains("hyena"):
+		_voice(210.0, 0.6, gain * 0.72, 0.0, 7)
+		_voice(330.0, 0.36, gain * 0.44, 0.22, 8)
+	elif name.contains("frog") or name.contains("toad"):
+		_voice(280.0, 0.24, gain, 0.0, 10)
+		_voice(310.0, 0.22, gain * 0.72, 0.32, 10)
+	elif name.contains("deer") or name.contains("antelope") or name.contains("blackbuck"):
+		_voice(620.0, 0.16, gain * 0.65, 0.0, 9)
+	elif name.contains("elephant"):
+		_voice(260.0, 0.75, gain * 0.82, 0.0, 8)
+		_voice(520.0, 0.3, gain * 0.35, 0.35, 8)
+	elif name.contains("monkey") or name.contains("langur") or name.contains("macaque"):
+		_voice(680.0, 0.24, gain, 0.0, 10)
+		_voice(880.0, 0.18, gain * 0.72, 0.28, 10)
+	else:
+		_bird_phrase([1540.0, 2120.0, 1760.0], gain * 0.72, 0.64)
 
 
-## Threat Response, Fantasy Wildlife and Karma
+func _bird_phrase(pitches: Array, gain: float, phrase_scale: float = 1.0) -> void:
+	var delay := 0.0
+	for index in range(pitches.size()):
+		var pitch := float(pitches[index]) * _rng.randf_range(0.94, 1.06)
+		var duration := _rng.randf_range(0.075, 0.15) * phrase_scale
+		var note_gain := gain * _rng.randf_range(0.58, 0.92)
+		_voice(pitch, duration, note_gain, delay, 5)
+		delay += duration + _rng.randf_range(0.045, 0.13)
+	# A quieter answering chirp gives the call a little depth without filling the mix.
+	if pitches.size() >= 3 and _rng.randf() < 0.72:
+		var answer := float(pitches[0]) * _rng.randf_range(1.12, 1.28)
+		_voice(answer, 0.09 * phrase_scale, gain * 0.28, delay + 0.12, 5)
 
-- Dangerous wildlife and hostile people now trigger an accessible 18-second danger countdown when they close in. Threats approach more aggressively as the countdown runs down; creating enough distance cancels the alert.
-- The player can use an equipped weapon during an active dangerous-wildlife encounter as a last-resort defensive action. The encounter is kept non-graphic, and self-defence does not reduce karma.
-- New rare fantasy and prehistoric-style encounters include Frostfang Dire Wolf, Sabre-toothed Shadow Cat, Ancient Titan Serpent, Thundercrest Raptor and Crystal-horned Behemoth. These currently reuse the game's procedural creature body families.
-- A persistent karma score records mission choices. Protective, helpful and honest choices increase it; reckless or harmful decisions reduce it. Reputation titles appear in the mission status and are saved locally between sessions.
-- Niharika is reserved as Kuldeep's exclusive permanent companion and is no longer selected as a randomly generated mission ally.
+
+func _play_natural(path: String, gain: float = 1.0) -> void:
+	if not enabled or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	var player: AudioStreamPlayer = _effect_players[_effect_index]
+	_effect_index = (_effect_index + 1) % _effect_players.size()
+	player.stop()
+	player.stream = stream
+	player.volume_db = linear_to_db(maxf(0.0001, volume * gain))
+	player.play()
+
+
+func play_cue(cue_name: String) -> void:
+	if not enabled:
+		return
+	match cue_name:
+		"vehicle_engine":
+			_voice(58.0, 0.9, 0.28, 0.0, 2)
+			_voice(86.0, 0.7, 0.2, 0.08, 3)
+			_voice(132.0, 0.5, 0.13, 0.2, 4)
+		"vehicle_aircraft":
+			_voice(52.0, 2.4, 0.24, 0.0, 2)
+			_voice(74.0, 2.0, 0.16, 0.1, 3)
+			_voice(108.0, 1.7, 0.1, 0.22, 4)
+		"thunder":
+			_play_natural("res://assets/sounds/u_39xav15uou-lightning-237994.mp3", 0.75)
+			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.55, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
+		"jump", "splash":
+			_play_natural("res://assets/sounds/mixkit-jump-into-the-water-1180.wav", 0.85)
+		"dinosaur_roar":
+			play_wildlife_call("dinosaur", 0.0)
+		"fight_swing":
+			_voice(310.0, 0.11, 0.24, 0.0, 4)
+			_voice(520.0, 0.075, 0.13, 0.035, 5)
+			_voice(760.0, 0.045, 0.07, 0.065, 5)
+		"fight_impact":
+			_voice(68.0, 0.22, 0.42, 0.0, 2)
+			_voice(104.0, 0.16, 0.26, 0.025, 3)
+			_voice(205.0, 0.09, 0.12, 0.07, 4)
+		"guardian_shot":
+			# Fictional energy launcher: a soft, clearly synthetic pulse.
+			_voice(980.0, 0.045, 0.22, 0.0, 5)
+			_voice(620.0, 0.12, 0.34, 0.025, 4)
+			_voice(180.0, 0.09, 0.2, 0.045, 2)
+		"gunshot_realistic":
+			# Realistic-style transient built from procedural noise, not a firearm recording.
+			_voice(1180.0, 0.035, 0.52, 0.0, 4)
+			_voice(720.0, 0.052, 0.34, 0.006, 4)
+			_voice(92.0, 0.19, 0.46, 0.0, 2)
+			_voice(165.0, 0.12, 0.24, 0.025, 2)
+			_voice(540.0, 0.075, 0.12, 0.045, 5)
+		"firearm_pistol":
+			_play_natural("res://assets/sounds/cc0_pistol_9mm.mp3", 0.58)
+		"firearm_rifle":
+			_play_natural("res://assets/sounds/cc0_rifle_556.mp3", 0.54)
+		"firearm_shotgun":
+			_play_natural("res://assets/sounds/cc0_shotgun_12ga.mp3", 0.52)
+		"guardian_shot_resonance":
+			_voice(540.0, 0.1, 0.28, 0.0, 5)
+			_voice(860.0, 0.16, 0.22, 0.045, 5)
+			_voice(260.0, 0.13, 0.2, 0.09, 2)
+		"guardian_shot_arc":
+			_voice(1180.0, 0.08, 0.24, 0.0, 5)
+			_voice(1420.0, 0.11, 0.18, 0.04, 5)
+			_voice(340.0, 0.16, 0.2, 0.08, 3)
+		"guardian_hit":
+			_voice(92.0, 0.2, 0.34, 0.0, 2)
+			_voice(240.0, 0.12, 0.18, 0.035, 4)
+		"guardian_damage":
+			_voice(74.0, 0.18, 0.28, 0.0, 2)
+			_voice(155.0, 0.12, 0.16, 0.04, 3)
+		"daisy_bark":
+			_voice(360.0, 0.12, 0.22, 0.0, 7)
+			_voice(520.0, 0.08, 0.16, 0.04, 7)
+			_voice(290.0, 0.1, 0.14, 0.12, 7)
+		"footstep":
+			play_footstep("dirt")
+
+		"crowd":
+			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
+			for i in 12:
+				var base := _rng.randf_range(105.0, 245.0)
+				_voice(base, _rng.randf_range(1.8, 3.2), _rng.randf_range(0.025, 0.055), _rng.randf_range(0.0, 0.45), 3)
+		"clap":
+			for i in 18:
+				_voice(_rng.randf_range(900.0, 2400.0), _rng.randf_range(0.025, 0.07), _rng.randf_range(0.035, 0.09), _rng.randf_range(0.0, 0.75), 4)
+		"success":
+			_play_natural("res://assets/sounds/mixkit-game-level-completed-2059.wav", 0.7)
+			_notes([[523.0, 0.12], [659.0, 0.12], [784.0, 0.12], [1047.0, 0.35]])
+		"focus":
+			_notes([[880.0, 0.045]], 0.16)
+		"click":
+			_notes([[620.0, 0.035], [820.0, 0.045]], 0.20)
+		"choice":
+			_notes([[440.0, 0.07], [554.0, 0.09]], 0.38)
+		"open":
+			_notes([[392.0, 0.09], [587.0, 0.12]], 0.32)
+		"discovery":
+			_notes([[659.0, 0.08], [784.0, 0.1], [988.0, 0.18]], 0.28)
+		"warning":
+			_notes([[220.0, 0.16], [196.0, 0.22]], 0.34)
+		"water":
+			_voice(520.0, 0.6, 0.12, 0.0, 1)
+		"good":
+			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
+		"tip":
+			_notes([[330.0, 0.14], [294.0, 0.2]], 0.4)
+		"calm":
+			_voice(220.0, 3.0, 0.22, 0.0, 1)
+			_voice(277.0, 3.0, 0.16, 0.2, 1)
+			_voice(330.0, 3.0, 0.14, 0.4, 1)
+
+
+func play_footstep(surface: String = "dirt") -> void:
+	if not enabled:
+		return
+	var profile := surface.to_lower()
+	var gain := 0.24
+	var low := 72.0
+	var grit := 0.0
+	match profile:
+		"mud", "muddy", "wet_soil":
+			gain = 0.32
+			low = 58.0
+			grit = 0.22
+		"stone", "paved", "rock":
+			gain = 0.30
+			low = 145.0
+			grit = 0.10
+		"gravel", "pebbles":
+			gain = 0.30
+			low = 92.0
+			grit = 0.42
+		"wood", "bridge":
+			gain = 0.28
+			low = 112.0
+			grit = 0.08
+		"water", "shallow_water":
+			_voice(210.0, 0.11, 0.22, 0.0, 4)
+			_voice(680.0, 0.055, 0.12, 0.008, 4)
+			_voice(1180.0, 0.035, 0.06, 0.018, 4)
+			return
+		"grass", "leaves":
+			gain = 0.22
+			low = 82.0
+			grit = 0.30
+		_: # compacted forest earth
+			gain = 0.25
+			low = 76.0
+	_voice(low, 0.075, gain, 0.0, 4)
+	_voice(low * 1.8, 0.035, gain * 0.22, 0.006, 4)
+	if grit > 0.0:
+		_voice(420.0 + grit * 280.0, 0.045, gain * grit, 0.012, 4)
+
+
+func _notes(list: Array, vol: float = 0.6) -> void:
+	var d := 0.0
+	for n in list:
+		var nn: Array = n
+		_voice(float(nn[0]), float(nn[1]), vol, d, 0)
+		d += float(nn[1]) + 0.02
+
+
+func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
+	if _voices.size() > 24:
+		return
+	_voices.append({"f": f, "dur": dur, "vol": vol, "delay": delay, "t": 0.0, "ph": 0.0, "kind": kind, "n": 0.0})
+
+
+func _process(delta: float) -> void:
+	if _music_player != null:
+		var music_gain := volume * _music_target_gain
+		_music_player.volume_db = -80.0 if music_gain <= 0.001 else linear_to_db(music_gain)
+		if enabled and _menu_music_allowed and _music_player.stream != null and not _music_player.playing:
+			_music_player.play()
+		elif (not enabled or not _menu_music_allowed) and _music_player.playing:
+			_music_player.stop()
+	for i in _ambient_players.size():
+		var ambient_player: AudioStreamPlayer = _ambient_players[i]
+		_ambient_gains[i] = lerpf(_ambient_gains[i], _ambient_targets[i] if enabled else 0.0, minf(1.0, delta * 8.0))
+		ambient_player.volume_db = linear_to_db(maxf(0.0001, volume * _ambient_gains[i]))
+		if not enabled and ambient_player.playing:
+			ambient_player.stop()
+		elif enabled and _ambient_targets[i] > 0.002 and ambient_player.stream != null and not ambient_player.playing:
+			ambient_player.play()
+		if _ambient_targets[i] <= 0.0 and _ambient_gains[i] < 0.002 and ambient_player.playing:
+			ambient_player.stop()
+	if _pb == null:
+		return
+	var frames: int = _pb.get_frames_available()
+	if frames <= 0:
+		return
+	if enabled and (_amb == "jungle" or _amb == "dawn" or _amb == "waterfall" or _amb == "river" or _amb == "deep_river"):
+		_chirp_t -= delta
+		if _chirp_t <= 0.0:
+			_chirp_t = _rng.randf_range(3.0, 7.0)
+			_notes([[2400.0, 0.05], [3000.0, 0.06], [2600.0, 0.05]], 0.1)
+	var dt := 1.0 / MIX_RATE
+	var buf := PackedFloat32Array()
+	buf.resize(frames)
+	for v in _voices:
+		var d: float = v["delay"]
+		var t: float = v["t"]
+		var ph: float = v["ph"]
+		var f: float = v["f"]
+		var dur: float = v["dur"]
+		var vol: float = v["vol"]
+		var kind: int = v["kind"]
+		var nz: float = v["n"]
+		var w := TAU * f / MIX_RATE
+		for i in frames:
+			if d > 0.0:
+				d -= dt
+				continue
+			if t >= dur:
+				break
+			var s := 0.0
+			if kind == 1:
+				s = sin(ph) * sin(PI * t / dur)
+			elif kind == 3:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.035)
+				var syllable := sin(ph) * 0.55 + sin(ph * 2.7) * 0.2 + nz * 0.35
+				s = syllable * (0.65 + 0.35 * sin(TAU * t * 2.1)) * minf(t / 0.12, 1.0) * minf((dur - t) / 0.2, 1.0)
+			elif kind == 4:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.55)
+				s = nz * exp(-t * 34.0) * minf(t / 0.002, 1.0)
+			elif kind == 2:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.04)
+				s = (sin(ph) * 0.6 + nz * 1.6) * exp(-t * 1.5) * minf(t / 0.05, 1.0)
+			elif kind == 5:
+				s = (sin(ph + sin(t * 38.0) * 0.7) + sin(ph * 2.03) * 0.24) * (0.72 + 0.28 * sin(TAU * t * 8.0)) * minf(t / 0.012, 1.0) * minf((dur - t) / 0.025, 1.0)
+				ph += sin(TAU * t * 3.2) * 210.0 * TAU / MIX_RATE
+			elif kind == 6:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.12)
+				var roar_envelope := minf(t / 0.16, 1.0) * minf((dur - t) / 0.22, 1.0)
+				s = (sin(ph) * 0.72 + sin(ph * 2.0) * 0.34 + nz * 0.62) * roar_envelope * (0.72 + 0.28 * sin(TAU * t * 4.0))
+			elif kind == 7:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.2)
+				var growl_envelope := minf(t / 0.08, 1.0) * minf((dur - t) / 0.12, 1.0)
+				s = (sin(ph) * 0.48 + nz * 0.9 + sin(ph * 3.0) * 0.18) * growl_envelope * (0.58 + 0.42 * sin(TAU * t * 17.0))
+			elif kind == 8:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.32)
+				s = (sin(ph) * 0.52 + nz * 0.55) * exp(-t * 3.8) * minf(t / 0.025, 1.0)
+			elif kind == 9:
+				s = (sin(ph) + sin(ph * 1.5) * 0.18) * minf(t / 0.02, 1.0) * minf((dur - t) / 0.04, 1.0)
+			elif kind == 10:
+				nz = lerpf(nz, _rng.randf_range(-1.0, 1.0), 0.14)
+				s = (sin(ph) * 0.5 + nz * 0.5) * (0.6 + 0.4 * sin(TAU * t * 6.0)) * minf(t / 0.02, 1.0) * minf((dur - t) / 0.04, 1.0)
+			else:
+				s = sin(ph) * minf(minf(t / 0.008, 1.0), (dur - t) / 0.03)
+			buf[i] += s * vol
+			ph += w
+			t += dt
+		v["delay"] = d
+		v["t"] = t
+		v["ph"] = ph
+		v["n"] = nz
+	_voices = _voices.filter(func(x): return float(x["t"]) < float(x["dur"]))
+	_noise_gain = lerpf(_noise_gain, _noise_target if enabled else 0.0, 0.03)
+	if _noise_gain > 0.002:
+		var filter_rate := 0.012
+		if _amb in ["river", "deep_river", "waterfall"]:
+			filter_rate = 0.08
+		elif _amb == "storm":
+			filter_rate = 0.035
+		for i in frames:
+			var raw_noise := _rng.randf_range(-1.0, 1.0)
+			_lp = lerpf(_lp, raw_noise, filter_rate)
+			var texture := _lp
+			if _amb == "storm":
+				texture = _lp * 0.7 + raw_noise * 0.3
+			elif _amb == "waterfall" or _amb == "river":
+				texture = _lp * 1.4
+			buf[i] += texture * _noise_gain
+	for i in frames:
+		var s2 := clampf(buf[i] * volume, -1.0, 1.0)
+		_pb.push_frame(Vector2(s2, s2))
