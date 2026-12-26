@@ -662,6 +662,7 @@ func _on_endless_region_discovered(region: Dictionary) -> void:
 	var landmark := String(region.get("landmark", "ranger landmark"))
 	var weather := String(region.get("weather", "changing weather"))
 	var message := "New region discovered: %s. Habitat: %s. Waterbody: %s. Landmark: %s. Weather: %s. Niharika is checking the map. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [region_name, biome, water, landmark, weather]
+	audio.play_cue("discovery")
 	if hud._screen_reader_active() or _system_screen_reader_active:
 		hud.speak(message, true)
 	else:
