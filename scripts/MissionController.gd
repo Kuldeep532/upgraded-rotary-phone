@@ -7,6 +7,7 @@ signal scene_shown(info: Dictionary)
 signal feedback(text: String, good: bool)
 signal story_finished(result: Dictionary)
 signal story_failed(result: Dictionary)
+signal survival_clock_updated(status: String)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
 const SURVIVAL_RUN_LIMIT_SECONDS := 1800.0
@@ -57,6 +58,7 @@ var _checkpoint_elapsed: float = 0.0
 var _decision_rng := RandomNumberGenerator.new()
 var _presented_choice_indices: Array[int] = []
 var _last_choice_orders: Dictionary = {}
+var _survival_status_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -278,6 +280,7 @@ func _show(id: String) -> void:
 		"mission_stage": _scene_count,
 		"mission_chapter": story_index + 1 if story_index >= 0 else 0,
 		"mission_kind": "FIELD OPERATION",
+		"fresh_adventure": _free_adventure,
 		"child_line": String(s.get("child_line", "")),
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
@@ -416,6 +419,11 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	if active and not paused:
 		_elapsed += delta
+		if _free_adventure:
+			_survival_status_elapsed += delta
+			if _survival_status_elapsed >= 1.0:
+				_survival_status_elapsed = 0.0
+				survival_clock_updated.emit(status_text())
 		if _free_adventure and _elapsed >= SURVIVAL_RUN_LIMIT_SECONDS:
 			_finish()
 			return
