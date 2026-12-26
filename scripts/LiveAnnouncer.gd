@@ -18,7 +18,8 @@ func announce_scene(info: Dictionary) -> void:
 	# Include the selected ranger's authored dialogue so each scene is spoken
 	# as a complete moment, not just its descriptive paragraph.
 	var avatar := String(GameManager.settings.get("avatar", "male"))
-	var character_line := String(info.get("female_line", "") if avatar == "female" else info.get("male_line", "")).strip_edges()
+	var female_selected := GameManager.is_female_avatar(avatar)
+	var character_line := String(info.get("female_line", "") if female_selected else info.get("male_line", "")).strip_edges()
 	if not character_line.is_empty():
 		scene_text += "\n\n" + character_line
 	var spoken_choices: Array[String] = []
@@ -26,7 +27,7 @@ func announce_scene(info: Dictionary) -> void:
 		spoken_choices.append(String(choice))
 	if not spoken_choices.is_empty():
 		scene_text += "\n\nYour choices are: " + ". ".join(PackedStringArray(spoken_choices))
-	var voice_role := "female_character" if avatar == "female" else "male_character"
+	var voice_role := "female_character" if female_selected else "male_character"
 	narration_requested.emit(scene_text, voice_role, 1.0)
 
 
