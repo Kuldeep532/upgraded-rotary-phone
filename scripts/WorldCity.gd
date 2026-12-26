@@ -616,9 +616,14 @@ func activate_wildlife_deterrent() -> Dictionary:
 	pulse_tween.tween_property(flash, "scale", Vector3.ONE * 2.2, 0.22)
 	pulse_tween.tween_callback(flash.queue_free)
 	if health <= 0:
-		target_node.queue_free()
+		# Wildlife is never killed. The harmless pulse guides the animal away
+		# from the protected route and lets it leave the active area safely.
+		var retreat_direction := (target_node.position - _player_position).normalized()
+		var retreat_tween := create_tween()
+		retreat_tween.tween_property(target_node, "position", target_node.position + retreat_direction * 24.0, 1.8)
+		retreat_tween.tween_callback(target_node.queue_free)
 		_animal_roots.remove_at(target_index)
-		return {"hit": true, "defeated": true, "species": target_species, "weapon": weapon_name, "message": target_species + " has been defeated. The route is clear. Keep your team safe and continue the mission."}
+		return {"hit": true, "defeated": true, "species": target_species, "weapon": weapon_name, "message": target_species + " has been safely guided away from the route. No animal is injured or killed. Continue protecting the habitat."}
 	_animal_roots[target_index] = target_entry
 	return {"hit": true, "defeated": false, "health": health, "species": target_species, "weapon": weapon_name, "message": "Direct hit on " + target_species + ". " + str(health) + " defence points remain. Stay alert for its next move."}
 
