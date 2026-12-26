@@ -277,7 +277,7 @@ func _show(id: String) -> void:
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
-	var bandit_context := context_text.contains("bandit") or context_text.contains("gang") or context_text.contains("raider") or context_text.contains("poacher") or context_text.contains("smuggler") or context_text.contains("robber") or context_text.contains("stolen supplies")
+	var bandit_context := context_text.contains("iron veil") or context_text.contains("bandit") or context_text.contains("gang") or context_text.contains("raider") or context_text.contains("poacher") or context_text.contains("smuggler") or context_text.contains("robber") or context_text.contains("stolen supplies")
 	if bandit_context:
 		available_actions.append("combat")
 	elif context_text.contains("dinosaur") or context_text.contains("crocodile") or context_text.contains("wild boar") or context_text.contains("raptor"):
