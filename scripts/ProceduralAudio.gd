@@ -271,6 +271,14 @@ func play_cue(cue_name: String) -> void:
 			_voice(58.0, 0.9, 0.28, 0.0, 2)
 			_voice(86.0, 0.7, 0.2, 0.08, 3)
 			_voice(132.0, 0.5, 0.13, 0.2, 4)
+		"vehicle_engine_diesel":
+			_voice(42.0, 1.1, 0.32, 0.0, 2)
+			_voice(66.0, 0.9, 0.22, 0.1, 3)
+			_voice(98.0, 0.6, 0.12, 0.24, 4)
+		"vehicle_engine_bike":
+			_voice(112.0, 0.65, 0.25, 0.0, 5)
+			_voice(168.0, 0.42, 0.16, 0.1, 5)
+			_voice(224.0, 0.28, 0.1, 0.2, 4)
 		"vehicle_aircraft":
 			_voice(52.0, 2.4, 0.24, 0.0, 2)
 			_voice(74.0, 2.0, 0.16, 0.1, 3)
