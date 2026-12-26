@@ -1,6 +1,6 @@
 class_name ProceduralAdventure
 extends RefCounted
-## Builds a fresh endless mission from randomized dinosaur-survival and wildlife-rescue story patterns.
+## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
 ## The eight authored campaign stories remain intact and available as a separate mode.
 
 static func create(seed_value: int = 0) -> Dictionary:
@@ -9,9 +9,9 @@ static func create(seed_value: int = 0) -> Dictionary:
 		rng.randomize()
 	else:
 		rng.seed = seed_value
-	# Endless mode now mixes original wildlife-rescue runs with fresh dinosaur-survival stories.
+	# Endless mode now mixes original wildlife-rescue runs with fresh wildlife-survival stories.
 	if rng.randi_range(0, 2) < 2:
-		return _create_dinosaur_survival(rng)
+		return _create_endless_survival(rng)
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
@@ -104,7 +104,7 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 
 
 
-static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
+static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge"]
 	var species := ["Marsh crocodile", "Indian wild boar"]
 	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village"]
@@ -118,7 +118,7 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
 	var scene_seed := rng.randi()
-	var guardian_level := GameManager.get_survival_level()
+	var survival_level := GameManager.get_survival_level()
 	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation", "Wildlife Rescue"]
 	var opening_events := [
 		"A warning beacon reports a dangerous wild animal moving toward the family shelter.",
@@ -179,8 +179,8 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	]
 	return {
 		"id":"survival_run_" + str(scene_seed),
-		"title":"Survival Level %d: %s — %s" % [guardian_level, operation_titles[operation_index], route],
-		"summary":"A Level %d %s operation. Protect people, work with Niharika and Daisy, and earn score toward your next Survival Level." % [guardian_level, operation_titles[operation_index].to_lower()],
+		"title":"Survival Level %d: %s — %s" % [survival_level, operation_titles[operation_index], route],
+		"summary":"A Level %d %s operation. Protect people, work with Niharika and Daisy, and earn score toward your next Survival Level." % [survival_level, operation_titles[operation_index].to_lower()],
 		"target_seconds":1800.0,
 		"setting":"jungle",
 		"start":"s1",
