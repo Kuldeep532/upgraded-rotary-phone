@@ -142,7 +142,8 @@ func _ready() -> void:
 	world.wildlife_call_requested.connect(_on_wildlife_call_requested)
 	world.daisy_alert_requested.connect(_on_daisy_alert_requested)
 	world.survival_health_changed.connect(_on_survival_health_changed)
-	world.wildlife_escape_timer_changed.connect(_on_wildlife_escape_timer_changed)
+	world.wildlife_threat_state_changed.connect(_on_wildlife_threat_state_changed)
+	world.vehicle_sound_requested.connect(_on_vehicle_sound_requested)
 	world.endless_region_discovered.connect(_on_endless_region_discovered)
 	world.combat_event.connect(_on_world_combat_event)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
@@ -719,15 +720,33 @@ func _on_wildlife_call_requested(species: String, _kind: String, distance: float
 
 
 
-func _on_wildlife_escape_timer_changed(seconds_remaining: int, species: String) -> void:
+func _on_wildlife_threat_state_changed(state: String, species: String, distance: float) -> void:
 	if hud == null or mission == null or not mission.active:
 		return
-	if seconds_remaining <= 0:
+	if state == "clear":
+		hud.show_feedback("The immediate threat has moved away. Stay aware of your surroundings.", true, 3.0)
 		return
-	var message := "%s is an immediate threat. Move toward cover and create distance. If escape is blocked, use the defensive action. %d seconds remain." % [species, seconds_remaining]
-	hud.update_survival_clock(message)
-	if seconds_remaining in [15, 10, 5, 3, 2, 1]:
-		hud.announce_action(message)
+	var distance_text := str(snappedf(distance, 0.1)) + " metres"
+	var message := ""
+	match state:
+		"alert":
+			message = species + " has noticed you at about " + distance_text + ". Keep your distance and watch its behaviour."
+		"stalking":
+			message = species + " is following your movement at about " + distance_text + ". Move toward cover and keep an escape route open."
+		"charging":
+			message = species + " is approaching quickly. Move away, use cover or choose a defensive action now."
+		"attack":
+			message = species + " is within striking distance. Niharika is helping protect you. Use a defensive action and move away."
+		_:
+			return
+	hud.show_feedback(message, false, 4.0)
+	hud.announce_action(message)
+
+
+func _on_vehicle_sound_requested(sound_kind: String) -> void:
+	if audio == null:
+		return
+	audio.play_cue("vehicle_aircraft" if sound_kind == "aircraft" else "vehicle_engine")
 
 
 func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
