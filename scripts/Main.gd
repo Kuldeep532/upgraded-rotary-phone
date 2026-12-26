@@ -437,6 +437,7 @@ func _on_wildlife_call_requested(species: String, _kind: String, distance: float
 func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
 	if hud == null or mission == null or not mission.active:
 		return
+	audio.play_cue("guardian_damage")
 	var message := "Guardian health: %d out of %d." % [current_health, maximum_health]
 	if current_health <= 0:
 		message += " The survival mission has ended."
