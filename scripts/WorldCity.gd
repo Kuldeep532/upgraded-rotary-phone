@@ -2191,6 +2191,49 @@ func _populate_wildlife(scene_id: String) -> void:
 				forearm.height = 0.42 * size
 				var arm_node := _animal_part(root, forearm, coat.darkened(0.12), Vector3(0.28 * size, 0.42 * size, side * 0.26 * size))
 				arm_node.rotation_degrees.z = -38.0
+			if species == "Armoured Triceratops":
+				var frill := SphereMesh.new()
+				frill.radius = 0.48 * size
+				frill.height = 0.16 * size
+				_animal_part(root, frill, coat.lightened(0.12), Vector3(0.2 * size, 0.96 * size, 0.0), Vector3(1.0, 0.6, 1.35))
+				for side in [-1.0, 1.0]:
+					var horn := CapsuleMesh.new()
+					horn.radius = 0.055 * size
+					horn.height = 0.58 * size
+					var horn_node := _animal_part(root, horn, Color("d9c69b"), Vector3(0.55 * size, 1.12 * size, side * 0.25 * size))
+					horn_node.rotation_degrees.z = -55.0
+			elif species == "Giant Carnotaurus":
+				for side in [-1.0, 1.0]:
+					var horn := ConeMesh.new()
+					horn.bottom_radius = 0.12 * size
+					horn.height = 0.3 * size
+					_animal_part(root, horn, coat.darkened(0.2), Vector3(0.48 * size, 1.18 * size, side * 0.2 * size))
+			elif species == "Crested Allosaur":
+				var crest := BoxMesh.new()
+				crest.size = Vector3(0.5 * size, 0.28 * size, 0.2 * size)
+				_animal_part(root, crest, coat.lightened(0.18), Vector3(0.38 * size, 1.12 * size, 0.0))
+		elif kind == "crocodile":
+			var snout := BoxMesh.new()
+			snout.size = Vector3(0.62 * size, 0.18 * size, 0.34 * size)
+			_animal_part(root, snout, coat.darkened(0.12), Vector3(0.78 * size, 0.62 * size, 0.0))
+			var croc_tail := CapsuleMesh.new()
+			croc_tail.radius = 0.14 * size
+			croc_tail.height = 1.55 * size
+			var croc_tail_node := _animal_part(root, croc_tail, coat.darkened(0.1), Vector3(-0.78 * size, 0.43 * size, 0.0))
+			croc_tail_node.rotation_degrees.z = 90.0
+			for side in [-1.0, 1.0]:
+				var eye := SphereMesh.new()
+				eye.radius = 0.07 * size
+				eye.height = 0.07 * size
+				_animal_part(root, eye, Color("d6c36c"), Vector3(0.55 * size, 0.85 * size, side * 0.18 * size))
+				var leg := CapsuleMesh.new()
+				leg.radius = 0.065 * size
+				leg.height = 0.34 * size
+				_animal_part(root, leg, coat.darkened(0.18), Vector3(-0.12 * size, 0.18 * size, side * 0.34 * size))
+			for scale_index in range(6):
+				var scale_plate := PrismMesh.new()
+				scale_plate.size = Vector3(0.12 * size, 0.1 * size, 0.1 * size)
+				_animal_part(root, scale_plate, coat.lightened(0.08), Vector3((-0.34 + float(scale_index) * 0.14) * size, 0.78 * size, 0.0))
 		var wing_nodes: Array[MeshInstance3D] = []
 		if kind in ["bird", "peacock", "hornbill", "owl", "raptor"]:
 			var beak := PrismMesh.new()
