@@ -68,6 +68,7 @@ var _base_ambient: float = 0.6
 var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
+var _niharika_rig: ProceduralRanger
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -484,6 +485,9 @@ func _rebuild_scene_cast() -> void:
 			old_rig.queue_free()
 	_cast_rigs.clear()
 	_rescue_victim = null
+	if is_instance_valid(_niharika_rig):
+		_niharika_rig.queue_free()
+	_niharika_rig = null
 	if _stage == null or _scene_info.is_empty():
 		return
 	var scene_id := String(_scene_info.get("scene_id", ""))
@@ -547,6 +551,17 @@ func _rebuild_scene_cast() -> void:
 			actor.set_expression("scared")
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
+
+	# Niharika is a private story companion, never listed as a selectable avatar.
+	# She appears only alongside Kuldeep and stays with him across every scene.
+	if String(GameManager.settings.get("avatar", "")) == "kuldeep":
+		_niharika_rig = ProceduralRanger.new()
+		_niharika_rig.name = "Niharika_Private_Companion"
+		_stage.add_child(_niharika_rig)
+		_niharika_rig.build("niharika")
+		_niharika_rig.position = _player_position + Vector3(-1.5, 0.0, 1.0)
+		_niharika_rig.set_equipment(["radio", "first_aid", "water_bottle"])
+		_niharika_rig.set_expression("calm")
 
 
 func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
@@ -1344,6 +1359,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
+	if is_instance_valid(_niharika_rig) and String(GameManager.settings.get("avatar", "")) == "kuldeep":
+		var companion_target := _player_position + Vector3(-1.45, 0.0, 0.9)
+		_niharika_rig.position = _niharika_rig.position.lerp(companion_target, clampf(delta * 4.5, 0.0, 1.0))
+		_niharika_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, current == "storm" or current == "deep_river")
 	for actor in _cast_rigs:
 		if is_instance_valid(actor):
 			actor.animate(delta, false, current == "storm" or current == "deep_river")
