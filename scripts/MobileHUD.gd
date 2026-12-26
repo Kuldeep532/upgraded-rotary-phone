@@ -887,6 +887,8 @@ func handle_system_back() -> void:
 			show_settings()
 		elif previous_modal == "settings":
 			show_menu(_in_story)
+		elif previous_modal == "profile_name":
+			show_avatar_setup(true)
 		elif previous_modal == "avatar":
 			if bool(GameManager.settings.get("setup_completed", false)):
 				show_menu(_in_story)
@@ -1430,68 +1432,104 @@ func _open_gameplay_tutorial_from_menu() -> void:
 
 func show_avatar_setup(_first_time: bool = false) -> void:
 	var box := _open_modal("avatar")
-	box.add_child(_head("PROFILE SETUP", 46, ACCENT))
-	var avatar_heading := _label(28, Color.WHITE)
-	avatar_heading.text = "1. Set up avatar — Select your character"
-	box.add_child(avatar_heading)
-	var avatar_status := _label(24, GOOD)
-	var current_avatar := String(GameManager.settings.get("avatar", ""))
-	avatar_status.text = "Selected: " + ("Arjun, Field Ranger" if current_avatar == "male" else ("Aarohi, Field Guide" if current_avatar == "female" else "No character selected"))
+	box.add_child(_head("CHOOSE YOUR CHARACTER", 44, ACCENT))
+	var intro := _label(25, Color.WHITE)
+	intro.text = "Choose one character. Each option has its own appearance and role. Your choice stays with you throughout the journey."
+	box.add_child(intro)
+	var avatar_status := _label(25, GOOD)
+	var current_data := GameManager.get_avatar_data()
+	avatar_status.text = "Selected: " + (String(current_data.get("name", "")) + " — " + String(current_data.get("role", "")) if not current_data.is_empty() else "No character selected")
 	box.add_child(avatar_status)
-	box.add_child(_button("Arjun — Male character", func():
-		_select_setup_avatar("male", avatar_status)
-	, 28, 88.0))
-	box.add_child(_button("Aarohi — Female character", func():
-		_select_setup_avatar("female", avatar_status)
-	, 28, 88.0))
-	var name_label := _label(28, Color.WHITE)
-	name_label.text = "2. Enter your name"
-	box.add_child(name_label)
+
+	box.add_child(_head("MALE CHARACTERS", 30, Color(0.62, 0.82, 1.0)))
+	for avatar in GameManager.get_avatar_options("male"):
+		var avatar_id := String(avatar.get("id", ""))
+		var avatar_name := String(avatar.get("name", "Character"))
+		var avatar_role := String(avatar.get("role", ""))
+		var avatar_description := String(avatar.get("description", ""))
+		box.add_child(_button(avatar_name + " — " + avatar_role + ". " + avatar_description, func():
+			_select_setup_avatar(avatar_id, avatar_status)
+		, 25, 104.0))
+
+	box.add_child(_head("FEMALE CHARACTERS", 30, Color(0.96, 0.72, 0.9)))
+	for avatar in GameManager.get_avatar_options("female"):
+		var avatar_id := String(avatar.get("id", ""))
+		var avatar_name := String(avatar.get("name", "Character"))
+		var avatar_role := String(avatar.get("role", ""))
+		var avatar_description := String(avatar.get("description", ""))
+		box.add_child(_button(avatar_name + " — " + avatar_role + ". " + avatar_description, func():
+			_select_setup_avatar(avatar_id, avatar_status)
+		, 25, 104.0))
+
+	box.add_child(_button("Continue to name setup", _continue_to_name_setup, 28, 96.0))
+	call_deferred("_announce_screen_content")
+
+
+func _select_setup_avatar(value: String, status: Label) -> void:
+	var avatar_id := GameManager.normalize_avatar_id(value)
+	if avatar_id.is_empty():
+		announce_action("Please choose one of the available characters.")
+		return
+	GameManager.set_setting("avatar", avatar_id, false)
+	var data := GameManager.get_avatar_data(avatar_id)
+	if status != null:
+		status.text = "Selected: " + String(data.get("name", "Character")) + " — " + String(data.get("role", ""))
+	announce_action(status.text if status != null else "Character selected.")
+
+
+func _continue_to_name_setup() -> void:
+	if not GameManager.has_selected_avatar():
+		announce_action("Please select a character first.")
+		return
+	show_name_setup()
+
+
+func show_name_setup() -> void:
+	var box := _open_modal("profile_name")
+	box.add_child(_head("YOUR PLAYER NAME", 44, ACCENT))
+	var intro := _label(26, Color.WHITE)
+	intro.text = "Enter the name you want the selected character to use in the story."
+	box.add_child(intro)
 	var name_input := LineEdit.new()
 	name_input.placeholder_text = "Enter your name"
-	name_input.accessibility_name = "Your name"
-	name_input.accessibility_description = "Enter the name you want your character to use."
+	name_input.accessibility_name = "Your player name"
+	name_input.accessibility_description = "Enter the name you want your selected character to use."
 	name_input.text = String(GameManager.settings.get("player_name", ""))
 	name_input.custom_minimum_size = Vector2(0, 76)
 	name_input.add_theme_font_size_override("font_size", 28)
 	name_input.focus_mode = Control.FOCUS_ALL
 	box.add_child(name_input)
-	box.add_child(_button("3. Continue", _continue_profile_setup.bind(name_input), 30, 100.0))
-	var tip := _label(22, Color(0.8, 0.95, 1.0))
-	tip.text = "Tip: If you are a blind person, enable Screen Reader Mode in Settings."
-	box.add_child(tip)
+	box.add_child(_button("Back to character selection", func(): show_avatar_setup(true), 26, 88.0))
+	box.add_child(_button("Save profile and continue", _continue_profile_setup.bind(name_input), 30, 100.0))
 	call_deferred("_announce_screen_content")
-
-
-func _select_setup_avatar(value: String, status: Label) -> void:
-	GameManager.set_setting("avatar", value, false)
-	if status != null:
-		status.text = "Selected: " + ("Arjun, Field Ranger" if value == "male" else "Aarohi, Field Guide")
-	announce_action(status.text if status != null else "Character selected.")
 
 
 func _continue_profile_setup(name_input: LineEdit) -> void:
 	if not GameManager.has_selected_avatar():
 		announce_action("Please select your character first.")
+		show_avatar_setup(true)
 		return
 	GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
-	var selected_avatar := String(GameManager.settings.get("avatar", "male"))
+	var selected_avatar := String(GameManager.settings.get("avatar", "arjun"))
 	close_modal()
 	avatar_selected.emit(selected_avatar)
 	show_menu(false)
 
 
 func _choose_avatar(value: String, name_input: LineEdit = null, screen_reader_option: CheckBox = null) -> void:
-	GameManager.set_setting("avatar", value, false)
+	var avatar_id := GameManager.normalize_avatar_id(value)
+	if avatar_id.is_empty():
+		avatar_id = "arjun"
+	GameManager.set_setting("avatar", avatar_id, false)
 	if name_input != null:
 		GameManager.set_setting("player_name", name_input.text.strip_edges(), false)
 	if screen_reader_option != null:
 		GameManager.complete_accessibility_setup(screen_reader_option.button_pressed, screen_reader_option.button_pressed)
 	GameManager.save_game()
 	close_modal()
-	avatar_selected.emit(value)
+	avatar_selected.emit(avatar_id)
 	show_menu(_in_story)
 
 
