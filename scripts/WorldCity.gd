@@ -635,9 +635,9 @@ func _rebuild_scene_cast() -> void:
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
-	# Niharika is a private story companion, never listed as a selectable avatar.
-	# She appears only alongside Kuldeep and stays with him across every scene.
-	if String(GameManager.settings.get("avatar", "")) == "kuldeep":
+	# Niharika is a permanent story companion, not a selectable player avatar.
+	# She stays beside whichever main character the player has chosen.
+	if GameManager.has_selected_avatar():
 		_niharika_rig = ProceduralRanger.new()
 		_niharika_rig.name = "Niharika_Private_Companion"
 		_stage.add_child(_niharika_rig)
@@ -1480,7 +1480,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
-	if is_instance_valid(_niharika_rig) and String(GameManager.settings.get("avatar", "")) == "kuldeep":
+	if is_instance_valid(_niharika_rig):
 		var companion_target := _player_position + Vector3(-1.45, 0.0, 0.9)
 		_niharika_rig.position = _niharika_rig.position.lerp(companion_target, clampf(delta * 4.5, 0.0, 1.0))
 		_niharika_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, current == "storm" or current == "deep_river")
@@ -1958,6 +1958,10 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Bengal tiger": [Color(0.88, 0.38, 0.08), 1.16, "tiger", "woodland"],
 		"Asiatic lion": [Color(0.68, 0.43, 0.2), 1.12, "lion", "dry_forest"],
 		"Forest Tyrannosaur": [Color(0.34, 0.39, 0.25), 2.15, "dinosaur", "woodland"],
+		"Armoured Triceratops": [Color(0.38, 0.42, 0.31), 2.35, "dinosaur", "woodland"],
+		"Swift Raptor": [Color(0.48, 0.36, 0.22), 1.18, "dinosaur", "grassland"],
+		"Giant Carnotaurus": [Color(0.42, 0.28, 0.22), 2.05, "dinosaur", "dry_forest"],
+		"Crested Allosaur": [Color(0.28, 0.36, 0.3), 1.95, "dinosaur", "woodland"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
