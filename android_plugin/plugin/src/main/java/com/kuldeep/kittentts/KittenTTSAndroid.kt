@@ -67,12 +67,13 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
             locationTimeout?.let { locationHandler.removeCallbacks(it) }
             locationTimeout = null
             stopLocationUpdates()
+            val activity = getActivity()
             worker.execute {
                 var addressText = ""
                 try {
-                    if (Geocoder.isPresent()) {
+                    if (activity != null && Geocoder.isPresent()) {
                         @Suppress("DEPRECATION")
-                        val addresses = Geocoder(getActivity() ?: return@execute, Locale.getDefault()).getFromLocation(location.latitude, location.longitude, 1)
+                        val addresses = Geocoder(activity, Locale.getDefault()).getFromLocation(location.latitude, location.longitude, 1)
                         val address = addresses?.firstOrNull()
                         if (address != null) {
                             addressText = listOf(address.subLocality, address.locality, address.subAdminArea, address.adminArea, address.countryName)

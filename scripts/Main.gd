@@ -198,7 +198,7 @@ func _on_location_updated(payload: String) -> void:
 	var accuracy := int(round(float(parsed.get("accuracy", 0.0))))
 	var area := String(parsed.get("address", "")).strip_edges()
 	var place_text := "Nearby area: " + area + ". " if not area.is_empty() else "The device could not identify a street or city name. " 
-hud.show_feedback(place_text + "Latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 12.0)
+	hud.show_feedback(place_text + "Latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 12.0)
 
 
 func _on_team_requested() -> void:
