@@ -72,6 +72,7 @@ var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
 var _niharika_rig: ProceduralRanger
 var _daisy_root: Node3D
+var _aira_root: Node3D
 var _daisy_body: MeshInstance3D
 var _daisy_head: MeshInstance3D
 var _daisy_muzzle: MeshInstance3D
@@ -454,6 +455,7 @@ func show_setting(setting_name: String) -> void:
 	var avatar_x := 8.1 if bool(_cfg.get("river", false)) else 1.5
 	var avatar_z := 10.0 if scene_id.begins_with("c") and bool(_cfg.get("river", false)) else 3.0
 	_player_position = Vector3(avatar_x, 0.0, avatar_z)
+	_build_aira_companion()
 	_avatar_rig = ProceduralRanger.new()
 	_avatar_rig.name = "StoryRanger"
 	_stage.add_child(_avatar_rig)
@@ -1388,6 +1390,20 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			var leaf_node := _mi(fern_leaf, Color(0.1, 0.34 + rng.randf_range(0.0, 0.16), 0.12), fern_position + Vector3(cos(leaf_angle) * 0.28, 0.18, sin(leaf_angle) * 0.28))
 			leaf_node.rotation_degrees.y = rad_to_deg(leaf_angle)
 
+func _build_aira_companion() -> void:
+	if String(GameManager.settings.get("animal_companion", "")) != "aira" or _stage == null:
+		_aira_root = null
+		return
+	if is_instance_valid(_aira_root):
+		_aira_root.queue_free()
+	_aira_root = load("res://scripts/AnimalCompanion.gd").new() as Node3D
+	_aira_root.call("build_aira")
+	_aira_root.name = "Aira_Cat_Companion"
+	_aira_root.scale = Vector3(0.58, 0.58, 0.58)
+	_aira_root.position = _player_position + Vector3(-2.1, 0.0, 1.25)
+	_stage.add_child(_aira_root)
+
+
 func _build_daisy_companion() -> void:
 	# The German Shepherd belongs only to Kavyanshu. Other players, including
 	# Kuldeep and public guest players, do not receive an automatic animal.
@@ -1529,6 +1545,9 @@ func _process(delta: float) -> void:
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
 	_daisy_animation_time += delta
+	if is_instance_valid(_aira_root):
+		_aira_root.position = _player_position + Vector3(-2.1, 0.0, 1.25)
+		_aira_root.call("animate", delta, not reduce_motion)
 	if is_instance_valid(_daisy_root):
 		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
 		var dog_phase := _daisy_animation_time * (8.0 if dog_walk else 2.4)
