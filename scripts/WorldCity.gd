@@ -254,7 +254,9 @@ func _apply_scene_performance() -> void:
 		"e2": "warning", "e3": "care", "e6": "plant",
 		"e7": "clear", "f8": "listen", "f10": "investigate",
 		"s1": "inspect", "s2": "prepare", "s3": "warning",
-		"s4": "help", "s5": "investigate", "s6": "warning", "s7": "celebrate"
+		"s4": "help", "s5": "investigate", "s6": "warning", "s7": "celebrate",
+		"m1": "inspect", "m2": "warning", "m3": "listen", "m4": "help",
+		"m5": "warning", "m6": "help", "m7": "record", "m8": "celebrate"
 	}
 	var action := String(action_by_scene.get(scene_id, "listen"))
 	if is_instance_valid(_avatar_rig):
