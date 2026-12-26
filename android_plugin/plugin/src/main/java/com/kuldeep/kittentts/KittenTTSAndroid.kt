@@ -3,6 +3,7 @@ package com.kuldeep.kittentts
 import android.app.AlertDialog
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -65,9 +66,25 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
         override fun onLocationChanged(location: Location) {
             locationTimeout?.let { locationHandler.removeCallbacks(it) }
             locationTimeout = null
-            val payload = JSONObject().put("latitude", location.latitude).put("longitude", location.longitude).put("accuracy", location.accuracy.toDouble()).put("timestamp", location.time).put("provider", location.provider ?: "device").toString()
-            emitSignal(LOCATION_UPDATED.name, payload)
             stopLocationUpdates()
+            worker.execute {
+                var addressText = ""
+                try {
+                    if (Geocoder.isPresent()) {
+                        @Suppress("DEPRECATION")
+                        val addresses = Geocoder(getActivity() ?: return@execute, Locale.getDefault()).getFromLocation(location.latitude, location.longitude, 1)
+                        val address = addresses?.firstOrNull()
+                        if (address != null) {
+                            addressText = listOf(address.subLocality, address.locality, address.subAdminArea, address.adminArea, address.countryName)
+                                .filterNot { it.isNullOrBlank() }.map { it!!.trim() }.distinct().joinToString(", ")
+                        }
+                    }
+                } catch (_: Exception) { addressText = "" }
+                val payload = JSONObject().put("latitude", location.latitude).put("longitude", location.longitude)
+                    .put("accuracy", location.accuracy.toDouble()).put("timestamp", location.time)
+                    .put("provider", location.provider ?: "device").put("address", addressText).toString()
+                locationHandler.post { emitSignal(LOCATION_UPDATED.name, payload) }
+            }
         }
         override fun onProviderEnabled(provider: String) {}
         override fun onProviderDisabled(provider: String) {

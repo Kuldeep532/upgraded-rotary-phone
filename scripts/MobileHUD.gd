@@ -1516,7 +1516,7 @@ func _focus_setup_reader_choice(control: Control) -> void:
 func _announce_welcome_screen() -> void:
 	if not _screen_reader_active():
 		return
-	speak("Welcome to Jungle Survival. The game's built-in screen reader is ready. Choose Disable Screen Reader to turn off the game's spoken guidance, Keep Screen Reader On to continue, or Enter Name to set up your character.", true, 0.82)
+	_speak_system_voice("Welcome to Jungle Survival. The game's built-in screen reader can be enabled for spoken controls. Choose Keep Screen Reader On for spoken gameplay guidance, Disable Screen Reader for normal touch controls, or Enter Name to continue setup.", 0.82)
 
 
 func _continue_in_normal_mode() -> void:

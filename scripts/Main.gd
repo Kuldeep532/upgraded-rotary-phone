@@ -196,7 +196,9 @@ func _on_location_updated(payload: String) -> void:
 	var latitude := snappedf(float(parsed.get("latitude", 0.0)), 0.0001)
 	var longitude := snappedf(float(parsed.get("longitude", 0.0)), 0.0001)
 	var accuracy := int(round(float(parsed.get("accuracy", 0.0))))
-	hud.show_feedback("Current device location: latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 9.0)
+	var area := String(parsed.get("address", "")).strip_edges()
+	var place_text := "Nearby area: " + area + ". " if not area.is_empty() else "The device could not identify a street or city name. " 
+hud.show_feedback(place_text + "Latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 12.0)
 
 
 func _on_team_requested() -> void:
@@ -287,7 +289,7 @@ func _on_play_offline_requested() -> void:
 		else:
 			hud.show_avatar_setup(true)
 	else:
-		hud.show_avatar_setup(true)
+		hud.show_accessibility_setup()
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
