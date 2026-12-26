@@ -33,6 +33,8 @@ var _pending_action := ""
 var _busy := false
 var _profile: Dictionary = {}
 var _access_token := ""
+var _email_dialog: ConfirmationDialog
+var _email_prompt_field: LineEdit
 
 
 func _ready() -> void:
@@ -421,23 +423,42 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 
 
 func _show_add_email_prompt() -> void:
-	_mode = "email_prompt"
 	_username_row.visible = false
-	_email_row.visible = true
+	_email_row.visible = false
 	_full_name_row.visible = false
 	_password_row.visible = false
 	_gender_row.visible = false
 	_screen_reader_toggle.visible = false
-	_main_button.visible = true
-	_main_button.text = "Save email"
+	_main_button.visible = false
 	_switch_button.visible = false
 	_reset_button.visible = false
-	_guest_button.visible = true
-	_guest_button.text = "No thanks"
-	_title.text = "Please add your email"
-	_description.text = "Add an email address so you can reset your password if you forget it. You can do this later. Your email is private."
-	_email.text = ""
-	_status.text = ""
+	_guest_button.visible = false
+	_title.text = "Welcome to Jungle Survival"
+	_description.text = "Your account is ready."
+
+	_email_dialog = ConfirmationDialog.new()
+	_email_dialog.title = "Please add your email"
+	_email_dialog.dialog_text = "Add an email address so you can reset your password if you forget it. You can choose No thanks and add it later. Your email is private."
+	_email_dialog.get_ok_button().text = "Save email"
+	_email_dialog.get_cancel_button().text = "No thanks"
+	_email_dialog.min_size = Vector2i(440, 260)
+	_email_prompt_field = LineEdit.new()
+	_email_prompt_field.placeholder_text = "Enter your email address"
+	_email_prompt_field.custom_minimum_size = Vector2(0, 64)
+	_email_prompt_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_email_prompt_field.virtual_keyboard_enabled = true
+	_email_prompt_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	_email_prompt_field.accessibility_name = "Recovery email address"
+	_email_prompt_field.accessibility_description = "Enter a private email address for password recovery."
+	_email_prompt_field.add_theme_font_size_override("font_size", 20)
+	_email_dialog.add_child(_email_prompt_field)
+	_email_dialog.confirmed.connect(func():
+		_email.text = _email_prompt_field.text.strip_edges().to_lower()
+		_save_recovery_email()
+	)
+	_email_dialog.canceled.connect(_skip_email_prompt)
+	add_child(_email_dialog)
+	_email_dialog.popup_centered()
 
 
 func _save_recovery_email() -> void:
@@ -449,10 +470,16 @@ func _save_recovery_email() -> void:
 
 
 func _skip_email_prompt() -> void:
+	if is_instance_valid(_email_dialog):
+		_email_dialog.queue_free()
+		_email_dialog = null
 	_finish_sign_in()
 
 
 func _finish_sign_in() -> void:
+	if is_instance_valid(_email_dialog):
+		_email_dialog.queue_free()
+		_email_dialog = null
 	_save_profile_locally()
 	hide()
 	authenticated.emit(_profile.duplicate(true))
