@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
-		if world != null and hud != null and mission != null and mission.active and hud._in_story and not hud._decision_active:
+		if world != null and hud != null and mission != null and mission.active and not mission.paused and hud._in_story and not hud._decision_active:
 			hud.update_contextual_actions(world.get_contextual_actions())
 	_try_auto_open_mission_options()
 
@@ -496,19 +496,19 @@ func _show_world_action_result(result: Dictionary, sound_name: String = "choice"
 
 
 func _on_pickup_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.collect_nearby_item(), "choice")
 
 
 func _on_equip_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.pickup_nearby_weapon(), "open")
 
 
 func _on_attack_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
 	_show_world_action_result(result, "fight_swing")
@@ -517,26 +517,26 @@ func _on_attack_requested() -> void:
 
 
 func _on_fire_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.fire_at_bandit()
 	_show_world_action_result(result, String(result.get("sound", "gunshot_realistic")))
 
 
 func _on_weapon_cycle_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.cycle_weapon(), "click")
 
 
 func _on_eat_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.use_food(), "choice")
 
 
 func _on_drink_requested() -> void:
-	if world == null or not mission.active or hud._blocked or hud._decision_active:
+	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.drink_clean_water(), "water")
 
