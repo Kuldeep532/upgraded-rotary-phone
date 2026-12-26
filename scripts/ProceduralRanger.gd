@@ -48,15 +48,14 @@ func build(character_type: String) -> void:
 	var normalized_type := GameManager.normalize_avatar_id(raw_type)
 	_character_type = normalized_type if normalized_type != "" else raw_type
 	_is_female = GameManager.is_female_avatar(raw_type)
-	_is_ranger = _character_type in ["arjun", "ayaan", "rudra", "aarohi", "nira", "anaya"] or raw_type in ["male", "female", "kavya", "female_ranger"]
+	_is_ranger = _character_type in ["arjun", "kuldeep", "vedansh", "shreyansh", "custom", "aarohi", "kavya"] or raw_type in ["male", "female", "female_ranger"]
 	_is_child = raw_type.contains("child") or raw_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = raw_type.contains("elder") or raw_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
 	match _character_type:
-		"ayaan": _skin = Color(0.66, 0.42, 0.29)
-		"rudra": _skin = Color(0.48, 0.29, 0.21)
-		"nira": _skin = Color(0.72, 0.48, 0.35)
-		"anaya": _skin = Color(0.6, 0.37, 0.29)
+		"kuldeep": _skin = Color(0.52, 0.34, 0.25)
+		"vedansh": _skin = Color(0.66, 0.42, 0.29)
+		"shreyansh": _skin = Color(0.48, 0.29, 0.21)
 		"kavya", "female_ranger": _skin = Color(0.64, 0.39, 0.27)
 		"sita", "elder_woman": _skin = Color(0.56, 0.36, 0.26)
 	_build_body()
@@ -151,11 +150,17 @@ func _build_body() -> void:
 		"arjun":
 			jacket = Color(0.12, 0.25, 0.19)
 			sand = Color(0.72, 0.58, 0.34)
-		"ayaan":
+		"custom":
+			jacket = Color(0.24, 0.28, 0.34)
+			sand = Color(0.52, 0.43, 0.32)
+		"kuldeep":
+			jacket = Color(0.12, 0.2, 0.38)
+			sand = Color(0.38, 0.34, 0.3)
+		"vedansh":
 			jacket = Color(0.035, 0.34, 0.36)
 			sand = Color(0.54, 0.43, 0.3)
-		"rudra":
-			jacket = Color(0.19, 0.24, 0.36)
+		"shreyansh":
+			jacket = Color(0.42, 0.25, 0.12)
 			sand = Color(0.29, 0.31, 0.34)
 		"aarohi":
 			jacket = Color(0.075, 0.27, 0.19)
