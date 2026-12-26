@@ -563,7 +563,9 @@ func _begin_story(index: int) -> void:
 		var seed_value := 0
 		if index == -2:
 			seed_value = Time.get_date_string_from_system().hash()
-		mission.start_free_adventure(seed_value)
+		world.begin_endless_exploration()
+		var current_region := world.get_current_endless_region()
+		mission.start_free_adventure(seed_value, current_region)
 	else:
 		mission.start_story(index)
 
