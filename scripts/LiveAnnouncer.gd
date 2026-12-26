@@ -10,13 +10,7 @@ var _active: bool = true
 
 
 func _screen_reader_requested() -> bool:
-	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
-		return true
-	if OS.has_feature("android") and Engine.has_singleton("KittenTTSAndroid"):
-		var accessibility_bridge: Object = Engine.get_singleton("KittenTTSAndroid")
-		if accessibility_bridge.has_method("isTalkBackEnabled"):
-			return bool(accessibility_bridge.call("isTalkBackEnabled"))
-	return false
+	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
 
 
 func announce_scene(info: Dictionary) -> void:
