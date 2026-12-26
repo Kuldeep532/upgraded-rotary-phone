@@ -161,15 +161,15 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("player_name", username, false)
 	GameManager.set_setting("avatar", profile_character, false)
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
-	if member_identity.contains("kavya") or profile_character.to_lower() == "kavya":
-		GameManager.set_setting("animal_owner", "Kavya", false)
-		if not bool(GameManager.settings.get("animal_choice_set", false)):
-			GameManager.set_setting("animal_companion", "aira", false)
-			GameManager.set_setting("animal_choice_set", true, false)
-	else:
-		GameManager.set_setting("animal_owner", "", false)
-		GameManager.set_setting("animal_companion", "", false)
-		GameManager.set_setting("animal_choice_set", false, false)
+	var assigned_animal := String(profile.get("animal_companion", ""))
+	if assigned_animal.is_empty():
+		if member_identity.contains("kavya") or profile_character.to_lower() == "kavya":
+			assigned_animal = "aira"
+		elif member_identity.contains("kavyanshu"):
+			assigned_animal = "kavyanshu_german_shepherd"
+	GameManager.set_setting("animal_owner", username.to_lower(), false)
+	GameManager.set_setting("animal_companion", assigned_animal, false)
+	GameManager.set_setting("animal_choice_set", not assigned_animal.is_empty(), false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
 	world.refresh_avatar()
@@ -501,8 +501,13 @@ func _on_choice(index: int) -> void:
 func _on_scene(info: Dictionary) -> void:
 	_auto_prompt_scene_id = ""
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
-	if animal_owner == "kavya" and String(GameManager.settings.get("animal_companion", "")) == "aira":
+	var animal_id := String(GameManager.settings.get("animal_companion", ""))
+	if animal_owner == "kavya" and animal_id == "aira":
 		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion and Trail Scout, pads beside her, watches the path and gives an early warning when danger approaches."
+	elif animal_owner == "kavyanshu" and animal_id == "kavyanshu_german_shepherd":
+		info["text"] = String(info.get("text", "")) + " Kavyanshu's German Shepherd stays close, scans the forest trail and warns the team when a dangerous creature approaches."
+	elif String(GameManager.settings.get("avatar", "")).to_lower() == "kuldeep":
+		info["text"] = String(info.get("text", "")) + " Niharika, your trusted friend, stays beside you throughout the journey. You work together, look out for one another and never leave a teammate behind."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
