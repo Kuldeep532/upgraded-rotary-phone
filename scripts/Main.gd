@@ -124,6 +124,7 @@ func _ready() -> void:
 	hud.equip_requested.connect(_on_equip_requested)
 	hud.attack_requested.connect(_on_attack_requested)
 	hud.fire_requested.connect(_on_fire_requested)
+	hud.guardian_power_requested.connect(_on_guardian_power_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
@@ -573,6 +574,19 @@ func _on_attack_requested() -> void:
 		audio.play_cue("fight_impact")
 
 
+func _on_guardian_power_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
+		return
+	var power_level := maxi(1, GameManager.get_survival_level())
+	if mission.story_index >= 0:
+		power_level = maxi(power_level, mission.story_index + 1)
+	var result: Dictionary = world.activate_guardian_power(power_level)
+	var message := String(result.get("message", "Guardian Power is unavailable."))
+	audio.play_cue("discovery")
+	hud.show_feedback(message, bool(result.get("success", false)), 4.5)
+	hud.announce_action(message)
+
+
 func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
@@ -743,7 +757,14 @@ func _on_scene(info: Dictionary) -> void:
 	elif animal_id != "":
 		var companion_names := {"labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
 		info["text"] = String(info.get("text", "")) + " Your " + String(companion_names.get(animal_id, "animal")) + " companion follows the route and helps you stay aware of the forest."
-	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning. Niharika remains beside you as your trusted friend and field partner."
+	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning. Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned to you and does not switch to another player."
+	var account_mode := String(GameManager.settings.get("account_mode", "guest")).to_lower()
+	var account_username := String(GameManager.settings.get("account_username", "")).to_lower()
+	var selected_avatar := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	if selected_avatar == "kuldeep" and (account_mode == "guest" or account_username == "kuldeep"):
+		info["text"] = String(info.get("text", "")) + " Creator identity: Kuldeep Kumar Yadav, the original creator of Jungle Survival. Your character wears the permanent CREATOR insignia."
+	else:
+		info["text"] = String(info.get("text", "")) + " The creator's original hero profile is Kuldeep Kumar Yadav, identified by the CREATOR insignia."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
