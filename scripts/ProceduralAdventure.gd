@@ -9,9 +9,16 @@ static func create(seed_value: int = 0) -> Dictionary:
 		rng.randomize()
 	else:
 		rng.seed = seed_value
-	# Endless mode now mixes original wildlife-rescue runs with fresh wildlife-survival stories.
-	if rng.randi_range(0, 2) < 2:
-		return _create_endless_survival(rng)
+	# A portion of runs use a region-specific field operation. The coordinate,
+	# biome, waterbody, landmark, weather, wildlife and action combinations create
+	# a very large repeatable catalogue without storing generated missions on disk.
+	if rng.randi_range(0, 3) == 0:
+		var region_seed := rng.randi()
+		var region_x := rng.randi_range(-1000000, 1000000)
+		var region_z := rng.randi_range(-1000000, 1000000)
+		var region := EndlessWorldDirector.region_for(region_seed, region_x, region_z)
+		return EndlessWorldDirector.create_mission(region, GameManager.survival_runs + 1, GameManager.get_player_name())
+	return _create_endless_survival(rng)
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
