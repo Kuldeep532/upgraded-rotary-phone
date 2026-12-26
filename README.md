@@ -59,7 +59,7 @@ Progress and preferences are saved locally on the device.
 
 ## Gameplay continuity update
 
-The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. All eight authored story chapters and the existing pre-generated character-dialogue audio are preserved. Endless Survival now tracks a saved score, Survival Level and completed mission count. Niharika remains beside the automatically selected field ranger and is not a selectable avatar. The non-contact wildlife deterrent, crocodile and wild-boar encounters, health system and Daisy's warning are limited to generated survival missions. The saved-journey system stores the generated scene sequence as well as the player's current scene, so the random supplementary adventure does not get regenerated when a journey is resumed.
+The healthy-play reminder now appears at 45 minutes and the mandatory two-hour break begins at 60 minutes. All eight authored story chapters and the existing pre-generated character-dialogue audio are preserved. Endless Survival now tracks a saved score, Survival Level and completed mission count. Niharika remains beside the automatically selected field ranger and is not a selectable avatar. The non-contact wildlife deterrent, crocodile and wild-boar encounters, health system and Daisy's warning are limited to generated survival missions. The endless generator creates a fresh mission after each completed run; the original campaign checkpoint continues to save its current story scene.
 
 ### Achievements
 - Four persistent achievements recognise the first completed journey, a three-star result, three completed campaign stories and completion of all campaign stories.
