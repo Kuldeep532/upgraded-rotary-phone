@@ -85,6 +85,9 @@ signal native_accessibility_setup_requested
 signal login_requested
 signal guest_requested
 signal profile_completion_requested
+signal team_requested
+signal team_mission_start_requested(seed: int)
+signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -156,6 +159,24 @@ var _site_hint_tween: Tween
 var _avatar_preview_viewport: SubViewport
 var _avatar_preview_heading: Label
 var _avatar_preview: ProceduralRanger
+var _team_http: HTTPRequest
+var _team_poll_timer: Timer
+var _team_access_token := ""
+var _team_action := ""
+var _team_busy := false
+var _team_status_label: Label
+var _team_results: VBoxContainer
+var _team_invites: VBoxContainer
+var _team_members: VBoxContainer
+var _team_search_input: LineEdit
+var _team_ready_button: Button
+var _team_play_button: Button
+var _team_current_id := ""
+var _team_is_leader := false
+var _team_is_ready := false
+var _team_last_seed := 0
+var _team_last_signature := ""
+var _team_popup: ConfirmationDialog
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Settings. Android TalkBack remains available and is never switched off by the game. For faster gameplay guidance, the built-in Game Screen Reader is recommended because it is designed around the game's movement and action controls."},
@@ -169,6 +190,20 @@ const SCREEN_READER_TUTORIAL := [
 func _ready() -> void:
 	layer = 10
 	_build()
+	_team_http = HTTPRequest.new()
+	_team_http.timeout = 20.0
+	add_child(_team_http)
+	_team_http.request_completed.connect(_on_team_request_completed)
+	_team_poll_timer = Timer.new()
+	_team_poll_timer.wait_time = 8.0
+	_team_poll_timer.one_shot = false
+	add_child(_team_poll_timer)
+	_team_poll_timer.timeout.connect(_poll_team_status)
+	_team_popup = ConfirmationDialog.new()
+	_team_popup.title = "Team invitation"
+	_team_popup.dialog_text = "A player has invited you to join an online team."
+	_team_popup.confirmed.connect(func(): team_requested.emit())
+	add_child(_team_popup)
 	GameManager.settings_changed.connect(apply_style)
 	apply_style()
 
