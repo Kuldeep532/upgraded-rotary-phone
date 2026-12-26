@@ -3223,6 +3223,38 @@ func fire_at_bandit() -> Dictionary:
 		return {"success":false,"message":"Find and equip a ranger weapon case first."}
 	if _weapon_ammo <= 0:
 		return {"success":false,"message":"No ammunition remains. Search for a ranger supply case."}
+	# Defensive wildlife action is available only during an active close-threat alert.
+	if _wildlife_escape_remaining >= 0.0:
+		var wildlife_index := -1
+		var wildlife_distance := 24.0
+		for index in range(_animal_roots.size()):
+			var wildlife_node := _animal_roots[index].get("node") as Node3D
+			var wildlife_kind := String(_animal_roots[index].get("kind", ""))
+			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar"]:
+				continue
+			if is_instance_valid(wildlife_node):
+				var distance_to_wildlife := _player_position.distance_to(wildlife_node.position)
+				if distance_to_wildlife < wildlife_distance:
+					wildlife_distance = distance_to_wildlife
+					wildlife_index = index
+		if wildlife_index >= 0:
+			_weapon_ammo -= 1
+			var wildlife_entry: Dictionary = _animal_roots[wildlife_index]
+			wildlife_entry["health"] = int(wildlife_entry.get("health", 3)) - 2
+			var wildlife_node := wildlife_entry.get("node") as Node3D
+			if is_instance_valid(wildlife_node):
+				_spawn_combat_flash(wildlife_node.position + Vector3(0.0, 1.0, 0.0), Color(0.98, 0.76, 0.28))
+			if int(wildlife_entry["health"]) <= 0:
+				if is_instance_valid(wildlife_node):
+					wildlife_node.queue_free()
+				_animal_roots.remove_at(wildlife_index)
+				_wildlife_escape_remaining = -1.0
+				_wildlife_escape_species = ""
+				wildlife_escape_timer_changed.emit(0, "")
+				GameManager.add_karma(-2, "Defensive wildlife encounter")
+				return {"success":true,"defeated":true,"sound":"guardian_shot","message":"The immediate wildlife threat has been stopped in self-defence. The scene stays non-graphic. Ammunition remaining: " + str(_weapon_ammo) + "."}
+			_animal_roots[wildlife_index] = wildlife_entry
+			return {"success":true,"sound":"guardian_shot","message":"A defensive shot has interrupted the animal's charge. It is still dangerous; create distance or defend yourself again. Ammunition remaining: " + str(_weapon_ammo) + "."}
 	var best_index := -1
 	var best_distance := 24.0
 	for index in range(_bandit_nodes.size()):
