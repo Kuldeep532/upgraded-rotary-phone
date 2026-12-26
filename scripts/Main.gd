@@ -21,6 +21,7 @@ var _system_screen_reader_active: bool = false
 var account_gate
 var _online_profile: Dictionary = {}
 var _accessibility_poll_elapsed: float = 0.0
+var _context_action_elapsed: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -46,6 +47,11 @@ func _process(delta: float) -> void:
 				audio.play_footstep(world.get_footstep_surface())
 	else:
 		_mobile_move_elapsed = 0.0
+	_context_action_elapsed += delta
+	if _context_action_elapsed >= 0.22:
+		_context_action_elapsed = 0.0
+		if world != null and hud != null and mission != null and mission.active and hud._in_story and not hud._decision_active:
+			hud.update_contextual_actions(world.get_contextual_actions())
 	_try_auto_open_mission_options()
 
 
@@ -108,6 +114,13 @@ func _ready() -> void:
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.rescue_requested.connect(_on_rescue_requested)
 	hud.weapon_requested.connect(_on_weapon_requested)
+	hud.pickup_requested.connect(_on_pickup_requested)
+	hud.equip_requested.connect(_on_equip_requested)
+	hud.attack_requested.connect(_on_attack_requested)
+	hud.fire_requested.connect(_on_fire_requested)
+	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
+	hud.eat_requested.connect(_on_eat_requested)
+	hud.drink_requested.connect(_on_drink_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.exit_requested.connect(_exit_game)
@@ -130,6 +143,7 @@ func _ready() -> void:
 	world.daisy_alert_requested.connect(_on_daisy_alert_requested)
 	world.survival_health_changed.connect(_on_survival_health_changed)
 	world.endless_region_discovered.connect(_on_endless_region_discovered)
+	world.combat_event.connect(_on_world_combat_event)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
 	GameManager.safety_warning.connect(_on_safety_warning)
 	GameManager.safety_lock_started.connect(_on_safety_lock_started)
@@ -470,6 +484,69 @@ func _on_rescue_requested() -> void:
 	_swim_action_busy = false
 	mission.choose(0)
 
+
+
+func _show_world_action_result(result: Dictionary, sound_name: String = "choice") -> void:
+	var success := bool(result.get("success", false))
+	if success:
+		audio.play_cue(sound_name)
+	var message := String(result.get("message", "The action is complete."))
+	hud.show_feedback(message, success, 4.0)
+	hud.announce_action(message)
+
+
+func _on_pickup_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	_show_world_action_result(world.collect_nearby_item(), "choice")
+
+
+func _on_equip_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	_show_world_action_result(world.pickup_nearby_weapon(), "open")
+
+
+func _on_attack_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	var result := world.attack_nearby_bandit()
+	_show_world_action_result(result, "fight_swing")
+	if bool(result.get("success", false)):
+		audio.play_cue("fight_impact")
+
+
+func _on_fire_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	var result := world.fire_at_bandit()
+	_show_world_action_result(result, "guardian_shot")
+
+
+func _on_weapon_cycle_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	_show_world_action_result(world.cycle_weapon(), "click")
+
+
+func _on_eat_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	_show_world_action_result(world.use_food(), "choice")
+
+
+func _on_drink_requested() -> void:
+	if world == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	_show_world_action_result(world.drink_clean_water(), "water")
+
+
+func _on_world_combat_event(message: String, sound_name: String) -> void:
+	if audio != null:
+		audio.play_cue(sound_name)
+	if hud != null:
+		hud.show_feedback(message, false, 2.8)
+		hud.announce_action(message)
 
 
 func _on_weapon_requested() -> void:
