@@ -748,16 +748,20 @@ func _rebuild_scene_cast() -> void:
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
-	# Niharika is a permanent story companion, not a selectable player avatar.
-	# She stays beside whichever main character the player has chosen.
+	# Niharika is Kuldeep's private companion. Other signed-in team members
+	# do not receive or share her; she remains beside Kuldeep in solo and team missions.
 	if GameManager.has_selected_avatar():
-		_niharika_rig = ProceduralRanger.new()
-		_niharika_rig.name = "Niharika_Private_Companion"
-		_stage.add_child(_niharika_rig)
-		_niharika_rig.build("niharika")
-		_niharika_rig.position = _player_position + Vector3(-1.5, 0.0, 1.0)
-		_niharika_rig.set_equipment(["radio", "first_aid", "water_bottle"])
-		_niharika_rig.set_expression("calm")
+		var account_mode := String(GameManager.settings.get("account_mode", "guest")).to_lower()
+		var account_username := String(GameManager.settings.get("account_username", "guest")).to_lower()
+		var is_kuldeep_profile := account_mode == "guest" or account_username == "kuldeep"
+		if is_kuldeep_profile:
+			_niharika_rig = ProceduralRanger.new()
+			_niharika_rig.name = "Niharika_Private_Companion"
+			_stage.add_child(_niharika_rig)
+			_niharika_rig.build("niharika")
+			_niharika_rig.position = _player_position + Vector3(-1.5, 0.0, 1.0)
+			_niharika_rig.set_equipment(["radio", "first_aid", "water_bottle"])
+			_niharika_rig.set_expression("calm")
 		_kavyanshu_rig = ProceduralRanger.new()
 		_kavyanshu_rig.name = "Kavyanshu_Field_Team_Companion"
 		_stage.add_child(_kavyanshu_rig)
