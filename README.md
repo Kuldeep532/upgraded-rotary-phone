@@ -2,7 +2,7 @@
 
 - Endless exploration uses deterministic coordinate-based regions. The game generates only the nearby region chunks and removes distant chunks to keep mobile memory use bounded.
 - Region combinations include forests, bamboo valleys, wetlands, mountain ridges, meadows, lakes, ponds, springs, landmarks, weather and wildlife. The coordinate and seed system supports a very large number of repeatable combinations without storing millions of maps.
-- Roaming missions are generated from region details and rotate through rescue, ranger support, wildlife observation, trail safety, supplies, repairs and exploration actions. A mission beacon appears ahead after each objective; the player may explore freely and return to it when ready.
+- Roaming adventures combine 39 mission themes: rescue, ranger support, wildlife observation, trail safety, supply recovery, bandit and poacher interception, village defence, puzzles, hidden waterfalls, camping, lost-pet rescue, stargazing and more. A mission beacon appears ahead after each objective; the player may explore freely and return to it when ready.
 - Endless survival has no fixed 30-minute time limit. New survival missions remain available through the existing Next Survival Mission flow.
 - Accessibility announcements describe each newly discovered region, its habitat, waterbody, landmark and weather. Mission Guide provides the beacon direction and approximate distance. Screen-reader focus is not moved automatically.
 - The three central human characters are Kuldeep (player hero), Niharika (trusted friend and field partner) and Kavyanshu (radio and rescue-team coordinator). Daisy is Kavyanshu's German Shepherd and remains with the team. Their field outfits, equipment and companion roles have been enhanced.
@@ -10,6 +10,16 @@
 # Jungle Survival
 
 A story-led 3D forest adventure with a full-screen third-person world, accessible story choices, built-in spoken guidance, local progress and audio.
+
+## Family-friendly protection adventures
+
+- Action missions focus on stopping armed bandits, poachers, smugglers and raiders who threaten villages, rescue teams and essential supplies. Players can fight, use cover, or coordinate an arrest with the ranger unit.
+- Combat is stylised and non-graphic. Defeated enemies disappear without blood or injury detail. The player never targets civilians or wildlife.
+- Context controls appear only when useful: Pick Up near a gatherable item, Equip near a ranger weapon case, Attack near an enemy, Fire when a weapon and target are both available, and Weapons during an active encounter.
+- Hidden ranger caches and ammunition boxes can appear in the forest. Sidearm, carbine and shotgun firing use short recorded CC0 sound effects; the sounds play only when the player fires.
+- Forest food is limited to clearly marked in-game edible plants and fruit. Clean water is collected in sealed flasks. Eating and drinking restore survival health. No animal is hunted for food.
+- Freshwater ponds contain peaceful fish. Shallow, medium and deep water regions generate different fish sizes and species. Fish are decorative wildlife and cannot be attacked.
+- Ordinary gameplay does not narrate every scene or choice. Full scene dialogue is reserved for the built-in Game Screen Reader or Android TalkBack. Routine choice chimes have been removed; important danger and action sounds remain.
 
 ## First launch
 
