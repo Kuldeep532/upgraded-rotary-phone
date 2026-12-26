@@ -163,10 +163,13 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
 	if member_identity.contains("kavya") or profile_character.to_lower() == "kavya":
 		GameManager.set_setting("animal_owner", "Kavya", false)
-		GameManager.set_setting("animal_companion", "aira", false)
+		if not bool(GameManager.settings.get("animal_choice_set", false)):
+			GameManager.set_setting("animal_companion", "aira", false)
+			GameManager.set_setting("animal_choice_set", true, false)
 	else:
 		GameManager.set_setting("animal_owner", "", false)
 		GameManager.set_setting("animal_companion", "", false)
+		GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
 	world.refresh_avatar()
@@ -188,6 +191,7 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("account_email", "", false)
 	GameManager.set_setting("animal_owner", "", false)
 	GameManager.set_setting("animal_companion", "", false)
+	GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.save_game()
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
