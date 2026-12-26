@@ -259,9 +259,11 @@ func _on_team_voice_status_changed(message: String, ready: bool, transmitting: b
 	if ready:
 		hud.set_team_voice_available(true)
 		hud.set_team_voice_status(message, ready, transmitting)
+		hud.announce_action(message)
 	elif not message.to_lower().contains("connecting"):
 		hud.set_team_voice_available(false)
 		hud.show_feedback(message, false, 5.0)
+		hud.announce_action(message)
 
 
 func _on_team_voice_pressed() -> void:
