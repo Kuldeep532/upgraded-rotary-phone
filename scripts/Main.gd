@@ -542,6 +542,10 @@ func _on_scene(info: Dictionary) -> void:
 		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion and Trail Scout, pads beside her, watches the path and gives an early warning when danger approaches."
 	elif animal_owner == "kavyanshu" and animal_id == "kavyanshu_german_shepherd":
 		info["text"] = String(info.get("text", "")) + " Kavyanshu's German Shepherd stays close, scans the forest trail and warns the team when a dangerous creature approaches."
+	elif animal_id == "aira":
+		info["text"] = String(info.get("text", "")) + " Aira, your chosen cat companion, follows the trail and watches for nearby danger."
+	elif animal_id == "kavyanshu_german_shepherd":
+		info["text"] = String(info.get("text", "")) + " Your German Shepherd companion follows close by, scans the trail and warns you about danger."
 	elif String(GameManager.settings.get("avatar", "")).to_lower() == "kuldeep":
 		info["text"] = String(info.get("text", "")) + " Niharika, your trusted friend, stays beside you throughout the journey. You work together, look out for one another and never leave a teammate behind."
 	_current_scene_info = info.duplicate(true)
