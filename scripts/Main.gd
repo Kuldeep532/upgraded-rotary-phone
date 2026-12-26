@@ -150,6 +150,7 @@ func _ready() -> void:
 	world.survival_health_changed.connect(_on_survival_health_changed)
 	world.wildlife_threat_state_changed.connect(_on_wildlife_threat_state_changed)
 	world.vehicle_sound_requested.connect(_on_vehicle_sound_requested)
+	world.vehicle_nearby_changed.connect(_on_vehicle_nearby_changed)
 	world.endless_region_discovered.connect(_on_endless_region_discovered)
 	world.combat_event.connect(_on_world_combat_event)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
@@ -793,10 +794,18 @@ func _on_wildlife_threat_state_changed(state: String, species: String, distance:
 	hud.announce_action(message)
 
 
+func _on_vehicle_nearby_changed(vehicle_name: String, distance: float) -> void:
+	if hud == null or mission == null or not mission.active:
+		return
+	var message := "A rescue aircraft is passing overhead." if distance <= 0.0 else "Nearby vehicle: " + vehicle_name + ", about " + str(snappedf(distance, 0.1)) + " metres away."
+	hud.show_feedback(message, true, 3.5)
+	hud.announce_action(message)
+
+
 func _on_vehicle_sound_requested(sound_kind: String) -> void:
 	if audio == null:
 		return
-	audio.play_cue("vehicle_aircraft" if sound_kind == "aircraft" else "vehicle_engine")
+	audio.play_cue(sound_kind)
 
 
 func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
