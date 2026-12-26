@@ -79,7 +79,7 @@ var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
-var _selected_guardian_weapon: String = "Pulse Launcher"
+var _selected_guardian_weapon: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
 var _dinosaur_attack_cooldown: float = 0.0
@@ -545,7 +545,7 @@ func _get_guardian_weapon_name() -> String:
 func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
 	_dinosaur_attack_cooldown = 0.0
-	_selected_guardian_weapon = "Pulse Launcher"
+	_selected_guardian_weapon = "Sonic Deterrent"
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
@@ -553,13 +553,13 @@ func reset_survival_state() -> void:
 func fire_guardian_launcher() -> Dictionary:
 	var weapon_name := _get_guardian_weapon_name()
 	if _weapon_cooldown > 0.0:
-		return {"hit": false, "weapon": weapon_name, "message": "The Guardian launcher is recharging. Wait a moment."}
-	_weapon_cooldown = 0.65
+		return {"hit": false, "weapon": weapon_name, "message": "The sonic deterrent is recharging. Wait a moment."}
+	_weapon_cooldown = 0.8
 	var target_index := -1
 	var nearest_distance := 999.0
 	for index in range(_animal_roots.size()):
 		var entry: Dictionary = _animal_roots[index]
-		if String(entry.get("kind", "")) != "dinosaur":
+		if not String(entry.get("kind", "")) in ["dinosaur", "crocodile", "wild_boar"]:
 			continue
 		var target := entry.get("node") as Node3D
 		if not is_instance_valid(target):
@@ -569,35 +569,35 @@ func fire_guardian_launcher() -> Dictionary:
 			nearest_distance = distance
 			target_index = index
 	if target_index < 0 or nearest_distance > 20.0:
-		return {"hit": false, "weapon": weapon_name, "message": "No dinosaur is within the Guardian launcher's safe range. Follow Daisy's warning or move to a clearer position."}
+		return {"hit": false, "weapon": weapon_name, "message": "No dangerous animal is within range. Follow Daisy's warning and move toward the marked safe route."}
 	var target_entry: Dictionary = _animal_roots[target_index]
 	var target_node := target_entry.get("node") as Node3D
-	var target_species := String(target_entry.get("species", "dinosaur"))
-	var impact_position := target_node.position + Vector3(0.0, 0.7, 0.0)
-	var bolt := MeshInstance3D.new()
-	var bolt_mesh := SphereMesh.new()
-	bolt_mesh.radius = 0.12
-	bolt_mesh.height = 0.24
-	bolt.mesh = bolt_mesh
-	var bolt_material := StandardMaterial3D.new()
-	bolt_material.albedo_color = Color(0.15, 0.82, 1.0)
-	bolt_material.emission_enabled = true
-	bolt_material.emission = Color(0.08, 0.62, 1.0)
-	bolt.material_override = bolt_material
-	bolt.position = _player_position + Vector3(0.38, 1.0, 0.3)
-	_stage.add_child(bolt)
-	var bolt_tween := create_tween()
-	bolt_tween.tween_property(bolt, "position", impact_position, 0.22)
-	bolt_tween.tween_callback(bolt.queue_free)
-	var remaining_health := int(target_entry.get("health", 1)) - 1
-	if remaining_health > 0:
-		target_entry["health"] = remaining_health
-		_animal_roots[target_index] = target_entry
-		return {"hit": true, "destroyed": false, "species": target_species, "weapon": weapon_name, "message": "Guardian energy pulse hit " + target_species + ". Its defence is weakening; %d more hits are needed." % remaining_health}
-	_animal_roots.remove_at(target_index)
-	_visible_animal_names.erase(target_species)
-	target_node.queue_free()
-	return {"hit": true, "destroyed": true, "species": target_species, "weapon": _get_guardian_weapon_name(), "message": target_species + " defeated by the Guardian energy pulse. The evacuation route is safer."}
+	var target_species := String(target_entry.get("species", "wild animal"))
+	var away := target_node.position - _player_position
+	if away.length_squared() < 0.01:
+		away = Vector3.BACK
+	# The pulse is a sound-and-light deterrent only. It never injures or removes wildlife.
+	target_node.position += away.normalized() * 12.0
+	target_entry["kind"] = "wildlife"
+	_animal_roots[target_index] = target_entry
+	var wave := MeshInstance3D.new()
+	var wave_mesh := TorusMesh.new()
+	wave_mesh.inner_radius = 0.28
+	wave_mesh.outer_radius = 0.42
+	wave.mesh = wave_mesh
+	var wave_material := StandardMaterial3D.new()
+	wave_material.albedo_color = Color(0.18, 0.82, 1.0, 0.65)
+	wave_material.emission_enabled = true
+	wave_material.emission = Color(0.08, 0.55, 0.95)
+	wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wave.material_override = wave_material
+	wave.position = _player_position + Vector3(0.0, 1.0, 0.0)
+	_stage.add_child(wave)
+	var wave_tween := create_tween()
+	wave_tween.tween_property(wave, "scale", Vector3.ONE * 5.0, 0.42)
+	wave_tween.parallel().tween_property(wave, "modulate:a", 0.0, 0.42)
+	wave_tween.tween_callback(wave.queue_free)
+	return {"hit": true, "retreated": true, "species": target_species, "weapon": weapon_name, "message": "The sonic deterrent guided the " + target_species + " away from the trail. The animal is unharmed and the route is safer."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
@@ -2018,7 +2018,8 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Barking deer": [Color(0.58, 0.32, 0.16), 0.62, "deer", "woodland"],
 		"Blackbuck": [Color(0.24, 0.2, 0.16), 0.82, "antelope", "grassland"],
 		"Nilgai": [Color(0.38, 0.39, 0.32), 1.12, "antelope", "grassland"],
-		"Indian wild boar": [Color(0.25, 0.2, 0.16), 0.82, "boar", "woodland"],
+		"Indian wild boar": [Color(0.25, 0.2, 0.16), 0.82, "wild_boar", "woodland"],
+		"Marsh crocodile": [Color(0.25, 0.34, 0.22), 1.55, "crocodile", "wetland"],
 		"Asian elephant": [Color(0.43, 0.44, 0.42), 1.45, "elephant", "woodland"],
 		"Gaur": [Color(0.22, 0.17, 0.13), 1.22, "bovid", "woodland"],
 		"Indian bison calf": [Color(0.36, 0.28, 0.2), 0.72, "bovid", "woodland"],
@@ -2114,14 +2115,14 @@ func _populate_wildlife(scene_id: String) -> void:
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Guardian Level.
 	if scene_id.begins_with("s"):
-		var dinosaur_names := ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Crested Allosaur", "Giant Carnotaurus"]
-		var required_dinosaurs := mini(4, 1 + int((survival_level - 1) / 4))
-		var added_dinosaurs := 0
-		for dinosaur_name in dinosaur_names:
-			if candidates.has(dinosaur_name) and added_dinosaurs < required_dinosaurs:
-				candidates.erase(dinosaur_name)
-				candidates.push_front(dinosaur_name)
-				added_dinosaurs += 1
+		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Crested Allosaur", "Giant Carnotaurus"]
+		var required_threats := mini(4, 1 + int((survival_level - 1) / 4))
+		var added_threats := 0
+		for threat_name in threat_species:
+			if candidates.has(threat_name) and added_threats < required_threats:
+				candidates.erase(threat_name)
+				candidates.push_front(threat_name)
+				added_threats += 1
 	elif candidates.has("Forest Tyrannosaur"):
 		candidates.erase("Forest Tyrannosaur")
 		candidates.push_front("Forest Tyrannosaur")
@@ -2144,7 +2145,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
 		body_mesh.height = 0.58 * size
-		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.8 if kind == "dinosaur" else 1.55, 1.12 if kind == "dinosaur" else 0.9, 1.05 if kind == "dinosaur" else 0.92))
+		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(2.15 if kind == "crocodile" else (1.8 if kind == "dinosaur" else (1.7 if kind == "wild_boar" else 1.55)), 0.72 if kind == "crocodile" else (1.12 if kind == "dinosaur" else (1.08 if kind == "wild_boar" else 0.9)), 0.88 if kind == "crocodile" else (1.05 if kind == "dinosaur" else 0.92)))
 		if kind == "deer" or species == "Indian giant squirrel":
 			# Small coat markings make familiar woodland animals easier to recognise.
 			for mark_index in range(8):
@@ -2367,7 +2368,7 @@ func _update_episode_environment(delta: float) -> void:
 			var wander: Vector3 = entry["wander"]
 			var kind: String = String(entry["kind"])
 			animal.position.y = base.y + absf(sin(_world_time * (2.2 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 1.1) + phase)) * (0.07 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 0.035)
-			if kind == "dinosaur" and String(_scene_info.get("scene_id", "")).begins_with("s"):
+			if kind in ["dinosaur", "crocodile", "wild_boar"] and String(_scene_info.get("scene_id", "")).begins_with("s"):
 				var toward_player := _player_position - animal.position
 				var threat_distance := toward_player.length()
 				if threat_distance > 3.4:
@@ -2399,14 +2400,14 @@ func _update_daisy_alerts() -> void:
 		return
 	var closest := 999.0
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) != "dinosaur":
+		if not String(entry.get("kind", "")) in ["dinosaur", "crocodile", "wild_boar"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
 			closest = minf(closest, _player_position.distance_to(animal.position))
 	if closest <= 10.0 and not _daisy_threat_alerted:
 		_daisy_threat_alerted = true
-		daisy_alert_requested.emit("Daisy has detected a dinosaur nearby and is barking. Stay alert and use the Mission Guide to locate the threat.")
+		daisy_alert_requested.emit("Daisy has detected a dangerous animal nearby and is barking. Stay alert and use the Mission Guide to locate a safe route.")
 	elif closest > 15.0:
 		_daisy_threat_alerted = false
 
