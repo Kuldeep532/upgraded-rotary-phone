@@ -397,8 +397,9 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 				_finish_sign_in()
 			return
 		if _pending_action == "reset" or parsed.has("message"):
-			_status.text = "If this account has a recovery email, a reset message has been sent."
 			_mode = "login"
+			_render_mode()
+			_status.text = "If this account has a recovery email, a reset message has been sent."
 			return
 		if _pending_action == "update_profile" and parsed.has("profile"):
 			_profile = parsed["profile"]
