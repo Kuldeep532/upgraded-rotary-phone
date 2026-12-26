@@ -350,7 +350,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
 	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
 	if _fire_button != null: _fire_button.visible = bool(actions.get("fire", false))
-	if _power_button != null: _power_button.visible = bool(actions.get("power", false))
+	if _power_button != null: _power_button.visible = bool(actions.get("power", true))
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
