@@ -1,6 +1,5 @@
 extends CanvasLayer
-## Accessible username-and-password sign-in for Jungle Survival.
-## The Supabase service key stays on the server; this screen uses only the public key.
+## Online accounts are optional; the Jungle Survival adventure and progress remain on this phone.
 
 signal authenticated(profile: Dictionary)
 signal play_offline_requested
@@ -12,19 +11,28 @@ const SESSION_PATH := "user://jungle_online_session.cfg"
 
 var _request: HTTPRequest
 var _username: LineEdit
+var _email: LineEdit
+var _full_name: LineEdit
 var _password: LineEdit
 var _gender: OptionButton
 var _gender_row: VBoxContainer
+var _full_name_row: VBoxContainer
+var _email_row: VBoxContainer
+var _username_row: VBoxContainer
+var _password_row: VBoxContainer
+var _screen_reader_toggle: CheckButton
 var _status: Label
 var _title: Label
 var _description: Label
 var _main_button: Button
 var _switch_button: Button
-var _offline_button: Button
-var _mode := "login"
+var _guest_button: Button
+var _reset_button: Button
+var _mode := "welcome"
 var _pending_action := ""
 var _busy := false
 var _profile: Dictionary = {}
+var _access_token := ""
 
 
 func _ready() -> void:
@@ -38,6 +46,8 @@ func _ready() -> void:
 
 
 func open_gate() -> void:
+	_mode = "welcome"
+	_render_mode()
 	show()
 
 
@@ -50,113 +60,133 @@ func _build_screen() -> void:
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.offset_left = 12
+	center.offset_right = -12
+	center.offset_top = 12
+	center.offset_bottom = -12
 	add_child(center)
 
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(640, 650)
-	scroll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	center.add_child(scroll)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(600, 0)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	scroll.add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 30)
-	margin.add_theme_constant_override("margin_right", 30)
-	margin.add_theme_constant_override("margin_top", 28)
-	margin.add_theme_constant_override("margin_bottom", 28)
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 22)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
 	panel.add_child(margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 16)
+	content.add_theme_constant_override("separation", 12)
 	margin.add_child(content)
 
-	_title = _label("Jungle Survival", 38, Color(0.95, 0.82, 0.42))
+	_title = _label("Jungle Survival", 34, Color(0.95, 0.82, 0.42))
 	content.add_child(_title)
-
-	_description = _label("Sign in with your username and password. You do not need an email address.", 22, Color(0.9, 0.94, 0.96))
-	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_description = _label("", 20, Color(0.9, 0.94, 0.96))
 	content.add_child(_description)
 
-	var username_label := _label("Username", 22, Color.WHITE)
-	content.add_child(username_label)
-	_username = LineEdit.new()
-	_username.name = "UsernameField"
-	_username.placeholder_text = "Enter username"
-	_username.custom_minimum_size = Vector2(0, 66)
-	_username.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_username.focus_mode = Control.FOCUS_ALL
-	_username.accessibility_name = "Username"
-	_username.accessibility_description = "Enter your game username."
-	_username.virtual_keyboard_enabled = true
-	content.add_child(_username)
+	_screen_reader_toggle = CheckButton.new()
+	_screen_reader_toggle.text = "Enable Screen Reader Mode"
+	_screen_reader_toggle.button_pressed = bool(GameManager.settings.get("accessibility_enabled", false))
+	_screen_reader_toggle.custom_minimum_size = Vector2(0, 64)
+	_screen_reader_toggle.add_theme_font_size_override("font_size", 21)
+	_screen_reader_toggle.accessibility_name = "Enable Screen Reader Mode"
+	_screen_reader_toggle.accessibility_description = "This game reading mode is off by default. Turn it on for spoken game controls and guidance."
+	_screen_reader_toggle.toggled.connect(_on_screen_reader_toggled)
+	content.add_child(_screen_reader_toggle)
 
-	var password_label := _label("Password", 22, Color.WHITE)
-	content.add_child(password_label)
-	_password = LineEdit.new()
-	_password.name = "PasswordField"
-	_password.placeholder_text = "Enter password"
+	_username_row = _field_row(content, "Username", "Enter your username", "Username")
+	_username = _username_row.get_child(1) as LineEdit
+	_email_row = _field_row(content, "Email address", "Enter your email address", "Email address")
+	_email = _email_row.get_child(1) as LineEdit
+	_email.virtual_keyboard_type = LineEdit.KEYBOARD_EMAIL
+	_full_name_row = _field_row(content, "Full name", "Enter your full name", "Full name")
+	_full_name = _full_name_row.get_child(1) as LineEdit
+	_password_row = _field_row(content, "Password", "Enter your password", "Password")
+	_password = _password_row.get_child(1) as LineEdit
 	_password.secret = true
-	_password.custom_minimum_size = Vector2(0, 66)
-	_password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_password.focus_mode = Control.FOCUS_ALL
-	_password.accessibility_name = "Password"
-	_password.accessibility_description = "Enter your account password. The characters are hidden while typing."
-	_password.virtual_keyboard_enabled = true
-	content.add_child(_password)
 
 	_gender_row = VBoxContainer.new()
-	_gender_row.add_theme_constant_override("separation", 8)
-	var gender_label := _label("Choose your character type", 22, Color.WHITE)
-	_gender_row.add_child(gender_label)
+	_gender_row.add_theme_constant_override("separation", 6)
+	_gender_row.add_child(_label("Choose your character type", 20, Color.WHITE))
 	_gender = OptionButton.new()
-	_gender.custom_minimum_size = Vector2(0, 66)
-	_gender.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_gender.focus_mode = Control.FOCUS_ALL
-	_gender.accessibility_name = "Character type"
-	_gender.accessibility_description = "Choose Male or Female. The game selects a character automatically."
 	_gender.add_item("Male", 0)
 	_gender.add_item("Female", 1)
+	_gender.custom_minimum_size = Vector2(0, 62)
+	_gender.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gender.accessibility_name = "Character type"
+	_gender.accessibility_description = "Choose Male or Female. The game assigns your character automatically."
 	_gender_row.add_child(_gender)
-	_gender_row.visible = false
 	content.add_child(_gender_row)
 
-	_status = _label("", 20, Color(1.0, 0.83, 0.5))
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.accessibility_name = "Sign-in message"
-	_status.accessibility_description = "Messages about signing in or creating an account appear here."
+	_status = _label("", 18, Color(1.0, 0.83, 0.5))
 	content.add_child(_status)
-
 	_main_button = _make_button("Log in", _submit)
 	content.add_child(_main_button)
-
 	_switch_button = _make_button("Create a new account", _switch_mode)
 	content.add_child(_switch_button)
+	_reset_button = _make_button("Reset password", _show_reset_mode)
+	content.add_child(_reset_button)
+	_guest_button = _make_button("Continue with Guest", _continue_offline)
+	content.add_child(_guest_button)
+	_render_mode()
 
-	_offline_button = _make_button("Continue offline", _continue_offline)
-	content.add_child(_offline_button)
 
-	var note := _label("Offline play keeps your existing story progress on this phone. An online account is used for future online features.", 18, Color(0.72, 0.82, 0.86))
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(note)
+func _field_row(parent: Control, caption: String, hint: String, accessible_name: String) -> VBoxContainer:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	var label := _label(caption, 19, Color.WHITE)
+	row.add_child(label)
+	var field := LineEdit.new()
+	field.placeholder_text = hint
+	field.custom_minimum_size = Vector2(0, 64)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.focus_mode = Control.FOCUS_ALL
+	field.accessibility_name = accessible_name
+	field.accessibility_description = caption + ". " + hint
+	field.virtual_keyboard_enabled = true
+	field.add_theme_font_size_override("font_size", 21)
+	field.add_theme_color_override("font_color", Color.WHITE)
+	field.add_theme_color_override("font_placeholder_color", Color(0.72, 0.78, 0.82))
+	field.add_theme_stylebox_override("normal", _input_style())
+	field.add_theme_stylebox_override("focus", _input_focus_style())
+	row.add_child(field)
+	parent.add_child(row)
+	return row
 
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.085, 0.105, 0.98)
+	style.bg_color = Color(0.035, 0.085, 0.105, 0.99)
 	style.border_color = Color(0.3, 0.55, 0.55, 0.9)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(18)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	style.set_content_margin_all(8)
+	return style
+
+
+func _input_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.015, 0.035, 0.045, 1.0)
+	style.border_color = Color(0.62, 0.76, 0.78, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(12)
+	return style
+
+
+func _input_focus_style() -> StyleBoxFlat:
+	var style := _input_style()
+	style.border_color = Color(1.0, 0.82, 0.25, 1.0)
+	style.set_border_width_all(4)
 	return style
 
 
@@ -172,54 +202,109 @@ func _label(value: String, font_size: int, colour: Color) -> Label:
 func _make_button(value: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(0, 68)
+	button.custom_minimum_size = Vector2(0, 64)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 21)
 	button.accessibility_name = value
+	button.accessibility_description = value
 	button.pressed.connect(action)
 	return button
+
+
+func _render_mode() -> void:
+	_status.text = ""
+	_screen_reader_toggle.visible = _mode == "welcome"
+	_username_row.visible = _mode in ["login", "register", "reset"]
+	_email_row.visible = _mode in ["login", "register", "reset"]
+	_full_name_row.visible = _mode == "register"
+	_password_row.visible = _mode in ["login", "register"]
+	_gender_row.visible = _mode == "register"
+	_main_button.visible = _mode != "welcome"
+	_switch_button.visible = _mode in ["welcome", "login", "register", "reset"]
+	_reset_button.visible = _mode == "login"
+	_guest_button.visible = _mode == "welcome"
+	match _mode:
+		"welcome":
+			_title.text = "Welcome to Jungle Survival"
+			_description.text = "Your adventure and saved progress stay on this phone. Online access is only for player connections and team features."
+			_main_button.text = "Log in"
+			_main_button.visible = true
+			_switch_button.text = "Create a new account"
+			_reset_button.visible = false
+		"login":
+			_title.text = "Log in"
+			_description.text = "Enter your username or email address and password. The email box can be left empty when you use your username."
+			_main_button.text = "Log in"
+			_switch_button.text = "Back"
+		"register":
+			_title.text = "Create a new account"
+			_description.text = "Enter a username, email address, full name and password. Only details needed for your game account are requested."
+			_main_button.text = "Create account"
+			_switch_button.text = "Back to log in"
+		"reset":
+			_title.text = "Reset password"
+			_description.text = "Enter your username or recovery email. A reset message can only be sent after an email has been added to the account."
+			_main_button.text = "Send reset email"
+			_switch_button.text = "Back to log in"
+	_main_button.accessibility_name = _main_button.text
+	_switch_button.accessibility_name = _switch_button.text
 
 
 func _switch_mode() -> void:
 	if _busy:
 		return
-	if _mode == "login":
+	if _mode == "welcome":
 		_mode = "register"
-		_title.text = "Create your account"
-		_description.text = "Choose a username and password. No email address is needed. The game selects your character from your choice."
-		_gender_row.visible = true
-		_main_button.text = "Create account"
-		_main_button.accessibility_name = "Create account"
-		_switch_button.text = "Back to log in"
-		_switch_button.accessibility_name = "Back to log in"
-	else:
+	elif _mode == "register":
 		_mode = "login"
-		_title.text = "Jungle Survival"
-		_description.text = "Sign in with your username and password. You do not need an email address."
-		_gender_row.visible = false
-		_main_button.text = "Log in"
-		_main_button.accessibility_name = "Log in"
-		_switch_button.text = "Create a new account"
-		_switch_button.accessibility_name = "Create a new account"
-	_status.text = ""
+	else:
+		_mode = "welcome"
+	_render_mode()
+
+
+func _show_reset_mode() -> void:
+	if _busy:
+		return
+	_mode = "reset"
+	_render_mode()
+
+
+func _on_screen_reader_toggled(enabled: bool) -> void:
+	GameManager.complete_accessibility_setup(true, enabled)
+	GameManager.set_setting("screen_reader_preference_set", true)
+	if enabled:
+		DisplayServer.tts_speak("Game screen reader mode enabled.")
+	else:
+		DisplayServer.tts_stop()
 
 
 func _submit() -> void:
 	if _busy:
 		return
 	var username_value := _username.text.strip_edges()
+	var email_value := _email.text.strip_edges().to_lower()
 	var password_value := _password.text
-	if username_value.is_empty() or password_value.is_empty():
-		_status.text = "Enter both your username and password."
-		return
-	var payload := {
-		"action": _mode,
-		"username": username_value,
-		"password": password_value
-	}
-	if _mode == "register":
-		payload["gender"] = "female" if _gender.selected == 1 else "male"
+	var payload: Dictionary = {}
+	match _mode:
+		"login":
+			if username_value.is_empty() and email_value.is_empty():
+				_status.text = "Enter your username or email address."
+				return
+			if password_value.is_empty():
+				_status.text = "Enter your password."
+				return
+			payload = {"action": "login", "username": username_value, "email": email_value, "password": password_value}
+		"register":
+			if username_value.is_empty() or password_value.is_empty():
+				_status.text = "Enter a username and password."
+				return
+			payload = {"action": "register", "username": username_value, "email": email_value, "full_name": _full_name.text.strip_edges(), "password": password_value, "gender": "female" if _gender.selected == 1 else "male"}
+		"reset":
+			if username_value.is_empty() and email_value.is_empty():
+				_status.text = "Enter your username or recovery email."
+				return
+			payload = {"action": "request_password_reset", "username": username_value, "email": email_value}
 	_send_request(payload, _mode)
 
 
@@ -234,23 +319,15 @@ func _restore_saved_session() -> void:
 	_send_request({"action": "refresh", "refresh_token": refresh_token}, "refresh")
 
 
-func _send_request(payload: Dictionary, action: String) -> void:
+func _send_request(payload: Dictionary, action: String, use_user_token: bool = false) -> void:
 	_busy = true
 	_pending_action = action
 	_set_controls_enabled(false)
 	if action != "refresh":
-		_status.text = "Please wait. Connecting securely…"
-	var headers := PackedStringArray([
-		"Content-Type: application/json",
-		"apikey: " + SUPABASE_PUBLISHABLE_KEY,
-		"Authorization: Bearer " + SUPABASE_PUBLISHABLE_KEY
-	])
-	var error := _request.request(
-		ACCOUNT_FUNCTION_URL,
-		headers,
-		HTTPClient.METHOD_POST,
-		JSON.stringify(payload)
-	)
+		_status.text = "Connecting securely. Please wait…"
+	var bearer := _access_token if use_user_token else SUPABASE_PUBLISHABLE_KEY
+	var headers := PackedStringArray(["Content-Type: application/json", "apikey: " + SUPABASE_PUBLISHABLE_KEY, "Authorization: Bearer " + bearer])
+	var error := _request.request(ACCOUNT_FUNCTION_URL, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if error != OK:
 		_busy = false
 		_set_controls_enabled(true)
@@ -261,13 +338,25 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	_busy = false
 	_set_controls_enabled(true)
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY and parsed.has("session") and parsed.has("profile"):
-		_save_session(parsed)
-		_profile = parsed["profile"]
-		_status.text = "Your account is ready."
-		hide()
-		authenticated.emit(_profile.duplicate(true))
-		return
+	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY:
+		if parsed.has("session") and parsed.has("profile"):
+			_save_session(parsed)
+			_access_token = String(parsed["session"].get("access_token", ""))
+			_profile = parsed["profile"]
+			if String(_profile.get("email", "")).is_empty() and _pending_action != "refresh":
+				_show_add_email_prompt()
+			else:
+				_finish_sign_in()
+			return
+		if _pending_action == "reset" or parsed.has("message"):
+			_status.text = "If this account has a recovery email, a reset message has been sent."
+			_mode = "login"
+			return
+		if _pending_action == "update_profile" and parsed.has("profile"):
+			_profile = parsed["profile"]
+			_save_profile_locally()
+			_finish_sign_in()
+			return
 
 	var error_key := ""
 	if typeof(parsed) == TYPE_DICTIONARY:
@@ -277,57 +366,123 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 			_clear_saved_session()
 			_status.text = "Please sign in again. Your saved account has expired."
 		else:
-			_status.text = "We could not reach your online account. You can continue offline or try again later."
+			_status.text = "Your account is saved on this phone. Online connection is unavailable; you can continue as a guest."
 	else:
 		_status.text = _friendly_error(error_key)
 
 
-func _friendly_error(error_key: String) -> String:
-	match error_key:
-		"LOGIN_DETAILS_NOT_MATCH":
-			return "The username or password is incorrect."
-		"USERNAME_FORMAT":
-			return "Use 3 to 20 letters and numbers for your username."
-		"PASSWORD_LENGTH":
-			return "Your password must contain at least 8 characters."
-		"USERNAME_TAKEN":
-			return "That username is already in use. Choose another one."
-		"SPECIAL_PROFILE_PASSWORD_INCORRECT":
-			return "This special profile needs the password assigned to it."
-		"SPECIAL_PROFILE_ALREADY_CLAIMED":
-			return "This special profile has already been activated."
-		"CHOOSE_GENDER":
-			return "Choose Male or Female."
-		_:
-			return "We could not connect to your account. Check your internet connection and try again."
+func _show_add_email_prompt() -> void:
+	_mode = "email_prompt"
+	_username_row.visible = false
+	_email_row.visible = true
+	_full_name_row.visible = false
+	_password_row.visible = false
+	_gender_row.visible = false
+	_screen_reader_toggle.visible = false
+	_main_button.visible = true
+	_main_button.text = "Save email"
+	_main_button.pressed.disconnect(_submit)
+	_main_button.pressed.connect(_save_recovery_email)
+	_switch_button.visible = false
+	_reset_button.visible = false
+	_guest_button.visible = true
+	_guest_button.text = "No thanks"
+	_guest_button.pressed.disconnect(_continue_offline)
+	_guest_button.pressed.connect(_skip_email_prompt)
+	_title.text = "Please add your email"
+	_description.text = "Add an email address so you can reset your password if you forget it. You can do this later. Your email is private."
+	_email.text = ""
+	_status.text = ""
+
+
+func _save_recovery_email() -> void:
+	var value := _email.text.strip_edges().to_lower()
+	if value.is_empty():
+		_status.text = "Enter your email address."
+		return
+	_send_request({"action": "update_profile", "email": value, "full_name": String(_profile.get("full_name", ""))}, "update_profile", true)
+
+
+func _skip_email_prompt() -> void:
+	_finish_sign_in()
+
+
+func _finish_sign_in() -> void:
+	_save_profile_locally()
+	hide()
+	authenticated.emit(_profile.duplicate(true))
 
 
 func _save_session(data: Dictionary) -> void:
 	var session: Dictionary = data.get("session", {})
+	_access_token = String(session.get("access_token", ""))
 	var config := ConfigFile.new()
 	config.set_value("session", "refresh_token", String(session.get("refresh_token", "")))
+	config.set_value("session", "access_token", _access_token)
 	config.set_value("session", "username", String(data.get("profile", {}).get("username", "")))
 	config.save(SESSION_PATH)
+	_save_profile_locally()
+
+
+func _save_profile_locally() -> void:
+	var config := ConfigFile.new()
+	config.set_value("profile", "username", String(_profile.get("username", "")))
+	config.set_value("profile", "full_name", String(_profile.get("full_name", "")))
+	config.set_value("profile", "email", String(_profile.get("email", "")))
+	config.set_value("profile", "character_id", String(_profile.get("character_id", "")))
+	config.set_value("profile", "badge_label", String(_profile.get("badge_label", "Player")))
+	config.set_value("profile", "profile_kind", String(_profile.get("profile_kind", "player")))
+	config.save("user://jungle_player_profile.cfg")
 
 
 func _clear_saved_session() -> void:
 	var config := ConfigFile.new()
 	config.set_value("session", "refresh_token", "")
+	config.set_value("session", "access_token", "")
 	config.set_value("session", "username", "")
 	config.save(SESSION_PATH)
 
 
+func _friendly_error(error_key: String) -> String:
+	match error_key:
+		"LOGIN_DETAILS_NOT_MATCH":
+			return "The username, email or password is incorrect."
+		"USERNAME_FORMAT":
+			return "Use 3 to 20 letters or numbers for your username."
+		"PASSWORD_LENGTH":
+			return "Your password must contain at least 8 characters."
+		"USERNAME_TAKEN":
+			return "That username is already in use. Choose another one."
+		"SPECIAL_PROFILE_PASSWORD_INCORRECT":
+			return "The password for this special profile is incorrect."
+		"SPECIAL_PROFILE_ALREADY_CLAIMED":
+			return "This special profile has already been activated."
+		"CHOOSE_GENDER":
+			return "Choose Male or Female."
+		"EMAIL_FORMAT":
+			return "Enter a valid email address."
+		"EMAIL_ALREADY_USED":
+			return "This email address is already linked to another account."
+		"PROFILE_DETAILS_REQUIRED":
+			return "Enter your email address and full name to create a new account."
+		"RECOVERY_EMAIL_REQUIRED":
+			return "Add a recovery email to your profile before resetting your password."
+		_:
+			return "We could not complete this request. Check your connection and try again."
+
+
 func _set_controls_enabled(enabled: bool) -> void:
-	_username.editable = enabled
-	_password.editable = enabled
-	_gender.disabled = not enabled
-	_main_button.disabled = not enabled
-	_switch_button.disabled = not enabled
-	_offline_button.disabled = not enabled
+	for control in [_username, _email, _full_name, _password, _gender, _main_button, _switch_button, _reset_button, _guest_button, _screen_reader_toggle]:
+		if is_instance_valid(control):
+			if control is LineEdit:
+				control.editable = enabled
+			elif control is BaseButton:
+				control.disabled = not enabled
 
 
 func _continue_offline() -> void:
 	if _busy:
 		return
+	_clear_saved_session()
 	hide()
 	play_offline_requested.emit()
