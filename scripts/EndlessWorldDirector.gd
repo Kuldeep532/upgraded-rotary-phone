@@ -25,7 +25,7 @@ const WATER_NAMES := ["Mirror Pond","Lotus Pool","Silver Tarn","Fern Lake","Blue
 const LANDMARKS := ["Ranger Rest Stop","Old Watchtower","Wildlife Observation Deck","Rescue Hut","Footbridge","Hilltop Beacon","Research Shelter","Forest Archive","Waterfall Lookout","Mountain Camp","Birdwatching Platform","Medic Station"]
 const SPECIES := ["Chital deer","Sambar deer","Indian bison","Gaur","Sloth bear","Leopard","Bengal tiger","Indian elephant","Indian fox","Golden jackal","Indian peafowl","Great hornbill","Rose-ringed parakeet","Pond heron","Kingfisher","Freshwater turtle","Indian bullfrog","Dragonfly","Himalayan tahr","Himalayan musk deer","Snow leopard","Himalayan black bear","Himalayan monal","Red panda","Golden eagle","Wild boar","Nilgai","Blackbuck","Otter","Fishing cat","Painted stork","Grey heron","Porcupine","Mongoose","Indian hare","Tree frog","Butterfly","Firefly"]
 const WEATHER := ["clear morning","soft forest mist","light monsoon rain","cool mountain wind","warm golden sunset","quiet moonlit night","passing cloud shadows","fresh post-rain air","distant thunder","gentle riverside breeze"]
-const MISSION_TYPES := ["wildlife rescue","lost hiker search","forest fire watch","bridge inspection","water source survey","supply delivery","ranger radio repair","bird habitat protection","storm shelter support","mountain trail check","riverbank cleanup","missing equipment search","animal track study","night beacon investigation","visitor safety patrol","forest nursery care"]
+const MISSION_TYPES := ["wildlife rescue","lost hiker search","forest fire watch","bridge inspection","water source survey","supply delivery","ranger radio repair","bird habitat protection","storm shelter support","mountain trail check","riverbank cleanup","missing equipment search","animal track study","night beacon investigation","visitor safety patrol","forest nursery care","bandit supply ambush","stolen medicine recovery","village defence patrol","illegal poacher interception","ranger convoy defence","forest smuggler interception","hostage hiker rescue","illegal logging camp shutdown"]
 const ACTIONS := ["listen for the distress call","scan the trail for fresh tracks","check the weather and choose a safe route","mark the location for the ranger team","inspect the bridge from firm ground","collect the dropped radio and restore contact","guide the visitors to the marked shelter","photograph wildlife from a respectful distance","place a warning marker beside the hazard","follow the stream from the safe bank","check the water station supplies","use the whistle to signal the team","read the trail sign and verify the route","help the trained rescuer prepare the transport crate","record the bird calls without approaching the nest","repair the beacon and test its signal","share the supplies with the field team","clear loose branches from the marked path","rest at the ranger shelter and refill water","report the animal sighting to the wildlife team"]
 
 static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionary:
@@ -64,6 +64,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(seed_text.hash())
 	var mission_type: String = MISSION_TYPES[rng.randi_range(0, MISSION_TYPES.size() - 1)]
+	if mission_type.contains("bandit") or mission_type.contains("stolen") or mission_type.contains("village defence") or mission_type.contains("poacher") or mission_type.contains("convoy defence") or mission_type.contains("smuggler") or mission_type.contains("hostage") or mission_type.contains("logging camp"):
+		return _create_bandit_mission(region, sequence, player_name, mission_type, rng)
 	var animal: String = String(region.get("species", ["forest animal"])[rng.randi_range(0, 4)])
 	var place: String = String(region.get("region_name", "the next region"))
 	var water: String = String(region.get("water_name", "the nearby pond"))
@@ -92,6 +94,36 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		"setting":String(region.get("setting","jungle")),
 		"start":"s1",
 		"fact":"Protect people and wildlife through careful observation, safe routes and teamwork.",
+		"scenes":scenes,
+		"region":region.duplicate(true),
+		"sequence":sequence
+	}
+
+
+static func _create_bandit_mission(region: Dictionary, sequence: int, player_name: String, mission_type: String, rng: RandomNumberGenerator) -> Dictionary:
+	var place := String(region.get("region_name", "the forest route"))
+	var landmark := String(region.get("landmark", "the ranger shelter"))
+	var water := String(region.get("water_name", "the nearby pond"))
+	var weather := String(region.get("weather", "clear weather"))
+	var stolen_goods := ["food baskets and clean water", "first-aid supplies", "rescue radios and batteries", "school supplies", "wildlife rescue equipment", "winter blankets"]
+	var cargo := String(stolen_goods[rng.randi_range(0, stolen_goods.size() - 1)])
+	var gang_names := ["Blackthorn Gang", "Red Ridge Raiders", "Shadow Creek Bandits", "Ironwood Robbers", "Dust Trail Crew"]
+	var gang := String(gang_names[rng.randi_range(0, gang_names.size() - 1)])
+	var scenes: Array = [
+		{"id":"s1","set":String(region.get("setting","jungle")),"objective":"Reach the threatened route and protect the people.","text":"Emergency report from %s. The %s has been targeted by %s. They have stolen %s and are threatening a nearby village. %s. Niharika checks the evacuation route, Kavyanshu coordinates the ranger radio, and Daisy searches for warning signs. %s, the team needs your help to protect innocent people." % [place, landmark, gang, cargo, weather.capitalize(), player_name],"female_line":"Niharika says: We will protect the families first. I have marked a safe route away from the gang.","c":[["Move the families to the protected shelter and call the ranger team","s2",3],["Check the stolen-supplies trail with Niharika and Daisy","s2",3],["Rush toward the gang before the area is checked","s2",0]],"tip":"Protect civilians and secure a safe route before confronting a threat."},
+		{"id":"s2","set":String(region.get("setting","jungle")),"objective":"Prepare equipment and locate the ranger supply cache.","text":"Kavyanshu finds a ranger equipment cache near %s. It contains a first-aid kit, protective gear and a secured ranger weapon case. The case is locked until you reach it. The gang has been seen near %s, but the team must avoid putting villagers in the line of danger." % [water, landmark],"female_line":"Niharika says: I will stay with the families and keep the radio open. Choose your equipment carefully.","c":[["Collect the ranger equipment and check the safety status","s3",3],["Ask the trained ranger unit to bring the secured equipment","s3",3],["Leave the medical supplies behind","s3",0]],"tip":"Use only authorised ranger equipment. Keep medical supplies and an escape route ready."},
+		{"id":"s3","set":String(region.get("setting","jungle")),"objective":"Stop the gang and recover the stolen supplies.","text":"Daisy alerts the team. %s members are guarding the stolen cargo. They are armed and refuse to leave the route. You may use the marked cover and ranger equipment to stop their attack. The action is focused only on the criminals; villagers and wildlife must remain protected." % gang,"female_line":"Niharika says: I am covering the safe exit. Do not let the gang reach the families.","c":[["Use the ranger weapon from behind cover to defeat the attackers","s4",3],["Coordinate with the ranger unit to surround and arrest the gang","s4",3],["Move villagers through the active confrontation area","s4",0]],"tip":"Aim only at hostile criminals, use cover and never fire toward civilians or animals."},
+		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Secure the cargo and make sure every person is safe.","text":"The gang has been stopped. Any defeated attackers are shown without graphic injury. The stolen %s is recovered near %s. Niharika checks the people, Kavyanshu confirms the police and ranger handover, and Daisy stays with the team." % [cargo, water],"c":[["Return the supplies and hand the suspects to the authorities","s5",3],["Ask the ranger unit to check the area before moving the cargo","s5",3],["Take the recovered supplies for yourself","s5",0]],"tip":"Recover stolen property, help the victims and let the proper authorities handle suspects."},
+		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Complete the protection mission and prepare for the next adventure.","text":"The families are safe, the stolen supplies have been returned and the route is open again. Niharika thanks the rescue volunteers. Kavyanshu reports the successful operation, while Daisy relaxes beside the team. A new adventure signal appears beyond %s." % place,"female_line":"Niharika says: This is what our strength is for: protecting people and making the world safer.","c":[["Record the mission and continue to the next adventure","END",3],["Restock the ranger supplies and help the village rebuild","END",3]],"tip":"Strength is for protecting life, helping others and stopping harm."}
+	]
+	return {
+		"id":"bandit_operation_%d_%d" % [int(region.get("seed",0)), sequence],
+		"title":"Guardian Operation %d: %s" % [sequence, mission_type.capitalize()],
+		"summary":"A story-driven protection adventure in %s. Stop criminals, protect civilians and recover stolen supplies. Combat is non-graphic and animals are never targets." % place,
+		"target_seconds":0.0,
+		"setting":String(region.get("setting","jungle")),
+		"start":"s1",
+		"fact":"The Guardian team uses courage and restraint to protect people, nature and community resources.",
 		"scenes":scenes,
 		"region":region.duplicate(true),
 		"sequence":sequence
