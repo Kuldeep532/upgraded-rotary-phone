@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal authenticated(profile: Dictionary)
 signal play_offline_requested
+signal admin_account_created(profile: Dictionary)
 
 const SUPABASE_URL := "https://cpbwiarqlvtlnwbkmpws.supabase.co"
 const SUPABASE_PUBLISHABLE_KEY := "sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3"
@@ -43,6 +44,17 @@ func _ready() -> void:
 	add_child(_request)
 	_request.request_completed.connect(_on_request_completed)
 	_restore_saved_session()
+
+
+func get_access_token() -> String:
+	return _access_token
+
+
+func create_family_account(username: String, password: String, gender: String, full_name: String) -> void:
+	if _access_token.is_empty():
+		admin_account_created.emit({"error": "ADMIN_ACCESS_REQUIRED"})
+		return
+	_send_request({"action": "admin_create", "username": username, "password": password, "gender": gender, "full_name": full_name}, "admin_create", true)
 
 
 func open_gate() -> void:
@@ -362,6 +374,10 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	_set_controls_enabled(true)
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY:
+		if _pending_action == "admin_create" and bool(parsed.get("success", false)):
+			admin_account_created.emit(parsed)
+			_status.text = "Family account created successfully."
+			return
 		if parsed.has("session") and parsed.has("profile"):
 			_save_session(parsed)
 			_access_token = String(parsed["session"].get("access_token", ""))
