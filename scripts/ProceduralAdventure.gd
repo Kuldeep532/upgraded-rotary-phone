@@ -133,15 +133,15 @@ static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
 		"A rehabilitation team reports a stranded deer near the flooded forest edge and needs a safe rescue route."
 	]
 	var threat_events := [
-		"the portable scanner gives a sharp warning bark. Ahead, a " + dangerous_animal + " moves between enormous tree roots and turns toward the settlement.",
+		"the portable scanner emits a sharp warning tone. Ahead, a " + dangerous_animal + " moves between enormous tree roots and turns toward the settlement.",
 		"the portable scanner follows a trail of dropped radio tags. A " + dangerous_animal + " is near the clearing where the missing rangers were last seen.",
 		"The convoy radio crackles. A " + dangerous_animal + " moves onto the track in front of the supply vehicles while another roar echoes behind the trees.",
 		"An alarm flashes at the research station. A " + dangerous_animal + " moves around the outer fence while the evacuation gate remains open.",
 		"the portable scanner finds a stranded deer near the floodplain. A " + dangerous_animal + " is moving close to the rescue trail."
 	]
 	var shelter_events := [
-		"The animal moves away from the settlement after the team activates its non-contact deterrent. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while the portable scanner finds a dry side path.",
-		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while the portable scanner locates a sheltered route away from the animal.",
+		"The hostile creature is pushed back from the settlement after a controlled pulse strike. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while the portable scanner finds a dry side path.",
+		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while the portable scanner locates a sheltered route away from the hostile creature.",
 		"The convoy must reach " + settlement + " before the storm. Niharika counts every vehicle and the portable scanner finds a dry route around the blocked bridge.",
 		"The research station team begins evacuation. Niharika checks the headcount and the portable scanner finds a clear passage behind the storage building.",
 		"Niharika guides the trained wildlife team along a dry approach. The deer is kept calm while the portable scanner watches the safe perimeter."
