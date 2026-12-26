@@ -1086,8 +1086,10 @@ func show_profile() -> void:
 	box.add_child(_head("PLAYER PROFILE", 44, ACCENT))
 	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
 	var username := String(GameManager.settings.get("account_username", GameManager.get_player_name()))
+	var full_name := String(GameManager.settings.get("account_full_name", ""))
 	var status := _label(25, Color.WHITE)
-	status.text = "Player: " + (username if not username.is_empty() else "Guest")
+	status.text = "Player: " + (full_name if not full_name.is_empty() else username if not username.is_empty() else "Guest")
+	status.text += "\\nUsername: " + (username if not username.is_empty() else "Guest")
 	status.text += "\\nAccount: " + ("Online account saved on this phone" if account_mode == "online" else "Guest — this game is playing offline")
 	box.add_child(status)
 
