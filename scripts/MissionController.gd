@@ -193,7 +193,7 @@ func _show(id: String) -> void:
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
-		var role_detail := "You lead explanations, guide visitors and teach safe choices." if GameManager.is_female_avatar() else "You plan routes, check field information and coordinate practical tasks."
+		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if objective.is_empty():
@@ -261,7 +261,7 @@ func _show(id: String) -> void:
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
-	if id.begins_with("s") or context_text.contains("dinosaur") or context_text.contains("tyrannosaur") or context_text.contains("raptor"):
+	if id.begins_with("s") or context_text.contains("dinosaur") or context_text.contains("crocodile") or context_text.contains("wild boar") or context_text.contains("raptor"):
 		available_actions.append("shoot")
 	if ch.size() > 1:
 		available_actions.append("decide")
@@ -371,8 +371,8 @@ func fail_survival_run() -> void:
 	story_failed.emit({
 		"title": String(story.get("title", "Survival operation")),
 		"decision": "The Guardian's health reached zero.",
-		"lesson": "Use the Guardian launcher before the dinosaur reaches you, stay aware of Daisy's warning and use the marked safe routes.",
-		"consequence": "The dinosaur reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
+		"lesson": "Use the harmless wildlife deterrent, listen for Daisy's warning and follow marked safe routes.",
+		"consequence": "A dangerous animal reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
 		"failure_kind": "survival",
 		"level_number": GameManager.get_survival_level(),
 		"time": _elapsed,
@@ -392,7 +392,7 @@ func _finish() -> void:
 		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count)
 		result["survival_progress"] = survival_progress
 		if bool(survival_progress.get("level_up", false)):
-			unlocked.append("Guardian Level %d unlocked." % int(survival_progress.get("level", 1)))
+			unlocked.append("Survival Level %d unlocked." % int(survival_progress.get("level", 1)))
 	else:
 		unlocked = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
