@@ -2852,7 +2852,7 @@ func _refresh_bandit_encounter() -> void:
 		if story_text.contains(word):
 			is_hostile_mission = true
 			break
-	if not is_hostile_mission or not story_text.contains("members are guarding"):
+	if not is_hostile_mission or (not story_text.contains("members are guarding") and String(_scene_info.get("scene_id", "")) != "s3"):
 		return
 	var names := ["Gang lookout","Supply robber","Gang leader"]
 	for index in range(3):
@@ -2891,6 +2891,15 @@ func _create_bandit_actor(spawn_position: Vector3, index: int) -> Node3D:
 	leg.size = Vector3(0.22, 0.65, 0.25)
 	_add_endless_mesh(actor, leg, Color(0.12, 0.12, 0.13), Vector3(-0.17, 0.32, 0.0))
 	_add_endless_mesh(actor, leg, Color(0.12, 0.12, 0.13), Vector3(0.17, 0.32, 0.0))
+	var weapon_grip := BoxMesh.new()
+	weapon_grip.size = Vector3(0.12, 0.16, 0.38)
+	_add_endless_mesh(actor, weapon_grip, Color(0.08, 0.09, 0.1), Vector3(0.48, 1.12, -0.12))
+	var weapon_barrel := CylinderMesh.new()
+	weapon_barrel.top_radius = 0.035
+	weapon_barrel.bottom_radius = 0.035
+	weapon_barrel.height = 0.32
+	var barrel_node := _add_endless_mesh(actor, weapon_barrel, Color(0.12, 0.13, 0.14), Vector3(0.48, 1.15, -0.36))
+	barrel_node.rotation.x = PI * 0.5
 	var marker := SphereMesh.new()
 	marker.radius = 0.08
 	marker.height = 0.12
@@ -2911,6 +2920,8 @@ func _clear_bandits() -> void:
 
 
 func _update_bandits(delta: float) -> void:
+	if not active:
+		return
 	for index in range(_bandit_nodes.size() - 1, -1, -1):
 		var entry: Dictionary = _bandit_nodes[index]
 		var actor := entry.get("node") as Node3D
@@ -2952,7 +2963,7 @@ func get_contextual_actions() -> Dictionary:
 			nearest_bandit = minf(nearest_bandit, _player_position.distance_to(actor.position))
 	actions["attack"] = nearest_bandit <= 4.2
 	actions["fire"] = nearest_bandit <= 24.0 and not _selected_weapon.is_empty() and _weapon_ammo > 0
-	actions["weapons"] = not _owned_weapons.is_empty()
+	actions["weapons"] = not _owned_weapons.is_empty() and nearest_bandit <= 24.0
 	return actions
 
 
