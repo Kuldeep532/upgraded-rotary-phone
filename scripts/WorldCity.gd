@@ -604,7 +604,7 @@ func activate_guardian_power(level: int) -> Dictionary:
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
 	_guardian_power_cooldown = 4.0
-	var tier := 1 + posmod(maxi(1, level) - 1, 5)
+	var tier := 1 + posmod(maxi(1, level) - 1, 10)
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
 		1:
@@ -645,10 +645,44 @@ func activate_guardian_power(level: int) -> Dictionary:
 				echo_report += "No nearby threat was detected. "
 			echo_report += "Niharika's Aegis display shares the warning with you."
 			return {"success":true,"name":"Echo Sense","tier":tier,"message":echo_report}
-		_:
+		5:
 			jump_player()
 			var leap_result := move_player(Vector2(0.0, -1.0), 9.0)
 			return {"success":last_move_succeeded,"name":"Canopy Leap","tier":tier,"message":"Canopy Leap: you spring forward toward the next safe section of trail. " + leap_result}
+		6:
+			var health_before := _survival_health
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 22)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			return {"success":_survival_health > health_before,"name":"Verdant Renewal","tier":tier,"message":"Verdant Renewal restores up to twenty-two guardian health points. Current health: " + str(_survival_health) + " out of " + str(SURVIVAL_MAX_HEALTH) + "."}
+		7:
+			_guardian_shield_timer = 15.0
+			if is_instance_valid(_niharika_rig):
+				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.72, 1.0))
+			return {"success":true,"name":"Thorn Ward","tier":tier,"message":"Thorn Ward and Niharika's Aegis field create a stronger fifteen-second protective barrier. Incoming damage is reduced while the ward holds."}
+		8:
+			var windstep_result := move_player(Vector2(1.0, 0.0), 8.0)
+			return {"success":last_move_succeeded,"name":"Windstep","tier":tier,"message":"Windstep sends a quick green gust across the trail to help you evade a blocked route. " + windstep_result}
+		9:
+			var nearest_life := "no nearby wildlife"
+			var nearest_life_distance := 999.0
+			for entry in _animal_roots:
+				var life_node := entry.get("node") as Node3D
+				if is_instance_valid(life_node):
+					var life_distance := _player_position.distance_to(life_node.position)
+					if life_distance < nearest_life_distance:
+						nearest_life_distance = life_distance
+						nearest_life = String(entry.get("species", "wildlife"))
+			var wild_echo_message := "Wild Echo reads the living forest. "
+			if nearest_life_distance < 900.0:
+				wild_echo_message += nearest_life + " detected about " + str(snappedf(nearest_life_distance, 0.5)) + " metres away. Keep a respectful distance."
+			else:
+				wild_echo_message += "No nearby animal movement detected."
+			return {"success":true,"name":"Wild Echo","tier":tier,"message":wild_echo_message}
+		_:
+			_guardian_shield_timer = 7.0
+			var nova_result := activate_wildlife_deterrent()
+			var nova_message := String(nova_result.get("message", ""))
+			return {"success":true,"name":"Guardian Nova","tier":tier,"message":"Guardian Nova combines a protective shield with a wide warning pulse. " + nova_message}
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
