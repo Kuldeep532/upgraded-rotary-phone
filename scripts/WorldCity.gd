@@ -93,6 +93,7 @@ var _wildlife_attack_cooldown: float = 0.0
 var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
 var _aircraft_root: Node3D
+var _aircraft_propellers: Array[Node3D] = []
 var _aircraft_pass_timer: float = 24.0
 var _aircraft_pass_active: bool = false
 var _vehicle_audio_cooldown: float = 0.0
@@ -2790,6 +2791,11 @@ func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
 
 
 func _make_aircraft_model(root: Node3D) -> void:
+	_aircraft_propellers.clear()
+	root.rotation.y = PI * 0.5
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.78,0.82,0.84)
+	metal.metallic = 0.52
 	var fuselage := CylinderMesh.new()
 	fuselage.top_radius = 0.34
 	fuselage.bottom_radius = 0.48
@@ -2797,26 +2803,29 @@ func _make_aircraft_model(root: Node3D) -> void:
 	var fuselage_node := MeshInstance3D.new()
 	fuselage_node.mesh = fuselage
 	fuselage_node.rotation.x = PI * 0.5
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.78,0.82,0.84)
-	metal.metallic = 0.52
 	fuselage_node.material_override = metal
 	root.add_child(fuselage_node)
-	root.rotation.y = PI * 0.5
 	var wing := BoxMesh.new()
-	wing.size = Vector3(0.18,0.12,10.5)
+	wing.size = Vector3(10.5,0.12,0.18)
 	var wing_node := MeshInstance3D.new()
 	wing_node.mesh = wing
 	wing_node.position.y = 0.05
 	wing_node.material_override = metal
 	root.add_child(wing_node)
-	var tail := BoxMesh.new()
-	tail.size = Vector3(0.12,0.9,2.1)
-	var tail_node := MeshInstance3D.new()
-	tail_node.mesh = tail
-	tail_node.position = Vector3(0.0,0.42,-2.15)
-	tail_node.material_override = metal
-	root.add_child(tail_node)
+	var tail_plane := BoxMesh.new()
+	tail_plane.size = Vector3(2.2,0.12,0.16)
+	var tail_plane_node := MeshInstance3D.new()
+	tail_plane_node.mesh = tail_plane
+	tail_plane_node.position = Vector3(0.0,0.18,-2.18)
+	tail_plane_node.material_override = metal
+	root.add_child(tail_plane_node)
+	var tail_fin := BoxMesh.new()
+	tail_fin.size = Vector3(0.14,0.9,0.18)
+	var tail_fin_node := MeshInstance3D.new()
+	tail_fin_node.mesh = tail_fin
+	tail_fin_node.position = Vector3(0.0,0.52,-2.18)
+	tail_fin_node.material_override = metal
+	root.add_child(tail_fin_node)
 	var engine := CylinderMesh.new()
 	engine.top_radius = 0.22
 	engine.bottom_radius = 0.22
@@ -2824,10 +2833,22 @@ func _make_aircraft_model(root: Node3D) -> void:
 	for side in [-1.0,1.0]:
 		var engine_node := MeshInstance3D.new()
 		engine_node.mesh = engine
-		engine_node.position = Vector3(0.0,-0.12,side * 2.6)
+		engine_node.position = Vector3(side * 2.6,-0.12,0.0)
 		engine_node.rotation.x = PI * 0.5
 		engine_node.material_override = metal
 		root.add_child(engine_node)
+		var propeller := Node3D.new()
+		propeller.position = Vector3(side * 3.05,-0.12,0.0)
+		root.add_child(propeller)
+		for blade_rotation in [0.0, PI * 0.5]:
+			var blade := BoxMesh.new()
+			blade.size = Vector3(0.08,1.35,0.12)
+			var blade_node := MeshInstance3D.new()
+			blade_node.mesh = blade
+			blade_node.rotation.x = blade_rotation
+			blade_node.material_override = metal
+			propeller.add_child(blade_node)
+		_aircraft_propellers.append(propeller)
 
 
 func _update_vehicle_activity(delta: float) -> void:
@@ -2835,6 +2856,9 @@ func _update_vehicle_activity(delta: float) -> void:
 	if is_instance_valid(_aircraft_root):
 		_aircraft_pass_timer -= delta
 		if _aircraft_pass_timer <= 0.0:
+			for propeller in _aircraft_propellers:
+				if is_instance_valid(propeller):
+					propeller.rotate_object_local(Vector3.RIGHT, delta * 22.0)
 			if not _aircraft_pass_active:
 				_aircraft_pass_active = true
 				vehicle_sound_requested.emit("vehicle_aircraft")
