@@ -2104,7 +2104,14 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Blue tiger butterfly": [Color(0.18, 0.38, 0.62), 0.18, "butterfly", "meadow"],
 		"Atlas moth": [Color(0.58, 0.32, 0.18), 0.28, "moth", "woodland"],
 		"Dragonfly": [Color(0.18, 0.52, 0.58), 0.18, "dragonfly", "wetland"],
-		"Firefly": [Color(0.68, 0.9, 0.28), 0.12, "firefly", "woodland"]
+		"Firefly": [Color(0.68, 0.9, 0.28), 0.12, "firefly", "woodland"],
+		"Himalayan tahr": [Color(0.48, 0.38, 0.28), 0.92, "deer", "mountain"],
+		"Himalayan musk deer": [Color(0.38, 0.28, 0.2), 0.58, "deer", "mountain"],
+		"Snow leopard": [Color(0.68, 0.66, 0.58), 0.94, "cat", "mountain"],
+		"Himalayan black bear": [Color(0.18, 0.15, 0.13), 1.08, "bear", "mountain"],
+		"Himalayan monal": [Color(0.12, 0.38, 0.52), 0.62, "peacock", "mountain"],
+		"Red panda": [Color(0.68, 0.28, 0.12), 0.48, "cat", "mountain"],
+		"Golden eagle": [Color(0.38, 0.28, 0.16), 0.78, "raptor", "mountain"]
 	}
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
@@ -2114,7 +2121,8 @@ func _populate_wildlife(scene_id: String) -> void:
 		"c": ["woodland", "wetland"],
 		"d": ["woodland", "dry_forest", "grassland", "wetland"],
 		"e": ["woodland", "meadow", "wetland"],
-		"f": ["woodland", "wetland", "grassland"]
+		"f": ["woodland", "wetland", "grassland"],
+		"m": ["mountain", "woodland"]
 	}
 	var habitats: Array = habitat_by_level.get(level, ["woodland", "grassland"])
 	var candidates: Array[String] = []
