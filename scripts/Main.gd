@@ -18,6 +18,7 @@ var _native_accessibility_plugin: Object
 var _auto_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
 var account_gate
+var _online_profile: Dictionary = {}
 var _accessibility_poll_elapsed: float = 0.0
 
 
@@ -109,6 +110,9 @@ func _ready() -> void:
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.exit_requested.connect(_exit_game)
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
+	hud.login_requested.connect(_on_profile_login_requested)
+	hud.guest_requested.connect(_on_profile_guest_requested)
+	hud.profile_completion_requested.connect(_on_profile_completion_requested)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	mission.scene_shown.connect(_on_scene)
@@ -145,6 +149,11 @@ func _ready() -> void:
 func _on_online_account_authenticated(profile: Dictionary) -> void:
 	if hud == null:
 		return
+	_online_profile = profile.duplicate(true)
+	GameManager.set_setting("account_mode", "online", false)
+	GameManager.set_setting("account_username", String(profile.get("username", "")), false)
+	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
+	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
 	var profile_character := String(profile.get("character_id", "arjun"))
@@ -165,6 +174,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 func _on_play_offline_requested() -> void:
 	if hud == null:
 		return
+	GameManager.set_setting("account_mode", "guest", false)
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
 		if GameManager.has_selected_avatar():
@@ -175,6 +185,25 @@ func _on_play_offline_requested() -> void:
 		hud.show_avatar_setup(true)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
+
+
+func _on_profile_login_requested() -> void:
+	if account_gate != null:
+		account_gate.open_gate()
+
+
+func _on_profile_guest_requested() -> void:
+	if account_gate != null:
+		account_gate.continue_as_guest()
+
+
+func _on_profile_completion_requested() -> void:
+	if account_gate == null:
+		return
+	if _online_profile.is_empty():
+		hud.show_feedback("Log in to an online account to complete its profile. Guest details stay on this phone.", true, 4.0)
+		return
+	account_gate.open_profile_completion(_online_profile)
 
 
 func _notification(what: int) -> void:
