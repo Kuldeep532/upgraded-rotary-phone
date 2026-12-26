@@ -627,6 +627,8 @@ func _on_story_failed(result: Dictionary) -> void:
 	world.active = false
 	audio.play_cue("warning")
 	hud.show_failure(result)
+	if account_gate != null and String(GameManager.settings.get("account_mode", "guest")) == "online":
+		hud.set_team_access_token(account_gate.get_access_token())
 
 
 func _on_story_finished(result: Dictionary) -> void:
