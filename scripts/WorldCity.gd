@@ -2738,7 +2738,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		pond.top_radius = rng.randf_range(4.5, 8.0)
 		pond.bottom_radius = pond.top_radius
 		pond.height = 0.12
-		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), center + Vector3(rng.randf_range(-16.0, 16.0), 0.02, rng.randf_range(-16.0, 16.0)))
+		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), center + Vector3(rng.randf_range(-16.0, 16.0), 0.22, rng.randf_range(-16.0, 16.0)))
 		var water_material := water.material_override as StandardMaterial3D
 		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		water_material.roughness = 0.18
