@@ -272,7 +272,6 @@ func _build_story_cast(info: Dictionary) -> void:
 	# Aira is Kavya's assigned companion. She appears beside Kavya in every
 	# enabled story cutscene, while other members remain free to choose no animal.
 	var animal_id := String(GameManager.settings.get("animal_companion", ""))
-	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
 	if animal_id == "aira":
 		var aira := load("res://scripts/AnimalCompanion.gd").new() as Node3D
 		aira.call("build_aira")
