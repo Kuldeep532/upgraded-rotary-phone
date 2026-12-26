@@ -172,6 +172,7 @@ var _team_search_input: LineEdit
 var _team_ready_button: Button
 var _team_play_button: Button
 var _team_leave_button: Button
+var _team_create_button: Button
 var _team_current_id := ""
 var _team_is_leader := false
 var _team_is_ready := false
@@ -1924,7 +1925,8 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_results = VBoxContainer.new()
 	_team_results.add_theme_constant_override("separation", 8)
 	box.add_child(_team_results)
-	box.add_child(_button("Create New Team", func(): _team_request("create_team"), 26, 84.0))
+	_team_create_button = _button("Create New Team", func(): _team_request("create_team"), 26, 84.0)
+	box.add_child(_team_create_button)
 	var invite_heading := _label(24, ACCENT)
 	invite_heading.text = "Pending Invitations"
 	box.add_child(invite_heading)
@@ -2037,6 +2039,7 @@ func _render_team_search(players: Array) -> void:
 		name_label.text = username
 		line.add_child(name_label)
 		var invite_button := _button("Invite", func(): _team_request("invite", {"username": username}), 22, 68.0)
+		invite_button.disabled = not _team_is_leader
 		line.add_child(invite_button)
 		_team_results.add_child(line)
 
@@ -2079,6 +2082,8 @@ func _render_team_status(data: Dictionary) -> void:
 			_team_play_button.visible = false
 		if is_instance_valid(_team_leave_button):
 			_team_leave_button.visible = false
+		if is_instance_valid(_team_create_button):
+			_team_create_button.visible = true
 		return
 	_team_current_id = String(team.get("id", ""))
 	_team_is_leader = bool(team.get("is_leader", false))
@@ -2104,6 +2109,8 @@ func _render_team_status(data: Dictionary) -> void:
 		_team_play_button.disabled = not all_ready or members.size() < 2
 	if is_instance_valid(_team_leave_button):
 		_team_leave_button.visible = true
+	if is_instance_valid(_team_create_button):
+		_team_create_button.visible = false
 	if String(team.get("status", "")) == "started":
 		var seed := int(team.get("mission_seed", 0))
 		if seed > 0:
