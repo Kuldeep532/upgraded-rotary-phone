@@ -69,6 +69,12 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
 var _niharika_rig: ProceduralRanger
+var _daisy_body: MeshInstance3D
+var _daisy_head: MeshInstance3D
+var _daisy_muzzle: MeshInstance3D
+var _daisy_tail: MeshInstance3D
+var _daisy_legs: Array[MeshInstance3D] = []
+var _daisy_animation_time: float = 0.0
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -241,6 +247,13 @@ func _apply_scene_performance() -> void:
 	var action := String(action_by_scene.get(scene_id, "listen"))
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.apply_scene_action(action)
+	if is_instance_valid(_niharika_rig):
+		var companion_action := action
+		if scene_id in ["c20", "d3", "d4"]:
+			companion_action = "help"
+		elif scene_id in ["a12", "b6", "e2", "f10"]:
+			companion_action = "warning"
+		_niharika_rig.apply_scene_action(companion_action)
 	for index in range(_cast_rigs.size()):
 		var actor := _cast_rigs[index]
 		if not is_instance_valid(actor):
@@ -1249,17 +1262,21 @@ func _build_daisy_companion() -> void:
 	body.radius = 0.34
 	body.height = 1.05
 	var body_node := _mi(body, Color(0.82, 0.68, 0.48), _player_position + Vector3(-2.4, 0.48, 1.0))
+	_daisy_body = body_node
+	_daisy_legs.clear()
 	body_node.rotation_degrees.z = 90.0
 	body_node.name = "Daisy_Body"
 	var head := SphereMesh.new()
 	head.radius = 0.31
 	head.height = 0.58
 	var head_node := _mi(head, Color(0.88, 0.76, 0.58), _player_position + Vector3(-2.95, 0.82, 1.0))
+	_daisy_head = head_node
 	head_node.name = "Daisy_Head"
 	var muzzle := SphereMesh.new()
 	muzzle.radius = 0.15
 	muzzle.height = 0.2
 	var muzzle_node := _mi(muzzle, Color(0.94, 0.87, 0.75), _player_position + Vector3(-3.12, 0.72, 1.23))
+	_daisy_muzzle = muzzle_node
 	muzzle_node.scale = Vector3(1.0, 0.75, 1.15)
 	for side in [-1.0, 1.0]:
 		var ear := SphereMesh.new()
@@ -1274,12 +1291,15 @@ func _build_daisy_companion() -> void:
 		var leg := CapsuleMesh.new()
 		leg.radius = 0.075
 		leg.height = 0.42
-		_mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.62 + side * 0.2, 0.2, 0.78))
-		_mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.2 + side * 0.16, 0.2, 1.18))
+		var front_leg := _mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.62 + side * 0.2, 0.2, 0.78))
+		var rear_leg := _mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.2 + side * 0.16, 0.2, 1.18))
+		_daisy_legs.append(front_leg)
+		_daisy_legs.append(rear_leg)
 	var tail := CapsuleMesh.new()
 	tail.radius = 0.065
 	tail.height = 0.42
 	var tail_node := _mi(tail, Color(0.72, 0.54, 0.36), _player_position + Vector3(-1.92, 0.72, 0.88))
+	_daisy_tail = tail_node
 	tail_node.rotation_degrees.z = -55.0
 	var collar := TorusMesh.new()
 	collar.inner_radius = 0.25
@@ -1353,6 +1373,20 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_mission_site_light):
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
+	_daisy_animation_time += delta
+	if is_instance_valid(_daisy_body):
+		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
+		var dog_phase := _daisy_animation_time * (8.0 if dog_walk else 2.4)
+		var dog_bob := absf(sin(dog_phase)) * (0.055 if dog_walk else 0.018)
+		_daisy_body.position = _player_position + Vector3(-2.4, 0.48 + dog_bob, 1.0)
+		_daisy_head.position = _player_position + Vector3(-2.95, 0.82 + dog_bob * 1.25, 1.0)
+		_daisy_muzzle.position = _player_position + Vector3(-3.12, 0.72 + dog_bob * 1.25, 1.23)
+		_daisy_tail.position = _player_position + Vector3(-1.92, 0.72 + dog_bob, 0.88)
+		_daisy_tail.rotation.z = deg_to_rad(-55.0 + sin(_daisy_animation_time * 5.2) * 18.0)
+		for leg_index in range(_daisy_legs.size()):
+			var leg_node := _daisy_legs[leg_index]
+			if is_instance_valid(leg_node):
+				leg_node.rotation.x = sin(dog_phase + float(leg_index % 2) * PI) * (0.48 if dog_walk else 0.035)
 	if active:
 		_update_episode_environment(delta)
 		_update_wildlife_calls(delta)
