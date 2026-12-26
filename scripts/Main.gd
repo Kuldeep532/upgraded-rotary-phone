@@ -303,13 +303,7 @@ func _on_weapon_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var result: Dictionary = world.fire_guardian_launcher()
-	var weapon_name := String(result.get("weapon", "Sonic Deterrent"))
-	var shot_cue := "guardian_shot"
-	if weapon_name == "Resonance Beacon":
-		shot_cue = "guardian_shot_resonance"
-	elif weapon_name == "Guardian Sound Emitter":
-		shot_cue = "guardian_shot_arc"
-	audio.play_cue(shot_cue)
+	audio.play_cue("discovery")
 	var message := String(result.get("message", "The wildlife deterrent is ready."))
 	if bool(result.get("hit", false)):
 		audio.play_cue("discovery")
