@@ -2158,7 +2158,17 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Himalayan black bear": [Color(0.18, 0.15, 0.13), 1.08, "bear", "mountain"],
 		"Himalayan monal": [Color(0.12, 0.38, 0.52), 0.62, "peacock", "mountain"],
 		"Red panda": [Color(0.68, 0.28, 0.12), 0.48, "cat", "mountain"],
-		"Golden eagle": [Color(0.38, 0.28, 0.16), 0.78, "raptor", "mountain"]
+		"Golden eagle": [Color(0.38, 0.28, 0.16), 0.78, "raptor", "mountain"],
+		"Indian wolf": [Color(0.46, 0.38, 0.28), 0.86, "canid", "grassland"],
+		"Dhole": [Color(0.62, 0.32, 0.18), 0.72, "canid", "woodland"],
+		"Swamp deer": [Color(0.56, 0.34, 0.18), 0.92, "deer", "wetland"],
+		"Rusty-spotted cat": [Color(0.62, 0.38, 0.22), 0.38, "cat", "woodland"],
+		"Fishing cat": [Color(0.42, 0.34, 0.24), 0.68, "cat", "wetland"],
+		"Black-necked crane": [Color(0.28, 0.3, 0.32), 0.88, "bird", "wetland"],
+		"Himalayan griffon": [Color(0.48, 0.42, 0.34), 0.96, "raptor", "mountain"],
+		"Indian skimmer": [Color(0.78, 0.66, 0.5), 0.48, "bird", "wetland"],
+		"Indian pangolin": [Color(0.42, 0.32, 0.22), 0.58, "porcupine", "woodland"],
+		"Smooth-coated otter": [Color(0.38, 0.28, 0.18), 0.62, "canid", "wetland"]
 	}
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
@@ -2661,6 +2671,35 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		rock.radius = rng.randf_range(0.35, 1.0)
 		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
 		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-27.0, 27.0), 0.2, rng.randf_range(-27.0, 27.0)))
+	var region_setting := String(region.get("setting", "jungle"))
+	if region_setting == "mountain":
+		for peak_index in range(3):
+			var peak := CylinderMesh.new()
+			peak.top_radius = 0.0
+			peak.bottom_radius = rng.randf_range(5.0, 9.0)
+			peak.height = rng.randf_range(12.0, 24.0)
+			_add_endless_mesh(chunk, peak, Color(0.28, 0.34, 0.34), center + Vector3(rng.randf_range(-22.0, 22.0), peak.height * 0.5 - 0.2, rng.randf_range(-22.0, 22.0)))
+	elif region_setting == "bamboo_grove":
+		for bamboo_index in range(14):
+			var bamboo := CylinderMesh.new()
+			bamboo.top_radius = 0.07
+			bamboo.bottom_radius = 0.12
+			bamboo.height = rng.randf_range(5.0, 9.0)
+			_add_endless_mesh(chunk, bamboo, Color(0.18, 0.42, 0.2), center + Vector3(rng.randf_range(-25.0, 25.0), bamboo.height * 0.5, rng.randf_range(-25.0, 25.0)))
+	elif region_setting == "meadow":
+		for flower_index in range(22):
+			var flower := SphereMesh.new()
+			flower.radius = 0.12
+			flower.height = 0.08
+			var flower_colour := [Color(0.92, 0.72, 0.24), Color(0.78, 0.48, 0.72), Color(0.82, 0.88, 0.92)][rng.randi_range(0, 2)]
+			_add_endless_mesh(chunk, flower, flower_colour, center + Vector3(rng.randf_range(-27.0, 27.0), 0.18, rng.randf_range(-27.0, 27.0)))
+	elif region_setting == "lakeside":
+		for reed_index in range(12):
+			var reed := CylinderMesh.new()
+			reed.top_radius = 0.025
+			reed.bottom_radius = 0.06
+			reed.height = rng.randf_range(0.7, 1.5)
+			_add_endless_mesh(chunk, reed, Color(0.2, 0.42, 0.18), center + Vector3(rng.randf_range(-23.0, 23.0), reed.height * 0.5, rng.randf_range(-23.0, 23.0)))
 	if int(region.get("seed", 0)) % 3 != 0:
 		var pond := CylinderMesh.new()
 		pond.top_radius = rng.randf_range(4.5, 8.0)
