@@ -1256,8 +1256,8 @@ func show_profile() -> void:
 	var location_note := _label(19, Color(0.76, 0.88, 0.9))
 	location_note.text = "Optional: the game requests one location reading only after you press this button. It is not saved to your profile or shared with your team."
 	box.add_child(location_note)
-	if bool(GameManager.settings.get("is_admin", false)):
-		box.add_child(_button("Admin: Add Player", show_admin_panel, 26, 84.0))
+	if bool(GameManager.settings.get("is_admin", false)) or bool(GameManager.settings.get("is_account_manager", false)):
+		box.add_child(_button("Add Player Account", show_admin_panel, 26, 84.0))
 	box.add_child(_button("Settings", show_settings, 26, 84.0))
 	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -1267,7 +1267,7 @@ func show_admin_panel() -> void:
 	var box := _open_modal("admin_panel")
 	box.add_child(_head("ADD PLAYER ACCOUNT", 42, ACCENT))
 	var intro := _label(22, Color.WHITE)
-	intro.text = "Only the game administrator can create accounts for invited players. Public account creation is closed. Share the username and temporary password privately."
+	intro.text = "Only authorised game account managers can create accounts for invited players. Public account creation is closed. Share the username and temporary password privately."
 	box.add_child(intro)
 	var username := LineEdit.new()
 	username.placeholder_text = "Username"
