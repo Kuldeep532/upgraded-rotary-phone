@@ -96,6 +96,8 @@ signal location_requested
 signal animal_companion_changed
 signal team_requested
 signal team_mission_start_requested(seed: int)
+signal team_voice_pressed
+signal team_voice_released
 signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
@@ -160,6 +162,9 @@ var _eat_button: Button
 var _drink_button: Button
 var _camera_button: Button
 var _more_button: Button
+var _team_voice_button: Button
+var _team_voice_available: bool = false
+var _team_voice_transmitting: bool = false
 var _quick_actions_panel: PanelContainer
 var _quick_actions_open: bool = false
 var _current_scene_id: String = ""
@@ -563,6 +568,28 @@ func _build() -> void:
 	_more_button.accessibility_description = "Open the mission guide, camera and settings."
 	_style_gameplay_button(_more_button)
 	_action_column.add_child(_more_button)
+	_team_voice_button = _button("HOLD TO TALK", func():
+		if _screen_reader_active():
+			if _team_voice_transmitting:
+				team_voice_released.emit()
+			else:
+				team_voice_pressed.emit()
+	, 16, 58.0)
+	_team_voice_button.name = "TeamVoiceMicrophone"
+	_team_voice_button.custom_minimum_size = Vector2(148.0, 58.0)
+	_team_voice_button.accessibility_name = "Team microphone, muted"
+	_team_voice_button.accessibility_description = "Press and hold to speak to your online team. Release to mute. In screen reader mode, double tap to turn the microphone on or off."
+	_style_gameplay_button(_team_voice_button)
+	_team_voice_button.visible = false
+	_team_voice_button.button_down.connect(func():
+		if not _screen_reader_active():
+			team_voice_pressed.emit()
+	)
+	_team_voice_button.button_up.connect(func():
+		if not _screen_reader_active():
+			team_voice_released.emit()
+	)
+	_action_column.add_child(_team_voice_button)
 
 	_quick_actions_panel = PanelContainer.new()
 	_quick_actions_panel.name = "QuickActionsPanel"
@@ -637,6 +664,8 @@ func apply_style() -> void:
 		_reader_toggle_button.visible = false
 	if _more_button != null:
 		_more_button.visible = not _in_story
+	if _team_voice_button != null:
+		_team_voice_button.visible = _team_voice_available and _in_story and not _decision_active
 	if _movement_controls != null:
 		_movement_controls.visible = _in_story and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
@@ -671,6 +700,8 @@ func set_in_story(value: bool) -> void:
 		# Keep mission text out of the persistent gameplay view. The objective
 		# is spoken with the scene narration and choices open automatically when the player reaches the marked mission location.
 		_objective_panel.visible = false
+	if _team_voice_button != null:
+		_team_voice_button.visible = _team_voice_available and value and not _decision_active
 	if _movement_controls != null:
 		_movement_controls.visible = value and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
@@ -1949,6 +1980,30 @@ func _input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_M, KEY_ESCAPE:
 			toggle_menu()
+
+func get_current_team_id() -> String:
+	return _team_current_id
+
+
+func set_team_voice_available(value: bool) -> void:
+	_team_voice_available = value
+	if not value:
+		_team_voice_transmitting = false
+	if _team_voice_button != null:
+		_team_voice_button.visible = value and _in_story and not _decision_active
+		_team_voice_button.text = "HOLD TO TALK"
+		_team_voice_button.accessibility_name = "Team microphone, muted"
+		_team_voice_button.accessibility_description = "Press and hold to speak to your online team. Release to mute. In screen reader mode, double tap to turn the microphone on or off."
+
+
+func set_team_voice_status(message: String, ready: bool, transmitting: bool) -> void:
+	_team_voice_transmitting = transmitting
+	if _team_voice_button == null:
+		return
+	_team_voice_button.text = "MIC: LIVE" if transmitting else ("HOLD TO TALK" if ready else "MIC: CONNECTING")
+	_team_voice_button.accessibility_name = "Team microphone, transmitting" if transmitting else ("Team microphone, muted" if ready else "Team microphone, connecting")
+	_team_voice_button.accessibility_description = message
+
 
 func set_team_access_token(token: String) -> void:
 	_team_access_token = token
