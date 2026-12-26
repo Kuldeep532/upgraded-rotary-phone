@@ -1,7 +1,7 @@
 class_name ProceduralAdventure
 extends RefCounted
-## Builds a fresh, non-violent nature-rescue adventure for every play session.
-## The campaign stories remain authored and available; this mode recombines reusable events.
+## Builds a fresh endless mission from randomized dinosaur-survival and wildlife-rescue story patterns.
+## The eight authored campaign stories remain intact and available as a separate mode.
 
 static func create(seed_value: int = 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
