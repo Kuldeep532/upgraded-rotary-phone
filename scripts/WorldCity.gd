@@ -3341,16 +3341,18 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 
 func _refresh_bandit_encounter() -> void:
 	_clear_bandits()
-	if not _endless_roaming:
+	var scene_id := String(_scene_info.get("scene_id", ""))
+	var verdant_encounter := scene_id in ["vg3", "vg4", "vg7"]
+	if not _endless_roaming and not verdant_encounter:
 		return
 	var story_text := (String(_scene_info.get("text", "")) + " " + String(_scene_info.get("objective", ""))).to_lower()
-	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber"]
+	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber","iron veil"]
 	var is_hostile_mission := false
 	for word in hostile_words:
 		if story_text.contains(word):
 			is_hostile_mission = true
 			break
-	if not is_hostile_mission or (not story_text.contains("members are guarding") and String(_scene_info.get("scene_id", "")) not in ["s3", "s6"]):
+	if not is_hostile_mission or (not story_text.contains("members are guarding") and scene_id not in ["s3", "s6"] and not verdant_encounter):
 		return
 	var names := ["Gang lookout","Supply robber","Gang leader"]
 	for index in range(3):
