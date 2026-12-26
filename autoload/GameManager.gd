@@ -83,7 +83,7 @@ func _default_settings() -> Dictionary:
 		"auto_read": false,
 		"view_3d": false,
 		"reduce_motion": true,
-		"avatar": "arjun",
+		"avatar": "kuldeep",
 		"animal_companion": "",
 		"animal_owner": "",
 		"animal_choice_set": false,
