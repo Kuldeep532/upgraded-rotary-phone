@@ -160,6 +160,13 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	var profile_character := String(profile.get("character_id", "arjun"))
 	GameManager.set_setting("player_name", username, false)
 	GameManager.set_setting("avatar", profile_character, false)
+	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
+	if member_identity.contains("kavya") or profile_character.to_lower() == "kavya":
+		GameManager.set_setting("animal_owner", "Kavya", false)
+		GameManager.set_setting("animal_companion", "aira", false)
+	else:
+		GameManager.set_setting("animal_owner", "", false)
+		GameManager.set_setting("animal_companion", "", false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
 	world.refresh_avatar()
@@ -179,6 +186,8 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("account_username", "Guest", false)
 	GameManager.set_setting("account_full_name", "", false)
 	GameManager.set_setting("account_email", "", false)
+	GameManager.set_setting("animal_owner", "", false)
+	GameManager.set_setting("animal_companion", "", false)
 	GameManager.save_game()
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
@@ -487,6 +496,9 @@ func _on_choice(index: int) -> void:
 
 func _on_scene(info: Dictionary) -> void:
 	_auto_prompt_scene_id = ""
+	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
+	if animal_owner == "kavya" and String(GameManager.settings.get("animal_companion", "")) == "aira":
+		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion, pads along beside her, watches the trail and stays close whenever the team needs help."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
