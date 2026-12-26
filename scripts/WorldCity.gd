@@ -8,7 +8,8 @@ signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
-signal wildlife_escape_timer_changed(seconds_remaining: int, species: String)
+signal wildlife_threat_state_changed(state: String, species: String, distance: float)
+signal vehicle_sound_requested(sound_kind: String)
 signal endless_region_discovered(region: Dictionary)
 signal combat_event(message: String, sound_name: String)
 
@@ -91,6 +92,11 @@ var _wildlife_attack_cooldown: float = 0.0
 var _wildlife_escape_remaining: float = -1.0
 var _wildlife_escape_species: String = ""
 var _wildlife_escape_emit_elapsed: float = 0.0
+var _wildlife_threat_state: String = "clear"
+var _vehicle_roots: Array[Dictionary] = []
+var _aircraft_root: Node3D
+var _aircraft_pass_timer: float = 24.0
+var _vehicle_audio_cooldown: float = 0.0
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
@@ -447,6 +453,7 @@ func show_setting(setting_name: String) -> void:
 	_build_wildlife_habitat(rng, setting_name)
 	_build_daisy_companion()
 	_build_campfire()
+	_build_vehicle_fleet()
 	if setting_name == "bamboo_grove":
 		_build_bamboo_grove(rng)
 
@@ -1648,7 +1655,8 @@ func _process(delta: float) -> void:
 				leg_node.rotation.x = sin(dog_phase + float(leg_index % 2) * PI) * (0.48 if dog_walk else 0.035)
 	if active:
 		_update_episode_environment(delta)
-		_update_wildlife_escape_timer(delta)
+		_update_wildlife_threat(delta)
+		_update_vehicle_activity(delta)
 		_update_daisy_alerts()
 		_update_wildlife_calls(delta)
 	if is_instance_valid(_avatar_rig):
@@ -2617,15 +2625,14 @@ func _update_episode_environment(delta: float) -> void:
 					wing_node.rotation.x = flap * (0.48 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 0.7) * (-1.0 if wing_index == 0 else 1.0)
 
 
-func _update_wildlife_escape_timer(delta: float) -> void:
-	if not String(_scene_info.get("scene_id", "")).begins_with("s"):
-		_wildlife_escape_remaining = -1.0
-		_wildlife_escape_species = ""
-		return
+func _update_wildlife_threat(delta: float) -> void:
+	# Threats use behaviour and distance, not an artificial countdown.
 	var closest_distance := 999.0
 	var closest_species := ""
+	var closest_node: Node3D = null
+	var is_human_threat := false
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if not is_instance_valid(animal):
@@ -2634,6 +2641,7 @@ func _update_wildlife_escape_timer(delta: float) -> void:
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_species = String(entry.get("species", "dangerous wildlife"))
+			closest_node = animal
 	for entry in _bandit_nodes:
 		var hostile_actor := entry.get("node") as Node3D
 		if not is_instance_valid(hostile_actor):
@@ -2641,45 +2649,202 @@ func _update_wildlife_escape_timer(delta: float) -> void:
 		var hostile_distance := _player_position.distance_to(hostile_actor.position)
 		if hostile_distance < closest_distance:
 			closest_distance = hostile_distance
-			closest_species = "Hostile person: " + String(entry.get("name", "armed intruder"))
-	if closest_species.is_empty():
-		if _wildlife_escape_remaining >= 0.0:
-			_wildlife_escape_remaining = -1.0
-			_wildlife_escape_species = ""
-			wildlife_escape_timer_changed.emit(0, "")
+			closest_species = "Hostile person: " + String(entry.get("name", "intruder"))
+			closest_node = hostile_actor
+			is_human_threat = true
+	var next_state := "clear"
+	if closest_distance <= 2.6:
+		next_state = "attack"
+	elif closest_distance <= 6.5:
+		next_state = "charging"
+	elif closest_distance <= 12.0:
+		next_state = "stalking"
+	elif closest_distance <= 20.0:
+		next_state = "alert"
+	if next_state != _wildlife_threat_state:
+		_wildlife_threat_state = next_state
+		if next_state == "clear":
+			wildlife_threat_state_changed.emit("clear", "", closest_distance)
+			if is_instance_valid(_niharika_rig):
+				_niharika_rig.apply_scene_action("listen")
+		else:
+			wildlife_threat_state_changed.emit(next_state, closest_species, closest_distance)
+			if is_instance_valid(_niharika_rig):
+				_niharika_rig.apply_scene_action("warning")
+	if next_state == "clear" or closest_node == null:
 		return
-	if _wildlife_escape_remaining < 0.0:
-		if closest_distance > 10.0:
-			return
-		_wildlife_escape_remaining = 18.0
-		_wildlife_escape_species = closest_species
-		_wildlife_escape_emit_elapsed = 1.0
-	elif closest_distance > 16.0:
-		_wildlife_escape_remaining = -1.0
-		_wildlife_escape_species = ""
-		wildlife_escape_timer_changed.emit(0, "")
-		return
-	_wildlife_escape_remaining = maxf(0.0, _wildlife_escape_remaining - delta)
-	# Threat response escalates in readable stages: distant warning, stalking,
-	# then a close charge. The player can still break contact by creating distance.
-	for entry in _animal_roots:
-		if String(entry.get("species", "")) != _wildlife_escape_species:
-			continue
-		var threat := entry.get("node") as Node3D
-		if not is_instance_valid(threat):
-			continue
-		var to_player := _player_position - threat.position
-		if _wildlife_escape_remaining <= 10.0 and to_player.length() > 2.2:
-			var approach_speed := 0.75 if _wildlife_escape_remaining > 5.0 else 1.65
-			threat.position += to_player.normalized() * delta * approach_speed
-			threat.rotation.y = atan2(to_player.x, to_player.z)
-	_wildlife_escape_emit_elapsed += delta
-	if _wildlife_escape_emit_elapsed >= 1.0 or _wildlife_escape_remaining <= 0.0:
-		_wildlife_escape_emit_elapsed = 0.0
-		wildlife_escape_timer_changed.emit(int(ceil(_wildlife_escape_remaining)), _wildlife_escape_species)
-	if _wildlife_escape_remaining <= 0.0:
-		_survival_health = 0
+	if not is_human_threat and next_state in ["stalking", "charging"] and closest_distance > 2.6:
+		var to_player := _player_position - closest_node.position
+		var approach_speed := 0.42 if next_state == "stalking" else 1.15
+		closest_node.position += to_player.normalized() * delta * approach_speed
+		closest_node.rotation.y = atan2(to_player.x, to_player.z)
+	if next_state == "attack" and _wildlife_attack_cooldown <= 0.0:
+		_wildlife_attack_cooldown = 2.1
+		# Niharika stays beside the player in solo and team missions and helps
+		# reduce the impact of a close attack.
+		var damage := 8 if is_instance_valid(_niharika_rig) else 14
+		_survival_health = maxi(0, _survival_health - damage)
 		survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+		wildlife_threat_state_changed.emit("attack", closest_species, closest_distance)
+
+
+func _build_vehicle_fleet() -> void:
+	if _stage == null:
+		return
+	_vehicle_roots.clear()
+	var fleet := [
+		{"name":"Ranger 4x4 Jeep","kind":"jeep","colour":Color(0.18,0.34,0.22),"position":Vector3(-16.0,0.0,8.0)},
+		{"name":"Forest Patrol SUV","kind":"suv","colour":Color(0.18,0.24,0.32),"position":Vector3(16.0,0.0,8.0)},
+		{"name":"Wildlife Rescue Ambulance","kind":"van","colour":Color(0.82,0.84,0.78),"position":Vector3(-18.0,0.0,-8.0)},
+		{"name":"Supply Pickup Truck","kind":"pickup","colour":Color(0.56,0.34,0.16),"position":Vector3(18.0,0.0,-8.0)},
+		{"name":"Fire Response Truck","kind":"truck","colour":Color(0.68,0.12,0.08),"position":Vector3(-21.0,0.0,15.0)},
+		{"name":"Mobile Command Van","kind":"van","colour":Color(0.16,0.3,0.46),"position":Vector3(21.0,0.0,15.0)},
+		{"name":"All-terrain Quad Bike","kind":"atv","colour":Color(0.76,0.48,0.12),"position":Vector3(-22.0,0.0,-16.0)},
+		{"name":"Forest Dirt Bike","kind":"bike","colour":Color(0.72,0.18,0.1),"position":Vector3(22.0,0.0,-16.0)},
+		{"name":"Ranger Tractor","kind":"tractor","colour":Color(0.28,0.48,0.16),"position":Vector3(-12.0,0.0,21.0)},
+		{"name":"Field Shuttle Bus","kind":"bus","colour":Color(0.72,0.62,0.24),"position":Vector3(12.0,0.0,21.0)}
+	]
+	for item in fleet:
+		var root := Node3D.new()
+		root.name = String(item.name).replace(" ", "_")
+		root.position = item.position
+		_stage.add_child(root)
+		_make_vehicle_model(root, String(item.kind), item.colour)
+		_vehicle_roots.append({"node":root,"name":String(item.name)})
+	# An aircraft makes periodic passes above the canopy; it is not a static prop.
+	_aircraft_root = Node3D.new()
+	_aircraft_root.name = "Ranger_Rescue_Aircraft"
+	_stage.add_child(_aircraft_root)
+	_make_aircraft_model(_aircraft_root)
+	_aircraft_root.position = Vector3(-72.0, 27.0, -24.0)
+	_aircraft_pass_timer = 12.0
+
+
+func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
+	var body_size := Vector3(2.7,0.72,4.2)
+	if kind in ["van","truck","bus"]:
+		body_size = Vector3(2.8,1.45,5.2 if kind != "bus" else 7.0)
+	elif kind == "atv":
+		body_size = Vector3(1.8,0.52,2.4)
+	elif kind == "bike":
+		body_size = Vector3(0.7,0.55,2.5)
+	var body := BoxMesh.new()
+	body.size = body_size
+	var body_node := MeshInstance3D.new()
+	body_node.mesh = body
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = colour
+	body_mat.metallic = 0.28
+	body_node.material_override = body_mat
+	body_node.position.y = 0.78 if kind not in ["atv","bike"] else 0.56
+	root.add_child(body_node)
+	if kind not in ["van","truck","bus"]:
+		var cabin := BoxMesh.new()
+		cabin.size = Vector3(body_size.x * 0.82,0.9,body_size.z * 0.42)
+		var cabin_node := MeshInstance3D.new()
+		cabin_node.mesh = cabin
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color(0.12,0.22,0.28)
+		glass.metallic = 0.35
+		cabin_node.material_override = glass
+		cabin_node.position = Vector3(0.0,1.52,-0.25)
+		root.add_child(cabin_node)
+	var wheel_positions := []
+	if kind == "bike":
+		wheel_positions = [Vector3(0.0,0.38,-0.92),Vector3(0.0,0.38,0.92)]
+	else:
+		var half_x := 1.05 if kind != "atv" else 0.72
+		var half_z := body_size.z * 0.34
+		wheel_positions = [Vector3(-half_x,0.42,-half_z),Vector3(half_x,0.42,-half_z),Vector3(-half_x,0.42,half_z),Vector3(half_x,0.42,half_z)]
+	for wheel_pos in wheel_positions:
+		var wheel := CylinderMesh.new()
+		wheel.top_radius = 0.42 if kind != "bike" else 0.34
+		wheel.bottom_radius = wheel.top_radius
+		wheel.height = 0.22
+		var wheel_node := MeshInstance3D.new()
+		wheel_node.mesh = wheel
+		wheel_node.position = wheel_pos
+		wheel_node.rotation.z = PI * 0.5
+		var rubber := StandardMaterial3D.new()
+		rubber.albedo_color = Color(0.035,0.04,0.04)
+		wheel_node.material_override = rubber
+		root.add_child(wheel_node)
+	if kind in ["jeep","suv","van","truck"]:
+		var beacon := BoxMesh.new()
+		beacon.size = Vector3(0.62,0.12,0.22)
+		var beacon_node := MeshInstance3D.new()
+		beacon_node.mesh = beacon
+		beacon_node.position = Vector3(0.0,2.1,0.0)
+		var beacon_mat := StandardMaterial3D.new()
+		beacon_mat.albedo_color = Color(0.92,0.16,0.08) if kind in ["truck","van"] else Color(0.94,0.78,0.2)
+		beacon_mat.emission_enabled = true
+		beacon_mat.emission = beacon_mat.albedo_color * 0.35
+		beacon_node.material_override = beacon_mat
+		root.add_child(beacon_node)
+
+
+func _make_aircraft_model(root: Node3D) -> void:
+	var fuselage := CylinderMesh.new()
+	fuselage.top_radius = 0.34
+	fuselage.bottom_radius = 0.48
+	fuselage.height = 5.2
+	var fuselage_node := MeshInstance3D.new()
+	fuselage_node.mesh = fuselage
+	fuselage_node.rotation.x = PI * 0.5
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.78,0.82,0.84)
+	metal.metallic = 0.52
+	fuselage_node.material_override = metal
+	root.add_child(fuselage_node)
+	var wing := BoxMesh.new()
+	wing.size = Vector3(0.18,0.12,10.5)
+	var wing_node := MeshInstance3D.new()
+	wing_node.mesh = wing
+	wing_node.position.y = 0.05
+	wing_node.material_override = metal
+	root.add_child(wing_node)
+	var tail := BoxMesh.new()
+	tail.size = Vector3(0.12,0.9,2.1)
+	var tail_node := MeshInstance3D.new()
+	tail_node.mesh = tail
+	tail_node.position = Vector3(0.0,0.42,-2.15)
+	tail_node.material_override = metal
+	root.add_child(tail_node)
+	var engine := CylinderMesh.new()
+	engine.top_radius = 0.22
+	engine.bottom_radius = 0.22
+	engine.height = 0.8
+	for side in [-1.0,1.0]:
+		var engine_node := MeshInstance3D.new()
+		engine_node.mesh = engine
+		engine_node.position = Vector3(0.0,-0.12,side * 2.6)
+		engine_node.rotation.x = PI * 0.5
+		engine_node.material_override = metal
+		root.add_child(engine_node)
+
+
+func _update_vehicle_activity(delta: float) -> void:
+	_vehicle_audio_cooldown = maxf(0.0, _vehicle_audio_cooldown - delta)
+	if is_instance_valid(_aircraft_root):
+		_aircraft_pass_timer -= delta
+		if _aircraft_pass_timer <= 0.0:
+			_aircraft_root.position.x += delta * 9.0
+			if _aircraft_root.position.x > 76.0:
+				_aircraft_root.position = Vector3(-76.0, randf_range(23.0,31.0), randf_range(-32.0,32.0))
+				_aircraft_pass_timer = 0.0
+				vehicle_sound_requested.emit("aircraft")
+			else:
+				_aircraft_root.position.z += delta * 0.8
+		else:
+			_aircraft_root.position.x = -76.0
+	var nearest_vehicle := 999.0
+	for entry in _vehicle_roots:
+		var vehicle := entry.get("node") as Node3D
+		if is_instance_valid(vehicle):
+			nearest_vehicle = minf(nearest_vehicle, _player_position.distance_to(vehicle.position))
+	if nearest_vehicle < 7.0 and _vehicle_audio_cooldown <= 0.0:
+		_vehicle_audio_cooldown = 5.5
+		vehicle_sound_requested.emit("engine")
 
 
 func _update_daisy_alerts() -> void:
