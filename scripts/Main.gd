@@ -635,6 +635,8 @@ func _on_story_finished(result: Dictionary) -> void:
 	audio.play_cue("discovery")
 	audio.play_cue("success")
 	hud.show_summary(result)
+	if account_gate != null and String(GameManager.settings.get("account_mode", "guest")) == "online":
+		hud.set_team_access_token(account_gate.get_access_token())
 
 
 func _on_blocking(blocked: bool) -> void:
