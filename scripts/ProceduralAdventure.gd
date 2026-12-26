@@ -122,10 +122,9 @@ static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Di
 	var route: String = String(region_data.get("region_name", routes[rng.randi_range(0, routes.size() - 1)]))
 	var region_setting := String(region_data.get("setting", "jungle"))
 	var region_species: Array = region_data.get("species", [])
-	if not region_species.is_empty():
-		species = [String(region_species[rng.randi_range(0, region_species.size() - 1)])]
-		dangerous_animal = species[0]
 	var dangerous_animal: String = species[rng.randi_range(0, species.size() - 1)]
+	if not region_species.is_empty():
+		dangerous_animal = String(region_species[rng.randi_range(0, region_species.size() - 1)])
 	var settlement: String = String(region_data.get("landmark", settlements[rng.randi_range(0, settlements.size() - 1)]))
 	var weather_event: String = String(region_data.get("weather", weather[rng.randi_range(0, weather.size() - 1)]))
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
