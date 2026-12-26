@@ -18,6 +18,7 @@ var _ref_counter := 1
 var _access_token := ""
 var _player_name := "Player"
 var _team_joined := false
+var _join_sent := false
 var _transmitting := false
 var _heartbeat_elapsed := 0.0
 var _capture_player: AudioStreamPlayer
@@ -49,6 +50,7 @@ func connect_to_team(team_id: String, access_token: String, player_name: String)
 		_socket = null
 		return
 	_heartbeat_elapsed = 0.0
+	_join_sent = false
 	_emit_status("Connecting to your team's private voice room…", false, false)
 
 
@@ -114,6 +116,7 @@ func leave_team() -> void:
 		_socket.close(1000, "Team voice ended")
 	_socket = null
 	_team_joined = false
+	_join_sent = false
 	_topic = ""
 	_access_token = ""
 	_stop_microphone()
@@ -122,6 +125,9 @@ func leave_team() -> void:
 
 
 func _send_join() -> void:
+	if _join_sent:
+		return
+	_join_sent = true
 	var payload := {
 		"config": {
 			"broadcast": {"ack": false, "self": false},
