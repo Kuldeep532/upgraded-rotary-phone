@@ -273,8 +273,11 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	if typeof(parsed) == TYPE_DICTIONARY:
 		error_key = String(parsed.get("error", ""))
 	if _pending_action == "refresh":
-		_clear_saved_session()
-		_status.text = "Please sign in again. Your saved account could not be restored."
+		if response_code == 401 or response_code == 404:
+			_clear_saved_session()
+			_status.text = "Please sign in again. Your saved account has expired."
+		else:
+			_status.text = "We could not reach your online account. You can continue offline or try again later."
 	else:
 		_status.text = _friendly_error(error_key)
 
