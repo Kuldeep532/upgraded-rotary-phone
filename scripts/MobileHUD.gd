@@ -550,7 +550,7 @@ func _build() -> void:
 	_action_column.add_child(_attack_button)
 	_fire_button = _context_button("FIRE", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
-	_power_button = _context_button("GUARDIAN POWER", "Use the special forest ability unlocked for your current level. Each level develops a different protective power.", func(): guardian_power_requested.emit())
+	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level. Powers include protection, fast movement and web-based rescue abilities.", func(): guardian_power_requested.emit())
 	_power_button.visible = true
 	_power_button.accessibility_name = "Guardian Power"
 	_power_button.accessibility_description = "Activate the special protective ability unlocked for your current level."
