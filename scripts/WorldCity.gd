@@ -577,10 +577,10 @@ func reset_survival_state() -> void:
 
 
 func activate_wildlife_deterrent() -> Dictionary:
-	var weapon_name := "Guardian Pulse Launcher"
+	var device_name := "Guardian Sonic Deterrent"
 	if _weapon_cooldown > 0.0:
-		return {"hit": false, "weapon": weapon_name, "message": "The launcher is recharging. Wait a moment."}
-	_weapon_cooldown = 0.55
+		return {"hit":false,"weapon":device_name,"message":"The harmless deterrent is recharging. Wait a moment."}
+	_weapon_cooldown = 0.8
 	var target_index := -1
 	var nearest_distance := 999.0
 	for index in range(_animal_roots.size()):
@@ -595,39 +595,33 @@ func activate_wildlife_deterrent() -> Dictionary:
 			nearest_distance = distance
 			target_index = index
 	if target_index < 0 or nearest_distance > 22.0:
-		return {"hit": false, "weapon": weapon_name, "message": "No hostile creature is within range. Move closer to the marked threat area."}
+		return {"hit":false,"weapon":device_name,"message":"No animal needs guidance nearby. Keep exploring without disturbing wildlife."}
 	var target_entry: Dictionary = _animal_roots[target_index]
 	var target_node := target_entry.get("node") as Node3D
-	var target_species := String(target_entry.get("species", "hostile creature"))
-	var health := maxi(0, int(target_entry.get("health", 1)) - 1)
-	target_entry["health"] = health
-	var flash := MeshInstance3D.new()
-	var flash_mesh := SphereMesh.new()
-	flash_mesh.radius = 0.48
-	flash_mesh.height = 0.48
-	flash.mesh = flash_mesh
-	var flash_material := StandardMaterial3D.new()
-	flash_material.albedo_color = Color(0.2, 0.85, 1.0, 0.78)
-	flash_material.emission_enabled = true
-	flash_material.emission = Color(0.1, 0.6, 1.0)
-	flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	flash.material_override = flash_material
-	flash.position = target_node.position + Vector3(0.0, 0.9, 0.0)
-	_stage.add_child(flash)
+	var target_species := String(target_entry.get("species", "wild animal"))
+	var pulse := MeshInstance3D.new()
+	var pulse_mesh := SphereMesh.new()
+	pulse_mesh.radius = 0.42
+	pulse_mesh.height = 0.42
+	pulse.mesh = pulse_mesh
+	var pulse_material := StandardMaterial3D.new()
+	pulse_material.albedo_color = Color(0.2, 0.85, 1.0, 0.72)
+	pulse_material.emission_enabled = true
+	pulse_material.emission = Color(0.1, 0.6, 1.0)
+	pulse_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pulse.material_override = pulse_material
+	pulse.position = target_node.position + Vector3(0.0, 0.9, 0.0)
+	_stage.add_child(pulse)
 	var pulse_tween := create_tween()
-	pulse_tween.tween_property(flash, "scale", Vector3.ONE * 2.2, 0.22)
-	pulse_tween.tween_callback(flash.queue_free)
-	if health <= 0:
-		# Wildlife is never killed. The harmless pulse guides the animal away
-		# from the protected route and lets it leave the active area safely.
-		var retreat_direction := (target_node.position - _player_position).normalized()
-		var retreat_tween := create_tween()
-		retreat_tween.tween_property(target_node, "position", target_node.position + retreat_direction * 24.0, 1.8)
-		retreat_tween.tween_callback(target_node.queue_free)
-		_animal_roots.remove_at(target_index)
-		return {"hit": true, "defeated": true, "species": target_species, "weapon": weapon_name, "message": target_species + " has been safely guided away from the route. No animal is injured or killed. Continue protecting the habitat."}
-	_animal_roots[target_index] = target_entry
-	return {"hit": true, "defeated": false, "health": health, "species": target_species, "weapon": weapon_name, "message": "Direct hit on " + target_species + ". " + str(health) + " defence points remain. Stay alert for its next move."}
+	pulse_tween.tween_property(pulse, "scale", Vector3.ONE * 2.0, 0.24)
+	pulse_tween.tween_callback(pulse.queue_free)
+	# The sound-and-light signal creates distance. It never strikes, injures or kills wildlife.
+	var retreat_direction := (target_node.position - _player_position).normalized()
+	var retreat_tween := create_tween()
+	retreat_tween.tween_property(target_node, "position", target_node.position + retreat_direction * 24.0, 1.8)
+	retreat_tween.tween_callback(target_node.queue_free)
+	_animal_roots.remove_at(target_index)
+	return {"hit":true,"defeated":true,"species":target_species,"weapon":device_name,"message":target_species + " has been safely guided away by a harmless sound-and-light signal. No animal is touched, injured or killed."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
