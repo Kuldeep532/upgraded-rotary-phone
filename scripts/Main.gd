@@ -104,6 +104,7 @@ func _ready() -> void:
 	world.thunder.connect(_on_thunder)
 	world.wildlife_call_requested.connect(_on_wildlife_call_requested)
 	world.daisy_alert_requested.connect(_on_daisy_alert_requested)
+	world.survival_health_changed.connect(_on_survival_health_changed)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
 	GameManager.safety_warning.connect(_on_safety_warning)
 	GameManager.safety_lock_started.connect(_on_safety_lock_started)
@@ -377,6 +378,7 @@ func _begin_story(index: int) -> void:
 	audio.begin_gameplay()
 	audio.play_cue("open")
 	if index < 0:
+		world.reset_survival_state()
 		var seed_value := 0
 		if index == -2:
 			seed_value = Time.get_date_string_from_system().hash()
@@ -429,6 +431,22 @@ func _on_feedback(text: String, good: bool) -> void:
 func _on_wildlife_call_requested(species: String, _kind: String, distance: float) -> void:
 	audio.play_wildlife_call(species, distance)
 
+
+
+
+func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
+	if hud == null or mission == null or not mission.active:
+		return
+	var message := "Guardian health: %d out of %d." % [current_health, maximum_health]
+	if current_health <= 0:
+		message += " The survival mission has ended."
+		hud.show_feedback(message, false, 5.0)
+		hud.announce_action(message)
+		mission.fail_survival_run()
+	else:
+		message += " Use the Guardian launcher and keep moving to stay safe."
+		hud.show_feedback(message, false, 3.5)
+		hud.announce_action(message)
 
 
 func _on_daisy_alert_requested(message: String) -> void:
