@@ -386,6 +386,8 @@ func _notification(what: int) -> void:
 		hud.handle_system_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
+		if team_voice != null:
+			team_voice.stop_transmitting()
 		audio.stop_ambience()
 		if kitten_tts != null:
 			kitten_tts.stop()
@@ -904,6 +906,8 @@ func _on_story_finished(result: Dictionary) -> void:
 
 
 func _on_blocking(blocked: bool) -> void:
+	if (blocked or _application_paused) and team_voice != null:
+		team_voice.stop_transmitting()
 	if mission != null and mission.active:
 		if blocked or _application_paused:
 			audio.stop_ambience()
