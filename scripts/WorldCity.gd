@@ -3084,9 +3084,17 @@ func get_contextual_actions() -> Dictionary:
 		var actor := entry.get("node") as Node3D
 		if is_instance_valid(actor):
 			nearest_bandit = minf(nearest_bandit, _player_position.distance_to(actor.position))
+	var nearest_dangerous_wildlife := 999.0
+	for entry in _animal_roots:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+			continue
+		var animal := entry.get("node") as Node3D
+		if is_instance_valid(animal):
+			nearest_dangerous_wildlife = minf(nearest_dangerous_wildlife, _player_position.distance_to(animal.position))
 	actions["attack"] = nearest_bandit <= 4.2
-	actions["fire"] = nearest_bandit <= 24.0 and not _selected_weapon.is_empty() and _weapon_ammo > 0
-	actions["weapons"] = not _owned_weapons.is_empty() and nearest_bandit <= 24.0
+	var hostile_target_in_range := nearest_bandit <= 24.0 or (_wildlife_escape_remaining >= 0.0 and nearest_dangerous_wildlife <= 24.0)
+	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
+	actions["weapons"] = not _owned_weapons.is_empty() and hostile_target_in_range
 	return actions
 
 
