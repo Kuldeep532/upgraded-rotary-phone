@@ -9,6 +9,7 @@ signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
 signal endless_region_discovered(region: Dictionary)
+signal combat_event(message: String, sound_name: String)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
@@ -131,6 +132,17 @@ var _endless_chunks: Dictionary = {}
 var _endless_center_chunk := Vector2i(999999, 999999)
 var _endless_region: Dictionary = {}
 var _endless_region_changed: bool = false
+var _bandit_nodes: Array[Dictionary] = []
+var _pickup_nodes: Array[Dictionary] = []
+var _fish_nodes: Array[Dictionary] = []
+var _selected_weapon: String = ""
+var _owned_weapons: Array[String] = []
+var _weapon_ammo: int = 0
+var _food_count: int = 0
+var _water_count: int = 0
+var _bandit_attack_cooldown: float = 0.0
+var _combat_cooldown: float = 0.0
+var _fish_animation_time: float = 0.0
 
 
 func _ready() -> void:
@@ -198,6 +210,7 @@ func show_story_scene(info: Dictionary) -> void:
 		_weather_timer = randf_range(24.0, 65.0)
 	_build_water_scene_landmarks(String(_scene_info.get("scene_id", "")))
 	_populate_wildlife(String(_scene_info.get("scene_id", "")))
+	_refresh_bandit_encounter()
 	_apply_scene_performance()
 
 
@@ -551,6 +564,12 @@ func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
 	_wildlife_attack_cooldown = 0.0
 	_selected_deterrent_name = "Sonic Deterrent"
+	_selected_weapon = ""
+	_owned_weapons.clear()
+	_weapon_ammo = 0
+	_food_count = 0
+	_water_count = 0
+	_clear_bandits()
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
@@ -1594,6 +1613,11 @@ func _process(delta: float) -> void:
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
+	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
+	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
+	_fish_animation_time += delta
+	_update_bandits(delta)
+	_update_fish_school(delta)
 	_daisy_animation_time += delta
 	if is_instance_valid(_aira_root):
 		_aira_root.position = _player_position + Vector3(-2.1, 0.0, 1.25)
@@ -2738,10 +2762,13 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		pond.top_radius = rng.randf_range(4.5, 8.0)
 		pond.bottom_radius = pond.top_radius
 		pond.height = 0.12
-		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), center + Vector3(rng.randf_range(-16.0, 16.0), 0.22, rng.randf_range(-16.0, 16.0)))
+		var pond_position := center + Vector3(rng.randf_range(-16.0, 16.0), 0.22, rng.randf_range(-16.0, 16.0))
+		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), pond_position)
 		var water_material := water.material_override as StandardMaterial3D
 		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		water_material.roughness = 0.18
+		_spawn_fish_school(chunk, pond_position, rng, int(region.get("water_depth", 1)))
+	_spawn_forest_food(chunk, center, rng)
 	var beacon := CylinderMesh.new()
 	beacon.top_radius = 0.07
 	beacon.bottom_radius = 0.11
@@ -2750,6 +2777,309 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 	beacon_node.name = String(region.get("landmark", "Ranger Landmark")).replace(" ", "")
 	_stage.add_child(chunk)
 	return chunk
+
+
+
+func _spawn_fish_school(parent: Node3D, water_position: Vector3, rng: RandomNumberGenerator, depth_level: int) -> void:
+	var fish_count := rng.randi_range(2, 4) + clampi(depth_level, 1, 3)
+	for index in range(fish_count):
+		var fish := Node3D.new()
+		fish.name = "PeacefulFreshwaterFish"
+		fish.position = water_position + Vector3(rng.randf_range(-4.5, 4.5), -0.11 - float(depth_level) * 0.08, rng.randf_range(-4.5, 4.5))
+		var body := SphereMesh.new()
+		body.radius = 0.18 + float(depth_level) * 0.045
+		body.height = body.radius * 0.72
+		var colour := [Color(0.94, 0.65, 0.22), Color(0.78, 0.82, 0.86), Color(0.24, 0.62, 0.72)][rng.randi_range(0, 2)]
+		_add_endless_mesh(fish, body, colour, Vector3.ZERO)
+		var tail := PrismMesh.new()
+		tail.size = Vector3(0.18, 0.22, 0.06)
+		_add_endless_mesh(fish, tail, colour.darkened(0.12), Vector3(0.0, 0.0, 0.22 + float(depth_level) * 0.02))
+		parent.add_child(fish)
+		_fish_nodes.append({"node":fish,"origin":fish.position,"phase":rng.randf_range(0.0, TAU),"speed":rng.randf_range(0.22, 0.48),"depth":depth_level})
+
+
+func _update_fish_school(delta: float) -> void:
+	for index in range(_fish_nodes.size() - 1, -1, -1):
+		var entry: Dictionary = _fish_nodes[index]
+		var fish := entry.get("node") as Node3D
+		if not is_instance_valid(fish):
+			_fish_nodes.remove_at(index)
+			continue
+		var phase := _fish_animation_time * float(entry.get("speed", 0.3)) + float(entry.get("phase", 0.0))
+		var origin: Vector3 = entry.get("origin", fish.position)
+		fish.position = origin + Vector3(sin(phase) * 0.65, sin(phase * 1.7) * 0.035, cos(phase) * 0.42)
+		fish.rotation.y = atan2(cos(phase), sin(phase))
+
+
+func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenerator) -> void:
+	var foods := ["forest berries","wild guava","edible roots","forest fruit"]
+	for index in range(rng.randi_range(1, 3)):
+		var food_name := String(foods[rng.randi_range(0, foods.size() - 1)])
+		var position := center + Vector3(rng.randf_range(-22.0, 22.0), 0.35, rng.randf_range(-22.0, 22.0))
+		var plant := Node3D.new()
+		plant.name = "Gatherable_" + food_name.replace(" ", "_")
+		plant.position = position
+		var fruit := SphereMesh.new()
+		fruit.radius = 0.22
+		fruit.height = 0.34
+		var fruit_colour := Color(0.68, 0.16, 0.24) if food_name == "forest berries" else (Color(0.3, 0.62, 0.18) if food_name == "edible roots" else Color(0.9, 0.68, 0.18))
+		_add_endless_mesh(plant, fruit, fruit_colour, Vector3(0.0, 0.3, 0.0))
+		parent.add_child(plant)
+		_pickup_nodes.append({"node":plant,"type":"food","name":food_name})
+	var water_node := Node3D.new()
+	water_node.name = "CleanWaterFlask"
+	water_node.position = center + Vector3(rng.randf_range(-20.0, 20.0), 0.25, rng.randf_range(-20.0, 20.0))
+	var flask := BoxMesh.new()
+	flask.size = Vector3(0.24, 0.42, 0.2)
+	_add_endless_mesh(water_node, flask, Color(0.22, 0.72, 0.9), Vector3(0.0, 0.25, 0.0))
+	parent.add_child(water_node)
+	_pickup_nodes.append({"node":water_node,"type":"water","name":"sealed clean water flask"})
+
+
+func _refresh_bandit_encounter() -> void:
+	_clear_bandits()
+	if not _endless_roaming:
+		return
+	var story_text := (String(_scene_info.get("text", "")) + " " + String(_scene_info.get("objective", ""))).to_lower()
+	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber"]
+	var is_hostile_mission := false
+	for word in hostile_words:
+		if story_text.contains(word):
+			is_hostile_mission = true
+			break
+	if not is_hostile_mission:
+		return
+	var names := ["Gang lookout","Supply robber","Gang leader"]
+	for index in range(3):
+		var angle := (TAU / 3.0) * float(index)
+		var spawn_position := _player_position + Vector3(cos(angle) * 13.0, 0.0, sin(angle) * 13.0 - 5.0)
+		var actor := _create_bandit_actor(spawn_position, index)
+		_bandit_nodes.append({"node":actor,"health":3,"name":names[index],"phase":float(index) * 1.7})
+	var cache := Node3D.new()
+	cache.name = "RangerWeaponCache"
+	cache.position = _player_position + Vector3(3.2, 0.0, 2.5)
+	var case_mesh := BoxMesh.new()
+	case_mesh.size = Vector3(0.8, 0.42, 0.52)
+	_add_endless_mesh(cache, case_mesh, Color(0.12, 0.3, 0.22), Vector3(0.0, 0.28, 0.0))
+	_stage.add_child(cache)
+	_pickup_nodes.append({"node":cache,"type":"weapon","name":"ranger equipment case"})
+
+
+func _create_bandit_actor(spawn_position: Vector3, index: int) -> Node3D:
+	var actor := Node3D.new()
+	actor.name = "HostileBandit_" + str(index + 1)
+	actor.position = spawn_position
+	var coat := Color(0.24, 0.12, 0.12) if index % 2 == 0 else Color(0.16, 0.18, 0.2)
+	var body := CapsuleMesh.new()
+	body.radius = 0.34
+	body.height = 1.2
+	_add_endless_mesh(actor, body, coat, Vector3(0.0, 0.95, 0.0))
+	var head := SphereMesh.new()
+	head.radius = 0.25
+	head.height = 0.42
+	_add_endless_mesh(actor, head, Color(0.56, 0.36, 0.25), Vector3(0.0, 1.72, 0.0))
+	var arm := BoxMesh.new()
+	arm.size = Vector3(0.18, 0.62, 0.2)
+	_add_endless_mesh(actor, arm, coat.darkened(0.15), Vector3(-0.43, 1.05, 0.0))
+	_add_endless_mesh(actor, arm, coat.darkened(0.15), Vector3(0.43, 1.05, 0.0))
+	var leg := BoxMesh.new()
+	leg.size = Vector3(0.22, 0.65, 0.25)
+	_add_endless_mesh(actor, leg, Color(0.12, 0.12, 0.13), Vector3(-0.17, 0.32, 0.0))
+	_add_endless_mesh(actor, leg, Color(0.12, 0.12, 0.13), Vector3(0.17, 0.32, 0.0))
+	var marker := SphereMesh.new()
+	marker.radius = 0.08
+	marker.height = 0.12
+	var alert := _add_endless_mesh(actor, marker, Color(0.95, 0.22, 0.12), Vector3(0.0, 2.08, 0.0))
+	var alert_material := alert.material_override as StandardMaterial3D
+	alert_material.emission_enabled = true
+	alert_material.emission = Color(0.72, 0.08, 0.04)
+	_stage.add_child(actor)
+	return actor
+
+
+func _clear_bandits() -> void:
+	for entry in _bandit_nodes:
+		var actor := entry.get("node") as Node3D
+		if is_instance_valid(actor):
+			actor.queue_free()
+	_bandit_nodes.clear()
+
+
+func _update_bandits(delta: float) -> void:
+	for index in range(_bandit_nodes.size() - 1, -1, -1):
+		var entry: Dictionary = _bandit_nodes[index]
+		var actor := entry.get("node") as Node3D
+		if not is_instance_valid(actor):
+			_bandit_nodes.remove_at(index)
+			continue
+		var offset := _player_position - actor.position
+		var distance := offset.length()
+		if distance > 3.8 and distance < 20.0:
+			actor.position += offset.normalized() * delta * 0.55
+			actor.rotation.y = atan2(offset.x, offset.z)
+		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
+			_bandit_attack_cooldown = 2.4
+			_survival_health = maxi(0, _survival_health - 8)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			combat_event.emit("A bandit has attacked. Move away or use the available action to defend yourself.", "guardian_damage")
+
+
+func get_contextual_actions() -> Dictionary:
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0}
+	var nearest_pickup := 999.0
+	for index in range(_pickup_nodes.size() - 1, -1, -1):
+		var entry: Dictionary = _pickup_nodes[index]
+		var node := entry.get("node") as Node3D
+		if not is_instance_valid(node):
+			_pickup_nodes.remove_at(index)
+			continue
+		var distance := _player_position.distance_to(node.position)
+		if distance < nearest_pickup:
+			nearest_pickup = distance
+			if String(entry.get("type", "")) == "weapon":
+				actions["equip"] = distance <= 4.2
+			else:
+				actions["pickup"] = distance <= 3.8
+	var nearest_bandit := 999.0
+	for entry in _bandit_nodes:
+		var actor := entry.get("node") as Node3D
+		if is_instance_valid(actor):
+			nearest_bandit = minf(nearest_bandit, _player_position.distance_to(actor.position))
+	actions["attack"] = nearest_bandit <= 4.2
+	actions["fire"] = nearest_bandit <= 24.0 and not _selected_weapon.is_empty() and _weapon_ammo > 0
+	actions["weapons"] = not _owned_weapons.is_empty()
+	return actions
+
+
+func collect_nearby_item() -> Dictionary:
+	var best_index := -1
+	var best_distance := 3.8
+	for index in range(_pickup_nodes.size()):
+		var entry: Dictionary = _pickup_nodes[index]
+		var node := entry.get("node") as Node3D
+		if not is_instance_valid(node) or String(entry.get("type", "")) == "weapon":
+			continue
+		var distance := _player_position.distance_to(node.position)
+		if distance < best_distance:
+			best_distance = distance
+			best_index = index
+	if best_index < 0:
+		return {"success":false,"message":"No food or water is close enough to collect."}
+	var entry: Dictionary = _pickup_nodes[best_index]
+	var node := entry.get("node") as Node3D
+	var item_name := String(entry.get("name", "forest food"))
+	if String(entry.get("type", "")) == "water":
+		_water_count += 1
+	else:
+		_food_count += 1
+	if is_instance_valid(node):
+		node.queue_free()
+	_pickup_nodes.remove_at(best_index)
+	return {"success":true,"message":"Collected " + item_name + ". Food portions: " + str(_food_count) + ". Clean water flasks: " + str(_water_count) + ". Only verified in-game edible plants are gathered; no animal is hunted."}
+
+
+func pickup_nearby_weapon() -> Dictionary:
+	for index in range(_pickup_nodes.size()):
+		var entry: Dictionary = _pickup_nodes[index]
+		if String(entry.get("type", "")) != "weapon":
+			continue
+		var node := entry.get("node") as Node3D
+		if not is_instance_valid(node):
+			continue
+		if _player_position.distance_to(node.position) > 4.2:
+			continue
+		var choices := ["Ranger Sidearm","Ranger Carbine","Guardian Pulse Launcher"]
+		var weapon_name := String(choices[randi_range(0, choices.size() - 1)])
+		if not _owned_weapons.has(weapon_name):
+			_owned_weapons.append(weapon_name)
+		_selected_weapon = weapon_name
+		_weapon_ammo += 12
+		node.queue_free()
+		_pickup_nodes.remove_at(index)
+		return {"success":true,"message":"Equipped " + _selected_weapon + ". Ammunition: " + str(_weapon_ammo) + ". Weapon controls are available only near a hostile target or another pickup."}
+	return {"success":false,"message":"No ranger equipment case is close enough."}
+
+
+func cycle_weapon() -> Dictionary:
+	if _owned_weapons.is_empty():
+		return {"success":false,"message":"No ranger weapon has been collected yet."}
+	var index := _owned_weapons.find(_selected_weapon)
+	_selected_weapon = _owned_weapons[posmod(index + 1, _owned_weapons.size())]
+	return {"success":true,"message":"Selected " + _selected_weapon + ". Ammunition: " + str(_weapon_ammo) + "."}
+
+
+func attack_nearby_bandit() -> Dictionary:
+	if _combat_cooldown > 0.0:
+		return {"success":false,"message":"Wait for the action to finish."}
+	var best_index := -1
+	var best_distance := 4.2
+	for index in range(_bandit_nodes.size()):
+		var actor := _bandit_nodes[index].get("node") as Node3D
+		if is_instance_valid(actor):
+			var distance := _player_position.distance_to(actor.position)
+			if distance < best_distance:
+				best_distance = distance
+				best_index = index
+	if best_index < 0:
+		return {"success":false,"message":"No hostile bandit is close enough for a defensive strike."}
+	_combat_cooldown = 0.7
+	var entry: Dictionary = _bandit_nodes[best_index]
+	entry["health"] = int(entry.get("health", 3)) - 1
+	var actor := entry.get("node") as Node3D
+	if int(entry["health"]) <= 0:
+		if is_instance_valid(actor):
+			actor.queue_free()
+		_bandit_nodes.remove_at(best_index)
+		return {"success":true,"defeated":true,"message":"The bandit has been defeated. The route is safer. No graphic injury is shown."}
+	_bandit_nodes[best_index] = entry
+	return {"success":true,"message":"Defensive strike landed. The bandit is weakened. Stay alert and protect the civilians."}
+
+
+func fire_at_bandit() -> Dictionary:
+	if _selected_weapon.is_empty():
+		return {"success":false,"message":"Find and equip a ranger weapon case first."}
+	if _weapon_ammo <= 0:
+		return {"success":false,"message":"No ammunition remains. Search for a ranger supply case."}
+	var best_index := -1
+	var best_distance := 24.0
+	for index in range(_bandit_nodes.size()):
+		var actor := _bandit_nodes[index].get("node") as Node3D
+		if is_instance_valid(actor):
+			var distance := _player_position.distance_to(actor.position)
+			if distance < best_distance:
+				best_distance = distance
+				best_index = index
+	if best_index < 0:
+		return {"success":false,"message":"No hostile bandit is within safe target range. Never fire toward civilians or wildlife."}
+	_weapon_ammo -= 1
+	var entry: Dictionary = _bandit_nodes[best_index]
+	entry["health"] = int(entry.get("health", 3)) - 2
+	var actor := entry.get("node") as Node3D
+	if int(entry["health"]) <= 0:
+		if is_instance_valid(actor):
+			actor.queue_free()
+		_bandit_nodes.remove_at(best_index)
+		return {"success":true,"defeated":true,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
+	_bandit_nodes[best_index] = entry
+	return {"success":true,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
+
+
+func use_food() -> Dictionary:
+	if _food_count <= 0:
+		return {"success":false,"message":"No gathered food is available."}
+	_food_count -= 1
+	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 12)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	return {"success":true,"message":"You ate a portion of verified in-game forest food. Health restored. Food portions remaining: " + str(_food_count) + "."}
+
+
+func drink_clean_water() -> Dictionary:
+	if _water_count <= 0:
+		return {"success":false,"message":"No clean water flask is available."}
+	_water_count -= 1
+	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	return {"success":true,"message":"You drank clean stored water. Water flasks remaining: " + str(_water_count) + "."}
 
 
 func _add_endless_mesh(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
