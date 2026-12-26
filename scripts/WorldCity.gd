@@ -2159,6 +2159,11 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Armoured Ankylosaur": [Color(0.34, 0.38, 0.28), 1.85, "dinosaur", "woodland"],
 		"Crested Dilophosaur": [Color(0.48, 0.34, 0.24), 1.7, "dinosaur", "dry_forest"],
 		"Long-clawed Therizinosaur": [Color(0.36, 0.42, 0.3), 2.0, "dinosaur", "woodland"],
+		"Frostfang Dire Wolf": [Color(0.48, 0.56, 0.64), 1.55, "dinosaur", "forest_night"],
+		"Sabre-toothed Shadow Cat": [Color(0.62, 0.48, 0.3), 1.72, "dinosaur", "woodland"],
+		"Ancient Titan Serpent": [Color(0.18, 0.42, 0.28), 2.6, "crocodile", "wetland"],
+		"Thundercrest Raptor": [Color(0.28, 0.42, 0.58), 2.1, "dinosaur", "mountain"],
+		"Crystal-horned Behemoth": [Color(0.42, 0.58, 0.54), 2.4, "dinosaur", "crystal_lake"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
@@ -2647,6 +2652,19 @@ func _update_wildlife_escape_timer(delta: float) -> void:
 		wildlife_escape_timer_changed.emit(0, "")
 		return
 	_wildlife_escape_remaining = maxf(0.0, _wildlife_escape_remaining - delta)
+	# Threat response escalates in readable stages: distant warning, stalking,
+	# then a close charge. The player can still break contact by creating distance.
+	for entry in _animal_roots:
+		if String(entry.get("species", "")) != _wildlife_escape_species:
+			continue
+		var threat := entry.get("node") as Node3D
+		if not is_instance_valid(threat):
+			continue
+		var to_player := _player_position - threat.position
+		if _wildlife_escape_remaining <= 10.0 and to_player.length() > 2.2:
+			var approach_speed := 0.75 if _wildlife_escape_remaining > 5.0 else 1.65
+			threat.position += to_player.normalized() * delta * approach_speed
+			threat.rotation.y = atan2(to_player.x, to_player.z)
 	_wildlife_escape_emit_elapsed += delta
 	if _wildlife_escape_emit_elapsed >= 1.0 or _wildlife_escape_remaining <= 0.0:
 		_wildlife_escape_emit_elapsed = 0.0
