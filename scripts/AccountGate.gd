@@ -216,8 +216,8 @@ func _render_mode() -> void:
 	_status.text = ""
 	_screen_reader_toggle.visible = _mode == "welcome"
 	_username_row.visible = _mode in ["login", "register", "reset"]
-	_email_row.visible = _mode in ["login", "register", "reset"]
-	_full_name_row.visible = _mode == "register"
+	_email_row.visible = _mode in ["login", "register", "reset", "complete"]
+	_full_name_row.visible = _mode in ["register", "complete"]
 	_password_row.visible = _mode in ["login", "register"]
 	_gender_row.visible = _mode == "register"
 	_main_button.visible = _mode != "welcome"
@@ -247,6 +247,13 @@ func _render_mode() -> void:
 			_description.text = "Enter your username or recovery email. A reset message can only be sent after an email has been added to the account."
 			_main_button.text = "Send reset email"
 			_switch_button.text = "Back to log in"
+		"complete":
+			_title.text = "Complete your profile"
+			_description.text = "Add only the details needed for your game account. Your email is private. Age and date of birth are not required."
+			_main_button.text = "Save profile"
+			_switch_button.visible = false
+			_guest_button.visible = false
+			_reset_button.visible = false
 	_main_button.accessibility_name = _main_button.text
 	_switch_button.accessibility_name = _switch_button.text
 
@@ -261,6 +268,39 @@ func _switch_mode() -> void:
 	else:
 		_mode = "welcome"
 	_render_mode()
+
+
+func _on_main_button_pressed() -> void:
+	if _mode == "welcome":
+		_mode = "login"
+		_render_mode()
+	elif _mode == "email_prompt":
+		_save_recovery_email()
+	else:
+		_submit()
+
+
+func _on_guest_button_pressed() -> void:
+	if _mode == "email_prompt":
+		_skip_email_prompt()
+	else:
+		_continue_offline()
+
+
+func open_profile_completion(profile: Dictionary) -> void:
+	_profile = profile.duplicate(true)
+	var config := ConfigFile.new()
+	if config.load(SESSION_PATH) == OK:
+		_access_token = String(config.get_value("session", "access_token", ""))
+	_mode = "complete"
+	_render_mode()
+	_full_name.text = String(_profile.get("full_name", ""))
+	_email.text = String(_profile.get("email", ""))
+	show()
+
+
+func continue_as_guest() -> void:
+	_continue_offline()
 
 
 func _show_reset_mode() -> void:
@@ -305,6 +345,13 @@ func _submit() -> void:
 				_status.text = "Enter your username or recovery email."
 				return
 			payload = {"action": "request_password_reset", "username": username_value, "email": email_value}
+		"complete":
+			if _access_token.is_empty():
+				_status.text = "Please log in again to update your profile."
+				return
+			payload = {"action": "update_profile", "email": email_value, "full_name": _full_name.text.strip_edges()}
+			_send_request(payload, "update_profile", true)
+			return
 	_send_request(payload, _mode)
 
 
