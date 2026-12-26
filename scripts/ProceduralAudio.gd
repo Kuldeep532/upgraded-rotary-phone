@@ -194,7 +194,7 @@ func play_wildlife_call(species: String, distance: float = 0.0) -> void:
 	elif name.contains("owl"):
 		_voice(420.0, 0.42, gain, 0.0, 9)
 		_voice(350.0, 0.38, gain * 0.72, 0.52, 9)
-	elif name.contains("dinosaur") or name.contains("t_rex") or name.contains("dino"):
+	elif name.contains("dinosaur") or name.contains("tyrannosaur") or name.contains("t_rex") or name.contains("dino"):
 		_voice(42.0, 1.7, gain * 0.95, 0.0, 2)
 		_voice(68.0, 1.25, gain * 0.82, 0.12, 3)
 		_voice(112.0, 0.82, gain * 0.56, 0.28, 4)
