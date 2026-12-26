@@ -325,6 +325,12 @@ func choose(index: int) -> void:
 		return
 	if ch.size() > 1:
 		_earned += pts
+		if pts >= best:
+			GameManager.add_karma(12, "Helpful, protective or honest mission choice")
+		elif pts == 2:
+			GameManager.add_karma(3, "Considerate but imperfect mission choice")
+		else:
+			GameManager.add_karma(-8, "Risky mission choice")
 		_possible += best
 		if pts >= best:
 			feedback.emit("Learning point: " + String(s.get("tip", "Good decisions are based on careful observation and clear communication.")), true)
@@ -353,6 +359,7 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
 	_current = ""
 	GameManager.set_clock_running(false)
 	GameManager.clear_journey_checkpoint()
+	GameManager.add_karma(-15 if points == 0 else -8, "Mission decision caused avoidable harm or danger")
 	var decision := String(choice[0])
 	var lesson := String(scene.get("tip", DEFAULT_TIP))
 	var first_level_dead_end := false
