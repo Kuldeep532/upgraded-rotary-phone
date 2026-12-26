@@ -236,13 +236,13 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
 	GameManager.clear_journey_checkpoint()
 	var decision := String(choice[0])
 	var lesson := String(scene.get("tip", DEFAULT_TIP))
-	var first_level_dead_end := story_index == 0 and failed_scene_id == "a2" and points == 0
+	var first_level_dead_end := false
 	var failure_kind := "critical" if points == 0 else "setback"
 	var consequence := "This choice could put people or wildlife at risk, delay help, or make the route unsafe. The mission stops here."
 	if first_level_dead_end:
-		consequence = "The trail marker stays reversed. The group can be sent along the wrong route, and Level 1 reaches a dead end. The route to Level 2 is blocked until you restart Level 1 and correct the marker."
+		consequence = "The team pauses at a safe point. You can retry this level, review the route marker and continue when ready."
 	elif points == 1:
-		consequence = "This decision creates a serious setback. The current level ends, and your campaign returns to Level 1. You must rebuild the team's trust and make safer choices before moving forward."
+		consequence = "This decision creates a setback, but the journey is not permanently blocked. Retry this level and choose a safer route to continue."
 	if failed_scene_id in ["b6", "c3", "c4", "c7"] or String(scene.get("text", "")).to_lower().contains("water"):
 		consequence += " In real moving water, a person may remain in danger and an untrained rescuer can become another casualty. Call emergency services and trained rescuers; use a safe reach-or-throw aid if available. Do not enter dangerous water yourself."
 	var result := {
