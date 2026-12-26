@@ -503,9 +503,6 @@ func _build_guardian_launcher() -> void:
 	var receiver := BoxMesh.new()
 	receiver.size = receiver_size
 	_animal_part(_avatar_rig, receiver, Color(0.12, 0.2, 0.22), Vector3(0.38, 0.88, 0.22))
-	var barrel := BoxMesh.new()
-	barrel.size = barrel_size
-	_animal_part(_avatar_rig, barrel, Color(0.28, 0.36, 0.38), Vector3(0.38, 0.92, -0.2))
 	var energy_cell := SphereMesh.new()
 	energy_cell.radius = 0.095
 	energy_cell.height = 0.16
@@ -513,23 +510,16 @@ func _build_guardian_launcher() -> void:
 	var cell_material := cell.material_override as StandardMaterial3D
 	cell_material.emission_enabled = true
 	cell_material.emission = cell_colour.darkened(0.12)
-	var grip := BoxMesh.new()
-	grip.size = Vector3(0.1, 0.22, 0.12)
-	_animal_part(_avatar_rig, grip, Color(0.08, 0.1, 0.12), Vector3(0.38, 0.7, 0.38))
-	if weapon_name == "Resonance Beacon":
-		for side in [-1.0, 1.0]:
-			var emitter := CylinderMesh.new()
-			emitter.top_radius = 0.045
-			emitter.bottom_radius = 0.055
-			emitter.height = 0.34
-			var emitter_node := _animal_part(_avatar_rig, emitter, cell_colour, Vector3(0.38 + side * 0.12, 0.94, -0.2))
-			emitter_node.rotation.x = PI * 0.5
-	elif weapon_name == "Guardian Sound Emitter":
-		var coil := TorusMesh.new()
-		coil.inner_radius = 0.09
-		coil.outer_radius = 0.13
-		var coil_node := _animal_part(_avatar_rig, coil, cell_colour, Vector3(0.38, 0.94, 0.0))
-		coil_node.rotation.x = PI * 0.5
+	# A visible speaker ring makes this a sound emitter, not a firearm.
+	var emitter_ring := TorusMesh.new()
+	emitter_ring.inner_radius = 0.12 if weapon_name == "Resonance Beacon" else 0.09
+	emitter_ring.outer_radius = 0.22 if weapon_name == "Resonance Beacon" else 0.17
+	var ring_node := _animal_part(_avatar_rig, emitter_ring, cell_colour, Vector3(0.38, 0.94, -0.16))
+	ring_node.rotation.x = PI * 0.5
+	var speaker_core := SphereMesh.new()
+	speaker_core.radius = 0.09
+	speaker_core.height = 0.12
+	_animal_part(_avatar_rig, speaker_core, cell_colour.lightened(0.2), Vector3(0.38, 0.94, -0.16))
 
 
 
@@ -2104,6 +2094,9 @@ func _populate_wildlife(scene_id: String) -> void:
 		var habitat := String(catalogue[species_name][3])
 		if habitat in habitats:
 			candidates.append(String(species_name))
+	if scene_id.begins_with("s"):
+		for inactive_species in ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Giant Carnotaurus", "Crested Allosaur"]:
+			candidates.erase(inactive_species)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ProceduralAssetSeeds.seed_for(current, scene_id, "wildlife")
 	# A fresh natural community is selected per story scene. Density is capped
@@ -2113,7 +2106,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	if scene_id.begins_with("s"):
 		spawn_count = mini(candidates.size(), mini(24, maxi(spawn_count, 12 + int(survival_level / 4))))
 	candidates.shuffle()
-	# Survival difficulty rises with the saved Guardian Level.
+	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
 		var threat_species := ["Marsh crocodile", "Indian wild boar"]
 		var required_threats := mini(4, 1 + int((survival_level - 1) / 4))
