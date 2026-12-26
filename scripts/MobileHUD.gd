@@ -77,6 +77,7 @@ signal action_prompt_changed(paused: bool)
 signal jump_requested
 signal inspect_requested
 signal rescue_requested
+signal weapon_requested
 signal camera_view_requested
 signal mission_guide_requested
 signal exit_requested
@@ -134,6 +135,7 @@ var _jump_button: Button
 var _interact_button: Button
 var _reader_toggle_button: Button
 var _rescue_button: Button
+var _weapon_button: Button
 var _camera_button: Button
 var _more_button: Button
 var _quick_actions_panel: PanelContainer
@@ -447,6 +449,13 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
+	_weapon_button = _button("SHOOT", func(): weapon_requested.emit(), 16, 58.0)
+	_weapon_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_style_gameplay_button(_weapon_button)
+	_weapon_button.accessibility_name = "Fire Guardian launcher"
+	_weapon_button.accessibility_description = "Use the fictional Guardian energy launcher against a nearby dinosaur threat. The action is available only during a dinosaur encounter."
+	_weapon_button.visible = false
+	_action_column.add_child(_weapon_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_camera_button.accessibility_name = "Look Around"
@@ -700,6 +709,8 @@ func show_scene(info: Dictionary) -> void:
 		_jump_button.visible = context_actions.has("jump")
 	if _rescue_button != null:
 		_rescue_button.visible = context_actions.has("rescue")
+	if _weapon_button != null:
+		_weapon_button.visible = context_actions.has("shoot")
 	if _interact_button != null:
 		_interact_button.visible = false
 	_scene_action_timer = 0.0
@@ -1005,17 +1016,19 @@ func show_menu(in_story: bool) -> void:
 	info.text = ranger_line + "\n" + "%s | Journey time %s | Stories completed %d/%d | Stars %d" % [
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
+	var survival_info := _label(24, Color(0.82, 0.94, 0.86))
+	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d points to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
 	box.add_child(info)
+	box.add_child(survival_info)
 	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
 	box.add_child(_button("Choose or change your character", show_avatar_setup, 26, 88.0))
-	if GameManager.completed_count() >= StoryData.count():
-		box.add_child(_button("Start Endless Forest Journey", func():
-			close_modal()
-			story_chosen.emit(-1)
-		, 28, 92.0))
+	box.add_child(_button("Start Endless Survival Mode", func():
+		close_modal()
+		story_chosen.emit(-1)
+	, 28, 92.0))
 	if in_story:
 		box.add_child(_button("Resume current level", close_modal, 28, 88.0))
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
@@ -1043,7 +1056,7 @@ func _continue_campaign() -> void:
 	var box := _open_modal("campaign_complete")
 	box.add_child(_head("Journey complete!", 42, GOOD))
 	var finished := _label(28, Color.WHITE)
-	finished.text = "You have completed all seven chapters. Endless forest journeys are now available."
+	finished.text = "You have completed all eight original stories. Endless survival missions are also available."
 	box.add_child(finished)
 	box.add_child(_button("Start Endless Forest Journey", func():
 		close_modal()
