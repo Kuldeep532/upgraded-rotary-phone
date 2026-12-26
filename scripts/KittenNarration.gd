@@ -25,8 +25,11 @@ func play_scene(info: Dictionary) -> void:
 		return
 
 	_enqueue_optional(scene_id + "_child_line.wav", String(info.get("child_line", "")))
-	_enqueue_optional(scene_id + "_female_line.wav", String(info.get("female_line", "")))
-	_enqueue_optional(scene_id + "_male_line.wav", String(info.get("male_line", "")))
+	var female_selected := GameManager.is_female_avatar()
+	if female_selected:
+		_enqueue_optional(scene_id + "_female_line.wav", String(info.get("female_line", "")))
+	else:
+		_enqueue_optional(scene_id + "_male_line.wav", String(info.get("male_line", "")))
 	_play_next()
 
 
