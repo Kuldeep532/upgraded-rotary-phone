@@ -761,10 +761,13 @@ func _on_scene(info: Dictionary) -> void:
 	elif animal_id != "":
 		var companion_names := {"labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
 		info["text"] = String(info.get("text", "")) + " Your " + String(companion_names.get(animal_id, "animal")) + " companion follows the route and helps you stay aware of the forest."
-	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning. Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned to you and does not switch to another player."
 	var account_mode := String(GameManager.settings.get("account_mode", "guest")).to_lower()
 	var account_username := String(GameManager.settings.get("account_username", "")).to_lower()
 	var selected_avatar := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	var is_kuldeep_profile := account_username == "kuldeep" or (account_mode == "guest" and selected_avatar == "kuldeep")
+	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning."
+	if is_kuldeep_profile:
+		info["text"] = String(info.get("text", "")) + " Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned only to Kuldeep and never switches to another player."
 	if selected_avatar == "kuldeep" and (account_mode == "guest" or account_username == "kuldeep"):
 		info["text"] = String(info.get("text", "")) + " Creator identity: Kuldeep Kumar Yadav, the original creator of Jungle Survival. Your character wears the permanent CREATOR insignia."
 	else:
