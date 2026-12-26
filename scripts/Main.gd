@@ -302,7 +302,7 @@ func _on_rescue_requested() -> void:
 func _on_weapon_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	var result: Dictionary = world.fire_guardian_launcher()
+	var result: Dictionary = world.activate_wildlife_deterrent()
 	audio.play_cue("discovery")
 	var message := String(result.get("message", "The wildlife deterrent is ready."))
 	if bool(result.get("hit", false)):
