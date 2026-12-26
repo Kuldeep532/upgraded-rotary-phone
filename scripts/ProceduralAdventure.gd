@@ -118,6 +118,7 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
 	var scene_seed := rng.randi()
+	var guardian_level := GameManager.get_survival_level()
 	var scenes: Array = [
 		{"id":"s1","set":"jungle","objective":"Reach the emergency beacon and check the settlement perimeter.","text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest. You are the field Guardian. Niharika stays beside you, while Daisy listens for movement in the undergrowth. Kavya reports that a dinosaur has been sighted near the human settlement. Your mission is to protect people and keep the evacuation route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Daisy has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
 		{"id":"s2","set":"bamboo_grove","objective":"Collect protective gear and prepare the Guardian launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" designed for this game's dinosaur encounters, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the launcher safety, charge and shield before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
@@ -129,8 +130,8 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	]
 	return {
 		"id":"survival_run_" + str(scene_seed),
-		"title":"Survival Operation: " + route,
-		"summary":"An original dinosaur-survival operation. Protect the settlement, work with Niharika and Daisy, and earn score toward your next Guardian level.",
+		"title":"Guardian Level %d: Survival Operation — %s" % [guardian_level, route],
+		"summary":"A Level %d dinosaur-survival operation. Protect the settlement, work with Niharika and Daisy, and earn score toward your next Guardian level." % guardian_level,
 		"target_seconds":1200.0,
 		"setting":"jungle",
 		"start":"s1",
