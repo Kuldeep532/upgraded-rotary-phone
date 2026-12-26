@@ -520,7 +520,7 @@ func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active:
 		return
 	var result := world.fire_at_bandit()
-	_show_world_action_result(result, "gunshot_realistic")
+	_show_world_action_result(result, String(result.get("sound", "gunshot_realistic")))
 
 
 func _on_weapon_cycle_requested() -> void:
