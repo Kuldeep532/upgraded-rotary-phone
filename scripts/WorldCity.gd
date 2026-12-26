@@ -72,6 +72,7 @@ var _avatar_body: MeshInstance3D
 var _avatar_head: MeshInstance3D
 var _avatar_rig: ProceduralRanger
 var _niharika_rig: ProceduralRanger
+var _kavyanshu_rig: ProceduralRanger
 var _daisy_root: Node3D
 var _aira_root: Node3D
 var _daisy_body: MeshInstance3D
@@ -638,6 +639,9 @@ func _rebuild_scene_cast() -> void:
 	if is_instance_valid(_niharika_rig):
 		_niharika_rig.queue_free()
 	_niharika_rig = null
+	if is_instance_valid(_kavyanshu_rig):
+		_kavyanshu_rig.queue_free()
+	_kavyanshu_rig = null
 	if _stage == null or _scene_info.is_empty():
 		return
 	var scene_id := String(_scene_info.get("scene_id", ""))
@@ -723,6 +727,13 @@ func _rebuild_scene_cast() -> void:
 		_niharika_rig.position = _player_position + Vector3(-1.5, 0.0, 1.0)
 		_niharika_rig.set_equipment(["radio", "first_aid", "water_bottle"])
 		_niharika_rig.set_expression("calm")
+		_kavyanshu_rig = ProceduralRanger.new()
+		_kavyanshu_rig.name = "Kavyanshu_Field_Team_Companion"
+		_stage.add_child(_kavyanshu_rig)
+		_kavyanshu_rig.build("kavyanshu")
+		_kavyanshu_rig.position = _player_position + Vector3(1.55, 0.0, 1.0)
+		_kavyanshu_rig.set_equipment(["radio", "map", "first_aid", "flashlight"])
+		_kavyanshu_rig.set_expression("focused")
 
 
 func _mi(mesh: Mesh, col: Color, pos: Vector3) -> MeshInstance3D:
@@ -1615,6 +1626,10 @@ func _process(delta: float) -> void:
 		var companion_target := _player_position + Vector3(-1.45, 0.0, 0.9)
 		_niharika_rig.position = _niharika_rig.position.lerp(companion_target, clampf(delta * 4.5, 0.0, 1.0))
 		_niharika_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, current == "storm" or current == "deep_river")
+	if is_instance_valid(_kavyanshu_rig):
+		var team_target := _player_position + Vector3(1.55, 0.0, 1.0)
+		_kavyanshu_rig.position = _kavyanshu_rig.position.lerp(team_target, clampf(delta * 4.2, 0.0, 1.0))
+		_kavyanshu_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, current == "storm" or current == "deep_river")
 	for actor in _cast_rigs:
 		if is_instance_valid(actor):
 			actor.animate(delta, false, current == "storm" or current == "deep_river")
