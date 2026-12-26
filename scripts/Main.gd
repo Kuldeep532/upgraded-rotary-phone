@@ -553,7 +553,7 @@ func _on_weapon_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var result: Dictionary = world.activate_wildlife_deterrent()
-	audio.play_cue("discovery")
+	audio.play_cue("warning")
 	var message := String(result.get("message", "The wildlife deterrent is ready."))
 	if bool(result.get("hit", false)):
 		var progress: Dictionary = GameManager.award_survival_points(35)
@@ -723,7 +723,7 @@ func _on_survival_health_changed(current_health: int, maximum_health: int) -> vo
 		hud.announce_action(message)
 		mission.fail_survival_run()
 	else:
-		message += " Use the non-contact wildlife deterrent and keep moving toward the marked safe route."
+		message += " Use the available defensive controls, move to cover and keep the team safe."
 		hud.show_feedback(message, false, 3.5)
 		hud.announce_action(message)
 
