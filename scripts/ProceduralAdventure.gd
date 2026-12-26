@@ -3,22 +3,23 @@ extends RefCounted
 ## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
 ## The eight authored campaign stories remain intact and available as a separate mode.
 
-static func create(seed_value: int = 0) -> Dictionary:
+static func create(seed_value: int = 0, region_data: Dictionary = {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	if seed_value == 0:
 		rng.randomize()
 	else:
 		rng.seed = seed_value
-	# A portion of runs use a region-specific field operation. The coordinate,
-	# biome, waterbody, landmark, weather, wildlife and action combinations create
-	# a very large repeatable catalogue without storing generated missions on disk.
-	if rng.randi_range(0, 3) == 0:
+	# Every new operation is based on the actual region the player is exploring.
+	# A fresh region is generated only when the player starts without an active region.
+	var region: Dictionary = region_data.duplicate(true)
+	if region.is_empty():
 		var region_seed := rng.randi()
 		var region_x := rng.randi_range(-1000000, 1000000)
 		var region_z := rng.randi_range(-1000000, 1000000)
-		var region := EndlessWorldDirector.region_for(region_seed, region_x, region_z)
+		region = EndlessWorldDirector.region_for(region_seed, region_x, region_z)
+	if rng.randi_range(0, 3) == 0:
 		return EndlessWorldDirector.create_mission(region, GameManager.survival_runs + 1, GameManager.get_player_name())
-	return _create_endless_survival(rng)
+	return _create_endless_survival(rng, region)
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
@@ -111,17 +112,22 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 
 
 
-static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
+static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Dictionary = {}) -> Dictionary:
 	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge", "Whispering Bamboo Range", "Sunstone Plateau", "Silverroot Ravine", "Moonlit Marshlands"]
 	var species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops", "Giant Carnotaurus", "Crested Allosaur"]
 	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village", "Eastwatch Station", "Meadowlight Haven", "Stonebridge Base"]
 	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm", "a lightning squall", "dense river mist"]
 	var gear := ["Guardian Pulse Launcher", "Pulse Carbine", "Resonance Blaster", "Guardian Sound Emitter"]
 	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh", "Niharika", "Kavyanshu"]
-	var route: String = routes[rng.randi_range(0, routes.size() - 1)]
+	var route: String = String(region_data.get("region_name", routes[rng.randi_range(0, routes.size() - 1)]))
+	var region_setting := String(region_data.get("setting", "jungle"))
+	var region_species: Array = region_data.get("species", [])
+	if not region_species.is_empty():
+		species = [String(region_species[rng.randi_range(0, region_species.size() - 1)])]
+		dangerous_animal = species[0]
 	var dangerous_animal: String = species[rng.randi_range(0, species.size() - 1)]
-	var settlement: String = settlements[rng.randi_range(0, settlements.size() - 1)]
-	var weather_event: String = weather[rng.randi_range(0, weather.size() - 1)]
+	var settlement: String = String(region_data.get("landmark", settlements[rng.randi_range(0, settlements.size() - 1)]))
+	var weather_event: String = String(region_data.get("weather", weather[rng.randi_range(0, weather.size() - 1)]))
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
 	var rescue_people := ["Tara", "Veer", "Riya", "Aadi", "Vihaan", "Diya", "Ira", "Meera", "Dev"]
@@ -181,20 +187,20 @@ static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio.", "Collect the rescue blanket, clean water and safe transport supplies."]
 	var scene6_objectives := ["Defeat the returning hostile creature and defend the shelter.", "Keep the ranger radio open and guide the returning patrol to safety.", "Protect the convoy checkpoint until the road is cleared.", "Defend the station gate while the last group reaches the safe room.", "Keep the rescue path clear while the trained team moves the deer to shelter."]
 	var scenes: Array = [
-		{"id":"s1","set":"jungle","objective":scene1_objectives[operation_index],"text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest.  " + opening_events[operation_index] + " You are the field Guardian. Niharika stays beside you, while the portable motion scanner listens for movement in the undergrowth. Kavya coordinates the response. Your mission is to protect people and keep the safe route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Our portable scanner has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
-		{"id":"s2","set":"bamboo_grove","objective":"Collect safety gear and prepare the Guardian Pulse Launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" for non-graphic action encounters with hostile prehistoric creatures, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. The portable scanner signals beside a hidden first-aid pouch.","c":[["Check the pulse launcher charge, safety and target lock before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
-		{"id":"s3","set":"jungle","objective":scene3_objectives[operation_index],"text":threat_events[operation_index] + " Niharika points out the safe escape lane. The " + weapon + " is ready, and Kavya coordinates the team.","female_line":"Niharika says: I will watch the left side. Keep the marked exit clear and watch the left side.","c":[["Use the Guardian Pulse Launcher to defeat the hostile creature","s4",3],["Cover Niharika while she leads the evacuation team along the marked safe route","s4",3],["Approach the wild animal without a plan or safe distance","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
-		{"id":"s4","set":"storm","objective":scene4_objectives[operation_index],"text":shelter_events[operation_index] + " " + rescue_detail + " Rain and wind make the exposed trail unsafe.","c":[["Follow the portable scanner's detected side path and guide people in small groups","s5",3],["Ask Kavya to clear the route while Niharika accounts for every person","s5",3],["Send everyone through the flooded low ground","s5",0]],"tip":"Use verified routes, account for every person and avoid flooded ground."},
-		{"id":"s5","set":"river","objective":scene5_objectives[operation_index],"text":supply_events[operation_index] + " Niharika checks the map and the portable scanner identifies a safe crossing.","c":[["Cross at the marked bridge and bring back water, food and medical supplies","s6",3],["Ask the ranger team to secure the crossing before carrying the supplies","s6",3],["Enter the fast current to save a few seconds","s6",0]],"tip":"A safe supply route matters more than speed. Never enter unknown fast-moving water."},
-		{"id":"s6","set":"forest_night","objective":scene6_objectives[operation_index],"text":night_events[operation_index] + " Niharika stays beside you and keeps the radio open. The portable scanner alerts the team to movement behind the watchtower. The Guardian Pulse Launcher has enough charge for one more controlled burst.","female_line":"Niharika says: I am with you. Protect the shelter and keep the radio clear.","c":[["Fire a controlled pulse burst from behind the reinforced barrier while the team secures the shelter","s7",3],["Guide everyone to the second shelter and let the ranger team cover the retreat","s7",3],["Leave the shelter door open and approach the animal alone","s7",0]],"tip":"Use distance, controlled pulse bursts, teamwork and a planned fallback route to protect the shelter."},
-		{"id":"s7","set":"dawn","objective":"Complete the rescue count and prepare the next survival mission.","text":"At dawn, the forest becomes quiet. " + closing_events[operation_index] + " Kavya confirms that another beacon has appeared beyond " + route + ". Niharika stands beside you, and the ranger team recovers the missing radio pouch. This is one mission in a much larger effort to protect humanity.","c":[["Record the result, restore supplies and answer the next emergency beacon","END",3],["Thank the team, repair the shelter and prepare for another patrol","END",3]],"tip":"Every successful mission improves the settlement's readiness for the next emergency."}
+		{"id":"s1","set":region_setting,"objective":scene1_objectives[operation_index],"text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest.  " + opening_events[operation_index] + " You are the field Guardian. Niharika stays beside you, while the portable motion scanner listens for movement in the undergrowth. Kavya coordinates the response. Your mission is to protect people and keep the safe route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Our portable scanner has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
+		{"id":"s2","set":region_setting,"objective":"Collect safety gear and prepare the Guardian Pulse Launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" for non-graphic action encounters with hostile prehistoric creatures, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. The portable scanner signals beside a hidden first-aid pouch.","c":[["Check the pulse launcher charge, safety and target lock before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
+		{"id":"s3","set":region_setting,"objective":scene3_objectives[operation_index],"text":threat_events[operation_index] + " Niharika points out the safe escape lane. The " + weapon + " is ready, and Kavya coordinates the team.","female_line":"Niharika says: I will watch the left side. Keep the marked exit clear and watch the left side.","c":[["Use the Guardian Pulse Launcher to defeat the hostile creature","s4",3],["Cover Niharika while she leads the evacuation team along the marked safe route","s4",3],["Approach the wild animal without a plan or safe distance","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
+		{"id":"s4","set":region_setting,"objective":scene4_objectives[operation_index],"text":shelter_events[operation_index] + " " + rescue_detail + " Rain and wind make the exposed trail unsafe.","c":[["Follow the portable scanner's detected side path and guide people in small groups","s5",3],["Ask Kavya to clear the route while Niharika accounts for every person","s5",3],["Send everyone through the flooded low ground","s5",0]],"tip":"Use verified routes, account for every person and avoid flooded ground."},
+		{"id":"s5","set":region_setting,"objective":scene5_objectives[operation_index],"text":supply_events[operation_index] + " Niharika checks the map and the portable scanner identifies a safe crossing.","c":[["Cross at the marked bridge and bring back water, food and medical supplies","s6",3],["Ask the ranger team to secure the crossing before carrying the supplies","s6",3],["Enter the fast current to save a few seconds","s6",0]],"tip":"A safe supply route matters more than speed. Never enter unknown fast-moving water."},
+		{"id":"s6","set":region_setting,"objective":scene6_objectives[operation_index],"text":night_events[operation_index] + " Niharika stays beside you and keeps the radio open. The portable scanner alerts the team to movement behind the watchtower. The Guardian Pulse Launcher has enough charge for one more controlled burst.","female_line":"Niharika says: I am with you. Protect the shelter and keep the radio clear.","c":[["Fire a controlled pulse burst from behind the reinforced barrier while the team secures the shelter","s7",3],["Guide everyone to the second shelter and let the ranger team cover the retreat","s7",3],["Leave the shelter door open and approach the animal alone","s7",0]],"tip":"Use distance, controlled pulse bursts, teamwork and a planned fallback route to protect the shelter."},
+		{"id":"s7","set":region_setting,"objective":"Complete the rescue count and prepare the next survival mission.","text":"At dawn, the forest becomes quiet. " + closing_events[operation_index] + " Kavya confirms that another beacon has appeared beyond " + route + ". Niharika stands beside you, and the ranger team recovers the missing radio pouch. This is one mission in a much larger effort to protect humanity.","c":[["Record the result, restore supplies and answer the next emergency beacon","END",3],["Thank the team, repair the shelter and prepare for another patrol","END",3]],"tip":"Every successful mission improves the settlement's readiness for the next emergency."}
 	]
 	return {
 		"id":"survival_run_" + str(scene_seed),
 		"title":"Survival Level %d: %s — %s" % [survival_level, operation_titles[operation_index], route],
 		"summary":"A Level %d %s operation. Protect people, work with Niharika and the portable scanner, and earn score toward your next Survival Level." % [survival_level, operation_titles[operation_index].to_lower()],
 		"target_seconds":1800.0,
-		"setting":"jungle",
+		"setting":region_setting,
 		"start":"s1",
 		"fact":"The Guardian team protects people through preparation, teamwork and responsible decisions. Strength is for protecting others, never for choosing a harmful path.",
 		"scenes":scenes
