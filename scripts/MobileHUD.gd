@@ -1144,7 +1144,9 @@ func show_settings() -> void:
 	box.add_child(animal_label)
 	var animal_choice := OptionButton.new()
 	animal_choice.add_item("No animal companion", 0)
-	animal_choice.add_item("Aira — Kavya's cat", 1)
+	var is_kavya_account := String(GameManager.settings.get("animal_owner", "")).to_lower() == "kavya"
+	animal_choice.add_item("Aira — Kavya's cat" if is_kavya_account else "More companions will be added later", 1)
+	animal_choice.set_item_disabled(1, not is_kavya_account)
 	animal_choice.custom_minimum_size = Vector2(0, 76)
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
