@@ -7,6 +7,7 @@ extends Node3D
 signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
+signal survival_health_changed(current_health: int, maximum_health: int)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
@@ -79,6 +80,9 @@ var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
 var _daisy_threat_alerted: bool = false
+var _survival_health: int = 100
+var _dinosaur_attack_cooldown: float = 0.0
+const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -493,6 +497,13 @@ func _build_guardian_launcher() -> void:
 	var grip := BoxMesh.new()
 	grip.size = Vector3(0.1, 0.22, 0.12)
 	_animal_part(_avatar_rig, grip, Color(0.08, 0.1, 0.12), Vector3(0.38, 0.7, 0.38))
+
+
+
+func reset_survival_state() -> void:
+	_survival_health = SURVIVAL_MAX_HEALTH
+	_dinosaur_attack_cooldown = 0.0
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
 func fire_guardian_launcher() -> Dictionary:
@@ -1461,6 +1472,7 @@ func _process(delta: float) -> void:
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
+	_dinosaur_attack_cooldown = maxf(0.0, _dinosaur_attack_cooldown - delta)
 	_daisy_animation_time += delta
 	if is_instance_valid(_daisy_root):
 		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
@@ -2277,6 +2289,17 @@ func _update_episode_environment(delta: float) -> void:
 			var wander: Vector3 = entry["wander"]
 			var kind: String = String(entry["kind"])
 			animal.position.y = base.y + absf(sin(_world_time * (2.2 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 1.1) + phase)) * (0.07 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 0.035)
+			if kind == "dinosaur" and String(_scene_info.get("scene_id", "")).begins_with("s"):
+				var toward_player := _player_position - animal.position
+				var threat_distance := toward_player.length()
+				if threat_distance > 3.4:
+					animal.position += toward_player.normalized() * delta * 0.42
+				elif _dinosaur_attack_cooldown <= 0.0:
+					_survival_health = maxi(0, _survival_health - 20)
+					_dinosaur_attack_cooldown = 2.8
+					survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+				animal.rotation.y = lerp_angle(animal.rotation.y, atan2(toward_player.x, toward_player.z), delta * 2.5)
+				continue
 			animal.position.x += wander.x * delta
 			animal.position.z += wander.z * delta
 			var home: Vector3 = entry["home"]
