@@ -2115,7 +2115,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Guardian Level.
 	if scene_id.begins_with("s"):
-		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor", "Crested Allosaur", "Giant Carnotaurus"]
+		var threat_species := ["Marsh crocodile", "Indian wild boar"]
 		var required_threats := mini(4, 1 + int((survival_level - 1) / 4))
 		var added_threats := 0
 		for threat_name in threat_species:
