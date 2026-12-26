@@ -98,12 +98,12 @@ func _build_screen() -> void:
 	panel.add_child(margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
+	content.add_theme_constant_override("separation", 16)
 	margin.add_child(content)
 
-	_title = _label("Jungle Survival", 34, Color(0.95, 0.82, 0.42))
+	_title = _label("Jungle Survival", 40, Color(0.98, 0.84, 0.42))
 	content.add_child(_title)
-	_description = _label("", 20, Color(0.9, 0.94, 0.96))
+	_description = _label("", 22, Color(0.9, 0.94, 0.96))
 	content.add_child(_description)
 
 	_screen_reader_toggle = CheckButton.new()
@@ -116,18 +116,18 @@ func _build_screen() -> void:
 	_screen_reader_toggle.toggled.connect(_on_screen_reader_toggled)
 	content.add_child(_screen_reader_toggle)
 
-	_username_row = _field_row(content, "Username", "Enter your username", "Username")
+	_username_row = _field_row(content, "Username", "Your username", "Username")
 	_username = _username_row.get_child(1) as LineEdit
-	_email_row = _field_row(content, "Email address", "Enter your email address", "Email address")
+	_email_row = _field_row(content, "Email address", "Your email address", "Email address")
 	_email = _email_row.get_child(1) as LineEdit
 	_email.virtual_keyboard_type = LineEdit.KEYBOARD_EMAIL
 	_full_name_row = _field_row(content, "Full name", "Enter your full name", "Full name")
 	_full_name = _full_name_row.get_child(1) as LineEdit
-	_password_row = _field_row(content, "Password", "Enter your password", "Password")
+	_password_row = _field_row(content, "Password", "Your password", "Password")
 	_password = _password_row.get_child(1) as LineEdit
 	_password.secret = true
 
-	_status = _label("", 18, Color(1.0, 0.83, 0.5))
+	_status = _label("", 20, Color(1.0, 0.83, 0.5))
 	content.add_child(_status)
 	_main_button = _make_button("Log in", _on_main_button_pressed)
 	content.add_child(_main_button)
@@ -227,13 +227,13 @@ func _render_mode() -> void:
 	match _mode:
 		"welcome":
 			_title.text = "Welcome to Jungle Survival"
-			_description.text = "Your adventure and saved progress stay on this phone. Online access is only for player connections and team features."
+			_description.text = "Explore the forest, protect people and wildlife, and continue your saved adventure. You can play as a guest without an account."
 			_main_button.text = "Log in"
 			_main_button.visible = true
 			_reset_button.visible = false
 		"login":
 			_title.text = "Log in"
-			_description.text = "Enter your username or email address and password. The email box can be left empty when you use your username."
+			_description.text = "Sign in to connect with other players and join a team. Your saved story progress stays on this phone."
 			_main_button.text = "Log in"
 			_switch_button.text = "Back"
 		"reset":
