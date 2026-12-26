@@ -3251,7 +3251,6 @@ func fire_at_bandit() -> Dictionary:
 				_wildlife_escape_remaining = -1.0
 				_wildlife_escape_species = ""
 				wildlife_escape_timer_changed.emit(0, "")
-				GameManager.add_karma(-2, "Defensive wildlife encounter")
 				return {"success":true,"defeated":true,"sound":"guardian_shot","message":"The immediate wildlife threat has been stopped in self-defence. The scene stays non-graphic. Ammunition remaining: " + str(_weapon_ammo) + "."}
 			_animal_roots[wildlife_index] = wildlife_entry
 			return {"success":true,"sound":"guardian_shot","message":"A defensive shot has interrupted the animal's charge. It is still dangerous; create distance or defend yourself again. Ammunition remaining: " + str(_weapon_ammo) + "."}
