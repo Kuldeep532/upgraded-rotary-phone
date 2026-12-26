@@ -89,6 +89,7 @@ func _ready() -> void:
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
 	hud.rescue_requested.connect(_on_rescue_requested)
+	hud.weapon_requested.connect(_on_weapon_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.exit_requested.connect(_exit_game)
@@ -283,6 +284,23 @@ func _on_rescue_requested() -> void:
 	mission.paused = false
 	_swim_action_busy = false
 	mission.choose(0)
+
+
+
+func _on_weapon_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
+		return
+	var result: Dictionary = world.fire_guardian_launcher()
+	audio.play_cue("guardian_shot")
+	var message := String(result.get("message", "The launcher is ready."))
+	if bool(result.get("hit", false)):
+		audio.play_cue("guardian_hit")
+		var progress: Dictionary = GameManager.award_survival_points(35)
+		message += " 35 survival points earned. Guardian Level " + str(progress.get("level", 1)) + "."
+		if bool(progress.get("level_up", false)):
+			message += " New Guardian level unlocked!"
+	hud.show_feedback(message, bool(result.get("hit", false)), 4.5)
+	hud.announce_action(message)
 
 
 func _on_camera_view_requested() -> void:
