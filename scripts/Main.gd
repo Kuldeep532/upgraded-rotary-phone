@@ -503,9 +503,9 @@ func _on_mission_guide_requested() -> void:
 	if not nearby.is_empty():
 		route += " Nearby guidance: " + nearby
 	if hud._decision_active:
-		hud.speak("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.", true)
+		hud.announce_action("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.")
 		return
-	hud.speak("Mission guide. " + mission.status_text() + ". Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
+	hud.announce_action("Mission guide. " + mission.status_text() + ". Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.")
 
 
 func _on_inspect_requested() -> void:
@@ -672,7 +672,7 @@ func _on_endless_region_discovered(region: Dictionary) -> void:
 	if world != null:
 		audio.set_ambience(world.current, String(_current_scene_info.get("text", "")))
 	if hud._screen_reader_active() or _system_screen_reader_active:
-		hud.speak(message, true)
+		hud.announce_action(message)
 	else:
 		hud.show_feedback(message, true, 6.0)
 
