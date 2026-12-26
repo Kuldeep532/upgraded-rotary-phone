@@ -79,10 +79,10 @@ var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
-var _selected_guardian_weapon: String = "Sonic Deterrent"
+var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
-var _dinosaur_attack_cooldown: float = 0.0
+var _wildlife_attack_cooldown: float = 0.0
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
@@ -462,7 +462,7 @@ func show_setting(setting_name: String) -> void:
 	_avatar_rig.set_equipment(_equipment_for_scene(String(_scene_info.get("scene_id", ""))))
 	var current_story_text := String(_scene_info.get("text", "")).to_lower()
 	if scene_id.begins_with("s") or current_story_text.contains("dinosaur") or current_story_text.contains("raptor"):
-		_build_guardian_launcher()
+		_build_wildlife_deterrent()
 	# Keep non-null movement anchors for the existing gameplay checks.
 	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
 	_avatar_head = _avatar_body
@@ -480,26 +480,23 @@ func show_setting(setting_name: String) -> void:
 
 
 	
-func _build_guardian_launcher() -> void:
+func _build_wildlife_deterrent() -> void:
 	if not is_instance_valid(_avatar_rig):
 		return
-	# Three fictional forest-defense tools are assembled from procedural meshes.
+	# Three fictional non-contact sound devices are assembled from procedural meshes.
 	var story_text := String(_scene_info.get("text", "")).to_lower()
-	var weapon_name := _selected_guardian_weapon
+	var weapon_name := _selected_deterrent_name
 	var receiver_size := Vector3(0.16, 0.17, 0.42)
-	var barrel_size := Vector3(0.075, 0.075, 0.48)
-	var cell_colour := Color(0.12, 0.78, 0.92)
+		var cell_colour := Color(0.12, 0.78, 0.92)
 	if story_text.contains("resonance beacon"):
 		weapon_name = "Resonance Beacon"
 		receiver_size = Vector3(0.22, 0.2, 0.34)
-		barrel_size = Vector3(0.13, 0.13, 0.28)
 		cell_colour = Color(0.96, 0.58, 0.18)
 	elif story_text.contains("guardian sound emitter"):
 		weapon_name = "Guardian Sound Emitter"
 		receiver_size = Vector3(0.18, 0.22, 0.3)
-		barrel_size = Vector3(0.1, 0.1, 0.34)
 		cell_colour = Color(0.38, 0.92, 0.58)
-	_selected_guardian_weapon = weapon_name
+	_selected_deterrent_name = weapon_name
 	var receiver := BoxMesh.new()
 	receiver.size = receiver_size
 	_animal_part(_avatar_rig, receiver, Color(0.12, 0.2, 0.22), Vector3(0.38, 0.88, 0.22))
@@ -523,25 +520,25 @@ func _build_guardian_launcher() -> void:
 
 
 
-func _get_guardian_weapon_name() -> String:
+func _get_deterrent_name() -> String:
 	var story_text := String(_scene_info.get("text", "")).to_lower()
 	if story_text.contains("resonance beacon"):
-		_selected_guardian_weapon = "Resonance Beacon"
+		_selected_deterrent_name = "Resonance Beacon"
 	elif story_text.contains("guardian sound emitter"):
-		_selected_guardian_weapon = "Guardian Sound Emitter"
-	return _selected_guardian_weapon
+		_selected_deterrent_name = "Guardian Sound Emitter"
+	return _selected_deterrent_name
 
 
 func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
-	_dinosaur_attack_cooldown = 0.0
-	_selected_guardian_weapon = "Sonic Deterrent"
+	_wildlife_attack_cooldown = 0.0
+	_selected_deterrent_name = "Sonic Deterrent"
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
 
-func fire_guardian_launcher() -> Dictionary:
-	var weapon_name := _get_guardian_weapon_name()
+func activate_wildlife_deterrent() -> Dictionary:
+	var weapon_name := _get_deterrent_name()
 	if _weapon_cooldown > 0.0:
 		return {"hit": false, "weapon": weapon_name, "message": "The sonic deterrent is recharging. Wait a moment."}
 	_weapon_cooldown = 0.8
@@ -1522,7 +1519,7 @@ func _process(delta: float) -> void:
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
-	_dinosaur_attack_cooldown = maxf(0.0, _dinosaur_attack_cooldown - delta)
+	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
 	_daisy_animation_time += delta
 	if is_instance_valid(_daisy_root):
 		var dog_walk := _avatar_moving_timer > 0.0 and not reduce_motion
@@ -2366,10 +2363,10 @@ func _update_episode_environment(delta: float) -> void:
 				var threat_distance := toward_player.length()
 				if threat_distance > 3.4:
 					animal.position += toward_player.normalized() * delta * 0.42
-				elif _dinosaur_attack_cooldown <= 0.0:
+				elif _wildlife_attack_cooldown <= 0.0:
 					var incoming_damage := mini(36, 20 + int((GameManager.get_survival_level() - 1) * 1.5))
 					_survival_health = maxi(0, _survival_health - incoming_damage)
-					_dinosaur_attack_cooldown = maxf(1.5, 2.8 - float(GameManager.get_survival_level() - 1) * 0.04)
+					_wildlife_attack_cooldown = maxf(1.5, 2.8 - float(GameManager.get_survival_level() - 1) * 0.04)
 					survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 				animal.rotation.y = lerp_angle(animal.rotation.y, atan2(toward_player.x, toward_player.z), delta * 2.5)
 				continue
