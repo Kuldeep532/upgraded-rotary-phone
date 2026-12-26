@@ -5,7 +5,7 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
-var team_voice: Node
+var team_voice
 var live_announcer: LiveAnnouncer
 var kitten_tts: TTSBackend
 var blind_gestures: Node
