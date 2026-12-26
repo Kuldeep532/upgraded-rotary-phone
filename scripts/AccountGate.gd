@@ -242,7 +242,9 @@ func _render_mode() -> void:
 func _switch_mode() -> void:
 	if _busy:
 		return
-	if _mode in ["login", "reset"]:
+	if _mode == "reset":
+		_mode = "login"
+	elif _mode == "login":
 		_mode = "welcome"
 	else:
 		_mode = "login"
