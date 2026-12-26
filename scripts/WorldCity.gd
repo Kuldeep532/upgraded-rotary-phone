@@ -461,7 +461,7 @@ func show_setting(setting_name: String) -> void:
 	_avatar_rig.position = _player_position
 	_avatar_rig.set_equipment(_equipment_for_scene(String(_scene_info.get("scene_id", ""))))
 	var current_story_text := String(_scene_info.get("text", "")).to_lower()
-	if current_story_text.contains("dinosaur") or current_story_text.contains("raptor"):
+	if scene_id.begins_with("s") or current_story_text.contains("dinosaur") or current_story_text.contains("raptor"):
 		_build_guardian_launcher()
 	# Keep non-null movement anchors for the existing gameplay checks.
 	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
