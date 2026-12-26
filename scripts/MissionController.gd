@@ -10,6 +10,32 @@ signal story_failed(result: Dictionary)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
 const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
+const REPLAY_SCENE_DETAILS := {
+	"jungle": [
+		"A fresh breeze moves through the canopy, and the familiar trail sounds slightly different today.",
+		"Sunlight slips between the leaves in a new pattern while distant birds call from the upper branches.",
+		"Small drops of water sparkle on the ferns beside the marked path.",
+		"A soft rustle travels through the undergrowth; the team pauses and observes from the trail."
+	],
+	"waterfall": [
+		"Cool mist drifts across the viewing area, changing the way the waterfall catches the light.",
+		"The water echoes differently against the rocks today; the team checks the safe viewing line again.",
+		"A passing cloud changes the colour of the pool while the warning markers remain clearly visible."
+	],
+	"river": [
+		"The river surface carries a different pattern of leaves, so the team checks the current from safe ground.",
+		"A breeze crosses the water and bends the reeds along the marked bank.",
+		"Fresh tracks appear in the damp soil near the path, away from the water's edge."
+	],
+	"storm": [
+		"Wind moves through the shelter trees, and the team listens for the next weather update.",
+		"Clouds shift over the ridge; the ranger checks the safest marked route once more."
+	],
+	"dawn": [
+		"Early light reveals small details along the trail that were hidden on the last visit.",
+		"The forest wakes with a new chorus of birds and a cool morning breeze."
+	]
+}
 
 var story: Dictionary = {}
 var story_index: int = -1
@@ -143,6 +169,10 @@ func _show(id: String) -> void:
 		_setting = String(s["set"])
 	_scene_count += 1
 	var opts: Array = []
+	var scene_details: Array = REPLAY_SCENE_DETAILS.get(_setting, REPLAY_SCENE_DETAILS["jungle"])
+	if not scene_details.is_empty():
+		var replay_detail := String(scene_details[_decision_rng.randi_range(0, scene_details.size() - 1)])
+		s["text"] = String(s["text"]) + "\n\n" + replay_detail
 	var scene_text: String = String(s["text"]).replace("{PLAYER}", GameManager.get_player_name())
 	if _scene_count == 1:
 		var opening_hooks := [
