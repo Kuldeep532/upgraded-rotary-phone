@@ -2689,7 +2689,6 @@ func _update_wildlife_threat(delta: float) -> void:
 		var damage := 8 if is_instance_valid(_niharika_rig) else 14
 		_survival_health = maxi(0, _survival_health - damage)
 		survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-		wildlife_threat_state_changed.emit("attack", closest_species, closest_distance)
 
 
 func _build_vehicle_fleet() -> void:
