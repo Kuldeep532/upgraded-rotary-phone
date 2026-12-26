@@ -2582,6 +2582,16 @@ func _spawn_water_ripple(world_position: Vector3) -> void:
 
 
 
+func begin_endless_exploration() -> Dictionary:
+	_endless_roaming = true
+	_ensure_endless_chunks(true)
+	return _endless_region.duplicate(true)
+
+
+func get_current_endless_region() -> Dictionary:
+	return _endless_region.duplicate(true)
+
+
 func get_endless_region_description() -> String:
 	if _endless_region.is_empty():
 		return "The next region is being prepared."
