@@ -398,7 +398,7 @@ func fail_survival_run() -> void:
 	story_failed.emit({
 		"title": String(story.get("title", "Survival operation")),
 		"decision": "The Guardian's health reached zero.",
-		"lesson": "Use the harmless wildlife deterrent, listen for Daisy's warning and follow marked safe routes.",
+		"lesson": "Use cover, create distance and use a defensive response only when a dangerous animal or attacker leaves no safe escape.",
 		"consequence": "A dangerous animal reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
 		"failure_kind": "survival",
 		"level_number": GameManager.get_survival_level(),
