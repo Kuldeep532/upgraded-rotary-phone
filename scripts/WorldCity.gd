@@ -79,6 +79,7 @@ var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
+var _selected_guardian_weapon: String = "Pulse Launcher"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
 var _dinosaur_attack_cooldown: float = 0.0
@@ -484,7 +485,7 @@ func _build_guardian_launcher() -> void:
 		return
 	# Three fictional forest-defense tools are assembled from procedural meshes.
 	var story_text := String(_scene_info.get("text", "")).to_lower()
-	var weapon_name := "Pulse Launcher"
+	var weapon_name := _selected_guardian_weapon
 	var receiver_size := Vector3(0.16, 0.17, 0.42)
 	var barrel_size := Vector3(0.075, 0.075, 0.48)
 	var cell_colour := Color(0.12, 0.78, 0.92)
@@ -498,6 +499,7 @@ func _build_guardian_launcher() -> void:
 		receiver_size = Vector3(0.18, 0.22, 0.3)
 		barrel_size = Vector3(0.1, 0.1, 0.34)
 		cell_colour = Color(0.38, 0.92, 0.58)
+	_selected_guardian_weapon = weapon_name
 	var receiver := BoxMesh.new()
 	receiver.size = receiver_size
 	_animal_part(_avatar_rig, receiver, Color(0.12, 0.2, 0.22), Vector3(0.38, 0.88, 0.22))
@@ -534,15 +536,16 @@ func _build_guardian_launcher() -> void:
 func _get_guardian_weapon_name() -> String:
 	var story_text := String(_scene_info.get("text", "")).to_lower()
 	if story_text.contains("resonance blaster"):
-		return "Resonance Blaster"
-	if story_text.contains("guardian arc tool"):
-		return "Guardian Arc Tool"
-	return "Pulse Launcher"
+		_selected_guardian_weapon = "Resonance Blaster"
+	elif story_text.contains("guardian arc tool"):
+		_selected_guardian_weapon = "Guardian Arc Tool"
+	return _selected_guardian_weapon
 
 
-func reset_survival_state() -> void:
+	func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
 	_dinosaur_attack_cooldown = 0.0
+	_selected_guardian_weapon = "Pulse Launcher"
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
