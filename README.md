@@ -4,7 +4,9 @@ A story-led 3D forest adventure with a full-screen third-person world, accessibl
 
 ## First launch
 
-The first setup asks only for a player name. A default ranger model is selected automatically; there is no character-selection screen. The built-in Game Screen Reader is off by default and can be enabled later in Settings. Android TalkBack remains available and is never switched off by the game. The profile and menu screens are separate from the 3D gameplay view.
+The first screen offers **Log in**, **Create a new account** and **Continue offline**. Online accounts use a username and password; no real email address is requested. The four reserved special profiles are Kuldeep, Kavya, Sriyanshu and Kavyanshu. Each has a distinct existing ranger character and a **Special Profile** label. These labels do not grant admin permissions; account roles will be configured separately later. The first time a reserved profile is used, choose **Create a new account** and enter its assigned username and password. After activation, use **Log in** on later launches. Regular players can create their own account and choose Male or Female; the game assigns a character automatically.
+
+**Continue offline** keeps the original single-player journey available without an internet connection. Offline setup asks only for a player name and selects a default ranger automatically. There is no character-selection screen in offline setup. The built-in Game Screen Reader is off by default and can be enabled later in Settings. Android TalkBack remains available and is never switched off by the game. The profile and menu screens are separate from the 3D gameplay view.
 
 ## Healthy play-time limit
 
