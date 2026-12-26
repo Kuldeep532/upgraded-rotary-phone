@@ -149,7 +149,7 @@ static func _make_solo_variant(source: Dictionary) -> Dictionary:
 		scene["c"] = choices
 		scenes[scene_index] = scene
 	mission["scenes"] = scenes
-	mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself, while Niharika remains your field companion and radio support can be requested when the story allows it."
+	mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself. Niharika remains exclusively beside Kuldeep as his permanent companion; radio support can be requested when the story allows it."
 	return mission
 
 static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Dictionary = {}) -> Dictionary:
@@ -159,7 +159,7 @@ static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Di
 	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village", "Eastwatch Station", "Meadowlight Haven", "Stonebridge Base"]
 	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm", "a lightning squall", "dense river mist"]
 	var gear := ["Ranger Sidearm", "Ranger Carbine", "Guardian Pulse Launcher", "Rescue Launcher"]
-	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh", "Niharika", "Kavyanshu"]
+	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh", "Kavyanshu", "Mira", "Dev"]
 	var route: String = String(region_data.get("region_name", routes[rng.randi_range(0, routes.size() - 1)]))
 	var region_setting := String(region_data.get("setting", "jungle"))
 	var region_species: Array = region_data.get("species", [])
