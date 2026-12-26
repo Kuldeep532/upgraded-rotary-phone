@@ -373,8 +373,7 @@ const EXTRA_STORIES: Array = [
 			{"id":"m7","set":"mountain","text":"The hikers reach the base shelter safely. Niharika checks the team list while the ranger records the weather change and trail condition. The mountain monal calls again from the ridge.","female_line":"सब सुरक्षित पहुँच गए। अब मौसम और रास्ते की स्थिति का रिकॉर्ड पूरा करते हैं।","male_line":"मैं रेस्क्यू का विवरण दर्ज करता हूँ और अगली टीम के लिए चेतावनी लगाता हूँ।","c":[["Complete the rescue report and close the unsafe upper route until it is checked","m8",3],["Thank the team and confirm the hikers have support","m8",2]],"tip":"A clear incident report helps the next team make safer decisions."},
 			{"id":"m8","set":"dawn","text":"The clouds begin to clear. The hikers are safe, the wildlife has been left undisturbed, and the ranger team has marked the route for inspection. Niharika smiles: another careful mission completed together.","female_line":"आज हमने मिलकर लोगों की मदद की और वन्यजीवों का सम्मान भी रखा।","male_line":"यह अभियान टीमवर्क, धैर्य और सही निर्णय की अच्छी सीख है।","c":[["Save the mountain trail report and return with the ranger team","END",3],["Rest at the base shelter before the next assignment","END",2]],"tip":"Good mountain rescue work protects people, wildlife and the environment."}
 		]
-	}
-	,
+	},
 	{
 		"id": "verdant_signal",
 		"title": "Jungle Survival: The Verdant Signal",
