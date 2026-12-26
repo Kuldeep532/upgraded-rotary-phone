@@ -1,6 +1,8 @@
 package com.kuldeep.kittentts
 
 import android.app.AlertDialog
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -8,8 +10,6 @@ import android.text.InputType
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import java.io.File
 import java.nio.ByteBuffer
@@ -78,15 +78,8 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
                 contentDescription = "Player name, optional"
                 minHeight = 56
             }
+            content.addView(TextView(activity).apply { text = "Your player name"; textSize = 17f })
             content.addView(nameInput)
-            content.addView(TextView(activity).apply { text = "Choose your character"; textSize = 17f })
-            val avatarGroup = RadioGroup(activity).apply { orientation = RadioGroup.VERTICAL }
-            val male = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Arjun, male field ranger"; minHeight = 56 }
-            val female = RadioButton(activity).apply { id = android.view.View.generateViewId(); text = "Aarohi, female field guide"; minHeight = 56 }
-            avatarGroup.addView(male)
-            avatarGroup.addView(female)
-            if (initialAvatar == "female") female.isChecked = true else male.isChecked = true
-            content.addView(avatarGroup)
             val reader = CheckBox(activity).apply {
                 text = "Enable Screen Reader Mode in the game"
                 isChecked = readerEnabled
@@ -95,20 +88,27 @@ class KittenTTSAndroid(godot: Godot) : GodotPlugin(godot) {
             }
             content.addView(reader)
             val dialog = AlertDialog.Builder(activity)
-                .setTitle("Jungle Guardian profile setup")
+                .setTitle("Jungle Survival profile setup")
                 .setView(content)
                 .setCancelable(false)
                 .setPositiveButton("Continue", null)
                 .create()
             dialog.setOnShowListener {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                    emitSignal(ACCESSIBILITY_SETUP_COMPLETED.name, nameInput.text.toString(),
-                        if (female.isChecked) "female" else "male", reader.isChecked)
+                    emitSignal(ACCESSIBILITY_SETUP_COMPLETED.name, nameInput.text.toString(), "male", reader.isChecked)
                     dialog.dismiss()
                 }
             }
             dialog.show()
         }
+    }
+
+    /** Detect Android TalkBack without changing or disabling the system service. */
+    @UsedByGodot
+    fun isTalkBackEnabled(): Boolean {
+        val activity = getActivity() ?: return false
+        val manager = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return false
+        return manager.isEnabled && manager.isTouchExplorationEnabled
     }
 
     override fun getPluginName(): String = PLUGIN_NAME

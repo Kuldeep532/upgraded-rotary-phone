@@ -1,6 +1,6 @@
 class_name ProceduralAdventure
 extends RefCounted
-## Builds a fresh endless mission from randomized dinosaur-survival and wildlife-rescue story patterns.
+## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
 ## The eight authored campaign stories remain intact and available as a separate mode.
 
 static func create(seed_value: int = 0) -> Dictionary:
@@ -9,9 +9,9 @@ static func create(seed_value: int = 0) -> Dictionary:
 		rng.randomize()
 	else:
 		rng.seed = seed_value
-	# Endless mode now mixes original wildlife-rescue runs with fresh dinosaur-survival stories.
+	# Endless mode now mixes original wildlife-rescue runs with fresh wildlife-survival stories.
 	if rng.randi_range(0, 2) < 2:
-		return _create_dinosaur_survival(rng)
+		return _create_endless_survival(rng)
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
@@ -104,78 +104,84 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 
 
 
-static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
+static func _create_endless_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge"]
-	var species := ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor Pack", "Giant Carnotaurus", "Crested Allosaur"]
+	var species := ["Marsh crocodile", "Indian wild boar"]
 	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village"]
 	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm"]
-	var gear := ["Pulse Launcher", "Resonance Blaster", "Guardian Arc Tool"]
+	var gear := ["Sonic Deterrent", "Resonance Beacon", "Guardian Sound Emitter"]
 	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh"]
 	var route: String = routes[rng.randi_range(0, routes.size() - 1)]
-	var dinosaur: String = species[rng.randi_range(0, species.size() - 1)]
+	var dangerous_animal: String = species[rng.randi_range(0, species.size() - 1)]
 	var settlement: String = settlements[rng.randi_range(0, settlements.size() - 1)]
 	var weather_event: String = weather[rng.randi_range(0, weather.size() - 1)]
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
 	var scene_seed := rng.randi()
-	var guardian_level := GameManager.get_survival_level()
-	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation"]
+	var survival_level := GameManager.get_survival_level()
+	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation", "Wildlife Rescue"]
 	var opening_events := [
-		"A warning beacon reports a large dinosaur moving toward the family shelter.",
-		"A ranger patrol has missed two check-ins, and Daisy has found their trail near fresh dinosaur tracks.",
-		"A supply convoy has stopped at the old forest bridge after a dinosaur blocked the route.",
-		"The wildlife research station has sent an emergency signal while families wait at its outer shelter."
+		"A warning beacon reports a dangerous wild animal moving toward the family shelter.",
+		"A ranger patrol has missed two check-ins, and Daisy has found their trail near fresh animal tracks.",
+		"A supply convoy has stopped at the old forest bridge after a wild animal blocked the route.",
+		"The wildlife research station has sent an emergency signal while families wait at its outer shelter.",
+		"A rehabilitation team reports a stranded deer near the flooded forest edge and needs a safe rescue route."
 	]
 	var threat_events := [
-		"Daisy gives a sharp warning bark. Ahead, a " + dinosaur + " moves between enormous tree roots and turns toward the settlement.",
-		"Daisy follows a trail of dropped radio tags. A " + dinosaur + " is guarding the clearing where the missing rangers were last seen.",
-		"The convoy radio crackles. A " + dinosaur + " steps onto the track in front of the supply vehicles while another roar echoes behind the trees.",
-		"An alarm flashes at the research station. A " + dinosaur + " circles the outer fence while the evacuation gate remains open."
+		"Daisy gives a sharp warning bark. Ahead, a " + dangerous_animal + " moves between enormous tree roots and turns toward the settlement.",
+		"Daisy follows a trail of dropped radio tags. A " + dangerous_animal + " is near the clearing where the missing rangers were last seen.",
+		"The convoy radio crackles. A " + dangerous_animal + " moves onto the track in front of the supply vehicles while another roar echoes behind the trees.",
+		"An alarm flashes at the research station. A " + dangerous_animal + " moves around the outer fence while the evacuation gate remains open.",
+		"Daisy finds a stranded deer near the floodplain. A " + dangerous_animal + " is moving close to the rescue trail."
 	]
 	var shelter_events := [
-		"The dinosaur retreats into the storm-dark forest. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while Daisy finds a dry side path.",
-		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while Daisy locates a sheltered route away from the dinosaur.",
+		"The animal moves away from the settlement after the team activates its non-contact deterrent. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while Daisy finds a dry side path.",
+		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while Daisy locates a sheltered route away from the animal.",
 		"The convoy must reach " + settlement + " before the storm. Niharika counts every vehicle and Daisy finds a dry route around the blocked bridge.",
-		"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building."
+		"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building.",
+		"Niharika guides the trained wildlife team along a dry approach. The deer is kept calm while Daisy watches the safe perimeter."
 	]
 	var supply_events := [
-		"The shelter's water purifier and food crates are running low. A supply cache lies across the forest stream, and fresh dinosaur tracks lead away from the marked bridge.",
+		"The shelter's water purifier and food crates are running low. A supply cache lies across the forest stream, and fresh animal tracks lead away from the marked bridge.",
 		"The returning rangers need medical supplies and a radio battery. Daisy detects a dry crossing near a ranger cache.",
 		"The convoy has lost two supply crates. Niharika checks the route map while Daisy locates the crates beside a safe bank.",
-		"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge."
+		"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge.",
+		"The wildlife team needs a rescue blanket, clean water and a transport crate. Niharika checks every item before the team approaches."
 	]
 	var night_events := [
-		"Night falls over " + route + ". The " + dinosaur + " returns near the shelter fence, drawn by movement at the supply cache.",
-		"At night, the " + dinosaur + " circles the ranger outpost. The missing team is almost home, but the radio signal begins to fade.",
-		"The convoy reaches the last checkpoint after dark. A " + dinosaur + " appears beyond the barrier and blocks the road ahead.",
-		"The research station's outer lights fail. The " + dinosaur + " returns near the gate as the last group moves into the safe room."
+		"Night falls over " + route + ". The " + dangerous_animal + " returns near the shelter fence, drawn by movement at the supply cache.",
+		"At night, the " + dangerous_animal + " circles the ranger outpost. The missing team is almost home, but the radio signal begins to fade.",
+		"The convoy reaches the last checkpoint after dark. A " + dangerous_animal + " appears beyond the barrier and blocks the road ahead.",
+		"The research station's outer lights fail. The " + dangerous_animal + " returns near the gate as the last group moves into the safe room.",
+		"Rain reaches the rescue trail after dark. The team keeps the deer in a quiet sheltered area until the safe transport route is ready."
 	]
 	var closing_events := [
-		"The dinosaur threat has been driven away from the settlement, the supply cache is secure and every family is accounted for.",
+		"The wildlife hazard has been guided away from the settlement, the supply cache is secure and every family is accounted for.",
 		"The missing rangers return safely, the radio link is restored and the patrol route is secure again.",
 		"The convoy reaches the outpost with its supplies intact and the road is ready for the next team.",
-		"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored."
+		"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored.",
+		"The deer reaches a protected rehabilitation enclosure with the trained team. The rescue route is clear and the animal is safe."
 	]
 	var operation_index := rng.randi_range(0, operation_titles.size() - 1)
-	var scene1_objectives := ["Reach the emergency beacon and check the settlement perimeter.", "Find the missing ranger patrol and verify its last radio signal.", "Reach the stranded convoy and secure the forest road.", "Reach the research station and begin the evacuation count."]
-	var scene3_objectives := ["Find the dinosaur near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the dinosaur away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation."]
-	var scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter."]
-	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio."]
-	var scene6_objectives := ["Defend the shelter from the returning dinosaur.", "Keep the ranger radio open and guide the returning patrol to safety.", "Protect the convoy checkpoint until the road is cleared.", "Defend the station gate while the last group reaches the safe room."]
+	var scene1_objectives := ["Reach the emergency beacon and check the settlement perimeter.", "Find the missing ranger patrol and verify its last radio signal.", "Reach the stranded convoy and secure the forest road.", "Reach the research station and begin the evacuation count.", "Reach the wildlife rescue marker and check the safe approach route."]
+	var scene3_objectives := ["Find the animal near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the animal away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation.", "Locate the stranded deer and keep a safe perimeter around the rescue site."]
+	var scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter.", "Guide trained rescuers along the dry route and keep the deer calm."]
+	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio.", "Collect the rescue blanket, clean water and safe transport supplies."]
+	var scene6_objectives := ["Defend the shelter from the returning animal.", "Keep the ranger radio open and guide the returning patrol to safety.", "Protect the convoy checkpoint until the road is cleared.", "Defend the station gate while the last group reaches the safe room.", "Keep the rescue path clear while the trained team moves the deer to shelter."]
 	var scenes: Array = [
 		{"id":"s1","set":"jungle","objective":scene1_objectives[operation_index],"text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest.  " + opening_events[operation_index] + " You are the field Guardian. Niharika stays beside you, while Daisy listens for movement in the undergrowth. Kavya coordinates the response. Your mission is to protect people and keep the safe route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Daisy has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
-		{"id":"s2","set":"bamboo_grove","objective":"Collect protective gear and prepare the Guardian launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" designed for this game's dinosaur encounters, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the launcher safety, charge and shield before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
-		{"id":"s3","set":"jungle","objective":scene3_objectives[operation_index],"text":threat_events[operation_index] + " Niharika points out the safe escape lane. The " + weapon + " is ready, and Kavya coordinates the team.","female_line":"Niharika says: I will watch the left side. Aim only when the threat is clear.","c":[["Use the Guardian launcher to stop the dinosaur threat before it reaches the settlement","s4",3],["Lead the evacuation team along the marked safe route while Kavya distracts the dinosaur","s4",3],["Approach the dinosaur without a plan or protective gear","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
+		{"id":"s2","set":"bamboo_grove","objective":"Collect safety gear and prepare the non-contact wildlife deterrent.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" that uses sound and light to guide dangerous wildlife away without harm, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the deterrent charge, sound level and safety controls before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
+		{"id":"s3","set":"jungle","objective":scene3_objectives[operation_index],"text":threat_events[operation_index] + " Niharika points out the safe escape lane. The " + weapon + " is ready, and Kavya coordinates the team.","female_line":"Niharika says: I will watch the left side. Keep the marked exit clear and watch the left side.","c":[["Activate the sonic deterrent to guide the animal away from the settlement","s4",3],["Lead the evacuation team along the marked safe route while Kavya keeps the animal away from the route","s4",3],["Approach the wild animal without a plan or safe distance","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
 		{"id":"s4","set":"storm","objective":scene4_objectives[operation_index],"text":shelter_events[operation_index] + " Rain and wind make the exposed trail unsafe.","c":[["Follow Daisy's detected side path and guide people in small groups","s5",3],["Ask Kavya to clear the route while Niharika accounts for every person","s5",3],["Send everyone through the flooded low ground","s5",0]],"tip":"Use verified routes, account for every person and avoid flooded ground."},
 		{"id":"s5","set":"river","objective":scene5_objectives[operation_index],"text":supply_events[operation_index] + " Niharika checks the map and Daisy sniffs out a safe crossing.","c":[["Cross at the marked bridge and bring back water, food and medical supplies","s6",3],["Ask the ranger team to secure the crossing before carrying the supplies","s6",3],["Enter the fast current to save a few seconds","s6",0]],"tip":"A safe supply route matters more than speed. Never enter unknown fast-moving water."},
-		{"id":"s6","set":"forest_night","objective":scene6_objectives[operation_index],"text":night_events[operation_index] + " Niharika stays beside you and keeps the radio open. Daisy alerts the team to movement behind the watchtower. The Guardian launcher has enough charge for one more controlled burst.","female_line":"Niharika says: I am with you. Protect the shelter and keep the radio clear.","c":[["Use the launcher from behind the reinforced barrier while the team secures the shelter","s7",3],["Guide everyone to the second shelter and let the ranger team cover the retreat","s7",3],["Leave the shelter door open and face the dinosaur alone","s7",0]],"tip":"Use cover, teamwork and a planned fallback route when defending a shelter."},
+		{"id":"s6","set":"forest_night","objective":scene6_objectives[operation_index],"text":night_events[operation_index] + " Niharika stays beside you and keeps the radio open. Daisy alerts the team to movement behind the watchtower. The sonic deterrent has enough charge for one more safe signal.","female_line":"Niharika says: I am with you. Protect the shelter and keep the radio clear.","c":[["Activate the non-contact deterrent from behind the reinforced barrier while the team secures the shelter","s7",3],["Guide everyone to the second shelter and let the ranger team cover the retreat","s7",3],["Leave the shelter door open and approach the animal alone","s7",0]],"tip":"Use distance, a non-contact deterrent, teamwork and a planned fallback route to protect the shelter."},
 		{"id":"s7","set":"dawn","objective":"Complete the rescue count and prepare the next survival mission.","text":"At dawn, the forest becomes quiet. " + closing_events[operation_index] + " Kavya confirms that another beacon has appeared beyond " + route + ". Niharika stands beside you, and Daisy proudly returns with the missing radio pouch. This is one mission in a much larger effort to protect humanity.","c":[["Record the result, restore supplies and answer the next emergency beacon","END",3],["Thank the team, repair the shelter and prepare for another patrol","END",3]],"tip":"Every successful mission improves the settlement's readiness for the next emergency."}
 	]
 	return {
 		"id":"survival_run_" + str(scene_seed),
-		"title":"Guardian Level %d: %s — %s" % [guardian_level, operation_titles[operation_index], route],
-		"summary":"A Level %d %s operation. Protect people, work with Niharika and Daisy, and earn score toward your next Guardian level." % [guardian_level, operation_titles[operation_index].to_lower()],
-		"target_seconds":1200.0,
+		"title":"Survival Level %d: %s — %s" % [survival_level, operation_titles[operation_index], route],
+		"summary":"A Level %d %s operation. Protect people, work with Niharika and Daisy, and earn score toward your next Survival Level." % [survival_level, operation_titles[operation_index].to_lower()],
+		"target_seconds":1800.0,
 		"setting":"jungle",
 		"start":"s1",
 		"fact":"The Guardian team protects people through preparation, teamwork and careful decisions.",

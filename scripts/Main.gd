@@ -16,12 +16,26 @@ var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _auto_prompt_scene_id: String = ""
+var _system_screen_reader_active: bool = false
+var _accessibility_poll_elapsed: float = 0.0
 
 
 func _process(delta: float) -> void:
+	_accessibility_poll_elapsed += delta
+	if _accessibility_poll_elapsed >= 1.0:
+		_accessibility_poll_elapsed = 0.0
+		var detected_reader := false
+		if OS.has_feature("android") and Engine.has_singleton("KittenTTSAndroid"):
+			var accessibility_bridge: Object = Engine.get_singleton("KittenTTSAndroid")
+			if accessibility_bridge.has_method("isTalkBackEnabled"):
+				detected_reader = bool(accessibility_bridge.call("isTalkBackEnabled"))
+		if detected_reader != _system_screen_reader_active:
+			_system_screen_reader_active = detected_reader
+			if hud != null and mission != null and mission.active:
+				hud.speak("Phone screen reader detected. Movement speed has been reduced." if detected_reader else "Phone screen reader is no longer active. Normal movement speed restored.", true)
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
 		_mobile_move_elapsed += delta
-		if _mobile_move_elapsed >= 0.38:
+		if _mobile_move_elapsed >= (0.62 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 0.38):
 			_mobile_move_elapsed = 0.0
 			world.move_with_direction(_mobile_move_axis)
 			if world.last_move_succeeded:
@@ -97,6 +111,7 @@ func _ready() -> void:
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	mission.scene_shown.connect(_on_scene)
+	mission.survival_clock_updated.connect(hud.update_survival_clock)
 	mission.feedback.connect(_on_feedback)
 	mission.story_finished.connect(_on_story_finished)
 	mission.story_failed.connect(_on_story_failed)
@@ -174,12 +189,7 @@ func _show_native_accessibility_setup() -> bool:
 
 func _on_native_accessibility_setup_completed(player_name: String, avatar: String, screen_reader_enabled: bool) -> void:
 	GameManager.set_setting("player_name", player_name.strip_edges(), false)
-	var requested_gender := "female" if avatar.to_lower() == "female" else "male"
-	var current_avatar := GameManager.get_avatar_data()
-	var avatar_id := String(current_avatar.get("id", ""))
-	if avatar_id.is_empty() or GameManager.get_avatar_gender(avatar_id) != requested_gender:
-		avatar_id = "aarohi" if requested_gender == "female" else "arjun"
-	GameManager.set_setting("avatar", avatar_id, false)
+	GameManager.set_setting("avatar", "arjun", false)
 	GameManager.complete_accessibility_setup(screen_reader_enabled, screen_reader_enabled)
 	GameManager.save_game()
 	hud.close_modal()
@@ -292,21 +302,14 @@ func _on_rescue_requested() -> void:
 func _on_weapon_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	var result: Dictionary = world.fire_guardian_launcher()
-	var weapon_name := String(result.get("weapon", "Pulse Launcher"))
-	var shot_cue := "guardian_shot"
-	if weapon_name == "Resonance Blaster":
-		shot_cue = "guardian_shot_resonance"
-	elif weapon_name == "Guardian Arc Tool":
-		shot_cue = "guardian_shot_arc"
-	audio.play_cue(shot_cue)
-	var message := String(result.get("message", "The launcher is ready."))
+	var result: Dictionary = world.activate_wildlife_deterrent()
+	audio.play_cue("discovery")
+	var message := String(result.get("message", "The wildlife deterrent is ready."))
 	if bool(result.get("hit", false)):
-		audio.play_cue("guardian_hit")
 		var progress: Dictionary = GameManager.award_survival_points(35)
-		message += " 35 survival points earned. Guardian Level " + str(progress.get("level", 1)) + "."
+		message += " 35 survival points earned. Survival Level " + str(progress.get("level", 1)) + "."
 		if bool(progress.get("level_up", false)):
-			message += " New Guardian level unlocked!"
+			message += " New Survival Level unlocked!"
 	hud.show_feedback(message, bool(result.get("hit", false)), 4.5)
 	hud.announce_action(message)
 
@@ -329,7 +332,7 @@ func _on_mission_guide_requested() -> void:
 	if hud._decision_active:
 		hud.speak("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.", true)
 		return
-	hud.speak("Mission guide. Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
+	hud.speak("Mission guide. " + mission.status_text() + ". Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.", true)
 
 
 func _on_inspect_requested() -> void:
@@ -347,7 +350,7 @@ func _on_inspect_requested() -> void:
 func _on_movement_requested(direction: Vector2) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	var move_scale := 0.8 if hud != null and hud._screen_reader_active() else 1.0
+	var move_scale := 0.48 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 1.0
 	var report := world.move_with_direction(direction, move_scale)
 	if world.last_move_succeeded:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
@@ -451,7 +454,7 @@ func _on_survival_health_changed(current_health: int, maximum_health: int) -> vo
 		hud.announce_action(message)
 		mission.fail_survival_run()
 	else:
-		message += " Use the Guardian launcher and keep moving to stay safe."
+		message += " Use the non-contact wildlife deterrent and keep moving toward the marked safe route."
 		hud.show_feedback(message, false, 3.5)
 		hud.announce_action(message)
 

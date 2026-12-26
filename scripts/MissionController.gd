@@ -7,8 +7,11 @@ signal scene_shown(info: Dictionary)
 signal feedback(text: String, good: bool)
 signal story_finished(result: Dictionary)
 signal story_failed(result: Dictionary)
+signal survival_clock_updated(status: String)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
+const SURVIVAL_RUN_LIMIT_SECONDS := 1800.0
+const SURVIVAL_MISSIONS_PER_LEVEL := 5
 const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
 const REPLAY_SCENE_DETAILS := {
 	"jungle": [
@@ -55,6 +58,7 @@ var _checkpoint_elapsed: float = 0.0
 var _decision_rng := RandomNumberGenerator.new()
 var _presented_choice_indices: Array[int] = []
 var _last_choice_orders: Dictionary = {}
+var _survival_status_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -113,6 +117,7 @@ func _save_checkpoint() -> void:
 
 func start_free_adventure(seed_value: int = 0) -> void:
 	_free_adventure = true
+	_survival_status_elapsed = 0.0
 	story_index = -1
 	var fresh: Dictionary = ProceduralAdventure.create(seed_value)
 	if seed_value != 0:
@@ -157,7 +162,9 @@ func mastery() -> int:
 
 func status_text() -> String:
 	if _free_adventure:
-		return "Endless survival | Guardian Level %d | Score %d | Scene %d | Place: %s" % [GameManager.get_survival_level(), GameManager.survival_score, _scene_count, _setting]
+		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
+		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
+		return "Jungle Survival | Level %d | Mission %d of %d | Score %d | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, time_left, _scene_count, _setting]
 	return "Story %d of %d | Scene %d | Safety mastery %d%% | Place: %s" % [
 		story_index + 1, StoryData.count(), _scene_count, mastery(), _setting]
 
@@ -189,7 +196,7 @@ func _show(id: String) -> void:
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
-		var role_detail := "You lead explanations, guide visitors and teach safe choices." if GameManager.is_female_avatar() else "You plan routes, check field information and coordinate practical tasks."
+		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if objective.is_empty():
@@ -257,7 +264,7 @@ func _show(id: String) -> void:
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
-	if id.begins_with("s") or context_text.contains("dinosaur") or context_text.contains("tyrannosaur") or context_text.contains("raptor"):
+	if id.begins_with("s") or context_text.contains("dinosaur") or context_text.contains("crocodile") or context_text.contains("wild boar") or context_text.contains("raptor"):
 		available_actions.append("shoot")
 	if ch.size() > 1:
 		available_actions.append("decide")
@@ -274,6 +281,7 @@ func _show(id: String) -> void:
 		"mission_stage": _scene_count,
 		"mission_chapter": story_index + 1 if story_index >= 0 else 0,
 		"mission_kind": "FIELD OPERATION",
+		"fresh_adventure": _free_adventure,
 		"child_line": String(s.get("child_line", "")),
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
@@ -367,8 +375,8 @@ func fail_survival_run() -> void:
 	story_failed.emit({
 		"title": String(story.get("title", "Survival operation")),
 		"decision": "The Guardian's health reached zero.",
-		"lesson": "Use the Guardian launcher before the dinosaur reaches you, stay aware of Daisy's warning and use the marked safe routes.",
-		"consequence": "The dinosaur reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
+		"lesson": "Use the harmless wildlife deterrent, listen for Daisy's warning and follow marked safe routes.",
+		"consequence": "A dangerous animal reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
 		"failure_kind": "survival",
 		"level_number": GameManager.get_survival_level(),
 		"time": _elapsed,
@@ -388,7 +396,7 @@ func _finish() -> void:
 		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count)
 		result["survival_progress"] = survival_progress
 		if bool(survival_progress.get("level_up", false)):
-			unlocked.append("Guardian Level %d unlocked." % int(survival_progress.get("level", 1)))
+			unlocked.append("Survival Level %d unlocked." % int(survival_progress.get("level", 1)))
 	else:
 		unlocked = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
@@ -412,6 +420,14 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	if active and not paused:
 		_elapsed += delta
+		if _free_adventure:
+			_survival_status_elapsed += delta
+			if _survival_status_elapsed >= 1.0:
+				_survival_status_elapsed = 0.0
+				survival_clock_updated.emit(status_text())
+		if _free_adventure and _elapsed >= SURVIVAL_RUN_LIMIT_SECONDS:
+			_finish()
+			return
 		_checkpoint_elapsed += delta
 		if _checkpoint_elapsed >= 15.0:
 			_checkpoint_elapsed = 0.0
