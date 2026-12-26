@@ -1102,6 +1102,7 @@ func show_settings() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_head("Comfort and well-being", 30, ACCENT))
 	_add_toggle(box, "Reduce movement and visual effects", "reduce_motion")
+	_add_toggle(box, "Optional 3D story scenes", "view_3d")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
 	var comfort_note := _label(22, Color(0.8, 0.95, 1.0))
 	comfort_note.text = "Take regular breaks, look away from the screen and stop playing if your eyes feel tired or uncomfortable. These settings can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
