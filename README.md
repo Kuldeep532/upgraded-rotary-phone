@@ -4,9 +4,13 @@ A story-led 3D forest adventure with a full-screen third-person world, accessibl
 
 ## First launch
 
-The first screen offers **Log in**, **Create a new account** and **Continue offline**. Online accounts use a username and password; no real email address is requested. The four reserved special profiles are Kuldeep, Kavya, Sriyanshu and Kavyanshu. Each has a distinct existing ranger character and a **Special Profile** label. These labels do not grant admin permissions; account roles will be configured separately later. The first time a reserved profile is used, choose **Create a new account** and enter its assigned username and password. After activation, use **Log in** on later launches. Regular players can create their own account and choose Male or Female; the game assigns a character automatically.
+The welcome screen offers **Log in**, **Create a new account** and **Continue with Guest**. The built-in **Screen Reader Mode** is off by default and can be enabled from the welcome screen or the Profile page. Android TalkBack remains available and is never switched off by the game.
 
-**Continue offline** keeps the original single-player journey available without an internet connection. Offline setup asks only for a player name and selects a default ranger automatically. There is no character-selection screen in offline setup. The built-in Game Screen Reader is off by default and can be enabled later in Settings. Android TalkBack remains available and is never switched off by the game. The profile and menu screens are separate from the 3D gameplay view.
+A regular online account uses a username, email address, full name and password. Players choose Male or Female during registration; the game assigns a character automatically. Age and date of birth are not requested. The four reserved profiles are Kuldeep, Kavya, Sriyanshu and Kavyanshu. Their first activation can be completed without an email; the game then asks them to add a private recovery email, with a **No thanks** option. An email is needed before password recovery can be used.
+
+**Continue with Guest** starts the original adventure without signing in. The story, missions, character and progress are saved on the phone and remain playable offline. Online account details and the sign-in session are also kept locally on the phone. The account connection is used for online player features; campaign progress is not uploaded as a cloud save. No age or date-of-birth information is collected.
+
+The Profile page includes Screen Reader Mode, Log in, Continue with Guest and Complete Profile. Profile email and full name are stored separately from the public player card and are not exposed to other players.
 
 ## Healthy play-time limit
 
