@@ -82,6 +82,9 @@ signal camera_view_requested
 signal mission_guide_requested
 signal exit_requested
 signal native_accessibility_setup_requested
+signal login_requested
+signal guest_requested
+signal profile_completion_requested
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -1032,7 +1035,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
 	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
 	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
-	box.add_child(_button("Profile and Settings", show_settings, 28, 92.0))
+	box.add_child(_button("Profile", show_profile, 28, 92.0))
 	
 	box.add_child(_button("Jungle Survival — Endless Missions", func():
 		close_modal()
@@ -1075,6 +1078,42 @@ func _continue_campaign() -> void:
 		close_modal()
 		story_chosen.emit(0)
 	, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_profile() -> void:
+	var box := _open_modal("profile")
+	box.add_child(_head("PLAYER PROFILE", 44, ACCENT))
+	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
+	var username := String(GameManager.settings.get("account_username", GameManager.get_player_name()))
+	var status := _label(25, Color.WHITE)
+	status.text = "Player: " + (username if not username.is_empty() else "Guest")
+	status.text += "\\nAccount: " + ("Online account saved on this phone" if account_mode == "online" else "Guest — this game is playing offline")
+	box.add_child(status)
+
+	var reader_toggle := CheckButton.new()
+	reader_toggle.text = "Enable Screen Reader Mode"
+	reader_toggle.button_pressed = _screen_reader_active()
+	reader_toggle.custom_minimum_size = Vector2(0, 76)
+	reader_toggle.add_theme_font_size_override("font_size", 28)
+	reader_toggle.accessibility_name = "Enable Screen Reader Mode"
+	reader_toggle.accessibility_description = "Turn the game's own spoken guidance on or off. It is off by default. Android TalkBack remains available."
+	reader_toggle.toggled.connect(func(enabled: bool):
+		GameManager.complete_accessibility_setup(true, enabled)
+		GameManager.set_setting("screen_reader_preference_set", true)
+		show_profile()
+		if enabled:
+			call_deferred("_announce_screen_content")
+		else:
+			DisplayServer.tts_stop()
+	)
+	box.add_child(reader_toggle)
+
+	box.add_child(_button("Log in", func(): login_requested.emit(), 28, 88.0))
+	box.add_child(_button("Continue with Guest", func(): guest_requested.emit(), 28, 88.0))
+	box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+	box.add_child(_button("Settings", show_settings, 26, 84.0))
+	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
