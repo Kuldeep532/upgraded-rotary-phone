@@ -605,8 +605,7 @@ func _on_scene(info: Dictionary) -> void:
 	elif animal_id != "":
 		var companion_names := {"labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
 		info["text"] = String(info.get("text", "")) + " Your " + String(companion_names.get(animal_id, "animal")) + " companion follows the route and helps you stay aware of the forest."
-	elif String(GameManager.settings.get("avatar", "")).to_lower() == "kuldeep":
-		info["text"] = String(info.get("text", "")) + " Niharika, your trusted friend, stays beside you throughout the journey. You work together, look out for one another and never leave a teammate behind."
+	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning. Niharika remains beside you as your trusted friend and field partner."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
