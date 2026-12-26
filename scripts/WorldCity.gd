@@ -482,24 +482,62 @@ func show_setting(setting_name: String) -> void:
 func _build_guardian_launcher() -> void:
 	if not is_instance_valid(_avatar_rig):
 		return
-	# A clearly fictional energy launcher, built entirely from simple 3D meshes.
+	# Three fictional forest-defense tools are assembled from procedural meshes.
+	var story_text := String(_scene_info.get("text", "")).to_lower()
+	var weapon_name := "Pulse Launcher"
+	var receiver_size := Vector3(0.16, 0.17, 0.42)
+	var barrel_size := Vector3(0.075, 0.075, 0.48)
+	var cell_colour := Color(0.12, 0.78, 0.92)
+	if story_text.contains("resonance blaster"):
+		weapon_name = "Resonance Blaster"
+		receiver_size = Vector3(0.22, 0.2, 0.34)
+		barrel_size = Vector3(0.13, 0.13, 0.28)
+		cell_colour = Color(0.96, 0.58, 0.18)
+	elif story_text.contains("guardian arc tool"):
+		weapon_name = "Guardian Arc Tool"
+		receiver_size = Vector3(0.18, 0.22, 0.3)
+		barrel_size = Vector3(0.1, 0.1, 0.34)
+		cell_colour = Color(0.38, 0.92, 0.58)
 	var receiver := BoxMesh.new()
-	receiver.size = Vector3(0.16, 0.17, 0.42)
+	receiver.size = receiver_size
 	_animal_part(_avatar_rig, receiver, Color(0.12, 0.2, 0.22), Vector3(0.38, 0.88, 0.22))
 	var barrel := BoxMesh.new()
-	barrel.size = Vector3(0.075, 0.075, 0.48)
+	barrel.size = barrel_size
 	_animal_part(_avatar_rig, barrel, Color(0.28, 0.36, 0.38), Vector3(0.38, 0.92, -0.2))
 	var energy_cell := SphereMesh.new()
 	energy_cell.radius = 0.095
 	energy_cell.height = 0.16
-	var cell := _animal_part(_avatar_rig, energy_cell, Color(0.12, 0.78, 0.92), Vector3(0.38, 0.75, 0.22))
+	var cell := _animal_part(_avatar_rig, energy_cell, cell_colour, Vector3(0.38, 0.75, 0.22))
 	var cell_material := cell.material_override as StandardMaterial3D
 	cell_material.emission_enabled = true
-	cell_material.emission = Color(0.08, 0.55, 0.9)
+	cell_material.emission = cell_colour.darkened(0.12)
 	var grip := BoxMesh.new()
 	grip.size = Vector3(0.1, 0.22, 0.12)
 	_animal_part(_avatar_rig, grip, Color(0.08, 0.1, 0.12), Vector3(0.38, 0.7, 0.38))
+	if weapon_name == "Resonance Blaster":
+		for side in [-1.0, 1.0]:
+			var emitter := CylinderMesh.new()
+			emitter.top_radius = 0.045
+			emitter.bottom_radius = 0.055
+			emitter.height = 0.34
+			var emitter_node := _animal_part(_avatar_rig, emitter, cell_colour, Vector3(0.38 + side * 0.12, 0.94, -0.2))
+			emitter_node.rotation.x = PI * 0.5
+	elif weapon_name == "Guardian Arc Tool":
+		var coil := TorusMesh.new()
+		coil.inner_radius = 0.09
+		coil.outer_radius = 0.13
+		var coil_node := _animal_part(_avatar_rig, coil, cell_colour, Vector3(0.38, 0.94, 0.0))
+		coil_node.rotation.x = PI * 0.5
 
+
+
+func _get_guardian_weapon_name() -> String:
+	var story_text := String(_scene_info.get("text", "")).to_lower()
+	if story_text.contains("resonance blaster"):
+		return "Resonance Blaster"
+	if story_text.contains("guardian arc tool"):
+		return "Guardian Arc Tool"
+	return "Pulse Launcher"
 
 
 func reset_survival_state() -> void:
@@ -554,7 +592,7 @@ func fire_guardian_launcher() -> Dictionary:
 	_animal_roots.remove_at(target_index)
 	_visible_animal_names.erase(target_species)
 	target_node.queue_free()
-	return {"hit": true, "destroyed": true, "species": target_species, "message": target_species + " defeated by the Guardian energy pulse. The evacuation route is safer."}
+	return {"hit": true, "destroyed": true, "species": target_species, "weapon": _get_guardian_weapon_name(), "message": target_species + " defeated by the Guardian energy pulse. The evacuation route is safer."}
 
 
 func _equipment_for_scene(scene_id: String) -> Array:
