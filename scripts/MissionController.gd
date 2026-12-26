@@ -183,7 +183,9 @@ func _show(id: String) -> void:
 			"The river route has changed overnight. A family needs the clinic path, and the current is already moving faster.",
 			"A lightning warning crackles over the radio. Visitors are still on the open ridge, and the storm is closing in.",
 			"After the storm, a cracked riverbank and a damaged wildlife habitat need attention before the volunteers arrive.",
-			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery."
+			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery.",
+			"A bell rings once from the Northwatch ridge, although the station log says nobody is there. Kavya asks you to verify the signal safely.",
+			"A new voice answers beyond the old bell. The final chapter begins with one rule: record what is heard, verify every clue and protect the team."
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
@@ -230,13 +232,21 @@ func _show(id: String) -> void:
 		"Decision %d: %s",
 		"Field option %d: %s"
 	]
+	var style_order: Array[int] = []
+	for style_index in range(choice_styles.size()):
+		style_order.append(style_index)
+	for i in range(style_order.size() - 1, 0, -1):
+		var j := _decision_rng.randi_range(0, i)
+		var style_swap := style_order[i]
+		style_order[i] = style_order[j]
+		style_order[j] = style_swap
 	for display_index in range(order.size()):
 		var original_index: int = order[display_index]
 		_presented_choice_indices.append(original_index)
 		var ca: Array = ch[original_index]
 		var choice_text := String(ca[0]).replace("{PLAYER}", GameManager.get_player_name())
 		if ch.size() > 1:
-			var style_index := _decision_rng.randi_range(0, choice_styles.size() - 1)
+			var style_index: int = style_order[display_index % style_order.size()]
 			opts.append(String(choice_styles[style_index]) % [display_index + 1, choice_text])
 		else:
 			opts.append(choice_text)
