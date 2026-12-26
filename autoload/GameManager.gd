@@ -87,6 +87,7 @@ func _default_settings() -> Dictionary:
 		"animal_companion": "",
 		"animal_owner": "",
 		"animal_choice_set": false,
+		"is_admin": false,
 		"player_name": "",
 		"setup_completed": false,
 		"accessibility_enabled": false,
