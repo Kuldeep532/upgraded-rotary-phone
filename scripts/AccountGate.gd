@@ -264,7 +264,7 @@ func _switch_mode() -> void:
 		return
 	if _mode == "welcome":
 		_mode = "register"
-	elif _mode == "register":
+	elif _mode in ["register", "reset"]:
 		_mode = "login"
 	else:
 		_mode = "welcome"
@@ -531,6 +531,5 @@ func _set_controls_enabled(enabled: bool) -> void:
 func _continue_offline() -> void:
 	if _busy:
 		return
-	_clear_saved_session()
 	hide()
 	play_offline_requested.emit()
