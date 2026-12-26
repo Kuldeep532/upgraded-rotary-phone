@@ -119,49 +119,55 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
 	var scene_seed := rng.randi()
 	var guardian_level := GameManager.get_survival_level()
-	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation"]
+	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation", "Wildlife Rescue"]
 	var opening_events := [
 		"A warning beacon reports a dangerous wild animal moving toward the family shelter.",
 		"A ranger patrol has missed two check-ins, and Daisy has found their trail near fresh animal tracks.",
 		"A supply convoy has stopped at the old forest bridge after a wild animal blocked the route.",
-		"The wildlife research station has sent an emergency signal while families wait at its outer shelter."
+		"The wildlife research station has sent an emergency signal while families wait at its outer shelter.",
+		"A rehabilitation team reports a stranded deer near the flooded forest edge and needs a safe rescue route."
 	]
 	var threat_events := [
 		"Daisy gives a sharp warning bark. Ahead, a " + dangerous_animal + " moves between enormous tree roots and turns toward the settlement.",
 		"Daisy follows a trail of dropped radio tags. A " + dangerous_animal + " is near the clearing where the missing rangers were last seen.",
 		"The convoy radio crackles. A " + dangerous_animal + " moves onto the track in front of the supply vehicles while another roar echoes behind the trees.",
-		"An alarm flashes at the research station. A " + dangerous_animal + " moves around the outer fence while the evacuation gate remains open."
+		"An alarm flashes at the research station. A " + dangerous_animal + " moves around the outer fence while the evacuation gate remains open.",
+		"Daisy finds a stranded deer near the floodplain. A " + dangerous_animal + " is moving close to the rescue trail."
 	]
 	var shelter_events := [
 		"The animal moves away from the settlement after the team activates its non-contact deterrent. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while Daisy finds a dry side path.",
 		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while Daisy locates a sheltered route away from the animal.",
 		"The convoy must reach " + settlement + " before the storm. Niharika counts every vehicle and Daisy finds a dry route around the blocked bridge.",
-		"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building."
+		"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building.",
+		"Niharika guides the trained wildlife team along a dry approach. The deer is kept calm while Daisy watches the safe perimeter."
 	]
 	var supply_events := [
 		"The shelter's water purifier and food crates are running low. A supply cache lies across the forest stream, and fresh animal tracks lead away from the marked bridge.",
 		"The returning rangers need medical supplies and a radio battery. Daisy detects a dry crossing near a ranger cache.",
 		"The convoy has lost two supply crates. Niharika checks the route map while Daisy locates the crates beside a safe bank.",
-		"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge."
+		"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge.",
+		"The wildlife team needs a rescue blanket, clean water and a transport crate. Niharika checks every item before the team approaches."
 	]
 	var night_events := [
 		"Night falls over " + route + ". The " + dangerous_animal + " returns near the shelter fence, drawn by movement at the supply cache.",
 		"At night, the " + dangerous_animal + " circles the ranger outpost. The missing team is almost home, but the radio signal begins to fade.",
 		"The convoy reaches the last checkpoint after dark. A " + dangerous_animal + " appears beyond the barrier and blocks the road ahead.",
-		"The research station's outer lights fail. The " + dangerous_animal + " returns near the gate as the last group moves into the safe room."
+		"The research station's outer lights fail. The " + dangerous_animal + " returns near the gate as the last group moves into the safe room.",
+		"Rain reaches the rescue trail after dark. The team keeps the deer in a quiet sheltered area until the safe transport route is ready."
 	]
 	var closing_events := [
 		"The wildlife hazard has been guided away from the settlement, the supply cache is secure and every family is accounted for.",
 		"The missing rangers return safely, the radio link is restored and the patrol route is secure again.",
 		"The convoy reaches the outpost with its supplies intact and the road is ready for the next team.",
-		"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored."
+		"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored.",
+		"The deer reaches a protected rehabilitation enclosure with the trained team. The rescue route is clear and the animal is safe."
 	]
 	var operation_index := rng.randi_range(0, operation_titles.size() - 1)
-	var scene1_objectives := ["Reach the emergency beacon and check the settlement perimeter.", "Find the missing ranger patrol and verify its last radio signal.", "Reach the stranded convoy and secure the forest road.", "Reach the research station and begin the evacuation count."]
-	var scene3_objectives := ["Find the animal near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the animal away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation."]
-	var scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter."]
-	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio."]
-	var scene6_objectives := ["Defend the shelter from the returning animal.", "Keep the ranger radio open and guide the returning patrol to safety.", "Protect the convoy checkpoint until the road is cleared.", "Defend the station gate while the last group reaches the safe room."]
+	var scene1_objectives := ["Reach the emergency beacon and check the settlement perimeter.", "Find the missing ranger patrol and verify its last radio signal.", "Reach the stranded convoy and secure the forest road.", "Reach the research station and begin the evacuation count.", "Reach the wildlife rescue marker and check the safe approach route."]
+	var scene3_objectives := ["Find the animal near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the animal away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation.", "Locate the stranded deer and keep a safe perimeter around the rescue site."]
+	var scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter.", "Guide trained rescuers along the dry route and keep the deer calm."]
+	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio.", "Collect the rescue blanket, clean water and safe transport supplies."]
+	var scene6_objectives := ["Defend the shelter from the returning animal.", "Keep the ranger radio open and guide the returning patrol to safety.", "Protect the convoy checkpoint until the road is cleared.", "Defend the station gate while the last group reaches the safe room.", "Keep the rescue path clear while the trained team moves the deer to shelter."]
 	var scenes: Array = [
 		{"id":"s1","set":"jungle","objective":scene1_objectives[operation_index],"text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest.  " + opening_events[operation_index] + " You are the field Guardian. Niharika stays beside you, while Daisy listens for movement in the undergrowth. Kavya coordinates the response. Your mission is to protect people and keep the safe route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Daisy has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
 		{"id":"s2","set":"bamboo_grove","objective":"Collect safety gear and prepare the non-contact wildlife deterrent.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" that uses sound and light to guide dangerous wildlife away without harm, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the deterrent charge, sound level and safety controls before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
