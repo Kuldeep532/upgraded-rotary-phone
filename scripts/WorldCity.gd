@@ -86,6 +86,8 @@ var _daisy_tail: MeshInstance3D
 var _daisy_legs: Array[MeshInstance3D] = []
 var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
+var _guardian_power_cooldown: float = 0.0
+var _guardian_shield_timer: float = 0.0
 var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
@@ -587,6 +589,65 @@ func reset_survival_state() -> void:
 	_clear_bandits()
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
+
+
+func _apply_guardian_damage(amount: int) -> void:
+	var final_damage := maxi(1, amount)
+	if _guardian_shield_timer > 0.0:
+		final_damage = maxi(1, int(round(float(amount) * 0.25)))
+		_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - 0.8)
+	_survival_health = maxi(0, _survival_health - final_damage)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+
+
+func activate_guardian_power(level: int) -> Dictionary:
+	if _guardian_power_cooldown > 0.0:
+		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
+	_guardian_power_cooldown = 4.0
+	var tier := 1 + posmod(maxi(1, level) - 1, 5)
+	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
+	match tier:
+		1:
+			var pulse_result := activate_wildlife_deterrent()
+			var pulse_message := String(pulse_result.get("message", ""))
+			if not bool(pulse_result.get("hit", false)):
+				pulse_message = "Root Pulse released. Its green wave scans the nearby forest and creates a protective warning ring. " + pulse_message
+			return {"success":true,"name":"Root Pulse","tier":tier,"message":pulse_message}
+		2:
+			var dash_result := move_player(Vector2(0.0, -1.0), 7.0)
+			return {"success":last_move_succeeded,"name":"Vine Dash","tier":tier,"message":"Vine Dash: a controlled burst carries you along the forest route. " + dash_result}
+		3:
+			_guardian_shield_timer = 10.0
+			return {"success":true,"name":"Bark Shield","tier":tier,"message":"Bark Shield active for ten seconds. The living energy layer reduces incoming damage while you move toward safety."}
+		4:
+			var nearest_name := "no nearby threat"
+			var nearest_distance := 999.0
+			for entry in _animal_roots:
+				var animal := entry.get("node") as Node3D
+				if is_instance_valid(animal):
+					var distance := _player_position.distance_to(animal.position)
+					if distance < nearest_distance:
+						nearest_distance = distance
+						nearest_name = String(entry.get("species", "wildlife"))
+			for entry in _bandit_nodes:
+				var bandit := entry.get("node") as Node3D
+				if is_instance_valid(bandit):
+					var distance := _player_position.distance_to(bandit.position)
+					if distance < nearest_distance:
+						nearest_distance = distance
+						nearest_name = "hostile person"
+			var echo_report := "Echo Sense maps the nearby forest. "
+			if nearest_distance < 900.0:
+				echo_report += nearest_name + " detected about " + str(snappedf(nearest_distance, 0.5)) + " metres away. "
+			else:
+				echo_report += "No nearby threat was detected. "
+			echo_report += "Niharika's Aegis display shares the warning with you."
+			return {"success":true,"name":"Echo Sense","tier":tier,"message":echo_report}
+		_:
+			jump_player()
+			var leap_result := move_player(Vector2(0.0, -1.0), 9.0)
+			return {"success":last_move_succeeded,"name":"Canopy Leap","tier":tier,"message":"Canopy Leap: you spring forward toward the next safe section of trail. " + leap_result}
+	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
 func activate_wildlife_deterrent() -> Dictionary:
@@ -1630,6 +1691,8 @@ func _process(delta: float) -> void:
 		_mission_site_light.light_energy = 1.0 + absf(sin(_world_time * 2.0)) * 0.9
 	_avatar_moving_timer = maxf(0.0, _avatar_moving_timer - delta)
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
+	_guardian_power_cooldown = maxf(0.0, _guardian_power_cooldown - delta)
+	_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
 	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
 	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
@@ -2608,9 +2671,8 @@ func _update_episode_environment(delta: float) -> void:
 					animal.position += toward_player.normalized() * delta * 0.42
 				elif _wildlife_attack_cooldown <= 0.0:
 					var incoming_damage := mini(36, 20 + int((GameManager.get_survival_level() - 1) * 1.5))
-					_survival_health = maxi(0, _survival_health - incoming_damage)
+					_apply_guardian_damage(incoming_damage)
 					_wildlife_attack_cooldown = maxf(1.5, 2.8 - float(GameManager.get_survival_level() - 1) * 0.04)
-					survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 				animal.rotation.y = lerp_angle(animal.rotation.y, atan2(toward_player.x, toward_player.z), delta * 2.5)
 				continue
 			animal.position.x += wander.x * delta
@@ -2688,8 +2750,7 @@ func _update_wildlife_threat(delta: float) -> void:
 		# Niharika stays beside the player in solo and team missions and helps
 		# reduce the impact of a close attack.
 		var damage := 8 if is_instance_valid(_niharika_rig) else 14
-		_survival_health = maxi(0, _survival_health - damage)
-		survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+		_apply_guardian_damage(damage)
 
 
 func _build_vehicle_fleet() -> void:
@@ -3305,8 +3366,7 @@ func _update_bandits(delta: float) -> void:
 		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
 			_bandit_attack_cooldown = 2.4
 			var bandit_damage := 4 if is_instance_valid(_niharika_rig) else 8
-			_survival_health = maxi(0, _survival_health - bandit_damage)
-			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			_apply_guardian_damage(bandit_damage)
 			
 
 
