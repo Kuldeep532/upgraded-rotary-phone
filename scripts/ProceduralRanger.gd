@@ -308,8 +308,12 @@ func _build_gear() -> void:
 func _build_avatar_style() -> void:
 	match _character_type:
 		"kuldeep":
-			_box(Vector3(0.54, 0.1, 0.34), Color(0.16, 0.32, 0.58), Vector3(0, 1.42, 0.02))
+			# Distinct deep-blue field uniform with a practical trail pack and ranger insignia.
+			_box(Vector3(0.54, 0.1, 0.34), Color(0.12, 0.26, 0.5), Vector3(0, 1.42, 0.02))
 			_box(Vector3(0.1, 0.3, 0.07), Color(0.22, 0.42, 0.68), Vector3(0.28, 1.18, 0.1))
+			_box(Vector3(0.18, 0.28, 0.12), Color(0.08, 0.16, 0.3), Vector3(-0.25, 0.92, -0.18))
+			_box(Vector3(0.075, 0.42, 0.045), Color(0.72, 0.76, 0.84), Vector3(0.19, 1.13, 0.205))
+			_sphere(0.045, 0.06, Color(0.94, 0.76, 0.34), Vector3(-0.2, 1.35, 0.22))
 		"arjun":
 			_box(Vector3(0.5, 0.1, 0.34), Color(0.28, 0.42, 0.25), Vector3(0, 1.42, 0.02))
 			_sphere(0.06, 0.07, Color(0.86, 0.68, 0.28), Vector3(-0.24, 1.36, 0.2))
