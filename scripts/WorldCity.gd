@@ -2781,7 +2781,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 
 
 func _spawn_fish_school(parent: Node3D, water_position: Vector3, rng: RandomNumberGenerator, depth_level: int) -> void:
-	var fish_count := rng.randi_range(2, 4) + clampi(depth_level, 1, 3)
+	var fish_count := rng.randi_range(2, 3) + clampi(depth_level, 1, 3)
 	for index in range(fish_count):
 		var fish := Node3D.new()
 		fish.name = "PeacefulFreshwaterFish"
@@ -2847,7 +2847,7 @@ func _refresh_bandit_encounter() -> void:
 		if story_text.contains(word):
 			is_hostile_mission = true
 			break
-	if not is_hostile_mission:
+	if not is_hostile_mission or not story_text.contains("members are guarding"):
 		return
 	var names := ["Gang lookout","Supply robber","Gang leader"]
 	for index in range(3):
