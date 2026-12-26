@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -41,6 +41,7 @@ var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
+var karma_score: int = 0
 var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
@@ -242,6 +243,31 @@ func set_clock_running(value: bool) -> void:
 
 # ---------------------------------------------------------------- campaign
 
+func add_karma(points: int, reason: String = "") -> Dictionary:
+	var before := karma_title()
+	karma_score = clampi(karma_score + points, -1000, 1000)
+	if points != 0:
+		achievements["karma_last_action"] = reason
+	save_game()
+	return {"score": karma_score, "title": karma_title(), "previous_title": before}
+
+
+func karma_title() -> String:
+	if karma_score >= 500:
+		return "Compassionate Guardian"
+	if karma_score >= 150:
+		return "Trusted Guardian"
+	if karma_score <= -500:
+		return "Ruthless Outlaw"
+	if karma_score <= -150:
+		return "Feared Ranger"
+	return "Balanced Guardian"
+
+
+func karma_status() -> String:
+	return "Karma: %s (%d)" % [karma_title(), karma_score]
+
+
 func get_story_count() -> int:
 	return StoryData.count()
 
@@ -430,6 +456,7 @@ func save_game() -> bool:
 		"achievements": achievements,
 		"survival_score": survival_score,
 		"survival_runs": survival_runs,
+		"karma_score": karma_score,
 		"settings": settings,
 	}
 	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
@@ -479,6 +506,7 @@ func load_game() -> bool:
 		achievements = saved_achievements
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
+	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
 	# Preserve the old score-based level when upgrading saves created before mission-based levels.
 	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
 		survival_runs = int(floor(float(survival_score) / 250.0)) * SURVIVAL_MISSIONS_PER_LEVEL
