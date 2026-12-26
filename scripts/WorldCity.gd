@@ -8,6 +8,7 @@ signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
+signal endless_region_discovered(region: Dictionary)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
@@ -123,6 +124,11 @@ var _mission_site_position := Vector3.ZERO
 var _mission_site_marker: MeshInstance3D
 var _mission_site_beacon: MeshInstance3D
 var _mission_site_light: OmniLight3D
+var _endless_roaming: bool = false
+var _endless_seed: int = 20261226
+var _endless_chunks: Dictionary = {}
+var _endless_center_chunk := Vector2i(999999, 999999)
+var _endless_region: Dictionary = {}
 
 
 func _ready() -> void:
@@ -286,6 +292,9 @@ func show_setting(setting_name: String) -> void:
 	# The story scene's authored set label decides the environment automatically.
 	# No player-facing forest picker is used; aliases keep scene labels flexible.
 	var scene_key := String(_scene_info.get("scene_id", "opening"))
+	_endless_roaming = scene_key.begins_with("s")
+	_endless_chunks.clear()
+	_endless_center_chunk = Vector2i(999999, 999999)
 	var label_profiles := {
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
 		"marsh": "lakeside", "swamp": "lakeside", "stream": "river",
@@ -339,7 +348,7 @@ func show_setting(setting_name: String) -> void:
 	var has_hut: bool = bool(_cfg["hut"])
 
 	var ground := PlaneMesh.new()
-	ground.size = Vector2(90.0, 90.0)
+	ground.size = Vector2(100000.0, 100000.0) if _endless_roaming else Vector2(90.0, 90.0)
 	_mi(ground, _cfg["ground"], Vector3.ZERO)
 
 	if has_river:
@@ -456,7 +465,8 @@ func show_setting(setting_name: String) -> void:
 	var scene_id := String(_scene_info.get("scene_id", ""))
 	var avatar_x := 8.1 if bool(_cfg.get("river", false)) else 1.5
 	var avatar_z := 10.0 if scene_id.begins_with("c") and bool(_cfg.get("river", false)) else 3.0
-	_player_position = Vector3(avatar_x, 0.0, avatar_z)
+	if not _endless_roaming or _player_position == Vector3.ZERO:
+		_player_position = Vector3(avatar_x, 0.0, avatar_z)
 	_build_aira_companion()
 	_avatar_rig = ProceduralRanger.new()
 	_avatar_rig.name = "StoryRanger"
@@ -481,6 +491,8 @@ func show_setting(setting_name: String) -> void:
 	_make_rain()
 	_make_cold_breath()
 	_rebuild_scene_cast()
+	if _endless_roaming:
+		_ensure_endless_chunks(true)
 
 
 	
@@ -1034,7 +1046,9 @@ func _build_trail_route(rng: RandomNumberGenerator, setting_name: String) -> voi
 
 func _configure_mission_site() -> void:
 	var scene_id := String(_scene_info.get("scene_id", ""))
-	if scene_id.begins_with("a"):
+	if _endless_roaming:
+		_mission_site_position = _player_position + Vector3(0.0, 0.0, -14.0)
+	elif scene_id.begins_with("a"):
 		_mission_site_position = _trail_points[mini(2, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -7.0)
 	elif scene_id.begins_with("b"):
 		# The opening waterfall mission requires the full climb to the summit.
@@ -1617,6 +1631,8 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 		return "The path is not ready."
 	if _climb_in_progress:
 		return "The climb is already in progress. Please wait."
+	if _endless_roaming:
+		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.8 * clampf(speed_scale, 0.65, 1.0))
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
 		if bool(_cfg.get("fall", false)):
@@ -1651,6 +1667,13 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "The path is not ready."
 	if _climb_in_progress:
 		return "The climb is already in progress."
+	if _endless_roaming:
+		var endless_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+		_player_position += endless_move
+		last_move_succeeded = true
+		_sync_avatar()
+		_ensure_endless_chunks()
+		return "You continue exploring. " + get_endless_region_description()
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		return _move_on_trail(direction, maxf(distance, 0.8))
 	var move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
@@ -2535,3 +2558,103 @@ func _spawn_water_ripple(world_position: Vector3) -> void:
 	ripple_tween.tween_property(material, "albedo_color:a", 0.0, 1.15)
 	ripple_tween.chain().tween_callback(ring.queue_free)
 
+
+
+func get_endless_region_description() -> String:
+	if _endless_region.is_empty():
+		return "The next region is being prepared."
+	var species: Array = _endless_region.get("species", [])
+	var wildlife := ", ".join(PackedStringArray(species.slice(0, 3)))
+	return "You have entered %s, a %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Niharika is checking the map and Daisy is listening for movement." % [String(_endless_region.get("region_name", "new region")), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
+
+
+func _ensure_endless_chunks(force: bool = false) -> void:
+	if not _endless_roaming or _stage == null:
+		return
+	var center := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
+	if not force and center == _endless_center_chunk:
+		return
+	_endless_center_chunk = center
+	for x in range(center.x - EndlessWorldDirector.ACTIVE_RADIUS, center.x + EndlessWorldDirector.ACTIVE_RADIUS + 1):
+		for z in range(center.y - EndlessWorldDirector.ACTIVE_RADIUS, center.y + EndlessWorldDirector.ACTIVE_RADIUS + 1):
+			var key := "%d:%d" % [x, z]
+			if not _endless_chunks.has(key):
+				var region := EndlessWorldDirector.region_for(_endless_seed, x, z)
+				_endless_chunks[key] = _build_endless_chunk(region)
+	var stale_keys: Array = []
+	for key in _endless_chunks.keys():
+		var parts := String(key).split(":")
+		var cx := int(parts[0])
+		var cz := int(parts[1])
+		if abs(cx - center.x) > EndlessWorldDirector.ACTIVE_RADIUS or abs(cz - center.y) > EndlessWorldDirector.ACTIVE_RADIUS:
+			stale_keys.append(key)
+	for key in stale_keys:
+		var old_chunk: Node = _endless_chunks[key]
+		if is_instance_valid(old_chunk):
+			old_chunk.queue_free()
+		_endless_chunks.erase(key)
+	var previous_region_seed := int(_endless_region.get("seed", -1))
+	_endless_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
+	if force or int(_endless_region.get("seed", -1)) != previous_region_seed:
+		endless_region_discovered.emit(_endless_region.duplicate(true))
+
+
+func _build_endless_chunk(region: Dictionary) -> Node3D:
+	var chunk := Node3D.new()
+	chunk.name = "EndlessRegion_" + str(region.get("chunk_x", 0)) + "_" + str(region.get("chunk_z", 0))
+	chunk.set_meta("region_data", region.duplicate(true))
+	var chunk_size := EndlessWorldDirector.REGION_SIZE
+	var center := Vector3((float(region.get("chunk_x", 0)) + 0.5) * chunk_size, -0.12, (float(region.get("chunk_z", 0)) + 0.5) * chunk_size)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(region.get("seed", 1))
+	var ground := PlaneMesh.new()
+	ground.size = Vector2(chunk_size, chunk_size)
+	_add_endless_mesh(chunk, ground, Color(0.12, 0.31, 0.16), center)
+	for i in range(9):
+		var local_x := rng.randf_range(-25.0, 25.0)
+		var local_z := rng.randf_range(-25.0, 25.0)
+		var trunk := CylinderMesh.new()
+		trunk.top_radius = 0.18
+		trunk.bottom_radius = 0.32
+		trunk.height = rng.randf_range(2.4, 4.2)
+		var tree_pos := center + Vector3(local_x, trunk.height * 0.5 + 0.05, local_z)
+		_add_endless_mesh(chunk, trunk, Color(0.28, 0.17, 0.09), tree_pos)
+		var crown := SphereMesh.new()
+		crown.radius = rng.randf_range(1.2, 2.1)
+		crown.height = crown.radius * 1.5
+		var leaf_colour := Color(0.1, 0.34, 0.16) if String(region.get("setting", "")) != "autumn_forest" else Color(0.58, 0.29, 0.1)
+		_add_endless_mesh(chunk, crown, leaf_colour, tree_pos + Vector3(0.0, trunk.height * 0.58, 0.0))
+	for i in range(7):
+		var rock := SphereMesh.new()
+		rock.radius = rng.randf_range(0.35, 1.0)
+		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
+		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-27.0, 27.0), 0.2, rng.randf_range(-27.0, 27.0)))
+	if int(region.get("seed", 0)) % 3 != 0:
+		var pond := CylinderMesh.new()
+		pond.top_radius = rng.randf_range(4.5, 8.0)
+		pond.bottom_radius = pond.top_radius
+		pond.height = 0.12
+		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), center + Vector3(rng.randf_range(-16.0, 16.0), 0.02, rng.randf_range(-16.0, 16.0)))
+		var water_material := water.material_override as StandardMaterial3D
+		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		water_material.roughness = 0.18
+	var beacon := CylinderMesh.new()
+	beacon.top_radius = 0.07
+	beacon.bottom_radius = 0.11
+	beacon.height = 2.2
+	var beacon_node := _add_endless_mesh(chunk, beacon, Color(0.88, 0.7, 0.2), center + Vector3(rng.randf_range(-22.0, 22.0), 1.0, rng.randf_range(-22.0, 22.0)))
+	beacon_node.name = String(region.get("landmark", "Ranger Landmark")).replace(" ", "")
+	_stage.add_child(chunk)
+	return chunk
+
+
+func _add_endless_mesh(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.82
+	instance.material_override = material
+	instance.position = position
+	parent.add_child(instance)
+	return instance
