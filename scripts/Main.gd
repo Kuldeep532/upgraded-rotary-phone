@@ -413,7 +413,7 @@ func _on_wildlife_call_requested(species: String, _kind: String, distance: float
 func _on_thunder() -> void:
 	audio.play_cue("thunder")
 	if mission.active:
-		hud.show_feedback("[Sound: distant thunder rumbles]", true, 4.0)
+		hud.show_feedback("Distant thunder rumbles.", true, 4.0)
 
 
 func _on_next_story() -> void:
