@@ -128,6 +128,7 @@ func _ready() -> void:
 	world.wildlife_call_requested.connect(_on_wildlife_call_requested)
 	world.daisy_alert_requested.connect(_on_daisy_alert_requested)
 	world.survival_health_changed.connect(_on_survival_health_changed)
+	world.endless_region_discovered.connect(_on_endless_region_discovered)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
 	GameManager.safety_warning.connect(_on_safety_warning)
 	GameManager.safety_lock_started.connect(_on_safety_lock_started)
@@ -650,6 +651,21 @@ func _on_daisy_alert_requested(message: String) -> void:
 	if hud != null and mission != null and mission.active:
 		hud.show_feedback(message, false, 6.0)
 		hud.announce_action(message)
+
+
+func _on_endless_region_discovered(region: Dictionary) -> void:
+	if hud == null or mission == null or not mission.active:
+		return
+	var region_name := String(region.get("region_name", "New region"))
+	var biome := String(region.get("biome_name", "wild area"))
+	var water := String(region.get("water_name", "nearby water"))
+	var landmark := String(region.get("landmark", "ranger landmark"))
+	var weather := String(region.get("weather", "changing weather"))
+	var message := "New region discovered: %s. Habitat: %s. Waterbody: %s. Landmark: %s. Weather: %s. Niharika is checking the map. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [region_name, biome, water, landmark, weather]
+	if hud._screen_reader_active() or _system_screen_reader_active:
+		hud.speak(message, true)
+	else:
+		hud.show_feedback(message, true, 6.0)
 
 
 func _on_thunder() -> void:
