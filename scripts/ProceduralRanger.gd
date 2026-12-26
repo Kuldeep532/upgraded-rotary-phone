@@ -246,6 +246,20 @@ func _build_face() -> void:
 				var long_lock := _capsule(0.075, 0.66, hair_color, Vector3(side * 0.21, 1.62, -0.015))
 				long_lock.rotation.z = side * -0.08
 			_box(Vector3(0.3, 0.04, 0.035), Color(0.72, 0.78, 0.96), Vector3(0, 1.94, 0.18))
+		elif _character_type == "niharika":
+			var side_braid := _capsule(0.052, 0.62, hair_color, Vector3(0.22, 1.55, -0.12))
+			side_braid.rotation.z = -0.12
+			_box(Vector3(0.34, 0.045, 0.04), Color(0.22, 0.48, 0.72), Vector3(0, 1.94, 0.18))
+			_sphere(0.045, 0.06, Color(0.78, 0.86, 0.94), Vector3(0.22, 1.88, 0.08))
+		elif _character_type == "kavya":
+			var ponytail := _capsule(0.075, 0.72, hair_color, Vector3(0.0, 1.55, -0.22))
+			ponytail.rotation.x = -0.22
+			_box(Vector3(0.28, 0.045, 0.04), Color(0.16, 0.52, 0.36), Vector3(0, 1.94, 0.18))
+		elif _character_type in ["aarohi", "tara", "school_girl"]:
+			for side in [-1.0, 1.0]:
+				var short_braid := _capsule(0.04, 0.42, hair_color, Vector3(side * 0.2, 1.55, -0.16))
+				short_braid.rotation.z = side * -0.1
+				_sphere(0.045, 0.06, Color(0.42, 0.68, 0.42), Vector3(side * 0.2, 1.38, -0.16))
 		else:
 			_box(Vector3(0.36, 0.035, 0.035), Color(0.72, 0.55, 0.22), Vector3(0, 1.91, 0.18))
 		if _is_ranger:
@@ -293,6 +307,28 @@ func _build_gear() -> void:
 
 func _build_avatar_style() -> void:
 	match _character_type:
+		"kuldeep":
+			_box(Vector3(0.54, 0.1, 0.34), Color(0.16, 0.32, 0.58), Vector3(0, 1.42, 0.02))
+			_box(Vector3(0.1, 0.3, 0.07), Color(0.22, 0.42, 0.68), Vector3(0.28, 1.18, 0.1))
+		"arjun":
+			_box(Vector3(0.5, 0.1, 0.34), Color(0.28, 0.42, 0.25), Vector3(0, 1.42, 0.02))
+			_sphere(0.06, 0.07, Color(0.86, 0.68, 0.28), Vector3(-0.24, 1.36, 0.2))
+		"vedansh":
+			_box(Vector3(0.48, 0.09, 0.34), Color(0.08, 0.56, 0.58), Vector3(0, 1.42, 0.02))
+			_box(Vector3(0.12, 0.24, 0.06), Color(0.14, 0.72, 0.72), Vector3(0.28, 1.18, 0.12))
+		"shreyansh":
+			_box(Vector3(0.55, 0.12, 0.36), Color(0.68, 0.38, 0.14), Vector3(0, 1.42, 0.02))
+			_sphere(0.07, 0.08, Color(0.92, 0.72, 0.3), Vector3(0.25, 1.4, 0.12))
+		"kavya":
+			_box(Vector3(0.52, 0.1, 0.36), Color(0.08, 0.42, 0.28), Vector3(0, 1.42, 0.02))
+			_box(Vector3(0.12, 0.28, 0.06), Color(0.14, 0.54, 0.36), Vector3(-0.28, 1.18, 0.1))
+		"aarohi":
+			_box(Vector3(0.5, 0.09, 0.34), Color(0.12, 0.44, 0.3), Vector3(0, 1.42, 0.02))
+			_sphere(0.055, 0.07, Color(0.82, 0.7, 0.3), Vector3(0.25, 1.39, 0.16))
+		"niharika":
+			_box(Vector3(0.54, 0.1, 0.36), Color(0.2, 0.34, 0.56), Vector3(0, 1.42, 0.02))
+			_box(Vector3(0.14, 0.28, 0.06), Color(0.32, 0.5, 0.72), Vector3(-0.28, 1.16, 0.1))
+			_sphere(0.06, 0.08, Color(0.78, 0.86, 0.94), Vector3(0.24, 1.38, 0.15))
 		"ayaan":
 			# Amber trail scarf, light shoulder wrap and a distinct scout badge.
 			_box(Vector3(0.5, 0.09, 0.34), Color(0.88, 0.48, 0.16), Vector3(0, 1.39, 0.02))
