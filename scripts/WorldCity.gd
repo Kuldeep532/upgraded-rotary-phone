@@ -567,7 +567,7 @@ func _get_deterrent_name() -> String:
 
 func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
- 	_wildlife_attack_cooldown = 0.0
+	_wildlife_attack_cooldown = 0.0
 	_wildlife_escape_remaining = -1.0
 	_wildlife_escape_species = ""
 	_wildlife_escape_emit_elapsed = 0.0
@@ -2629,16 +2629,23 @@ func _update_wildlife_escape_timer(delta: float) -> void:
 		if distance < closest_distance:
 			closest_distance = distance
 			closest_species = String(entry.get("species", "dangerous wildlife"))
-	if closest_species.is_empty() or closest_distance > 16.0:
+	if closest_species.is_empty():
 		if _wildlife_escape_remaining >= 0.0:
 			_wildlife_escape_remaining = -1.0
 			_wildlife_escape_species = ""
 			wildlife_escape_timer_changed.emit(0, "")
 		return
 	if _wildlife_escape_remaining < 0.0:
+		if closest_distance > 10.0:
+			return
 		_wildlife_escape_remaining = 18.0
 		_wildlife_escape_species = closest_species
 		_wildlife_escape_emit_elapsed = 1.0
+	elif closest_distance > 16.0:
+		_wildlife_escape_remaining = -1.0
+		_wildlife_escape_species = ""
+		wildlife_escape_timer_changed.emit(0, "")
+		return
 	_wildlife_escape_remaining = maxf(0.0, _wildlife_escape_remaining - delta)
 	_wildlife_escape_emit_elapsed += delta
 	if _wildlife_escape_emit_elapsed >= 1.0 or _wildlife_escape_remaining <= 0.0:
