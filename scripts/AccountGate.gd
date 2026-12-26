@@ -129,13 +129,13 @@ func _build_screen() -> void:
 
 	_status = _label("", 18, Color(1.0, 0.83, 0.5))
 	content.add_child(_status)
-	_main_button = _make_button("Log in", _submit)
+	_main_button = _make_button("Log in", _on_main_button_pressed)
 	content.add_child(_main_button)
 	_switch_button = _make_button("Create a new account", _switch_mode)
 	content.add_child(_switch_button)
 	_reset_button = _make_button("Reset password", _show_reset_mode)
 	content.add_child(_reset_button)
-	_guest_button = _make_button("Continue with Guest", _continue_offline)
+	_guest_button = _make_button("Continue with Guest", _on_guest_button_pressed)
 	content.add_child(_guest_button)
 	_render_mode()
 
@@ -214,6 +214,7 @@ func _make_button(value: String, action: Callable) -> Button:
 
 func _render_mode() -> void:
 	_status.text = ""
+	_guest_button.text = "Continue with Guest"
 	_screen_reader_toggle.visible = _mode == "welcome"
 	_username_row.visible = _mode in ["login", "register", "reset"]
 	_email_row.visible = _mode in ["login", "register", "reset", "complete"]
