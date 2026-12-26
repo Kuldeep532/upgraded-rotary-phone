@@ -1201,6 +1201,31 @@ func _show_game_credits() -> void:
 	box.add_child(developer)
 
 	box.add_child(HSeparator.new())
+	var tribute_panel := PanelContainer.new()
+	tribute_panel.name = "NiharikaTribute"
+	var tribute_style := StyleBoxFlat.new()
+	tribute_style.bg_color = Color(0.10, 0.15, 0.20, 1.0)
+	tribute_style.border_color = Color(0.78, 0.66, 0.36, 1.0)
+	tribute_style.set_border_width_all(3)
+	tribute_style.set_corner_radius_all(14)
+	tribute_style.content_margin_left = 20.0
+	tribute_style.content_margin_right = 20.0
+	tribute_style.content_margin_top = 18.0
+	tribute_style.content_margin_bottom = 18.0
+	tribute_panel.add_theme_stylebox_override("panel", tribute_style)
+	var tribute_content := VBoxContainer.new()
+	tribute_content.add_child(_head("IN HONOUR OF NIHARIKA", 32, Color(0.95, 0.82, 0.48)))
+	var tribute_role := _label(28, GOOD)
+	tribute_role.text = "Head Designer"
+	tribute_content.add_child(tribute_role)
+	var tribute_message := _label(24, Color.WHITE)
+	tribute_message.text = "With heartfelt gratitude for Niharika’s exceptional contribution to the game’s designs and creative assets. This special recognition honours the imagination, care and lasting creative work she brought to this world."
+	tribute_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tribute_content.add_child(tribute_message)
+	tribute_panel.add_child(tribute_content)
+	box.add_child(tribute_panel)
+
+	box.add_child(HSeparator.new())
 	box.add_child(_head("ART AND 3D ASSETS", 30, ACCENT))
 	var tree_credit := _label(25, Color.WHITE)
 	tree_credit.text = "This work is based on \"Gravel Rally tree pack (27 trees, 3 seasons)\" by deni_spa (Deni S.). Used under the Creative Commons Attribution 4.0 International licence (CC BY 4.0)."
@@ -1468,6 +1493,10 @@ func show_avatar_setup(_first_time: bool = false) -> void:
 			_select_setup_avatar(avatar_id, avatar_status)
 		, 25, 104.0))
 
+	box.add_child(_button("Create a custom character and enter your own name", func():
+		_select_setup_avatar("custom", avatar_status)
+		show_name_setup()
+	, 27, 96.0))
 	box.add_child(_button("Continue to name setup", _continue_to_name_setup, 28, 96.0))
 	call_deferred("_announce_screen_content")
 
