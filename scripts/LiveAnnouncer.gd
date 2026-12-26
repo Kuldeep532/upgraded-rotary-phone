@@ -9,8 +9,20 @@ var _paused: bool = false
 var _active: bool = true
 
 
+func _screen_reader_requested() -> bool:
+	if bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)):
+		return true
+	if OS.has_feature("android") and Engine.has_singleton("KittenTTSAndroid"):
+		var accessibility_bridge: Object = Engine.get_singleton("KittenTTSAndroid")
+		if accessibility_bridge.has_method("isTalkBackEnabled"):
+			return bool(accessibility_bridge.call("isTalkBackEnabled"))
+	return false
+
+
 func announce_scene(info: Dictionary) -> void:
-	if not _active or _paused:
+	# Ordinary play stays quiet. Full scene narration is reserved for players
+	# who explicitly enabled the game reader or Android TalkBack.
+	if not _active or _paused or not _screen_reader_requested():
 		return
 	var scene_text := String(info.get("text", "")).strip_edges()
 	if scene_text.is_empty():
@@ -36,7 +48,7 @@ func announce_event(_message: String) -> void:
 
 
 func announce_character(message: String, character_role: String) -> void:
-	if not _active or _paused:
+	if not _active or _paused or not _screen_reader_requested():
 		return
 	var clean := message.strip_edges()
 	if clean.is_empty():
