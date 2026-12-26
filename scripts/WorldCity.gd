@@ -1836,6 +1836,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Leopard": [Color(0.72, 0.55, 0.24), 0.88, "cat", "woodland"],
 		"Bengal tiger": [Color(0.88, 0.38, 0.08), 1.16, "tiger", "woodland"],
 		"Asiatic lion": [Color(0.68, 0.43, 0.2), 1.12, "lion", "dry_forest"],
+		"Forest Tyrannosaur": [Color(0.34, 0.39, 0.25), 2.15, "dinosaur", "woodland"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
@@ -1903,6 +1904,10 @@ func _populate_wildlife(scene_id: String) -> void:
 	# for mobile performance, while the species library itself is intentionally broad.
 	var spawn_count := mini(rng.randi_range(12, 19), candidates.size())
 	candidates.shuffle()
+	# Keep one dinosaur encounter available in every authored story scene.
+	if candidates.has("Forest Tyrannosaur"):
+		candidates.erase("Forest Tyrannosaur")
+		candidates.push_front("Forest Tyrannosaur")
 	for index in range(spawn_count):
 		var species := candidates[index]
 		var data: Array = catalogue[species]
@@ -1922,7 +1927,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
 		body_mesh.height = 0.58 * size
-		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.55, 0.9, 0.92))
+		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(1.8 if kind == "dinosaur" else 1.55, 1.12 if kind == "dinosaur" else 0.9, 1.05 if kind == "dinosaur" else 0.92))
 		if kind == "deer" or species == "Indian giant squirrel":
 			# Small coat markings make familiar woodland animals easier to recognise.
 			for mark_index in range(8):
@@ -1948,7 +1953,30 @@ func _populate_wildlife(scene_id: String) -> void:
 		var head_mesh := SphereMesh.new()
 		head_mesh.radius = 0.2 * size
 		head_mesh.height = 0.3 * size
-		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.34 * size, 0.72 * size, 0.02))
+		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.48 * size, 0.82 * size, 0.02), Vector3(1.5 if kind == "dinosaur" else 1.0, 1.25 if kind == "dinosaur" else 1.0, 1.15 if kind == "dinosaur" else 1.0))
+		if kind == "dinosaur":
+			var jaw := BoxMesh.new()
+			jaw.size = Vector3(0.58 * size, 0.16 * size, 0.42 * size)
+			_animal_part(root, jaw, coat.darkened(0.22), Vector3(0.72 * size, 0.64 * size, 0.04))
+			for tooth_index in range(5):
+				var tooth := PrismMesh.new()
+				tooth.size = Vector3(0.07 * size, 0.12 * size, 0.07 * size)
+				_animal_part(root, tooth, Color(0.92, 0.86, 0.68), Vector3((0.48 + float(tooth_index) * 0.12) * size, 0.68 * size, 0.25 * size))
+			var long_tail := CapsuleMesh.new()
+			long_tail.radius = 0.11 * size
+			long_tail.height = 1.45 * size
+			var tail_part := _animal_part(root, long_tail, coat.darkened(0.08), Vector3(-0.72 * size, 0.52 * size, 0.0))
+			tail_part.rotation_degrees.z = 90.0
+			for ridge_index in range(4):
+				var ridge := PrismMesh.new()
+				ridge.size = Vector3(0.18 * size, 0.24 * size, 0.18 * size)
+				_animal_part(root, ridge, coat.darkened(0.18), Vector3((-0.24 + float(ridge_index) * 0.17) * size, 0.82 * size, -0.02))
+			for side in [-1.0, 1.0]:
+				var forearm := CapsuleMesh.new()
+				forearm.radius = 0.055 * size
+				forearm.height = 0.42 * size
+				var arm_node := _animal_part(root, forearm, coat.darkened(0.12), Vector3(0.28 * size, 0.42 * size, side * 0.26 * size))
+				arm_node.rotation_degrees.z = -38.0
 		var wing_nodes: Array[MeshInstance3D] = []
 		if kind in ["bird", "peacock", "hornbill", "owl", "raptor"]:
 			var beak := PrismMesh.new()
