@@ -17,7 +17,7 @@ var _mobile_move_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _auto_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
-var account_gate: CanvasLayer
+var account_gate
 var _accessibility_poll_elapsed: float = 0.0
 
 
