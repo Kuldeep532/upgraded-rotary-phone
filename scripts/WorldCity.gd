@@ -3290,13 +3290,14 @@ func get_contextual_actions() -> Dictionary:
 			nearest_bandit = minf(nearest_bandit, _player_position.distance_to(actor.position))
 	var nearest_dangerous_wildlife := 999.0
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
 			nearest_dangerous_wildlife = minf(nearest_dangerous_wildlife, _player_position.distance_to(animal.position))
 	actions["attack"] = nearest_bandit <= 4.2
-	var hostile_target_in_range := nearest_bandit <= 24.0 or (_wildlife_escape_remaining >= 0.0 and nearest_dangerous_wildlife <= 24.0)
+	var wildlife_threat_active := _wildlife_threat_state in ["stalking", "charging", "attack"] and nearest_dangerous_wildlife <= 24.0
+	var hostile_target_in_range := nearest_bandit <= 24.0 or wildlife_threat_active
 	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
 	actions["weapons"] = not _owned_weapons.is_empty() and hostile_target_in_range
 	return actions
@@ -3435,15 +3436,15 @@ func fire_at_bandit() -> Dictionary:
 		return {"success":false,"message":"Find and equip a ranger weapon case first."}
 	if _weapon_ammo <= 0:
 		return {"success":false,"message":"No ammunition remains. Search for a ranger supply case."}
-	# Defensive wildlife action is available only during an active close-threat alert.
-	if _wildlife_escape_remaining >= 0.0:
+	# A weapon can target dangerous wildlife only while it is actively stalking,
+	# charging or attacking. The result remains non-graphic and is self-defence.
+	if _wildlife_threat_state in ["stalking", "charging", "attack"]:
 		var wildlife_index := -1
 		var wildlife_distance := 24.0
 		for index in range(_animal_roots.size()):
 			var wildlife_node := _animal_roots[index].get("node") as Node3D
 			var wildlife_kind := String(_animal_roots[index].get("kind", ""))
-			var wildlife_species := String(_animal_roots[index].get("species", ""))
-			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar"] or wildlife_species != _wildlife_escape_species:
+			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 				continue
 			if is_instance_valid(wildlife_node):
 				var distance_to_wildlife := _player_position.distance_to(wildlife_node.position)
@@ -3455,18 +3456,25 @@ func fire_at_bandit() -> Dictionary:
 			var wildlife_entry: Dictionary = _animal_roots[wildlife_index]
 			wildlife_entry["health"] = int(wildlife_entry.get("health", 3)) - 2
 			var wildlife_node := wildlife_entry.get("node") as Node3D
+			var sound_name := "guardian_shot"
+			if _selected_weapon.contains("Carbine"):
+				sound_name = "firearm_rifle"
+			elif _selected_weapon.contains("Shotgun"):
+				sound_name = "firearm_shotgun"
+			elif _selected_weapon.contains("Sidearm"):
+				sound_name = "firearm_pistol"
 			if is_instance_valid(wildlife_node):
 				_spawn_combat_flash(wildlife_node.position + Vector3(0.0, 1.0, 0.0), Color(0.98, 0.76, 0.28))
 			if int(wildlife_entry["health"]) <= 0:
 				if is_instance_valid(wildlife_node):
 					wildlife_node.queue_free()
 				_animal_roots.remove_at(wildlife_index)
-				_wildlife_escape_remaining = -1.0
-				_wildlife_escape_species = ""
-				wildlife_escape_timer_changed.emit(0, "")
-				return {"success":true,"defeated":true,"sound":"guardian_shot","message":"The immediate wildlife threat has been stopped in self-defence. The scene stays non-graphic. Ammunition remaining: " + str(_weapon_ammo) + "."}
+				_wildlife_threat_state = "clear"
+				_wildlife_attack_cooldown = 0.0
+				wildlife_threat_state_changed.emit("clear", "", wildlife_distance)
+				return {"success":true,"defeated":true,"sound":sound_name,"message":"The immediate wildlife threat has been stopped in self-defence. The scene stays non-graphic. Ammunition remaining: " + str(_weapon_ammo) + "."}
 			_animal_roots[wildlife_index] = wildlife_entry
-			return {"success":true,"sound":"guardian_shot","message":"A defensive shot has interrupted the animal's charge. It is still dangerous; create distance or defend yourself again. Ammunition remaining: " + str(_weapon_ammo) + "."}
+			return {"success":true,"sound":sound_name,"message":"A defensive shot interrupted the animal's approach. It is still dangerous; create distance or defend yourself again. Ammunition remaining: " + str(_weapon_ammo) + "."}
 	var best_index := -1
 	var best_distance := 24.0
 	for index in range(_bandit_nodes.size()):
@@ -3477,7 +3485,7 @@ func fire_at_bandit() -> Dictionary:
 				best_distance = distance
 				best_index = index
 	if best_index < 0:
-		return {"success":false,"message":"No hostile bandit is within safe target range. Never fire toward civilians or wildlife."}
+		return {"success":false,"message":"No hostile person is within safe target range. Never fire toward civilians."}
 	_weapon_ammo -= 1
 	var sound_name := "firearm_pistol"
 	if _selected_weapon.contains("Carbine"):
