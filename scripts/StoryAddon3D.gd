@@ -25,6 +25,7 @@ var camera: Camera3D
 var skip_button: Button
 var last_scene: Dictionary = {}
 var cast: Array[ProceduralRanger] = []
+var animal_cast: Array[Node3D] = []
 var elapsed := 0.0
 var reduce_motion := true
 var scene_color := Color("7fb8d8")
@@ -71,6 +72,7 @@ func _close_scene() -> void:
 		overlay.queue_free()
 	overlay = null
 	cast.clear()
+	animal_cast.clear()
 	skip_button.text = "Replay 3D scene"
 
 func _show_scene(info: Dictionary) -> void:
@@ -267,6 +269,18 @@ func _build_story_cast(info: Dictionary) -> void:
 			ranger.set_expression("focused" if i == 0 else "curious")
 		cast.append(ranger)
 
+	# Aira is Kavya's assigned companion. She appears beside Kavya in every
+	# enabled story cutscene, while other members remain free to choose no animal.
+	var animal_id := String(GameManager.settings.get("animal_companion", ""))
+	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
+	if animal_id == "aira" and (animal_owner == "kavya" or selected == "kavya"):
+		var aira := load("res://scripts/AnimalCompanion.gd").new() as Node3D
+		aira.build_aira()
+		aira.position = Vector3(-0.25, 0.0, -2.65)
+		aira.scale = Vector3(0.82, 0.82, 0.82)
+		stage.add_child(aira)
+		animal_cast.append(aira)
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(overlay):
 		return
@@ -276,6 +290,9 @@ func _process(delta: float) -> void:
 			ranger.call("animate", delta, not reduce_motion, false)
 			if not reduce_motion:
 				ranger.position.z += delta * 0.18
+	for companion in animal_cast:
+		if is_instance_valid(companion):
+			companion.call("animate", delta, not reduce_motion)
 	if not reduce_motion:
 		camera.position.x = sin(elapsed * 0.22) * 0.35
 		camera.look_at(Vector3(0, 1.1, -4.0))
