@@ -287,7 +287,7 @@ func _friendly_error(error_key: String) -> String:
 		"LOGIN_DETAILS_NOT_MATCH":
 			return "The username or password is incorrect."
 		"USERNAME_FORMAT":
-			return "Use 3 to 20 letters, numbers or underscores for your username."
+			return "Use 3 to 20 letters and numbers for your username."
 		"PASSWORD_LENGTH":
 			return "Your password must contain at least 8 characters."
 		"USERNAME_TAKEN":
