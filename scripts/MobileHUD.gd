@@ -1139,6 +1139,27 @@ func show_settings() -> void:
 		announce_action("Name saved")
 		show_settings()
 	, 26, 84.0))
+	var animal_label := _label(25, Color.WHITE)
+	animal_label.text = "Animal companion"
+	box.add_child(animal_label)
+	var animal_choice := OptionButton.new()
+	animal_choice.add_item("No animal companion", 0)
+	animal_choice.add_item("Aira — Kavya's cat", 1)
+	animal_choice.custom_minimum_size = Vector2(0, 76)
+	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	animal_choice.accessibility_name = "Choose animal companion"
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no companion or Aira the cat."
+	animal_choice.select(1 if String(GameManager.settings.get("animal_companion", "")) == "aira" else 0)
+	box.add_child(animal_choice)
+	box.add_child(_button("Save Animal Choice", func():
+		var selected_animal := "aira" if animal_choice.selected == 1 else ""
+		GameManager.set_setting("animal_companion", selected_animal, false)
+		if selected_animal == "aira":
+			GameManager.set_setting("animal_owner", "Kavya", false)
+		GameManager.save_game()
+		announce_action("Animal choice saved")
+		show_settings()
+	, 26, 84.0))
 	var screen_reader_on := _screen_reader_active()
 	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if screen_reader_on else "ON"), func():
 		GameManager.complete_accessibility_setup(true, not screen_reader_on)
