@@ -1,0 +1,98 @@
+class_name EndlessWorldDirector
+extends RefCounted
+## Deterministic, memory-light region and encounter catalogue for endless exploration.
+## Regions are generated from coordinates; the game stores only the nearby active chunks.
+
+const REGION_SIZE := 64.0
+const ACTIVE_RADIUS := 1
+
+const BIOMES := [
+	{"id":"sal_forest","name":"Sal Forest","setting":"jungle","water":"forest pond","ground":"soft forest soil"},
+	{"id":"bamboo_vale","name":"Bamboo Vale","setting":"bamboo_grove","water":"bamboo pond","ground":"leaf-covered earth"},
+	{"id":"misty_wetland","name":"Misty Wetland","setting":"lakeside","water":"marsh pool","ground":"damp grass"},
+	{"id":"highland_ridge","name":"Highland Ridge","setting":"mountain","water":"mountain tarn","ground":"rocky trail"},
+	{"id":"river_meadow","name":"River Meadow","setting":"meadow","water":"quiet river pool","ground":"meadow grass"},
+	{"id":"autumn_glen","name":"Autumn Glen","setting":"autumn_forest","water":"woodland lake","ground":"fallen leaves"},
+	{"id":"moonlit_marsh","name":"Moonlit Marsh","setting":"forest_night","water":"moonlit pond","ground":"marsh soil"},
+	{"id":"redstone_pass","name":"Redstone Pass","setting":"sunset_ridge","water":"stone basin","ground":"gravel and rock"},
+	{"id":"waterfall_valley","name":"Waterfall Valley","setting":"waterfall","water":"waterfall pool","ground":"wet stone"},
+	{"id":"pine_shelterland","name":"Pine Shelterland","setting":"hut","water":"spring pool","ground":"pine needles"}
+]
+
+const PLACE_PREFIXES := ["Silver","Whispering","Emerald","Moon","Golden","Hidden","Cedar","Cloud","River","Moss","Thunder","Crystal","Dawn","Shadow","Fern","Star","Blue","Amber","Quiet","Wild"]
+const PLACE_SUFFIXES := ["Hollow","Basin","Crossing","Sanctuary","Lookout","Valley","Glen","Pass","Meadow","Reserve","Ravine","Springs","Reach","Trail","Marsh","Lake"]
+const WATER_NAMES := ["Mirror Pond","Lotus Pool","Silver Tarn","Fern Lake","Bluebell Basin","Quiet Waters","Deerfall Pond","Cloudspring Lake","Hidden Reservoir","Willowmere","Moonwater Pool","Crystal Lagoon","Mossbank Pond","Rainfall Tarn","Kingfisher Lake","Pebblewater","Emerald Mere","Whisper Pool","Golden Reed Lake","Frostglass Tarn"]
+const LANDMARKS := ["Ranger Rest Stop","Old Watchtower","Wildlife Observation Deck","Rescue Hut","Footbridge","Hilltop Beacon","Research Shelter","Forest Archive","Waterfall Lookout","Mountain Camp","Birdwatching Platform","Medic Station"]
+const SPECIES := ["Chital deer","Sambar deer","Indian bison","Gaur","Sloth bear","Leopard","Bengal tiger","Indian elephant","Indian fox","Golden jackal","Indian peafowl","Great hornbill","Rose-ringed parakeet","Pond heron","Kingfisher","Freshwater turtle","Indian bullfrog","Dragonfly","Himalayan tahr","Himalayan musk deer","Snow leopard","Himalayan black bear","Himalayan monal","Red panda","Golden eagle","Wild boar","Nilgai","Blackbuck","Otter","Fishing cat","Painted stork","Grey heron","Porcupine","Mongoose","Indian hare","Tree frog","Butterfly","Firefly"]
+const WEATHER := ["clear morning","soft forest mist","light monsoon rain","cool mountain wind","warm golden sunset","quiet moonlit night","passing cloud shadows","fresh post-rain air","distant thunder","gentle riverside breeze"]
+const MISSION_TYPES := ["wildlife rescue","lost hiker search","forest fire watch","bridge inspection","water source survey","supply delivery","ranger radio repair","bird habitat protection","storm shelter support","mountain trail check","riverbank cleanup","missing equipment search","animal track study","night beacon investigation","visitor safety patrol","forest nursery care"]
+const ACTIONS := ["listen for the distress call","scan the trail for fresh tracks","check the weather and choose a safe route","mark the location for the ranger team","inspect the bridge from firm ground","collect the dropped radio and restore contact","guide the visitors to the marked shelter","photograph wildlife from a respectful distance","place a warning marker beside the hazard","follow the stream from the safe bank","check the water station supplies","use the whistle to signal the team","read the trail sign and verify the route","help the trained rescuer prepare the transport crate","record the bird calls without approaching the nest","repair the beacon and test its signal","share the supplies with the field team","clear loose branches from the marked path","rest at the ranger shelter and refill water","report the animal sighting to the wildlife team"]
+
+static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionary:
+	var key := "%d:%d:%d" % [world_seed, chunk_x, chunk_z]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(key.hash())
+	var biome: Dictionary = BIOMES[rng.randi_range(0, BIOMES.size() - 1)]
+	var prefix: String = PLACE_PREFIXES[rng.randi_range(0, PLACE_PREFIXES.size() - 1)]
+	var suffix: String = PLACE_SUFFIXES[rng.randi_range(0, PLACE_SUFFIXES.size() - 1)]
+	var water_name: String = WATER_NAMES[rng.randi_range(0, WATER_NAMES.size() - 1)]
+	var landmark: String = LANDMARKS[rng.randi_range(0, LANDMARKS.size() - 1)]
+	var species: Array[String] = []
+	var species_pool: Array = SPECIES.duplicate()
+	species_pool.shuffle()
+	for i in range(5):
+		species.append(String(species_pool[i]))
+	var weather: String = WEATHER[rng.randi_range(0, WEATHER.size() - 1)]
+	return {
+		"seed": abs(key.hash()),
+		"chunk_x": chunk_x,
+		"chunk_z": chunk_z,
+		"region_name": prefix + " " + suffix,
+		"biome_id": String(biome["id"]),
+		"biome_name": String(biome["name"]),
+		"setting": String(biome["setting"]),
+		"water_type": String(biome["water"]),
+		"water_name": water_name,
+		"ground": String(biome["ground"]),
+		"landmark": landmark,
+		"species": species,
+		"weather": weather
+	}
+
+static func create_mission(region: Dictionary, sequence: int, player_name: String = "Ranger") -> Dictionary:
+	var seed_text := "%s:%d:%s" % [String(region.get("seed", 0)), sequence, String(region.get("region_name", ""))]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(seed_text.hash())
+	var mission_type: String = MISSION_TYPES[rng.randi_range(0, MISSION_TYPES.size() - 1)]
+	var animal: String = String(region.get("species", ["forest animal"])[rng.randi_range(0, 4)])
+	var place: String = String(region.get("region_name", "the next region"))
+	var water: String = String(region.get("water_name", "the nearby pond"))
+	var landmark: String = String(region.get("landmark", "the ranger shelter"))
+	var weather: String = String(region.get("weather", "changing weather"))
+	var action_a: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	var action_b: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	while action_b == action_a:
+		action_b = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	var action_c: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	while action_c == action_a or action_c == action_b:
+		action_c = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	var task := "Complete a %s operation in %s." % [mission_type, place]
+	var scenes: Array = [
+		{"id":"s1","set":String(region.get("setting","jungle")),"objective":"Reach the new field marker and check the area.","text":"A fresh signal reaches the team from %s. The area is %s, and %s is the nearest landmark. Niharika checks the route while Daisy listens for movement. %s, what should the team do first?" % [place, weather, landmark, player_name],"female_line":"Niharika says: I will check the map and stay beside you. Daisy is listening ahead.","c":[[action_a,"s2",3],[action_b,"s2",3],["Rush ahead without checking the route","s2",0]],"tip":"Pause, listen, check the route and keep the team together."},
+		{"id":"s2","set":String(region.get("setting","jungle")),"objective":"Investigate the first clue without disturbing wildlife.","text":"Daisy gives a short alert. Fresh signs of a %s have been found near %s. Niharika points out a safe observation position. The team can investigate without chasing or touching the animal." % [animal, water],"female_line":"Niharika says: We can learn a lot by observing quietly from a safe distance.","c":[["Record the tracks and observe from the marked path","s3",3],["Ask the wildlife team to verify the signs","s3",3],["Chase the animal for a closer look","s3",0]],"tip":"Observe wildlife calmly. Never feed, chase, touch or corner a wild animal."},
+		{"id":"s3","set":String(region.get("setting","jungle")),"objective":"Complete the main field task at the landmark.","text":"The team reaches %s. The main operation is %s. Niharika checks the supplies and Daisy stays alert near the path. The area around %s must remain safe for visitors and wildlife." % [landmark, mission_type, water],"female_line":"Niharika says: I have checked the first-aid kit and radio. We are ready to help safely.","c":[[action_a,"s4",3],[action_c,"s4",3],["Ignore the safety markers and enter the restricted area","s4",0]],"tip":"Use the marked access route and coordinate before taking action."},
+		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Help the team and secure the return route.","text":"A second report arrives from %s. The weather is still %s. The team needs to finish the task and make sure everyone can return to the ranger station." % [water, weather],"female_line":"Niharika says: I will count the team while you check the return path. Daisy will alert us if anything changes.","c":[[action_b,"s5",3],["Ask the trained ranger team to take the specialist task","s5",3],["Leave the team behind and take an unknown shortcut","s5",0]],"tip":"Keep the group together and use known paths, especially near water or steep ground."},
+		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Record the result and share the safety lesson.","text":"The field operation is nearly complete. The %s is secure, the wildlife team has received the report, and Niharika confirms that everyone is accounted for. Daisy gives a calm bark as the next beacon appears beyond %s." % [mission_type, place],"c":[["Save the field notes and prepare for the next beacon","END",3],["Thank the team and restock the ranger supplies","END",3]],"tip":"Every careful report helps the next ranger team protect people and wildlife."}
+	]
+	return {
+		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
+		"title":"Field Mission %d: %s" % [sequence, place],
+		"summary":task + " The region, wildlife, weather and field details are generated from its world coordinates.",
+		"target_seconds":0.0,
+		"setting":String(region.get("setting","jungle")),
+		"start":"s1",
+		"fact":"Protect people and wildlife through careful observation, safe routes and teamwork.",
+		"scenes":scenes,
+		"region":region.duplicate(true),
+		"sequence":sequence
+	}
