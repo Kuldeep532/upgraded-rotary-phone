@@ -252,6 +252,14 @@ func get_survival_score_to_next_level() -> int:
 	return 250 - posmod(maxi(0, survival_score), 250)
 
 
+func award_survival_points(points: int) -> Dictionary:
+	var old_level := get_survival_level()
+	survival_score += maxi(0, points)
+	var new_level := get_survival_level()
+	save_game()
+	return {"level": new_level, "old_level": old_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
+
+
 func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
