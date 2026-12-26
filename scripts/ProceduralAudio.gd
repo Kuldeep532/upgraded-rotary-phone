@@ -274,10 +274,17 @@ func play_cue(cue_name: String) -> void:
 			_voice(104.0, 0.16, 0.26, 0.025, 3)
 			_voice(205.0, 0.09, 0.12, 0.07, 4)
 		"guardian_shot":
-			# Short synthetic energy burst, intentionally unlike a real firearm recording.
+			# Fictional energy launcher: a soft, clearly synthetic pulse.
 			_voice(980.0, 0.045, 0.22, 0.0, 5)
 			_voice(620.0, 0.12, 0.34, 0.025, 4)
 			_voice(180.0, 0.09, 0.2, 0.045, 2)
+		"gunshot_realistic":
+			# Realistic-style transient built from procedural noise, not a firearm recording.
+			_voice(1180.0, 0.035, 0.52, 0.0, 4)
+			_voice(720.0, 0.052, 0.34, 0.006, 4)
+			_voice(92.0, 0.19, 0.46, 0.0, 2)
+			_voice(165.0, 0.12, 0.24, 0.025, 2)
+			_voice(540.0, 0.075, 0.12, 0.045, 5)
 		"guardian_shot_resonance":
 			_voice(540.0, 0.1, 0.28, 0.0, 5)
 			_voice(860.0, 0.16, 0.22, 0.045, 5)
