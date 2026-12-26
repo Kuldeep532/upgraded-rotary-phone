@@ -388,6 +388,7 @@ func show_setting(setting_name: String) -> void:
 	_configure_mission_site()
 	_build_ground_details(rng, setting_name)
 	_build_wildlife_habitat(rng, setting_name)
+	_build_daisy_companion()
 	_build_campfire()
 	if setting_name == "bamboo_grove":
 		_build_bamboo_grove(rng)
@@ -1226,6 +1227,52 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 			var leaf_angle := float(leaf_index) * TAU / 4.0
 			var leaf_node := _mi(fern_leaf, Color(0.1, 0.34 + rng.randf_range(0.0, 0.16), 0.12), fern_position + Vector3(cos(leaf_angle) * 0.28, 0.18, sin(leaf_angle) * 0.28))
 			leaf_node.rotation_degrees.y = rad_to_deg(leaf_angle)
+
+func _build_daisy_companion() -> void:
+	# Daisy is a friendly family companion present in every outdoor story scene.
+	var body := CapsuleMesh.new()
+	body.radius = 0.34
+	body.height = 1.05
+	var body_node := _mi(body, Color(0.82, 0.68, 0.48), _player_position + Vector3(-2.4, 0.48, 1.0))
+	body_node.rotation_degrees.z = 90.0
+	body_node.name = "Daisy_Body"
+	var head := SphereMesh.new()
+	head.radius = 0.31
+	head.height = 0.58
+	var head_node := _mi(head, Color(0.88, 0.76, 0.58), _player_position + Vector3(-2.95, 0.82, 1.0))
+	head_node.name = "Daisy_Head"
+	var muzzle := SphereMesh.new()
+	muzzle.radius = 0.15
+	muzzle.height = 0.2
+	var muzzle_node := _mi(muzzle, Color(0.94, 0.87, 0.75), _player_position + Vector3(-3.12, 0.72, 1.23))
+	muzzle_node.scale = Vector3(1.0, 0.75, 1.15)
+	for side in [-1.0, 1.0]:
+		var ear := SphereMesh.new()
+		ear.radius = 0.13
+		ear.height = 0.34
+		var ear_node := _mi(ear, Color(0.48, 0.3, 0.2), _player_position + Vector3(-2.95 + side * 0.22, 1.02, 0.92))
+		ear_node.rotation_degrees.z = side * -24.0
+		var eye := SphereMesh.new()
+		eye.radius = 0.035
+		eye.height = 0.045
+		_mi(eye, Color(0.035, 0.025, 0.02), _player_position + Vector3(-3.12 + side * 0.12, 0.88, 1.25))
+		var leg := CapsuleMesh.new()
+		leg.radius = 0.075
+		leg.height = 0.42
+		_mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.62 + side * 0.2, 0.2, 0.78))
+		_mi(leg, Color(0.72, 0.54, 0.36), _player_position + Vector3(-2.2 + side * 0.16, 0.2, 1.18))
+	var tail := CapsuleMesh.new()
+	tail.radius = 0.065
+	tail.height = 0.42
+	var tail_node := _mi(tail, Color(0.72, 0.54, 0.36), _player_position + Vector3(-1.92, 0.72, 0.88))
+	tail_node.rotation_degrees.z = -55.0
+	var collar := TorusMesh.new()
+	collar.inner_radius = 0.25
+	collar.outer_radius = 0.29
+	var collar_node := _mi(collar, Color(0.72, 0.12, 0.16), _player_position + Vector3(-2.93, 0.67, 1.0))
+	collar_node.rotation_degrees.x = 90.0
+	collar_node.name = "Daisy_Red_Collar"
+
 
 func _make_rain() -> void:
 	var p := CPUParticles3D.new()
