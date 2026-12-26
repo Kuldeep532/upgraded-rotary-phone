@@ -1157,6 +1157,44 @@ func show_profile() -> void:
 	call_deferred("_announce_screen_content")
 
 
+func show_admin_panel() -> void:
+	var box := _open_modal("admin_panel")
+	box.add_child(_head("ADD FAMILY MEMBER", 42, ACCENT))
+	var intro := _label(22, Color.WHITE)
+	intro.text = "Only the game administrator can create family accounts. Share the username and password privately with the invited member."
+	box.add_child(intro)
+	var username := LineEdit.new()
+	username.placeholder_text = "Username"
+	username.accessibility_name = "New member username"
+	username.custom_minimum_size = Vector2(0, 72)
+	box.add_child(username)
+	var full_name := LineEdit.new()
+	full_name.placeholder_text = "Full name (optional)"
+	full_name.accessibility_name = "New member full name"
+	full_name.custom_minimum_size = Vector2(0, 72)
+	box.add_child(full_name)
+	var password := LineEdit.new()
+	password.placeholder_text = "Temporary password (at least 8 characters)"
+	password.secret = true
+	password.accessibility_name = "Temporary password"
+	password.custom_minimum_size = Vector2(0, 72)
+	box.add_child(password)
+	var gender := OptionButton.new()
+	gender.add_item("Male", 0)
+	gender.add_item("Female", 1)
+	gender.custom_minimum_size = Vector2(0, 72)
+	gender.accessibility_name = "Member character type"
+	box.add_child(gender)
+	box.add_child(_button("Create Family Account", func():
+		if username.text.strip_edges().length() < 3 or password.text.length() < 8:
+			show_feedback("Enter a username with at least 3 characters and a password with at least 8 characters.", false)
+			return
+		admin_account_create_requested.emit(username.text.strip_edges(), password.text, "female" if gender.selected == 1 else "male", full_name.text.strip_edges())
+	, 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
 func show_settings() -> void:
 	var box := _open_modal("settings")
 	box.add_child(_head("PROFILE AND SETTINGS", 44, ACCENT))
@@ -1843,3 +1881,232 @@ func _input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_M, KEY_ESCAPE:
 			toggle_menu()
+
+func set_team_access_token(token: String) -> void:
+	_team_access_token = token
+	if _team_access_token.is_empty():
+		_team_poll_timer.stop()
+		return
+	_team_poll_timer.start()
+	_poll_team_status()
+
+
+func show_team_screen(access_token: String = "") -> void:
+	if not access_token.is_empty():
+		set_team_access_token(access_token)
+	var box := _open_modal("team")
+	box.add_child(_head("PLAY ONLINE WITH TEAMS", 42, ACCENT))
+	_team_status_label = _label(23, Color.WHITE)
+	_team_status_label.text = "Checking your online team…"
+	box.add_child(_team_status_label)
+	if _team_access_token.is_empty():
+		_team_status_label.text = "Log in with a family account to invite players and join online teams. Guest play remains available without an account."
+		box.add_child(_button("Log in", func(): login_requested.emit(), 26, 84.0))
+		box.add_child(_button("Back", func(): show_menu(_in_story), 26, 84.0))
+		call_deferred("_announce_screen_content")
+		return
+	var search_label := _label(22, Color.WHITE)
+	search_label.text = "Find a player by username"
+	box.add_child(search_label)
+	_team_search_input = LineEdit.new()
+	_team_search_input.placeholder_text = "Enter at least 2 characters"
+	_team_search_input.accessibility_name = "Search player username"
+	_team_search_input.custom_minimum_size = Vector2(0, 72)
+	box.add_child(_team_search_input)
+	box.add_child(_button("Search Players", func():
+		var query := _team_search_input.text.strip_edges()
+		if query.length() < 2:
+			_team_status_label.text = "Enter at least 2 characters to search."
+			return
+		_team_request("search_players", {"query": query})
+	, 25, 80.0))
+	_team_results = VBoxContainer.new()
+	_team_results.add_theme_constant_override("separation", 8)
+	box.add_child(_team_results)
+	box.add_child(_button("Create New Team", func(): _team_request("create_team"), 26, 84.0))
+	var invite_heading := _label(24, ACCENT)
+	invite_heading.text = "Pending Invitations"
+	box.add_child(invite_heading)
+	_team_invites = VBoxContainer.new()
+	_team_invites.add_theme_constant_override("separation", 8)
+	box.add_child(_team_invites)
+	var member_heading := _label(24, ACCENT)
+	member_heading.text = "Your Team"
+	box.add_child(member_heading)
+	_team_members = VBoxContainer.new()
+	_team_members.add_theme_constant_override("separation", 8)
+	box.add_child(_team_members)
+	_team_ready_button = _button("I am Ready", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
+	_team_ready_button.visible = false
+	box.add_child(_team_ready_button)
+	_team_play_button = _button("Team is Ready — Play Now", func(): _team_request("start"), 26, 84.0)
+	_team_play_button.visible = false
+	_team_play_button.disabled = true
+	box.add_child(_team_play_button)
+	box.add_child(_button("Back to Menu", func():
+		_team_poll_timer.start()
+		show_menu(_in_story)
+	, 26, 84.0))
+	_team_last_signature = ""
+	_team_request("status")
+	call_deferred("_announce_screen_content")
+
+
+func _team_request(action: String, data: Dictionary = {}) -> void:
+	if _team_busy or _team_access_token.is_empty() or not is_instance_valid(_team_http):
+		return
+	_team_busy = true
+	_team_action = action
+	var payload := data.duplicate(true)
+	payload["action"] = action
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"apikey: sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3",
+		"Authorization: Bearer " + _team_access_token
+	])
+	var error := _team_http.request("https://cpbwiarqlvtlnwbkmpws.supabase.co/functions/v1/jungle-team", headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if error != OK:
+		_team_busy = false
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = "Could not connect to the team service. Check your internet connection and try again."
+
+
+func _poll_team_status() -> void:
+	if _team_access_token.is_empty() or _team_busy:
+		return
+	_team_request("status")
+
+
+func _on_team_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_team_busy = false
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if response_code < 200 or response_code >= 300 or typeof(parsed) != TYPE_DICTIONARY:
+		if is_instance_valid(_team_status_label) and _modal_kind == "team":
+			_team_status_label.text = "The team request could not be completed. Please try again."
+		return
+	var data: Dictionary = parsed
+	if data.has("error"):
+		var error_key := String(data.get("error", ""))
+		var friendly := {
+			"NEED_MORE_PLAYERS": "Invite at least one more player before starting the team mission.",
+			"TEAM_NOT_READY": "Every team member must select Ready before the mission can start.",
+			"PLAYER_NOT_FOUND": "No player with that username was found.",
+			"TEAM_FULL": "A team can have up to four players.",
+			"ALREADY_IN_TEAM": "You are already in an active team.",
+			"PLAYER_ALREADY_IN_TEAM": "That player is already in another team.",
+			"INVITATION_ALREADY_SENT": "An invitation has already been sent to that player.",
+			"TEAM_LEADER_REQUIRED": "Only the team leader can invite players or start the mission.",
+			"ONLINE_ACCOUNT_REQUIRED": "Log in with a family account to use online teams.",
+			"SIGN_IN_REQUIRED": "Your online session has expired. Please log in again."
+		}
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = String(friendly.get(error_key, "The team action could not be completed. Please try again."))
+		return
+	match _team_action:
+		"search_players":
+			_render_team_search(data.get("players", []))
+		"create_team", "invite", "respond_invite", "ready":
+			if is_instance_valid(_team_status_label):
+				_team_status_label.text = "Your team has been updated."
+			_team_request("status")
+		"start":
+			if int(data.get("mission_seed", 0)) > 0:
+				_start_team_mission(int(data["mission_seed"]))
+		"status":
+			_render_team_status(data)
+
+
+func _render_team_search(players: Array) -> void:
+	if not is_instance_valid(_team_results):
+		return
+	for child in _team_results.get_children():
+		child.queue_free()
+	if players.is_empty():
+		var empty := _label(21, Color(0.8, 0.86, 0.88))
+		empty.text = "No matching players were found."
+		_team_results.add_child(empty)
+		return
+	for player in players:
+		var username := String(player.get("username", "Player"))
+		var line := HBoxContainer.new()
+		var name_label := _label(22, Color.WHITE)
+		name_label.text = username
+		line.add_child(name_label)
+		var invite_button := _button("Invite", func(): _team_request("invite", {"username": username}), 22, 68.0)
+		line.add_child(invite_button)
+		_team_results.add_child(line)
+
+
+func _render_team_status(data: Dictionary) -> void:
+	var invites: Array = data.get("invitations", [])
+	var team: Variant = data.get("team", null)
+	var signature := JSON.stringify(data)
+	if signature == _team_last_signature:
+		return
+	_team_last_signature = signature
+	if is_instance_valid(_team_invites):
+		for child in _team_invites.get_children():
+			child.queue_free()
+	for invite in invites:
+		var invitation_id := String(invite.get("id", ""))
+		var inviter := String(invite.get("inviter_username", "A player"))
+		var row := VBoxContainer.new()
+		var invitation_label := _label(21, Color.WHITE)
+		invitation_label.text = inviter + " invited you to join a team."
+		row.add_child(invitation_label)
+		row.add_child(_button("Accept Invitation", func(): _team_request("respond_invite", {"invitation_id": invitation_id, "accept": true}), 22, 72.0))
+		row.add_child(_button("Decline Invitation", func(): _team_request("respond_invite", {"invitation_id": invitation_id, "accept": false}), 22, 72.0))
+		_team_invites.add_child(row)
+	if not invites.is_empty() and _modal_kind != "team":
+		if not _team_popup.visible:
+			_team_popup.popup_centered()
+	if team == null:
+		_team_current_id = ""
+		_team_is_leader = false
+		_team_is_ready = false
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = "You are not currently in a team. Create a team or accept an invitation."
+		if is_instance_valid(_team_members):
+			for child in _team_members.get_children():
+				child.queue_free()
+		if is_instance_valid(_team_ready_button):
+			_team_ready_button.visible = false
+		if is_instance_valid(_team_play_button):
+			_team_play_button.visible = false
+		return
+	_team_current_id = String(team.get("id", ""))
+	_team_is_leader = bool(team.get("is_leader", false))
+	var members: Array = team.get("members", [])
+	var all_ready := bool(team.get("all_ready", false))
+	var my_state := String(team.get("my_state", "accepted"))
+	_team_is_ready = my_state == "ready"
+	if is_instance_valid(_team_status_label):
+		_team_status_label.text = "Team status: " + String(team.get("status", "lobby")).capitalize() + ". " + str(members.size()) + " of 4 players."
+	if is_instance_valid(_team_members):
+		for child in _team_members.get_children():
+			child.queue_free()
+		for member in members:
+			var member_label := _label(21, Color.WHITE)
+			var state := String(member.get("member_state", "accepted")).capitalize()
+			member_label.text = String(member.get("username", "Player")) + " — " + state
+			_team_members.add_child(member_label)
+	if is_instance_valid(_team_ready_button):
+		_team_ready_button.visible = String(team.get("status", "")) == "lobby"
+		_team_ready_button.text = "Cancel Ready" if _team_is_ready else "I am Ready"
+	if is_instance_valid(_team_play_button):
+		_team_play_button.visible = _team_is_leader and String(team.get("status", "")) == "lobby"
+		_team_play_button.disabled = not all_ready or members.size() < 2
+	if String(team.get("status", "")) == "started":
+		var seed := int(team.get("mission_seed", 0))
+		if seed > 0:
+			_start_team_mission(seed)
+
+
+func _start_team_mission(seed: int) -> void:
+	if seed <= 0 or seed == _team_last_seed:
+		return
+	_team_last_seed = seed
+	_team_poll_timer.stop()
+	team_mission_start_requested.emit(seed)
+
+
