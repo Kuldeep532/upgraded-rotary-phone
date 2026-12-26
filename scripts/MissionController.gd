@@ -34,6 +34,11 @@ const REPLAY_SCENE_DETAILS := {
 		"Wind moves through the shelter trees, and the team listens for the next weather update.",
 		"Clouds shift over the ridge; the ranger checks the safest marked route once more."
 	],
+	"mountain": [
+		"Thin cloud moves across the ridge while the team checks the trail markers and the distant peaks.",
+		"A cold breeze crosses the rocky path. Niharika checks the map before the team continues.",
+		"A Himalayan monal calls from a far ledge as the marked mountain trail opens ahead."
+	],
 	"dawn": [
 		"Early light reveals small details along the trail that were hidden on the last visit.",
 		"The forest wakes with a new chorus of birds and a cool morning breeze."
@@ -196,7 +201,8 @@ func _show(id: String) -> void:
 			"After the storm, a cracked riverbank and a damaged wildlife habitat need attention before the volunteers arrive.",
 			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery.",
 			"A bell rings once from the Northwatch ridge, although the station log says nobody is there. Kavya asks you to verify the signal safely.",
-			"A new voice answers beyond the old bell. The final chapter begins with one rule: record what is heard, verify every clue and protect the team."
+			"A new voice answers beyond the old bell. The final chapter begins with one rule: record what is heard, verify every clue and protect the team.",
+			"A distress call comes from a high mountain pass. Niharika joins you to find the hikers, respect the wildlife and guide everyone back safely."
 		]
 		if story_index >= 0 and story_index < opening_hooks.size():
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
