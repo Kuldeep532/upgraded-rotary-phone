@@ -9,6 +9,9 @@ static func create(seed_value: int = 0) -> Dictionary:
 		rng.randomize()
 	else:
 		rng.seed = seed_value
+	# Endless mode now mixes original wildlife-rescue runs with fresh dinosaur-survival stories.
+	if rng.randi_range(0, 2) < 2:
+		return _create_dinosaur_survival(rng)
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
 		{"name":"a tiny kitten","sound":"a faint mew","detail":"Its wet fur clings to a floating piece of driftwood."},
@@ -98,3 +101,39 @@ static func append_to_story(base_story: Dictionary) -> Dictionary:
 		combined["scenes"].append(generated["scenes"][i].duplicate(true))
 	combined["summary"] = String(combined["summary"]) + " Every play also adds a newly generated forest, optional water-jump routes and animal-care adventure."
 	return combined
+
+
+
+static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
+	var routes := ["Fernfall Valley", "Cobalt Canopy", "Redstone Ravine", "Misty Banyan Basin", "Thunderleaf Forest", "Emerald Gorge"]
+	var species := ["Forest Tyrannosaur", "Armoured Triceratops", "Swift Raptor Pack", "Giant Carnotaurus", "Crested Allosaur"]
+	var settlements := ["Greenhaven Camp", "Northwatch Shelter", "Riverbend Outpost", "Canopy Refuge", "Pinewatch Village"]
+	var weather := ["heavy monsoon rain", "a sudden cold front", "thick morning fog", "a dry afternoon wind", "a moonlit storm"]
+	var gear := ["Pulse Launcher", "Resonance Blaster", "Guardian Arc Tool"]
+	var allies := ["Kavya", "Arjun", "Vedansh", "Shreyansh"]
+	var route: String = routes[rng.randi_range(0, routes.size() - 1)]
+	var dinosaur: String = species[rng.randi_range(0, species.size() - 1)]
+	var settlement: String = settlements[rng.randi_range(0, settlements.size() - 1)]
+	var weather_event: String = weather[rng.randi_range(0, weather.size() - 1)]
+	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
+	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
+	var scene_seed := rng.randi()
+	var scenes: Array = [
+		{"id":"s1","set":"jungle","objective":"Reach the emergency beacon and check the settlement perimeter.","text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest. You are the field Guardian. Niharika stays beside you, while Daisy listens for movement in the undergrowth. Kavya reports that a dinosaur has been sighted near the human settlement. Your mission is to protect people and keep the evacuation route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Daisy has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
+		{"id":"s2","set":"bamboo_grove","objective":"Collect protective gear and prepare the Guardian launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" designed for this game's dinosaur encounters, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the launcher safety, charge and shield before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
+		{"id":"s3","set":"jungle","objective":"Find the dinosaur near the marked clearing and protect the evacuation route.","text":"Daisy gives a sharp warning bark. Ahead, a "+dinosaur+" moves between enormous tree roots. Niharika points out a clear escape lane away from the settlement. The "+weapon+" is ready. You can use its fictional energy pulse in the game, or guide the dinosaur away from the people.","female_line":"Niharika says: I will watch the left side. Aim only when the threat is clear.","c":[["Use the Guardian launcher to stop the dinosaur threat before it reaches the settlement","s4",3],["Lead the evacuation team along the marked safe route while Kavya distracts the dinosaur","s4",3],["Approach the dinosaur without a plan or protective gear","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
+		{"id":"s4","set":"storm","objective":"Secure the shelter and guide everyone inside.","text":"The dinosaur retreats into the storm-dark forest. A second warning arrives: branches have blocked the path to "+settlement+". Niharika helps the families move toward the reinforced shelter. Daisy finds a dry side path beneath the rocks. Rain and wind make the open trail unsafe.","c":[["Follow Daisy's detected side path and guide people in small groups","s5",3],["Ask Kavya to clear the route while Niharika accounts for every person","s5",3],["Send everyone through the flooded low ground","s5",0]],"tip":"Use verified routes, account for every person and avoid flooded ground."},
+		{"id":"s5","set":"river","objective":"Restore the supply route and collect essential survival resources.","text":"The shelter is safe, but its water purifier and food crates are running low. Across the forest stream, you can see a supply cache. Niharika checks the map while Daisy sniffs out a dry crossing. Fresh dinosaur tracks lead away from the water.","c":[["Cross at the marked bridge and bring back water, food and medical supplies","s6",3],["Ask the ranger team to secure the crossing before carrying the supplies","s6",3],["Enter the fast current to save a few seconds","s6",0]],"tip":"A safe supply route matters more than speed. Never enter unknown fast-moving water."},
+		{"id":"s6","set":"forest_night","objective":"Defend the shelter from the returning dinosaur and keep the radio line open.","text":"Night falls over "+route+". A deep roar echoes beyond the shelter fence. The "+dinosaur+" has returned, drawn by the movement near the supply cache. Niharika stays beside you and keeps the radio open. Daisy alerts the team to movement behind the old watchtower. The Guardian launcher has enough charge for one more controlled burst.","female_line":"Niharika says: I am with you. Protect the shelter and keep the radio clear.","c":[["Use the launcher from behind the reinforced barrier while the team secures the shelter","s7",3],["Guide everyone to the second shelter and let the ranger team cover the retreat","s7",3],["Leave the shelter door open and face the dinosaur alone","s7",0]],"tip":"Use cover, teamwork and a planned fallback route when defending a shelter."},
+		{"id":"s7","set":"dawn","objective":"Complete the rescue count and prepare the next survival mission.","text":"At dawn, the forest becomes quiet. The dinosaur threat has been driven away from the settlement, the supply cache is secure and every family is accounted for. Kavya confirms that another beacon has appeared beyond "+route+". Niharika stands beside you, and Daisy proudly returns with the missing radio pouch. This is one mission in a much larger effort to protect humanity.","c":[["Record the result, restore supplies and answer the next emergency beacon","END",3],["Thank the team, repair the shelter and prepare for another patrol","END",3]],"tip":"Every successful mission improves the settlement's readiness for the next emergency."}
+	]
+	return {
+		"id":"survival_run_" + str(scene_seed),
+		"title":"Survival Operation: " + route,
+		"summary":"An original dinosaur-survival operation. Protect the settlement, work with Niharika and Daisy, and earn score toward your next Guardian level.",
+		"target_seconds":1200.0,
+		"setting":"jungle",
+		"start":"s1",
+		"fact":"The Guardian team protects people through preparation, teamwork and careful decisions.",
+		"scenes":scenes
+	}
