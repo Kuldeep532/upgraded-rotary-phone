@@ -853,7 +853,7 @@ func _rebuild_scene_cast() -> void:
 	if GameManager.has_selected_avatar():
 		var account_mode := String(GameManager.settings.get("account_mode", "guest")).to_lower()
 		var account_username := String(GameManager.settings.get("account_username", "guest")).to_lower()
-		var is_kuldeep_profile := account_mode == "guest" or account_username == "kuldeep"
+		var is_kuldeep_profile := account_username == "kuldeep" or (account_mode == "guest" and String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kuldeep")
 		if is_kuldeep_profile:
 			_niharika_rig = ProceduralRanger.new()
 			_niharika_rig.name = "Niharika_Private_Companion"
