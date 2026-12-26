@@ -4,6 +4,7 @@ extends Node3D
 var _tail: Node3D
 var _body: Node3D
 var _time := 0.0
+var _wings: Array[Node3D] = []
 
 
 func build_aira() -> void:
@@ -64,6 +65,7 @@ func build_aira() -> void:
 
 
 func build_companion(kind: String) -> void:
+	_wings.clear()
 	_body = Node3D.new()
 	_body.name = "CompanionBody"
 	add_child(_body)
@@ -129,7 +131,11 @@ func build_companion(kind: String) -> void:
 			for side in [-1.0, 1.0]:
 				_sphere("Eye ring", Vector3(side * 0.17, 1.34, -0.39), Vector3(0.14, 0.15, 0.06), Color("f7edcf"))
 				_sphere("Eye", Vector3(side * 0.17, 1.34, -0.45), Vector3(0.075, 0.085, 0.045), eye)
-				_sphere("Wing", Vector3(side * 0.39, 0.72, 0.0), Vector3(0.16, 0.38, 0.22), dark_fur)
+				var wing := Node3D.new()
+				wing.position = Vector3(side * 0.35, 0.72, 0.0)
+				_body.add_child(wing)
+				_sphere("Wing", Vector3.ZERO, Vector3(0.16, 0.38, 0.22), dark_fur, wing)
+				_wings.append(wing)
 			_cone("Beak", Vector3(0, 1.12, -0.48), Vector3(0.1, 0.2, 0.1), Color("d49a36"), 0.0)
 		"pony":
 			name = "Pony"
@@ -151,8 +157,15 @@ func build_companion(kind: String) -> void:
 			return
 	if _tail == null:
 		_tail = Node3D.new()
-		_tail.position = Vector3(0, 0.7, 0.52)
+		_tail.position = Vector3(0, 0.95 if kind == "pony" else 0.68, 0.55)
 		_body.add_child(_tail)
+		var tail_shape := CapsuleMesh.new()
+		tail_shape.radius = 0.075
+		tail_shape.height = 0.48
+		var tail_node := _mesh(tail_shape, light_fur if kind == "labrador" else fur)
+		tail_node.position = Vector3(0, 0.0, 0.18)
+		tail_node.rotation.x = PI * 0.5
+		_tail.add_child(tail_node)
 
 
 func _material(colour: Color) -> StandardMaterial3D:
@@ -214,3 +227,6 @@ func animate(delta: float, gentle_motion: bool = true) -> void:
 		_tail.rotation.z = sin(_time * 2.2) * 0.24
 	if is_instance_valid(_body):
 		_body.position.y = sin(_time * 1.8) * 0.035
+	for wing_index in range(_wings.size()):
+		if is_instance_valid(_wings[wing_index]):
+			_wings[wing_index].rotation.z = sin(_time * 5.2 + float(wing_index) * PI) * 0.16
