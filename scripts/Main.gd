@@ -51,6 +51,11 @@ func _ready() -> void:
 	kitten_tts = TTSBackendFactory.create_backend()
 	if kitten_tts != null:
 		kitten_tts.name = "StoryTTSBackend"
+		# Connect before add_child: the backend can report that Android's native
+		# bridge is missing during _ready(), which runs as soon as it is added.
+		kitten_tts.runtime_unavailable.connect(_on_tts_unavailable)
+		kitten_tts.model_failed.connect(_on_tts_model_failed)
+		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
 		add_child(kitten_tts)
 	live_announcer = LiveAnnouncer.new()
 	live_announcer.name = "LiveAnnouncer"
@@ -90,10 +95,6 @@ func _ready() -> void:
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
-	if kitten_tts != null:
-		kitten_tts.model_failed.connect(_on_tts_model_failed)
-		kitten_tts.speech_failed.connect(_on_tts_speech_failed)
-
 	mission.scene_shown.connect(_on_scene)
 	mission.feedback.connect(_on_feedback)
 	mission.story_finished.connect(_on_story_finished)
