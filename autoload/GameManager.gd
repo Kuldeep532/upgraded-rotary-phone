@@ -85,6 +85,7 @@ func _default_settings() -> Dictionary:
 		"reduce_motion": true,
 		"avatar": "arjun",
 		"animal_companion": "",
+		"animal_owner": "",
 		"player_name": "",
 		"setup_completed": false,
 		"accessibility_enabled": false,
