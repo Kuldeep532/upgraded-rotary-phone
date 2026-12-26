@@ -48,15 +48,15 @@ func build(character_type: String) -> void:
 	var normalized_type := GameManager.normalize_avatar_id(raw_type)
 	_character_type = normalized_type if normalized_type != "" else raw_type
 	_is_female = GameManager.is_female_avatar(raw_type)
-	_is_ranger = _character_type in ["arjun", "veer", "rudra", "aarohi", "tara", "meera"] or raw_type in ["male", "female", "kavya", "female_ranger"]
-	_is_child = raw_type.contains("child") or raw_type in ["girl", "boy", "school_girl", "school_boy"]
+	_is_ranger = _character_type in ["arjun", "ayaan", "rudra", "aarohi", "nira", "anaya"] or raw_type in ["male", "female", "kavya", "female_ranger"]
+	_is_child = raw_type.contains("child") or raw_type in ["tara", "veer", "girl", "boy", "school_girl", "school_boy"]
 	_is_elder = raw_type.contains("elder") or raw_type in ["sita", "rao", "dev_elder"]
 	_skin = Color(0.68, 0.43, 0.3) if _is_female else Color(0.58, 0.34, 0.23)
 	match _character_type:
-		"veer": _skin = Color(0.66, 0.42, 0.29)
+		"ayaan": _skin = Color(0.66, 0.42, 0.29)
 		"rudra": _skin = Color(0.48, 0.29, 0.21)
-		"tara": _skin = Color(0.72, 0.48, 0.35)
-		"meera": _skin = Color(0.6, 0.37, 0.29)
+		"nira": _skin = Color(0.72, 0.48, 0.35)
+		"anaya": _skin = Color(0.6, 0.37, 0.29)
 		"kavya", "female_ranger": _skin = Color(0.64, 0.39, 0.27)
 		"sita", "elder_woman": _skin = Color(0.56, 0.36, 0.26)
 	_build_body()
@@ -151,7 +151,7 @@ func _build_body() -> void:
 		"arjun":
 			jacket = Color(0.12, 0.25, 0.19)
 			sand = Color(0.72, 0.58, 0.34)
-		"veer":
+		"ayaan":
 			jacket = Color(0.035, 0.34, 0.36)
 			sand = Color(0.54, 0.43, 0.3)
 		"rudra":
@@ -160,10 +160,10 @@ func _build_body() -> void:
 		"aarohi":
 			jacket = Color(0.075, 0.27, 0.19)
 			sand = Color(0.68, 0.57, 0.37)
-		"tara":
+		"nira":
 			jacket = Color(0.34, 0.2, 0.48)
 			sand = Color(0.52, 0.4, 0.66)
-		"meera":
+		"anaya":
 			jacket = Color(0.27, 0.32, 0.52)
 			sand = Color(0.56, 0.58, 0.72)
 	_capsule(0.29, 0.86, jacket, Vector3(0, 1.03, 0))
@@ -228,12 +228,12 @@ func _build_face() -> void:
 		# Each playable heroine has a recognisable hairstyle and head ornament.
 		var braid := _capsule(0.045, 0.48, hair_color, Vector3(0.0, 1.72, -0.19))
 		braid.rotation.x = -0.18
-		if _character_type == "tara":
+		if _character_type == "nira":
 			for side in [-1.0, 1.0]:
 				_sphere(0.095, 0.12, hair_color, Vector3(side * 0.19, 1.94, -0.015))
 				_sphere(0.035, 0.05, Color(0.82, 0.68, 0.96), Vector3(side * 0.19, 2.03, 0.02))
 			_box(Vector3(0.24, 0.045, 0.04), Color(0.8, 0.68, 0.96), Vector3(0, 1.94, 0.19))
-		elif _character_type == "meera":
+		elif _character_type == "anaya":
 			for side in [-1.0, 1.0]:
 				var long_lock := _capsule(0.075, 0.66, hair_color, Vector3(side * 0.21, 1.62, -0.015))
 				long_lock.rotation.z = side * -0.08
@@ -245,13 +245,13 @@ func _build_face() -> void:
 	else:
 		_sphere(0.19, 0.11, Color(0.075, 0.045, 0.028), Vector3(0, 1.91, 0.15))
 		# Small facial details distinguish the three male heroes.
-		if _character_type != "veer":
+		if _character_type not in ["ayaan", "veer"]:
 			_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(-0.045, 1.635, 0.247))
 			_capsule(0.018, 0.13, Color(0.11, 0.065, 0.04), Vector3(0.045, 1.635, 0.247))
 		if _character_type == "rudra":
 			_sphere(0.13, 0.18, Color(0.12, 0.075, 0.05), Vector3(0, 1.54, 0.19))
 			_sphere(0.12, 0.16, Color(0.075, 0.045, 0.028), Vector3(0, 2.02, -0.08))
-		elif _character_type == "veer":
+		elif _character_type == "ayaan":
 			_box(Vector3(0.34, 0.055, 0.045), Color(0.82, 0.48, 0.18), Vector3(0, 1.88, 0.19))
 		if _is_elder:
 			for side in [-1.0, 1.0]:
@@ -285,7 +285,7 @@ func _build_gear() -> void:
 
 func _build_avatar_style() -> void:
 	match _character_type:
-		"veer":
+		"ayaan":
 			# Amber trail scarf, light shoulder wrap and a distinct scout badge.
 			_box(Vector3(0.5, 0.09, 0.34), Color(0.88, 0.48, 0.16), Vector3(0, 1.39, 0.02))
 			_box(Vector3(0.13, 0.36, 0.08), Color(0.9, 0.58, 0.2), Vector3(0.29, 1.16, 0.1))
@@ -293,8 +293,8 @@ func _build_avatar_style() -> void:
 			# Rugged mountain mantle and a cool-toned shoulder clasp.
 			_box(Vector3(0.62, 0.18, 0.42), Color(0.12, 0.16, 0.25), Vector3(0, 1.42, -0.02))
 			_sphere(0.065, 0.08, Color(0.78, 0.72, 0.48), Vector3(0, 1.42, 0.23))
-		"tara", "meera":
-			var is_moonlight := _character_type == "meera"
+		"nira", "anaya":
+			var is_moonlight := _character_type == "anaya"
 			var wing_primary := Color(0.62, 0.78, 0.98) if is_moonlight else Color(0.66, 0.48, 0.88)
 			var wing_secondary := Color(0.82, 0.86, 1.0) if is_moonlight else Color(0.82, 0.7, 0.96)
 			# Four decorative nature-fairy wings: ornamental, not a gameplay flight ability.
