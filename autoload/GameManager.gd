@@ -16,11 +16,11 @@ const SAVE_VERSION := 2
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Forest Ranger", "description": "Classic forest ranger with a green field jacket and practical gear."},
-	"veer": {"id": "veer", "name": "Veer", "gender": "male", "role": "Trail Scout", "description": "Energetic trail scout with a teal-and-amber outfit and a swept hairstyle."},
+	"ayaan": {"id": "ayaan", "name": "Ayaan", "gender": "male", "role": "Trail Scout", "description": "Energetic trail scout with a teal-and-amber outfit and a swept hairstyle."},
 	"rudra": {"id": "rudra", "name": "Rudra", "gender": "male", "role": "Mountain Guardian", "description": "Strong mountain guardian with a slate-blue jacket and rugged details."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Forest Guide", "description": "Nature guide with a braided hairstyle and an emerald field outfit."},
-	"tara": {"id": "tara", "name": "Tara", "gender": "female", "role": "Fairy Scout", "description": "Original fairy-inspired scout with lilac clothing, leaf details and decorative wings."},
-	"meera": {"id": "meera", "name": "Meera", "gender": "female", "role": "Moonlight Guardian", "description": "Original moonlight guardian with silver-lavender clothing and delicate wings."}
+	"nira": {"id": "nira", "name": "Nira", "gender": "female", "role": "Fairy Scout", "description": "Original fairy-inspired scout with lilac clothing, leaf details and decorative wings."},
+	"anaya": {"id": "anaya", "name": "Anaya", "gender": "female", "role": "Moonlight Guardian", "description": "Original moonlight guardian with silver-lavender clothing and delicate wings."}
 }
 
 const TOTAL_TARGET_SECONDS := 72000.0
@@ -117,7 +117,7 @@ func get_avatar_options(gender: String) -> Array:
 
 func is_female_avatar(value: String = "") -> bool:
 	var data := get_avatar_data(value)
-	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer", "female_ranger"]
+	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer", "female_ranger", "tara", "meera"]
 
 
 func get_avatar_gender(value: String = "") -> String:
