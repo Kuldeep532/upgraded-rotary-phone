@@ -117,50 +117,50 @@ static func _create_dinosaur_survival(rng: RandomNumberGenerator) -> Dictionary:
 	var weather_event: String = weather[rng.randi_range(0, weather.size() - 1)]
 	var weapon: String = gear[rng.randi_range(0, gear.size() - 1)]
 	var ally: String = allies[rng.randi_range(0, allies.size() - 1)]
-\tvar scene_seed := rng.randi()
-\tvar guardian_level := GameManager.get_survival_level()
-\tvar operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation"]
-\tvar opening_events := [
-\t\t"A warning beacon reports a large dinosaur moving toward the family shelter.",
-\t\t"A ranger patrol has missed two check-ins, and Daisy has found their trail near fresh dinosaur tracks.",
-\t\t"A supply convoy has stopped at the old forest bridge after a dinosaur blocked the route.",
-\t\t"The wildlife research station has sent an emergency signal while families wait at its outer shelter."
-\t]
-\tvar threat_events := [
-\t\t"Daisy gives a sharp warning bark. Ahead, a " + dinosaur + " moves between enormous tree roots and turns toward the settlement.",
-\t\t"Daisy follows a trail of dropped radio tags. A " + dinosaur + " is guarding the clearing where the missing rangers were last seen.",
-\t\t"The convoy radio crackles. A " + dinosaur + " steps onto the track in front of the supply vehicles while another roar echoes behind the trees.",
-\t\t"An alarm flashes at the research station. A " + dinosaur + " circles the outer fence while the evacuation gate remains open."
-\t]
-\tvar shelter_events := [
-\t\t"The dinosaur retreats into the storm-dark forest. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while Daisy finds a dry side path.",
-\t\t"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while Daisy locates a sheltered route away from the dinosaur.",
-\t\t"The convoy must reach " + settlement + " before the storm. Niharika counts every vehicle and Daisy finds a dry route around the blocked bridge.",
-\t\t"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building."
-\t]
-\tvar supply_events := [
-\t\t"The shelter's water purifier and food crates are running low. A supply cache lies across the forest stream, and fresh dinosaur tracks lead away from the marked bridge.",
-\t\t"The returning rangers need medical supplies and a radio battery. Daisy detects a dry crossing near a ranger cache.",
-\t\t"The convoy has lost two supply crates. Niharika checks the route map while Daisy locates the crates beside a safe bank.",
-\t\t"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge."
-\t]
-\tvar night_events := [
-\t\t"Night falls over " + route + ". The " + dinosaur + " returns near the shelter fence, drawn by movement at the supply cache.",
-\t\t"At night, the " + dinosaur + " circles the ranger outpost. The missing team is almost home, but the radio signal begins to fade.",
-\t\t"The convoy reaches the last checkpoint after dark. A " + dinosaur + " appears beyond the barrier and blocks the road ahead.",
-\t\t"The research station's outer lights fail. The " + dinosaur + " returns near the gate as the last group moves into the safe room."
-\t]
-\tvar closing_events := [
-\t\t"The dinosaur threat has been driven away from the settlement, the supply cache is secure and every family is accounted for.",
-\t\t"The missing rangers return safely, the radio link is restored and the patrol route is secure again.",
-\t\t"The convoy reaches the outpost with its supplies intact and the road is ready for the next team.",
-\t\t"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored."
-\t]
-\tvar operation_index := rng.randi_range(0, operation_titles.size() - 1)
-\tvar scene3_objectives := ["Find the dinosaur near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the dinosaur away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation."]
-\tvar scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter."]
-\tvar scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio."]
-\tvar scenes: Array = [
+	var scene_seed := rng.randi()
+	var guardian_level := GameManager.get_survival_level()
+	var operation_titles := ["Settlement Shield", "Lost Ranger Search", "Supply Convoy Escort", "Research Station Evacuation"]
+	var opening_events := [
+		"A warning beacon reports a large dinosaur moving toward the family shelter.",
+		"A ranger patrol has missed two check-ins, and Daisy has found their trail near fresh dinosaur tracks.",
+		"A supply convoy has stopped at the old forest bridge after a dinosaur blocked the route.",
+		"The wildlife research station has sent an emergency signal while families wait at its outer shelter."
+	]
+	var threat_events := [
+		"Daisy gives a sharp warning bark. Ahead, a " + dinosaur + " moves between enormous tree roots and turns toward the settlement.",
+		"Daisy follows a trail of dropped radio tags. A " + dinosaur + " is guarding the clearing where the missing rangers were last seen.",
+		"The convoy radio crackles. A " + dinosaur + " steps onto the track in front of the supply vehicles while another roar echoes behind the trees.",
+		"An alarm flashes at the research station. A " + dinosaur + " circles the outer fence while the evacuation gate remains open."
+	]
+	var shelter_events := [
+		"The dinosaur retreats into the storm-dark forest. Branches have blocked the path to " + settlement + ". Niharika guides families toward the reinforced shelter, while Daisy finds a dry side path.",
+		"The missing rangers answer the radio from a rocky ledge. Niharika coordinates their safe return while Daisy locates a sheltered route away from the dinosaur.",
+		"The convoy must reach " + settlement + " before the storm. Niharika counts every vehicle and Daisy finds a dry route around the blocked bridge.",
+		"The research station team begins evacuation. Niharika checks the headcount and Daisy finds a clear passage behind the storage building."
+	]
+	var supply_events := [
+		"The shelter's water purifier and food crates are running low. A supply cache lies across the forest stream, and fresh dinosaur tracks lead away from the marked bridge.",
+		"The returning rangers need medical supplies and a radio battery. Daisy detects a dry crossing near a ranger cache.",
+		"The convoy has lost two supply crates. Niharika checks the route map while Daisy locates the crates beside a safe bank.",
+		"The research station needs first-aid packs, water and a working radio. The nearest cache is beyond the old footbridge."
+	]
+	var night_events := [
+		"Night falls over " + route + ". The " + dinosaur + " returns near the shelter fence, drawn by movement at the supply cache.",
+		"At night, the " + dinosaur + " circles the ranger outpost. The missing team is almost home, but the radio signal begins to fade.",
+		"The convoy reaches the last checkpoint after dark. A " + dinosaur + " appears beyond the barrier and blocks the road ahead.",
+		"The research station's outer lights fail. The " + dinosaur + " returns near the gate as the last group moves into the safe room."
+	]
+	var closing_events := [
+		"The dinosaur threat has been driven away from the settlement, the supply cache is secure and every family is accounted for.",
+		"The missing rangers return safely, the radio link is restored and the patrol route is secure again.",
+		"The convoy reaches the outpost with its supplies intact and the road is ready for the next team.",
+		"Every researcher and family member reaches the safe shelter, and the station's emergency signal is restored."
+	]
+	var operation_index := rng.randi_range(0, operation_titles.size() - 1)
+	var scene3_objectives := ["Find the dinosaur near the marked clearing and protect the evacuation route.", "Locate the missing ranger team and keep the dinosaur away from the search area.", "Clear the blocked convoy route and protect the supply vehicles.", "Secure the research station perimeter and guide the evacuation."]
+	var scene4_objectives := ["Secure the shelter and guide everyone inside.", "Bring the missing rangers back along the marked safe path.", "Guide the convoy around the blocked bridge.", "Move the station team into the reinforced shelter."]
+	var scene5_objectives := ["Restore the supply route and collect essential survival resources.", "Collect medical supplies and restore the ranger radio.", "Recover the missing supply crates and secure the convoy.", "Collect first-aid supplies and restore the station radio."]
+	var scenes: Array = [
 		{"id":"s1","set":"jungle","objective":"Reach the emergency beacon and check the settlement perimeter.","text":"An emergency beacon flashes from " + settlement + " in " + route + ". " + weather_event.capitalize() + " has covered the forest.  " + opening_events[operation_index] + " You are the field Guardian. Niharika stays beside you, while Daisy listens for movement in the undergrowth. Kavya coordinates the response. Your mission is to protect people and keep the safe route open.","female_line":"Niharika says: We will keep the team together and protect the people first.","male_line":"Niharika says: I am right beside you. Daisy has picked up a trail nearby.","c":[["Check the beacon, gather the team and confirm the safe evacuation route","s2",3],["Ask "+ally+" to verify the perimeter while you prepare supplies","s2",3],["Run into the forest without checking the route","s2",0]],"tip":"Protect people first, keep a clear route and coordinate with the team."},
 		{"id":"s2","set":"bamboo_grove","objective":"Collect protective gear and prepare the Guardian launcher.","text":"At the ranger station, Kavya opens a locked field case. Inside is a fictional "+weapon+" designed for this game's dinosaur encounters, plus a shield pack, medical supplies and a radio. Niharika checks the equipment with you. Daisy circles the supply crates and barks beside a hidden first-aid pouch.","c":[["Check the launcher safety, charge and shield before leaving","s3",3],["Take the medical kit and ask Kavya to confirm the equipment","s3",3],["Ignore the safety check and leave supplies behind","s3",0]],"tip":"A prepared team with checked equipment is safer and more effective."},
 		{"id":"s3","set":"jungle","objective":scene3_objectives[operation_index],"text":threat_events[operation_index] + " Niharika points out the safe escape lane. The " + weapon + " is ready, and Kavya coordinates the team.","female_line":"Niharika says: I will watch the left side. Aim only when the threat is clear.","c":[["Use the Guardian launcher to stop the dinosaur threat before it reaches the settlement","s4",3],["Lead the evacuation team along the marked safe route while Kavya distracts the dinosaur","s4",3],["Approach the dinosaur without a plan or protective gear","s4",0]],"tip":"Keep civilians behind cover and coordinate before confronting a dangerous creature."},
