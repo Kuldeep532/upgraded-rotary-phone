@@ -1683,7 +1683,7 @@ func show_summary(r: Dictionary) -> void:
 		box.add_child(fin)
 		box.add_child(_button("Continue to Endless Survival", _on_next, 28, 96.0))
 	elif bool(r.get("fresh_adventure", false)):
-		box.add_child(_button("Start Another Endless Journey", _on_next, 28, 96.0))
+		box.add_child(_button("Next Survival Mission", _on_next, 28, 96.0))
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
 		var next_note := _label(25, Color(0.8, 0.95, 1.0))
 		next_note.text = "The next level will start automatically in 20 seconds. You can continue sooner."
