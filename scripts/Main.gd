@@ -163,14 +163,17 @@ func _show_native_accessibility_setup() -> bool:
 	hud.hide_all_panels()
 	_native_accessibility_plugin.call("showAccessibilitySetup",
 		String(GameManager.settings.get("player_name", "")),
-		String(GameManager.settings.get("avatar", "male")),
+		GameManager.get_avatar_gender(),
 		bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false)))
 	return true
 
 
 func _on_native_accessibility_setup_completed(player_name: String, avatar: String, screen_reader_enabled: bool) -> void:
 	GameManager.set_setting("player_name", player_name.strip_edges(), false)
-	GameManager.set_setting("avatar", avatar, false)
+	var avatar_id := GameManager.normalize_avatar_id(avatar)
+	if avatar_id.is_empty():
+		avatar_id = "arjun"
+	GameManager.set_setting("avatar", avatar_id, false)
 	GameManager.complete_accessibility_setup(screen_reader_enabled, screen_reader_enabled)
 	GameManager.save_game()
 	hud.close_modal()
