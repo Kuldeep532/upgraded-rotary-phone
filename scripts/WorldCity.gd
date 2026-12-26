@@ -10,6 +10,7 @@ signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
 signal wildlife_threat_state_changed(state: String, species: String, distance: float)
 signal vehicle_sound_requested(sound_kind: String)
+signal vehicle_nearby_changed(vehicle_name: String, distance: float)
 signal endless_region_discovered(region: Dictionary)
 signal combat_event(message: String, sound_name: String)
 
@@ -95,6 +96,7 @@ var _aircraft_root: Node3D
 var _aircraft_pass_timer: float = 24.0
 var _aircraft_pass_active: bool = false
 var _vehicle_audio_cooldown: float = 0.0
+var _last_vehicle_nearby_name: String = ""
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
@@ -2694,6 +2696,9 @@ func _build_vehicle_fleet() -> void:
 	if _stage == null:
 		return
 	_vehicle_roots.clear()
+	_aircraft_pass_active = false
+	_vehicle_audio_cooldown = 0.0
+	_last_vehicle_nearby_name = ""
 	var fleet := [
 		{"name":"Ranger 4x4 Jeep","kind":"jeep","colour":Color(0.18,0.34,0.22),"position":Vector3(-16.0,0.0,8.0)},
 		{"name":"Forest Patrol SUV","kind":"suv","colour":Color(0.18,0.24,0.32),"position":Vector3(16.0,0.0,8.0)},
@@ -2712,7 +2717,7 @@ func _build_vehicle_fleet() -> void:
 		root.position = item.position
 		_stage.add_child(root)
 		_make_vehicle_model(root, String(item.kind), item.colour)
-		_vehicle_roots.append({"node":root,"name":String(item.name)})
+		_vehicle_roots.append({"node":root,"name":String(item.name),"kind":String(item.kind)})
 	# An aircraft makes periodic passes above the canopy; it is not a static prop.
 	_aircraft_root = Node3D.new()
 	_aircraft_root.name = "Ranger_Rescue_Aircraft"
@@ -2833,7 +2838,8 @@ func _update_vehicle_activity(delta: float) -> void:
 		if _aircraft_pass_timer <= 0.0:
 			if not _aircraft_pass_active:
 				_aircraft_pass_active = true
-				vehicle_sound_requested.emit("aircraft")
+				vehicle_sound_requested.emit("vehicle_aircraft")
+				vehicle_nearby_changed.emit("Rescue aircraft flying overhead", 0.0)
 			_aircraft_root.position.x += delta * 9.0
 			if _aircraft_root.position.x > 76.0:
 				_aircraft_root.position = Vector3(-76.0, randf_range(23.0,31.0), randf_range(-32.0,32.0))
@@ -2844,13 +2850,29 @@ func _update_vehicle_activity(delta: float) -> void:
 		else:
 			_aircraft_root.position.x = -76.0
 	var nearest_vehicle := 999.0
+	var nearest_name := ""
+	var nearest_kind := "jeep"
 	for entry in _vehicle_roots:
 		var vehicle := entry.get("node") as Node3D
 		if is_instance_valid(vehicle):
-			nearest_vehicle = minf(nearest_vehicle, _player_position.distance_to(vehicle.position))
+			var distance := _player_position.distance_to(vehicle.position)
+			if distance < nearest_vehicle:
+				nearest_vehicle = distance
+				nearest_name = String(entry.get("name", "Ranger vehicle"))
+				nearest_kind = String(entry.get("kind", "jeep"))
+	if nearest_vehicle <= 8.0 and not nearest_name.is_empty() and nearest_name != _last_vehicle_nearby_name:
+		_last_vehicle_nearby_name = nearest_name
+		vehicle_nearby_changed.emit(nearest_name, nearest_vehicle)
+	elif nearest_vehicle > 10.0:
+		_last_vehicle_nearby_name = ""
 	if nearest_vehicle < 7.0 and _vehicle_audio_cooldown <= 0.0:
-		_vehicle_audio_cooldown = 5.5
-		vehicle_sound_requested.emit("engine")
+		_vehicle_audio_cooldown = 8.0
+		var sound_kind := "vehicle_engine"
+		if nearest_kind in ["van", "truck", "bus", "tractor"]:
+			sound_kind = "vehicle_engine_diesel"
+		elif nearest_kind in ["atv", "bike"]:
+			sound_kind = "vehicle_engine_bike"
+		vehicle_sound_requested.emit(sound_kind)
 
 
 func _has_cover_from(threat_position: Vector3) -> bool:
