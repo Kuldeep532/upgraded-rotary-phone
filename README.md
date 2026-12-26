@@ -9,7 +9,15 @@
 
 # Jungle Survival
 
-A story-led 3D forest adventure with a full-screen third-person world, accessible story choices, built-in spoken guidance, local progress and audio.
+A story-led 3D forest superhero adventure with a full-screen third-person jungle world, original guardian powers, accessible story choices, built-in spoken guidance, local progress and audio.
+
+## Original Canopy Guardian campaign
+
+- The new campaign, **Jungle Survival: The Verdant Signal**, follows Kuldeep and Niharika as a strange living energy awakens beneath the Sal forest. The original Iron Veil group is draining the forest's energy through a machine hidden in an ancient research tower. The story uses an original forest-powered hero concept; it does not copy any existing superhero character or plot.
+- The campaign has eight connected missions: discover the Verdant Core, stabilise the root bridge, disable a mapping drone, stop a destructive forest machine, map an underground tunnel, cross a canopy ravine, shut down the pulse engine and restore the forest network.
+- Guardian Powers evolve with the level: Root Pulse, Vine Dash, Bark Shield, Echo Sense and Canopy Leap. A dedicated accessible Guardian Power button is available during each mission. Bark Shield reduces incoming damage for a short period; other powers create a defensive pulse, controlled movement, threat awareness or a safe leap.
+- Niharika is Kuldeep's private protector and assistant in solo and online team missions. She stays assigned to Kuldeep and is never reassigned to another team member. Her model carries a PROTECTOR insignia and she contributes a protective Aegis field in the new campaign.
+- Kuldeep's reserved hero profile has a visible CREATOR insignia and is identified in the story as **Kuldeep Kumar Yadav — Creator of Jungle Survival**.
 
 ## Family-friendly protection adventures
 
@@ -33,7 +41,7 @@ The Profile page includes Screen Reader Mode, optional one-time location lookup,
 
 Location access is optional. When a player presses **Get my current location** in Profile, Android asks for location permission and the game requests one device location reading. Where Android's address lookup is available, the game also displays the nearby locality, city, district or state, and country. The coordinates and reported accuracy are shown on the phone only; they are not saved to the player profile or sent to online teams. Players can deny permission and continue playing normally.
 
-Animal companions are optional. In Settings, players can choose no animal, Aira the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout or Pony. The selected companion appears in the live world and story scenes. The choice can be changed later from Settings.
+Animal companions are optional. In Settings, players can choose no animal, Aira the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout or Pony. The selected companion appears in the live world and story scenes. The choice can be changed later from Settings. Kuldeep's Niharika protector remains a separate, permanent personal companion and is not replaced by an animal choice.
 
 ## Healthy play-time limit
 
