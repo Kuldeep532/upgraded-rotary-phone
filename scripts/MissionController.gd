@@ -257,7 +257,7 @@ func _show(id: String) -> void:
 		available_actions.append("jump")
 	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
-	if context_text.contains("dinosaur") or context_text.contains("tyrannosaur") or context_text.contains("raptor"):
+	if id.begins_with("s") or context_text.contains("dinosaur") or context_text.contains("tyrannosaur") or context_text.contains("raptor"):
 		available_actions.append("shoot")
 	if ch.size() > 1:
 		available_actions.append("decide")
