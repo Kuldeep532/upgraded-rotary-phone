@@ -154,6 +154,10 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.save_game()
 	world.refresh_avatar()
 	hud.show_menu(false)
+	var character_data := GameManager.get_avatar_data(profile_character)
+	var character_name := String(character_data.get("name", profile_character))
+	var badge_label := String(profile.get("badge_label", "Player"))
+	hud.show_feedback("Welcome, " + username + ". " + badge_label + ". Your character is " + character_name + ".", true, 4.0)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
