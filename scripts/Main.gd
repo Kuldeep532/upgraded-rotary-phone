@@ -115,6 +115,7 @@ func _ready() -> void:
 	hud.guest_requested.connect(_on_profile_guest_requested)
 	hud.profile_completion_requested.connect(_on_profile_completion_requested)
 	hud.location_requested.connect(_on_location_requested)
+	hud.animal_companion_changed.connect(_on_animal_companion_changed)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
 	hud.safety_extension_requested.connect(_on_safety_extension_requested)
 	mission.scene_shown.connect(_on_scene)
@@ -165,6 +166,11 @@ func _setup_location_plugin() -> void:
 		var location_callback := Callable(self, "_on_location_updated")
 		if not _location_plugin.is_connected("location_updated", location_callback):
 			_location_plugin.connect("location_updated", location_callback)
+
+
+func _on_animal_companion_changed() -> void:
+	if world != null:
+		world.refresh_avatar()
 
 
 func _on_location_requested() -> void:

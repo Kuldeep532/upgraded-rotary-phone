@@ -86,6 +86,7 @@ signal login_requested
 signal guest_requested
 signal profile_completion_requested
 signal location_requested
+signal animal_companion_changed
 signal team_requested
 signal team_mission_start_requested(seed: int)
 signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
@@ -1130,7 +1131,7 @@ func show_profile() -> void:
 	var status := _label(25, Color.WHITE)
 	status.text = "Player: " + (full_name if not full_name.is_empty() else username if not username.is_empty() else "Guest")
 	status.text += "\\nUsername: " + (username if not username.is_empty() else "Guest")
-	status.text += "\\nAccount: " + ("Online account saved on this phone" if account_mode == "online" else "Guest — this game is playing offline")
+	status.text += "\\nAccount: " + ("Online account saved on this phone" if account_mode == "online" else "Guest — local play. Sign in only when you want online teams.")
 	box.add_child(status)
 
 	var reader_toggle := CheckButton.new()
@@ -1249,6 +1250,7 @@ func show_settings() -> void:
 			GameManager.set_setting("animal_owner", String(GameManager.settings.get("account_username", "Guest")).to_lower(), false)
 			GameManager.set_setting("animal_choice_set", true, false)
 			GameManager.save_game()
+			animal_companion_changed.emit()
 			announce_action("Animal choice saved")
 			show_settings()
 		, 26, 84.0))
@@ -1904,6 +1906,9 @@ func show_team_screen(access_token: String = "") -> void:
 		set_team_access_token(access_token)
 	var box := _open_modal("team")
 	box.add_child(_head("PLAY ONLINE WITH TEAMS", 42, ACCENT))
+	var team_help := _label(20, Color(0.82, 0.92, 0.88))
+	team_help.text = "Any accepted team member can search for and invite another signed-in player. Guest players are not listed."
+	box.add_child(team_help)
 	_team_status_label = _label(23, Color.WHITE)
 	_team_status_label.text = "Checking your online team…"
 	box.add_child(_team_status_label)
@@ -2007,7 +2012,8 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			"PLAYER_ALREADY_IN_TEAM": "That player is already in another team.",
 			"INVITATION_ALREADY_SENT": "An invitation has already been sent to that player.",
 			"TEAM_LEADER_REQUIRED": "Only the team leader can start the mission after everyone is ready.",
-			"ONLINE_ACCOUNT_REQUIRED": "Log in with a family account to use online teams.",
+			"ONLINE_ACCOUNT_REQUIRED": "Only signed-in player accounts can join online teams.",
+			"TEAM_MEMBERSHIP_REQUIRED": "Join or accept the team before inviting another player.",
 			"SIGN_IN_REQUIRED": "Your online session has expired. Please log in again."
 		}
 		if is_instance_valid(_team_status_label):
