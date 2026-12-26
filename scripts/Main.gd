@@ -309,13 +309,13 @@ func _on_weapon_requested() -> void:
 	elif weapon_name == "Guardian Sound Emitter":
 		shot_cue = "guardian_shot_arc"
 	audio.play_cue(shot_cue)
-	var message := String(result.get("message", "The launcher is ready."))
+	var message := String(result.get("message", "The wildlife deterrent is ready."))
 	if bool(result.get("hit", false)):
-		audio.play_cue("guardian_hit")
+		audio.play_cue("discovery")
 		var progress: Dictionary = GameManager.award_survival_points(35)
 		message += " 35 survival points earned. Survival Level " + str(progress.get("level", 1)) + "."
 		if bool(progress.get("level_up", false)):
-			message += " New Guardian level unlocked!"
+			message += " New Survival Level unlocked!"
 	hud.show_feedback(message, bool(result.get("hit", false)), 4.5)
 	hud.announce_action(message)
 
