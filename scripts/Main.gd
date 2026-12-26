@@ -498,7 +498,7 @@ func _on_scene(info: Dictionary) -> void:
 	_auto_prompt_scene_id = ""
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
 	if animal_owner == "kavya" and String(GameManager.settings.get("animal_companion", "")) == "aira":
-		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion, pads along beside her, watches the trail and stays close whenever the team needs help."
+		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion and Trail Scout, pads beside her, watches the path and gives an early warning when danger approaches."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
