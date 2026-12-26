@@ -429,14 +429,10 @@ func _show_add_email_prompt() -> void:
 	_screen_reader_toggle.visible = false
 	_main_button.visible = true
 	_main_button.text = "Save email"
-	_main_button.pressed.disconnect(_submit)
-	_main_button.pressed.connect(_save_recovery_email)
 	_switch_button.visible = false
 	_reset_button.visible = false
 	_guest_button.visible = true
 	_guest_button.text = "No thanks"
-	_guest_button.pressed.disconnect(_continue_offline)
-	_guest_button.pressed.connect(_skip_email_prompt)
 	_title.text = "Please add your email"
 	_description.text = "Add an email address so you can reset your password if you forget it. You can do this later. Your email is private."
 	_email.text = ""
