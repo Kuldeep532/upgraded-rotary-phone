@@ -293,7 +293,13 @@ func _on_weapon_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var result: Dictionary = world.fire_guardian_launcher()
-	audio.play_cue("guardian_shot")
+	var weapon_name := String(result.get("weapon", "Pulse Launcher"))
+	var shot_cue := "guardian_shot"
+	if weapon_name == "Resonance Blaster":
+		shot_cue = "guardian_shot_resonance"
+	elif weapon_name == "Guardian Arc Tool":
+		shot_cue = "guardian_shot_arc"
+	audio.play_cue(shot_cue)
 	var message := String(result.get("message", "The launcher is ready."))
 	if bool(result.get("hit", false)):
 		audio.play_cue("guardian_hit")
