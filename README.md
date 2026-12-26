@@ -1,3 +1,12 @@
+## Endless Open World
+
+- Endless exploration uses deterministic coordinate-based regions. The game generates only the nearby region chunks and removes distant chunks to keep mobile memory use bounded.
+- Region combinations include forests, bamboo valleys, wetlands, mountain ridges, meadows, lakes, ponds, springs, landmarks, weather and wildlife. The coordinate and seed system supports a very large number of repeatable combinations without storing millions of maps.
+- Roaming missions are generated from region details and rotate through rescue, ranger support, wildlife observation, trail safety, supplies, repairs and exploration actions. A mission beacon appears ahead after each objective; the player may explore freely and return to it when ready.
+- Endless survival has no fixed 30-minute time limit. New survival missions remain available through the existing Next Survival Mission flow.
+- Accessibility announcements describe each newly discovered region, its habitat, waterbody, landmark and weather. Mission Guide provides the beacon direction and approximate distance. Screen-reader focus is not moved automatically.
+- The three central adventure companions remain the selected player ranger, Niharika and Daisy (when the German Shepherd companion is selected). Character field gear has been enhanced.
+
 # Jungle Survival
 
 A story-led 3D forest adventure with a full-screen third-person world, accessible story choices, built-in spoken guidance, local progress and audio.
