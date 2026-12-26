@@ -37,6 +37,7 @@ const VOICE_BY_ROLE := {
 
 var _plugin: Object
 var _model_loading := false
+var _model_failed_state := false
 var _pending_text := ""
 var _pending_voice_role := "narrator"
 var _pending_speed := 1.0
@@ -60,6 +61,7 @@ func _connect_plugin_signal(signal_name: String, callback: Callable) -> void:
 func _prepare_and_load_nano_model() -> void:
 	if _model_loading:
 		return
+	_model_failed_state = false
 	_model_loading = true
 	var model_path := _copy_asset_if_missing(NANO_MODEL_RESOURCE, NANO_MODEL_USER_PATH)
 	var voices_path := _copy_asset_if_missing(VOICES_RESOURCE, VOICES_USER_PATH)
@@ -90,6 +92,7 @@ func _prepare_and_load_nano_model() -> void:
 	if not accepted:
 		_model_loading = false
 		if not _plugin.call("isModelReady"):
+			_model_failed_state = true
 			model_failed.emit("The offline voice engine could not start. Please try again after installing the voice component.")
 
 
@@ -169,6 +172,7 @@ func is_available() -> bool:
 		_plugin != null
 		and _plugin.has_method(SYNTHESIZE_METHOD)
 		and _plugin.has_method("isModelReady")
+		and not _model_failed_state
 	)
 
 
@@ -185,6 +189,7 @@ func _on_model_ready(description: String) -> void:
 
 func _on_model_failed(message: String) -> void:
 	_model_loading = false
+	_model_failed_state = true
 	_pending_text = ""
 	model_failed.emit(message)
 
