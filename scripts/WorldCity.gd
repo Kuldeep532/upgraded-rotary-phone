@@ -1440,10 +1440,8 @@ func _build_aira_companion() -> void:
 
 
 func _build_daisy_companion() -> void:
-	# The German Shepherd belongs only to Kavyanshu. Other players, including
-	# Kuldeep and public guest players, do not receive an automatic animal.
-	if String(GameManager.settings.get("animal_companion", "")) != "kavyanshu_german_shepherd":
-		return
+	# Daisy is Kavyanshu's German Shepherd and stays with the main team.
+	# She is never assigned as Kuldeep's personal animal companion.
 	var first_daisy_child := _stage.get_child_count()
 	var body := CapsuleMesh.new()
 	body.radius = 0.34
