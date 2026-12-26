@@ -14,8 +14,6 @@ var _username: LineEdit
 var _email: LineEdit
 var _full_name: LineEdit
 var _password: LineEdit
-var _gender: OptionButton
-var _gender_row: VBoxContainer
 var _full_name_row: VBoxContainer
 var _email_row: VBoxContainer
 var _username_row: VBoxContainer
@@ -116,24 +114,11 @@ func _build_screen() -> void:
 	_password = _password_row.get_child(1) as LineEdit
 	_password.secret = true
 
-	_gender_row = VBoxContainer.new()
-	_gender_row.add_theme_constant_override("separation", 6)
-	_gender_row.add_child(_label("Choose your character type", 20, Color.WHITE))
-	_gender = OptionButton.new()
-	_gender.add_item("Male", 0)
-	_gender.add_item("Female", 1)
-	_gender.custom_minimum_size = Vector2(0, 62)
-	_gender.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_gender.accessibility_name = "Character type"
-	_gender.accessibility_description = "Choose Male or Female. The game assigns your character automatically."
-	_gender_row.add_child(_gender)
-	content.add_child(_gender_row)
-
 	_status = _label("", 18, Color(1.0, 0.83, 0.5))
 	content.add_child(_status)
 	_main_button = _make_button("Log in", _on_main_button_pressed)
 	content.add_child(_main_button)
-	_switch_button = _make_button("Create a new account", _switch_mode)
+	_switch_button = _make_button("Back", _switch_mode)
 	content.add_child(_switch_button)
 	_reset_button = _make_button("Reset password", _show_reset_mode)
 	content.add_child(_reset_button)
@@ -218,13 +203,12 @@ func _render_mode() -> void:
 	_status.text = ""
 	_guest_button.text = "Continue with Guest"
 	_screen_reader_toggle.visible = _mode == "welcome"
-	_username_row.visible = _mode in ["login", "register", "reset"]
-	_email_row.visible = _mode in ["login", "register", "reset", "complete"]
-	_full_name_row.visible = _mode in ["register", "complete"]
-	_password_row.visible = _mode in ["login", "register"]
-	_gender_row.visible = _mode == "register"
-	_main_button.visible = _mode != "welcome"
-	_switch_button.visible = _mode in ["welcome", "login", "register", "reset"]
+	_username_row.visible = _mode in ["login", "reset"]
+	_email_row.visible = _mode in ["login", "reset", "complete"]
+	_full_name_row.visible = _mode == "complete"
+	_password_row.visible = _mode == "login"
+		_main_button.visible = _mode != "welcome"
+	_switch_button.visible = _mode in ["login", "reset"]
 	_reset_button.visible = _mode == "login"
 	_guest_button.visible = _mode == "welcome"
 	match _mode:
@@ -233,18 +217,12 @@ func _render_mode() -> void:
 			_description.text = "Your adventure and saved progress stay on this phone. Online access is only for player connections and team features."
 			_main_button.text = "Log in"
 			_main_button.visible = true
-			_switch_button.text = "Create a new account"
 			_reset_button.visible = false
 		"login":
 			_title.text = "Log in"
 			_description.text = "Enter your username or email address and password. The email box can be left empty when you use your username."
 			_main_button.text = "Log in"
 			_switch_button.text = "Back"
-		"register":
-			_title.text = "Create a new account"
-			_description.text = "Enter a username, email address, full name and password. Only details needed for your game account are requested."
-			_main_button.text = "Create account"
-			_switch_button.text = "Back to log in"
 		"reset":
 			_title.text = "Reset password"
 			_description.text = "Enter your username or recovery email. A reset message can only be sent after an email has been added to the account."
@@ -264,12 +242,10 @@ func _render_mode() -> void:
 func _switch_mode() -> void:
 	if _busy:
 		return
-	if _mode == "welcome":
-		_mode = "register"
-	elif _mode in ["register", "reset"]:
-		_mode = "login"
-	else:
+	if _mode in ["login", "reset"]:
 		_mode = "welcome"
+	else:
+		_mode = "login"
 	_render_mode()
 
 
@@ -338,11 +314,6 @@ func _submit() -> void:
 				_status.text = "Enter your password."
 				return
 			payload = {"action": "login", "username": username_value, "email": email_value, "password": password_value}
-		"register":
-			if username_value.is_empty() or password_value.is_empty():
-				_status.text = "Enter a username and password."
-				return
-			payload = {"action": "register", "username": username_value, "email": email_value, "full_name": _full_name.text.strip_edges(), "password": password_value, "gender": "female" if _gender.selected == 1 else "male"}
 		"reset":
 			if username_value.is_empty() and email_value.is_empty():
 				_status.text = "Enter your username or recovery email."
@@ -430,7 +401,6 @@ func _show_add_email_prompt() -> void:
 	_email_row.visible = false
 	_full_name_row.visible = false
 	_password_row.visible = false
-	_gender_row.visible = false
 	_screen_reader_toggle.visible = false
 	_main_button.visible = false
 	_switch_button.visible = false
@@ -532,24 +502,14 @@ func _friendly_error(error_key: String) -> String:
 	match error_key:
 		"LOGIN_DETAILS_NOT_MATCH":
 			return "The username, email or password is incorrect."
-		"USERNAME_FORMAT":
-			return "Use 3 to 20 letters or numbers for your username."
-		"PASSWORD_LENGTH":
-			return "Your password must contain at least 8 characters."
-		"USERNAME_TAKEN":
-			return "That username is already in use. Choose another one."
 		"SPECIAL_PROFILE_PASSWORD_INCORRECT":
 			return "The password for this special profile is incorrect."
 		"SPECIAL_PROFILE_ALREADY_CLAIMED":
 			return "This special profile has already been activated."
-		"CHOOSE_GENDER":
-			return "Choose Male or Female."
 		"EMAIL_FORMAT":
 			return "Enter a valid email address."
 		"EMAIL_ALREADY_USED":
 			return "This email address is already linked to another account."
-		"PROFILE_DETAILS_REQUIRED":
-			return "Enter your email address and full name to create a new account."
 		"RECOVERY_EMAIL_REQUIRED":
 			return "Add a recovery email to your profile before resetting your password."
 		_:
@@ -557,7 +517,7 @@ func _friendly_error(error_key: String) -> String:
 
 
 func _set_controls_enabled(enabled: bool) -> void:
-	for control in [_username, _email, _full_name, _password, _gender, _main_button, _switch_button, _reset_button, _guest_button, _screen_reader_toggle]:
+	for control in [_username, _email, _full_name, _password, _main_button, _switch_button, _reset_button, _guest_button, _screen_reader_toggle]:
 		if is_instance_valid(control):
 			if control is LineEdit:
 				control.editable = enabled
