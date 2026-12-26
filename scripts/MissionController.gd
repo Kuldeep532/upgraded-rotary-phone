@@ -169,11 +169,13 @@ func _show(id: String) -> void:
 		_setting = String(s["set"])
 	_scene_count += 1
 	var opts: Array = []
+	var replay_detail_line := ""
 	var scene_details: Array = REPLAY_SCENE_DETAILS.get(_setting, REPLAY_SCENE_DETAILS["jungle"])
 	if not scene_details.is_empty():
-		var replay_detail := String(scene_details[_decision_rng.randi_range(0, scene_details.size() - 1)])
-		s["text"] = String(s["text"]) + "\n\n" + replay_detail
+		replay_detail_line = String(scene_details[_decision_rng.randi_range(0, scene_details.size() - 1)])
 	var scene_text: String = String(s["text"]).replace("{PLAYER}", GameManager.get_player_name())
+	if not replay_detail_line.is_empty():
+		scene_text += "\n\n" + replay_detail_line
 	if _scene_count == 1:
 		var opening_hooks := [
 			"A sharp whistle cuts through the canopy. A school group is waiting at the first fork, and storm clouds are moving in. Your first decision starts the adventure.",
