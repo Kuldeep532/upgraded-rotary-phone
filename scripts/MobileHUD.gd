@@ -171,6 +171,7 @@ var _team_members: VBoxContainer
 var _team_search_input: LineEdit
 var _team_ready_button: Button
 var _team_play_button: Button
+var _team_leave_button: Button
 var _team_current_id := ""
 var _team_is_leader := false
 var _team_is_ready := false
@@ -1943,6 +1944,9 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
+	_team_leave_button = _button("Leave Team", func(): _team_request("leave_team"), 24, 78.0)
+	_team_leave_button.visible = false
+	box.add_child(_team_leave_button)
 	box.add_child(_button("Back to Menu", func():
 		_team_poll_timer.start()
 		show_menu(_in_story)
@@ -2005,7 +2009,7 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 	match _team_action:
 		"search_players":
 			_render_team_search(data.get("players", []))
-		"create_team", "invite", "respond_invite", "ready":
+		"create_team", "invite", "respond_invite", "ready", "leave_team":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
 			_team_request("status")
@@ -2073,6 +2077,8 @@ func _render_team_status(data: Dictionary) -> void:
 			_team_ready_button.visible = false
 		if is_instance_valid(_team_play_button):
 			_team_play_button.visible = false
+		if is_instance_valid(_team_leave_button):
+			_team_leave_button.visible = false
 		return
 	_team_current_id = String(team.get("id", ""))
 	_team_is_leader = bool(team.get("is_leader", false))
@@ -2096,6 +2102,8 @@ func _render_team_status(data: Dictionary) -> void:
 	if is_instance_valid(_team_play_button):
 		_team_play_button.visible = _team_is_leader and String(team.get("status", "")) == "lobby"
 		_team_play_button.disabled = not all_ready or members.size() < 2
+	if is_instance_valid(_team_leave_button):
+		_team_leave_button.visible = true
 	if String(team.get("status", "")) == "started":
 		var seed := int(team.get("mission_seed", 0))
 		if seed > 0:
