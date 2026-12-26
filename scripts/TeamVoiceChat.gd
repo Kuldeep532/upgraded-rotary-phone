@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_OPEN:
 		if not _team_joined:
 			_send_join()
-		while _socket.get_available_packet_count() > 0:
+		while _socket != null and _socket.get_available_packet_count() > 0:
 			var packet := _socket.get_packet()
 			_handle_server_message(packet.get_string_from_utf8())
 		if _team_joined:
