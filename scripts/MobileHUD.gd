@@ -874,9 +874,16 @@ func _announce_screen_content(force: bool = false) -> void:
 
 
 func announce_action(text: String) -> void:
-	# The game's speech reader announces focused controls, not story paragraphs.
+	# Announcements use the in-game reader when enabled. If Android TalkBack is
+	# active on its own, use the phone's speech engine without changing focus.
 	_last_accessibility_announcement = ""
-	speak(text)
+	if _screen_reader_active():
+		speak(text)
+		return
+	if OS.has_feature("android") and Engine.has_singleton("KittenTTSAndroid"):
+		var accessibility_bridge: Object = Engine.get_singleton("KittenTTSAndroid")
+		if accessibility_bridge.has_method("isTalkBackEnabled") and bool(accessibility_bridge.call("isTalkBackEnabled")):
+			_speak_system_voice(text, 0.82)
 
 
 func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
