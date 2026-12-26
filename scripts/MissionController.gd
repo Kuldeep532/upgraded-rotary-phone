@@ -26,6 +26,13 @@ var _scene_count: int = 0
 var _elapsed: float = 0.0
 var _free_adventure: bool = false
 var _checkpoint_elapsed: float = 0.0
+var _decision_rng := RandomNumberGenerator.new()
+var _presented_choice_indices: Array[int] = []
+var _last_choice_orders: Dictionary = {}
+
+
+func _ready() -> void:
+	_decision_rng.randomize()
 
 
 func start_story(index: int) -> void:
@@ -39,6 +46,9 @@ func start_story(index: int) -> void:
 
 
 func _restore_checkpoint(saved: Dictionary) -> void:
+	_decision_rng.randomize()
+	_presented_choice_indices.clear()
+	_last_choice_orders.clear()
 	var saved_story: Dictionary = saved.get("story", {})
 	story = saved_story.duplicate(true)
 	_scenes.clear()
@@ -85,6 +95,9 @@ func start_free_adventure(seed_value: int = 0) -> void:
 
 
 func _begin_story_data(data: Dictionary) -> void:
+	_decision_rng.randomize()
+	_presented_choice_indices.clear()
+	_last_choice_orders.clear()
 	story = data
 	_scenes.clear()
 	for s in story["scenes"]:
@@ -152,13 +165,49 @@ func _show(id: String) -> void:
 		objective = String(objective_parts[0]).strip_edges()
 	if objective.length() > 150:
 		objective = objective.substr(0, 147).strip_edges() + "..."
-	scene_text = "Mission objective: " + objective + ".\n\nWalk to the glowing gold mission marker. Mission choices open automatically when you arrive; no Start or Interact button is needed.\n\n" + scene_text
+	var marker_guidance := [
+		"Follow the glowing gold field marker to the active mission point. Your choices open when you arrive.",
+		"Find the highlighted ranger marker. The next decision appears automatically at the marked location.",
+		"Walk toward the gold mission point shown in the world. You do not need to press Start or Interact.",
+		"Use the glowing field marker as your guide. The scene will open when you reach the correct place.",
+		"Head for the active mission marker. Its position belongs to this scene and may differ on a fresh replay."
+	]
+	var guidance := String(marker_guidance[_decision_rng.randi_range(0, marker_guidance.size() - 1)])
+	scene_text = "Mission objective: " + objective + ".\n\n" + guidance + "\n\n" + scene_text
 	if id == "c20":
 		scene_text += "\n\nA dedicated Rescue button appears in the lower-right action cluster. Use it to throw the rescue line from firm ground and pull the volunteer to safety. Do not enter the moving water."
 	var ch: Array = s["c"]
-	for c in ch:
-		var ca: Array = c
-		opts.append(String(ca[0]).replace("{PLAYER}", GameManager.get_player_name()))
+	var order: Array[int] = []
+	for choice_index in range(ch.size()):
+		order.append(choice_index)
+	for i in range(order.size() - 1, 0, -1):
+		var j := _decision_rng.randi_range(0, i)
+		var swap_value := order[i]
+		order[i] = order[j]
+		order[j] = swap_value
+	var previous_order: Array = _last_choice_orders.get(id, [])
+	if order.size() > 1 and order == previous_order:
+		order.push_back(order.pop_front())
+	_last_choice_orders[id] = order.duplicate()
+	_presented_choice_indices.clear()
+	var choice_styles := [
+		"Choice %d — %s",
+		"Possible move %d: %s",
+		"Your next step (%d): %s",
+		"Approach %d — %s",
+		"Decision %d: %s",
+		"Field option %d: %s"
+	]
+	for display_index in range(order.size()):
+		var original_index: int = order[display_index]
+		_presented_choice_indices.append(original_index)
+		var ca: Array = ch[original_index]
+		var choice_text := String(ca[0]).replace("{PLAYER}", GameManager.get_player_name())
+		if ch.size() > 1:
+			var style_index := _decision_rng.randi_range(0, choice_styles.size() - 1)
+			opts.append(String(choice_styles[style_index]) % [display_index + 1, choice_text])
+		else:
+			opts.append(choice_text)
 	# Infer only safe, story-relevant actions from the current scene.
 	var context_text := (scene_text + " " + objective + " " + " ".join(PackedStringArray(opts))).to_lower()
 	var available_actions: Array[String] = ["interact"]
@@ -193,9 +242,12 @@ func choose(index: int) -> void:
 		return
 	var s: Dictionary = _scenes[_current]
 	var ch: Array = s["c"]
-	if index < 0 or index >= ch.size():
+	if index < 0 or index >= _presented_choice_indices.size():
 		return
-	var c: Array = ch[index]
+	var original_index: int = _presented_choice_indices[index]
+	if original_index < 0 or original_index >= ch.size():
+		return
+	var c: Array = ch[original_index]
 	var best := 0
 	for x in ch:
 		var xa: Array = x
