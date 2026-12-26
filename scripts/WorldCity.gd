@@ -8,6 +8,7 @@ signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
+signal wildlife_escape_timer_changed(seconds_remaining: int, species: String)
 signal endless_region_discovered(region: Dictionary)
 signal combat_event(message: String, sound_name: String)
 
@@ -87,6 +88,9 @@ var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
 var _wildlife_attack_cooldown: float = 0.0
+var _wildlife_escape_remaining: float = -1.0
+var _wildlife_escape_species: String = ""
+var _wildlife_escape_emit_elapsed: float = 0.0
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
@@ -563,7 +567,10 @@ func _get_deterrent_name() -> String:
 
 func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
-	_wildlife_attack_cooldown = 0.0
+ 	_wildlife_attack_cooldown = 0.0
+	_wildlife_escape_remaining = -1.0
+	_wildlife_escape_species = ""
+	_wildlife_escape_emit_elapsed = 0.0
 	_selected_deterrent_name = "Sonic Deterrent"
 	_selected_weapon = ""
 	_owned_weapons.clear()
@@ -1641,6 +1648,7 @@ func _process(delta: float) -> void:
 				leg_node.rotation.x = sin(dog_phase + float(leg_index % 2) * PI) * (0.48 if dog_walk else 0.035)
 	if active:
 		_update_episode_environment(delta)
+		_update_wildlife_escape_timer(delta)
 		_update_daisy_alerts()
 		_update_wildlife_calls(delta)
 	if is_instance_valid(_avatar_rig):
@@ -2146,6 +2154,11 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Swift Raptor": [Color(0.48, 0.36, 0.22), 1.18, "dinosaur", "grassland"],
 		"Giant Carnotaurus": [Color(0.42, 0.28, 0.22), 2.05, "dinosaur", "dry_forest"],
 		"Crested Allosaur": [Color(0.28, 0.36, 0.3), 1.95, "dinosaur", "woodland"],
+		"River Spinosaurus": [Color(0.3, 0.42, 0.36), 2.3, "dinosaur", "wetland"],
+		"Forest Stegosaurus": [Color(0.42, 0.48, 0.3), 2.15, "dinosaur", "woodland"],
+		"Armoured Ankylosaur": [Color(0.34, 0.38, 0.28), 1.85, "dinosaur", "woodland"],
+		"Crested Dilophosaur": [Color(0.48, 0.34, 0.24), 1.7, "dinosaur", "dry_forest"],
+		"Long-clawed Therizinosaur": [Color(0.36, 0.42, 0.3), 2.0, "dinosaur", "woodland"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
@@ -2238,7 +2251,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
-		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops"]
+		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops", "River Spinosaurus", "Forest Stegosaurus", "Armoured Ankylosaur", "Crested Dilophosaur", "Long-clawed Therizinosaur"]
 		var required_threats := 5
 		var added_threats := 0
 		for threat_name in threat_species:
@@ -2312,6 +2325,37 @@ func _populate_wildlife(scene_id: String) -> void:
 				var ridge := PrismMesh.new()
 				ridge.size = Vector3(0.18 * size, 0.24 * size, 0.18 * size)
 				_animal_part(root, ridge, coat.darkened(0.18), Vector3((-0.24 + float(ridge_index) * 0.17) * size, 0.82 * size, -0.02))
+			# Clear, expressive eyes and species-specific silhouettes improve dinosaur readability.
+			for side in [-1.0, 1.0]:
+				var eye_white := SphereMesh.new()
+				eye_white.radius = 0.085 * size
+				eye_white.height = 0.085 * size
+				_animal_part(root, eye_white, Color("f4dfb0"), Vector3(0.58 * size, 0.96 * size, side * 0.18 * size))
+				var eye_pupil := SphereMesh.new()
+				eye_pupil.radius = 0.038 * size
+				eye_pupil.height = 0.04 * size
+				_animal_part(root, eye_pupil, Color("171b19"), Vector3(0.63 * size, 0.97 * size, side * 0.215 * size))
+			if species == "River Spinosaurus":
+				for sail_index in range(5):
+					var sail := PrismMesh.new()
+					sail.size = Vector3(0.32 * size, 0.8 * size, 0.13 * size)
+					_animal_part(root, sail, coat.darkened(0.12), Vector3((-0.38 + float(sail_index) * 0.18) * size, 1.12 * size, 0.0))
+			elif species == "Forest Stegosaurus":
+				for plate_index in range(6):
+					var plate := PrismMesh.new()
+					plate.size = Vector3(0.24 * size, 0.38 * size, 0.16 * size)
+					_animal_part(root, plate, coat.lightened(0.18), Vector3((-0.38 + float(plate_index) * 0.16) * size, 1.0 * size, 0.0))
+			elif species == "Armoured Ankylosaur":
+				for armour_index in range(7):
+					var armour := SphereMesh.new()
+					armour.radius = 0.16 * size
+					armour.height = 0.13 * size
+					_animal_part(root, armour, coat.darkened(0.22), Vector3((-0.42 + float(armour_index) * 0.14) * size, 0.88 * size, 0.0))
+			elif species == "Crested Dilophosaur":
+				for side in [-1.0, 1.0]:
+					var crest := PrismMesh.new()
+					crest.size = Vector3(0.16 * size, 0.34 * size, 0.13 * size)
+					_animal_part(root, crest, Color("d8a35c"), Vector3(0.3 * size, 1.2 * size, side * 0.12 * size))
 			for side in [-1.0, 1.0]:
 				var forearm := CapsuleMesh.new()
 				forearm.radius = 0.055 * size
@@ -2565,6 +2609,43 @@ func _update_episode_environment(delta: float) -> void:
 				if is_instance_valid(wing_node):
 					var flap := sin(_world_time * (10.0 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 13.0) + phase)
 					wing_node.rotation.x = flap * (0.48 if kind in ["bird", "peacock", "hornbill", "owl", "raptor"] else 0.7) * (-1.0 if wing_index == 0 else 1.0)
+
+
+func _update_wildlife_escape_timer(delta: float) -> void:
+	if not String(_scene_info.get("scene_id", "")).begins_with("s"):
+		_wildlife_escape_remaining = -1.0
+		_wildlife_escape_species = ""
+		return
+	var closest_distance := 999.0
+	var closest_species := ""
+	for entry in _animal_roots:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+			continue
+		var animal := entry.get("node") as Node3D
+		if not is_instance_valid(animal):
+			continue
+		var distance := _player_position.distance_to(animal.position)
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_species = String(entry.get("species", "dangerous wildlife"))
+	if closest_species.is_empty() or closest_distance > 16.0:
+		if _wildlife_escape_remaining >= 0.0:
+			_wildlife_escape_remaining = -1.0
+			_wildlife_escape_species = ""
+			wildlife_escape_timer_changed.emit(0, "")
+		return
+	if _wildlife_escape_remaining < 0.0:
+		_wildlife_escape_remaining = 18.0
+		_wildlife_escape_species = closest_species
+		_wildlife_escape_emit_elapsed = 1.0
+	_wildlife_escape_remaining = maxf(0.0, _wildlife_escape_remaining - delta)
+	_wildlife_escape_emit_elapsed += delta
+	if _wildlife_escape_emit_elapsed >= 1.0 or _wildlife_escape_remaining <= 0.0:
+		_wildlife_escape_emit_elapsed = 0.0
+		wildlife_escape_timer_changed.emit(int(ceil(_wildlife_escape_remaining)), _wildlife_escape_species)
+	if _wildlife_escape_remaining <= 0.0:
+		_survival_health = 0
+		survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
 func _update_daisy_alerts() -> void:
