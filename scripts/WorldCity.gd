@@ -2204,7 +2204,8 @@ func _populate_wildlife(scene_id: String) -> void:
 					horn_node.rotation_degrees.z = -55.0
 			elif species == "Giant Carnotaurus":
 				for side in [-1.0, 1.0]:
-					var horn := ConeMesh.new()
+					var horn := CylinderMesh.new()
+					horn.top_radius = 0.0
 					horn.bottom_radius = 0.12 * size
 					horn.height = 0.3 * size
 					_animal_part(root, horn, coat.darkened(0.2), Vector3(0.48 * size, 1.18 * size, side * 0.2 * size))
