@@ -649,8 +649,8 @@ func apply_scene_action(action_name: String) -> void:
 		"prepare", "measure", "investigate":
 			_scene_gesture = "inspect" if action_name == "measure" else "point"
 			set_expression("focused")
-		"cross", "throw", "clear", "shelter":
-			_scene_gesture = "throw" if action_name == "throw" else ("work" if action_name == "clear" else "point")
+		"cross", "throw", "clear", "shelter", "attack", "fire":
+			_scene_gesture = "throw" if action_name in ["throw", "attack", "fire"] else ("work" if action_name == "clear" else "point")
 			set_expression("focused")
 		"care":
 			_scene_gesture = "reassure"
