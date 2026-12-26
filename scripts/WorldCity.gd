@@ -542,7 +542,7 @@ func _get_guardian_weapon_name() -> String:
 	return _selected_guardian_weapon
 
 
-	func reset_survival_state() -> void:
+func reset_survival_state() -> void:
 	_survival_health = SURVIVAL_MAX_HEALTH
 	_dinosaur_attack_cooldown = 0.0
 	_selected_guardian_weapon = "Pulse Launcher"
