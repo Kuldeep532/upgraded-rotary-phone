@@ -281,6 +281,9 @@ func play_cue(cue_name: String) -> void:
 		"guardian_hit":
 			_voice(92.0, 0.2, 0.34, 0.0, 2)
 			_voice(240.0, 0.12, 0.18, 0.035, 4)
+		"guardian_damage":
+			_voice(74.0, 0.18, 0.28, 0.0, 2)
+			_voice(155.0, 0.12, 0.16, 0.04, 3)
 		"daisy_bark":
 			_voice(360.0, 0.12, 0.22, 0.0, 7)
 			_voice(520.0, 0.08, 0.16, 0.04, 7)
