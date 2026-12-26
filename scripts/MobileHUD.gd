@@ -1153,7 +1153,7 @@ func show_profile() -> void:
 	box.add_child(_button("Continue with Guest", func(): guest_requested.emit(), 28, 88.0))
 	box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
 	if bool(GameManager.settings.get("is_admin", false)):
-		box.add_child(_button("Admin: Add Family Member", show_admin_panel, 26, 84.0))
+		box.add_child(_button("Admin: Add Player", show_admin_panel, 26, 84.0))
 	box.add_child(_button("Settings", show_settings, 26, 84.0))
 	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -1161,9 +1161,9 @@ func show_profile() -> void:
 
 func show_admin_panel() -> void:
 	var box := _open_modal("admin_panel")
-	box.add_child(_head("ADD FAMILY MEMBER", 42, ACCENT))
+	box.add_child(_head("ADD PLAYER ACCOUNT", 42, ACCENT))
 	var intro := _label(22, Color.WHITE)
-	intro.text = "Only the game administrator can create family accounts. Share the username and password privately with the invited member."
+	intro.text = "Only the game administrator can create accounts for invited players. Public account creation is closed. Share the username and temporary password privately."
 	box.add_child(intro)
 	var username := LineEdit.new()
 	username.placeholder_text = "Username"
@@ -1187,7 +1187,7 @@ func show_admin_panel() -> void:
 	gender.custom_minimum_size = Vector2(0, 72)
 	gender.accessibility_name = "Member character type"
 	box.add_child(gender)
-	box.add_child(_button("Create Family Account", func():
+	box.add_child(_button("Create Player Account", func():
 		if username.text.strip_edges().length() < 3 or password.text.length() < 8:
 			show_feedback("Enter a username with at least 3 characters and a password with at least 8 characters.", false)
 			return
