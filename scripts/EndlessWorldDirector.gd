@@ -43,6 +43,12 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	for i in range(5):
 		species.append(String(species_pool[i]))
 	var weather: String = WEATHER[rng.randi_range(0, WEATHER.size() - 1)]
+	var water_depth := rng.randi_range(1, 3)
+	var fish_pool := ["Rohu","Catla","Mrigal","Golden Mahseer","Hill Trout","Freshwater Barb","Silver Carp"]
+	var fish_species: Array[String] = []
+	fish_pool.shuffle()
+	for fish_index in range(water_depth + 1):
+		fish_species.append(fish_pool[fish_index])
 	return {
 		"seed": abs(key.hash()),
 		"chunk_x": chunk_x,
@@ -53,6 +59,8 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 		"setting": String(biome["setting"]),
 		"water_type": String(biome["water"]),
 		"water_name": water_name,
+		"water_depth": water_depth,
+		"fish_species": fish_species,
 		"ground": String(biome["ground"]),
 		"landmark": landmark,
 		"species": species,
