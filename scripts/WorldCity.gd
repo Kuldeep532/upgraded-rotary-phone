@@ -250,7 +250,9 @@ func _apply_scene_performance() -> void:
 		"c9": "celebrate", "c10": "record", "c20": "throw",
 		"d3": "shelter", "d4": "reassure", "d6": "count",
 		"e2": "warning", "e3": "care", "e6": "plant",
-		"e7": "clear", "f8": "listen", "f10": "investigate"
+		"e7": "clear", "f8": "listen", "f10": "investigate",
+		"s1": "inspect", "s2": "prepare", "s3": "warning",
+		"s4": "help", "s5": "investigate", "s6": "warning", "s7": "celebrate"
 	}
 	var action := String(action_by_scene.get(scene_id, "listen"))
 	if is_instance_valid(_avatar_rig):
@@ -590,7 +592,18 @@ func _rebuild_scene_cast() -> void:
 		return
 	var scene_id := String(_scene_info.get("scene_id", ""))
 	var cast: Array[Dictionary] = []
-	if scene_id.begins_with("a"):
+	if scene_id.begins_with("s"):
+		var kavya_expression := "focused"
+		if scene_id in ["s3", "s6"]:
+			kavya_expression = "warning"
+		elif scene_id in ["s4", "s7"]:
+			kavya_expression = "reassure"
+		cast = [
+			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": kavya_expression, "gear": ["radio", "map", "first_aid"]}
+		]
+		if scene_id in ["s4", "s7"]:
+			cast.append({"type": "female_volunteer", "position": Vector3(-4.2, 0.0, 2.1), "expression": "worried", "gear": ["water_bottle", "first_aid"]})
+	elif scene_id.begins_with("a"):
 		cast = [
 			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": "focused", "gear": ["radio", "map", "whistle"]},
 			{"type": "tara", "position": Vector3(-4.2, 0.0, 2.1), "expression": "curious", "gear": ["water_bottle"]}
