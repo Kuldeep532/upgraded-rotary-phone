@@ -15,12 +15,13 @@ const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_VERSION := 2
 
 const AVATAR_CATALOG := {
-	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Forest Ranger", "description": "Classic forest ranger with a green field jacket and practical gear."},
-	"ayaan": {"id": "ayaan", "name": "Ayaan", "gender": "male", "role": "Trail Scout", "description": "Energetic trail scout with a teal-and-amber outfit and a swept hairstyle."},
-	"rudra": {"id": "rudra", "name": "Rudra", "gender": "male", "role": "Mountain Guardian", "description": "Strong mountain guardian with a slate-blue jacket and rugged details."},
-	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Forest Guide", "description": "Nature guide with a braided hairstyle and an emerald field outfit."},
-	"nira": {"id": "nira", "name": "Nira", "gender": "female", "role": "Fairy Scout", "description": "Original fairy-inspired scout with lilac clothing, leaf details and decorative wings."},
-	"anaya": {"id": "anaya", "name": "Anaya", "gender": "female", "role": "Moonlight Guardian", "description": "Original moonlight guardian with silver-lavender clothing and delicate wings."}
+	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
+	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with a deep-blue field outfit."},
+	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
+	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Trail Adventurer", "description": "A confident trail adventurer with a warm amber outfit."},
+	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
+	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Main Heroine", "description": "The central hero of the family adventure, with a distinctive emerald outfit."},
+	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."}
 }
 
 const TOTAL_TARGET_SECONDS := 72000.0
@@ -117,7 +118,7 @@ func get_avatar_options(gender: String) -> Array:
 
 func is_female_avatar(value: String = "") -> bool:
 	var data := get_avatar_data(value)
-	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer", "female_ranger", "tara", "meera"]
+	return String(data.get("gender", "")) == "female" or value in ["sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer", "female_ranger", "tara", "meera"]
 
 
 func get_avatar_gender(value: String = "") -> String:
