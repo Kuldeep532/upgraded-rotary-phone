@@ -76,7 +76,10 @@ func start_story(index: int) -> void:
 
 
 func _restore_checkpoint(saved: Dictionary) -> void:
-	_decision_rng.randomize()
+	if _free_adventure and _shared_mission_seed != 0:
+		_decision_rng.seed = _shared_mission_seed
+	else:
+		_decision_rng.randomize()
 	_presented_choice_indices.clear()
 	_last_choice_orders.clear()
 	var saved_story: Dictionary = saved.get("story", {})
@@ -117,6 +120,7 @@ func _save_checkpoint() -> void:
 
 func start_free_adventure(seed_value: int = 0) -> void:
 	_free_adventure = true
+	_shared_mission_seed = seed_value
 	_survival_status_elapsed = 0.0
 	story_index = -1
 	var fresh: Dictionary = ProceduralAdventure.create(seed_value)
