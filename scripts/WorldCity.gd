@@ -140,6 +140,7 @@ var _owned_weapons: Array[String] = []
 var _weapon_ammo: int = 0
 var _food_count: int = 0
 var _water_count: int = 0
+var _recovered_supply_count: int = 0
 var _bandit_attack_cooldown: float = 0.0
 var _combat_cooldown: float = 0.0
 var _fish_animation_time: float = 0.0
@@ -569,6 +570,7 @@ func reset_survival_state() -> void:
 	_weapon_ammo = 0
 	_food_count = 0
 	_water_count = 0
+	_recovered_supply_count = 0
 	_clear_bandits()
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
@@ -2839,6 +2841,24 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 	_add_endless_mesh(water_node, flask, Color(0.22, 0.72, 0.9), Vector3(0.0, 0.25, 0.0))
 	parent.add_child(water_node)
 	_pickup_nodes.append({"node":water_node,"type":"water","name":"sealed clean water flask"})
+	if rng.randi_range(0, 11) == 0:
+		var cache := Node3D.new()
+		cache.name = "HiddenRangerWeaponCache"
+		cache.position = center + Vector3(rng.randf_range(-18.0, 18.0), 0.0, rng.randf_range(-18.0, 18.0))
+		var case_mesh := BoxMesh.new()
+		case_mesh.size = Vector3(0.72, 0.38, 0.5)
+		_add_endless_mesh(cache, case_mesh, Color(0.12, 0.3, 0.22), Vector3(0.0, 0.25, 0.0))
+		parent.add_child(cache)
+		_pickup_nodes.append({"node":cache,"type":"weapon","name":"hidden ranger equipment case"})
+	if rng.randi_range(0, 8) == 0:
+		var ammo_cache := Node3D.new()
+		ammo_cache.name = "RangerAmmunitionSupply"
+		ammo_cache.position = center + Vector3(rng.randf_range(-18.0, 18.0), 0.0, rng.randf_range(-18.0, 18.0))
+		var ammo_mesh := BoxMesh.new()
+		ammo_mesh.size = Vector3(0.42, 0.24, 0.32)
+		_add_endless_mesh(ammo_cache, ammo_mesh, Color(0.78, 0.62, 0.22), Vector3(0.0, 0.18, 0.0))
+		parent.add_child(ammo_cache)
+		_pickup_nodes.append({"node":ammo_cache,"type":"ammo","name":"ranger ammunition box"})
 
 
 func _refresh_bandit_encounter() -> void:
@@ -2984,14 +3004,19 @@ func collect_nearby_item() -> Dictionary:
 	var entry: Dictionary = _pickup_nodes[best_index]
 	var node := entry.get("node") as Node3D
 	var item_name := String(entry.get("name", "forest food"))
-	if String(entry.get("type", "")) == "water":
+	var item_type := String(entry.get("type", "food"))
+	if item_type == "water":
 		_water_count += 1
+	elif item_type == "ammo":
+		_weapon_ammo += 8
+	elif item_type == "supplies":
+		_recovered_supply_count += 1
 	else:
 		_food_count += 1
 	if is_instance_valid(node):
 		node.queue_free()
 	_pickup_nodes.remove_at(best_index)
-	return {"success":true,"message":"Collected " + item_name + ". Food portions: " + str(_food_count) + ". Clean water flasks: " + str(_water_count) + ". Only verified in-game edible plants are gathered; no animal is hunted."}
+	return {"success":true,"message":"Collected " + item_name + ". Food portions: " + str(_food_count) + ". Clean water flasks: " + str(_water_count) + ". Ammunition: " + str(_weapon_ammo) + ". Recovered supply crates: " + str(_recovered_supply_count) + ". Only verified in-game edible plants are gathered; no animal is hunted."}
 
 
 func pickup_nearby_weapon() -> Dictionary:
@@ -3046,6 +3071,8 @@ func attack_nearby_bandit() -> Dictionary:
 		if is_instance_valid(actor):
 			actor.queue_free()
 		_bandit_nodes.remove_at(best_index)
+		if _bandit_nodes.is_empty():
+			_spawn_stolen_supplies(_player_position)
 		return {"success":true,"defeated":true,"message":"The bandit has been defeated. The route is safer. No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"message":"Defensive strike landed. The bandit is weakened. Stay alert and protect the civilians."}
@@ -3082,6 +3109,8 @@ func fire_at_bandit() -> Dictionary:
 		if is_instance_valid(actor):
 			actor.queue_free()
 		_bandit_nodes.remove_at(best_index)
+		if _bandit_nodes.is_empty():
+			_spawn_stolen_supplies(_player_position)
 		return {"success":true,"defeated":true,"sound":sound_name,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
