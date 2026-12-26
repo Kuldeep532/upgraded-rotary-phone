@@ -5,6 +5,7 @@ var world: WorldCity
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var team_voice: Node
 var live_announcer: LiveAnnouncer
 var kitten_tts: TTSBackend
 var blind_gestures: Node
@@ -91,6 +92,11 @@ func _ready() -> void:
 	hud = MobileHUD.new()
 	hud.name = "MobileHUD"
 	add_child(hud)
+	team_voice = load("res://scripts/TeamVoiceChat.gd").new()
+	team_voice.name = "TeamVoiceChat"
+	add_child(team_voice)
+	team_voice.voice_ready.connect(_on_team_voice_ready)
+	team_voice.voice_status_changed.connect(_on_team_voice_status_changed)
 	blind_gestures = load("res://scripts/BlindGestures.gd").new()
 	blind_gestures.name = "BlindGestures"
 	add_child(blind_gestures)
@@ -166,6 +172,8 @@ func _ready() -> void:
 	account_gate.admin_account_created.connect(_on_admin_account_created)
 	hud.team_requested.connect(_on_team_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
+	hud.team_voice_pressed.connect(_on_team_voice_pressed)
+	hud.team_voice_released.connect(_on_team_voice_released)
 	hud.admin_account_create_requested.connect(_on_admin_account_create_requested)
 	add_child(account_gate)
 	_setup_location_plugin()
@@ -229,7 +237,47 @@ func _on_team_mission_start_requested(seed: int) -> void:
 	if mission == null or seed <= 0:
 		return
 	hud.close_modal()
+	if team_voice != null:
+		var team_id := hud.get_current_team_id()
+		if not team_id.is_empty() and account_gate != null:
+			team_voice.connect_to_team(team_id, account_gate.get_access_token(), GameManager.get_player_name())
+		else:
+			hud.show_feedback("Your team voice room could not be identified. You can still play the team mission.", false, 5.0)
 	mission.start_free_adventure(seed, {}, false)
+
+
+func _on_team_voice_ready() -> void:
+	if hud != null:
+		hud.set_team_voice_available(true)
+		hud.set_team_voice_status("Connected. Hold the microphone button to speak; release it to mute.", true, false)
+
+
+func _on_team_voice_status_changed(message: String, ready: bool, transmitting: bool) -> void:
+	if hud == null:
+		return
+	if ready:
+		hud.set_team_voice_available(true)
+		hud.set_team_voice_status(message, ready, transmitting)
+	elif not message.to_lower().contains("connecting"):
+		hud.set_team_voice_available(false)
+		hud.show_feedback(message, false, 5.0)
+
+
+func _on_team_voice_pressed() -> void:
+	if team_voice != null:
+		team_voice.begin_transmitting()
+
+
+func _on_team_voice_released() -> void:
+	if team_voice != null:
+		team_voice.stop_transmitting()
+
+
+func _stop_team_voice() -> void:
+	if team_voice != null:
+		team_voice.leave_team()
+	if hud != null:
+		hud.set_team_voice_available(false)
 
 
 func _on_admin_account_create_requested(username: String, password: String, gender: String, full_name: String) -> void:
@@ -286,6 +334,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 
 
 func _on_play_offline_requested() -> void:
+	_stop_team_voice()
 	if hud == null:
 		return
 	var keep_guest_companion := String(GameManager.settings.get("account_mode", "guest")) == "guest" and String(GameManager.settings.get("account_username", "Guest")) == "Guest"
@@ -388,6 +437,7 @@ func _on_native_accessibility_setup_completed(player_name: String, avatar: Strin
 
 
 func _exit_game() -> void:
+	_stop_team_voice()
 	GameManager.save_game()
 	get_tree().quit()
 
@@ -816,6 +866,7 @@ func _on_replay() -> void:
 
 
 func _on_story_failed(result: Dictionary) -> void:
+	_stop_team_voice()
 	audio.stop_ambience()
 	live_announcer.stop()
 	if kitten_tts != null:
@@ -829,6 +880,7 @@ func _on_story_failed(result: Dictionary) -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	_stop_team_voice()
 	audio.stop_ambience()
 	live_announcer.stop()
 	if kitten_tts != null:
