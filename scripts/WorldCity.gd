@@ -546,9 +546,11 @@ func reset_survival_state() -> void:
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
+
 func fire_guardian_launcher() -> Dictionary:
+	var weapon_name := _get_guardian_weapon_name()
 	if _weapon_cooldown > 0.0:
-		return {"hit": false, "message": "The Guardian launcher is recharging. Wait a moment."}
+		return {"hit": false, "weapon": weapon_name, "message": "The Guardian launcher is recharging. Wait a moment."}
 	_weapon_cooldown = 0.65
 	var target_index := -1
 	var nearest_distance := 999.0
@@ -564,7 +566,7 @@ func fire_guardian_launcher() -> Dictionary:
 			nearest_distance = distance
 			target_index = index
 	if target_index < 0 or nearest_distance > 20.0:
-		return {"hit": false, "message": "No dinosaur is within the Guardian launcher's safe range. Follow Daisy's warning or move to a clearer position."}
+		return {"hit": false, "weapon": weapon_name, "message": "No dinosaur is within the Guardian launcher's safe range. Follow Daisy's warning or move to a clearer position."}
 	var target_entry: Dictionary = _animal_roots[target_index]
 	var target_node := target_entry.get("node") as Node3D
 	var target_species := String(target_entry.get("species", "dinosaur"))
@@ -588,7 +590,7 @@ func fire_guardian_launcher() -> Dictionary:
 	if remaining_health > 0:
 		target_entry["health"] = remaining_health
 		_animal_roots[target_index] = target_entry
-		return {"hit": true, "destroyed": false, "species": target_species, "message": "Guardian energy pulse hit " + target_species + ". Its defence is weakening; %d more hits are needed." % remaining_health}
+		return {"hit": true, "destroyed": false, "species": target_species, "weapon": weapon_name, "message": "Guardian energy pulse hit " + target_species + ". Its defence is weakening; %d more hits are needed." % remaining_health}
 	_animal_roots.remove_at(target_index)
 	_visible_animal_names.erase(target_species)
 	target_node.queue_free()
