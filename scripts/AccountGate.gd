@@ -59,7 +59,7 @@ func create_family_account(username: String, password: String, gender: String, f
 
 
 func open_gate() -> void:
-	_mode = "login"
+	_mode = "welcome"
 	_render_mode()
 	show()
 
