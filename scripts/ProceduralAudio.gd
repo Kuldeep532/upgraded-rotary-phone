@@ -285,6 +285,12 @@ func play_cue(cue_name: String) -> void:
 			_voice(92.0, 0.19, 0.46, 0.0, 2)
 			_voice(165.0, 0.12, 0.24, 0.025, 2)
 			_voice(540.0, 0.075, 0.12, 0.045, 5)
+		"firearm_pistol":
+			_play_natural("res://assets/sounds/cc0_pistol_9mm.mp3", 0.58)
+		"firearm_rifle":
+			_play_natural("res://assets/sounds/cc0_rifle_556.mp3", 0.54)
+		"firearm_shotgun":
+			_play_natural("res://assets/sounds/cc0_shotgun_12ga.mp3", 0.52)
 		"guardian_shot_resonance":
 			_voice(540.0, 0.1, 0.28, 0.0, 5)
 			_voice(860.0, 0.16, 0.22, 0.045, 5)
