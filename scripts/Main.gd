@@ -147,9 +147,12 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 		return
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
+	var profile_character := String(profile.get("character_id", "arjun"))
 	GameManager.set_setting("player_name", username, false)
+	GameManager.set_setting("avatar", profile_character, false)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
+	world.refresh_avatar()
 	hud.show_menu(false)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
