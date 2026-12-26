@@ -96,6 +96,7 @@ var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
 var _aircraft_root: Node3D
 var _aircraft_pass_timer: float = 24.0
+var _aircraft_pass_active: bool = false
 var _vehicle_audio_cooldown: float = 0.0
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
@@ -2662,6 +2663,8 @@ func _update_wildlife_threat(delta: float) -> void:
 		next_state = "stalking"
 	elif closest_distance <= 20.0:
 		next_state = "alert"
+	if closest_node != null and next_state in ["stalking", "charging"] and _has_cover_from(closest_node.position):
+		next_state = "alert"
 	if next_state != _wildlife_threat_state:
 		_wildlife_threat_state = next_state
 		if next_state == "clear":
@@ -2679,7 +2682,7 @@ func _update_wildlife_threat(delta: float) -> void:
 		var approach_speed := 0.42 if next_state == "stalking" else 1.15
 		closest_node.position += to_player.normalized() * delta * approach_speed
 		closest_node.rotation.y = atan2(to_player.x, to_player.z)
-	if next_state == "attack" and _wildlife_attack_cooldown <= 0.0:
+	if next_state == "attack" and not is_human_threat and _wildlife_attack_cooldown <= 0.0:
 		_wildlife_attack_cooldown = 2.1
 		# Niharika stays beside the player in solo and team missions and helps
 		# reduce the impact of a close attack.
@@ -2797,6 +2800,7 @@ func _make_aircraft_model(root: Node3D) -> void:
 	metal.metallic = 0.52
 	fuselage_node.material_override = metal
 	root.add_child(fuselage_node)
+	root.rotation.y = PI * 0.5
 	var wing := BoxMesh.new()
 	wing.size = Vector3(0.18,0.12,10.5)
 	var wing_node := MeshInstance3D.new()
@@ -2829,11 +2833,14 @@ func _update_vehicle_activity(delta: float) -> void:
 	if is_instance_valid(_aircraft_root):
 		_aircraft_pass_timer -= delta
 		if _aircraft_pass_timer <= 0.0:
+			if not _aircraft_pass_active:
+				_aircraft_pass_active = true
+				vehicle_sound_requested.emit("aircraft")
 			_aircraft_root.position.x += delta * 9.0
 			if _aircraft_root.position.x > 76.0:
 				_aircraft_root.position = Vector3(-76.0, randf_range(23.0,31.0), randf_range(-32.0,32.0))
 				_aircraft_pass_timer = 42.0
-				vehicle_sound_requested.emit("aircraft")
+				_aircraft_pass_active = false
 			else:
 				_aircraft_root.position.z += delta * 0.8
 		else:
@@ -2846,6 +2853,28 @@ func _update_vehicle_activity(delta: float) -> void:
 	if nearest_vehicle < 7.0 and _vehicle_audio_cooldown <= 0.0:
 		_vehicle_audio_cooldown = 5.5
 		vehicle_sound_requested.emit("engine")
+
+
+func _has_cover_from(threat_position: Vector3) -> bool:
+	# Dense trees and the ranger hut can interrupt a direct approach.
+	if current == "hut" and Vector2(_player_position.x - 5.0, _player_position.z + 2.0).length() <= 4.2:
+		return true
+	var player_xz := Vector2(_player_position.x, _player_position.z)
+	var threat_xz := Vector2(threat_position.x, threat_position.z)
+	var line := threat_xz - player_xz
+	var distance := line.length()
+	if distance <= 2.5:
+		return false
+	var direction := line / distance
+	for tree_position in _tree_positions:
+		var tree_xz := Vector2(tree_position.x, tree_position.z)
+		var along := (tree_xz - player_xz).dot(direction)
+		if along <= 1.0 or along >= distance - 1.0:
+			continue
+		var nearest_line_point := player_xz + direction * along
+		if tree_xz.distance_to(nearest_line_point) <= 1.25:
+			return true
+	return false
 
 
 func _update_daisy_alerts() -> void:
@@ -3232,7 +3261,8 @@ func _update_bandits(delta: float) -> void:
 			actor.rotation.y = atan2(offset.x, offset.z)
 		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
 			_bandit_attack_cooldown = 2.4
-			_survival_health = maxi(0, _survival_health - 8)
+			var bandit_damage := 4 if is_instance_valid(_niharika_rig) else 8
+			_survival_health = maxi(0, _survival_health - bandit_damage)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 			
 
