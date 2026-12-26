@@ -1687,7 +1687,7 @@ func show_failure(result: Dictionary) -> void:
 func show_summary(r: Dictionary) -> void:
 	_in_story = false
 	var box := _open_modal("summary")
-	box.add_child(_head("Story complete!", 46, GOOD))
+	box.add_child(_head("Survival mission complete!" if bool(r.get("fresh_adventure", false)) else "Story complete!", 46, GOOD))
 	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
 	var stars: int = int(r.get("stars", 1))
 	var body := _label(30, Color.WHITE)
@@ -1695,6 +1695,9 @@ func show_summary(r: Dictionary) -> void:
 		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
 		GameManager.format_time(float(r.get("time", 0.0))),
 		int(r.get("tips", 0))]
+	if bool(r.get("fresh_adventure", false)):
+		var progress: Dictionary = r.get("survival_progress", {})
+		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nGuardian Level: %d\nPoints to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
 	box.add_child(body)
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
 	fact.text = "Nature note: " + String(r.get("fact", ""))
@@ -1706,9 +1709,9 @@ func show_summary(r: Dictionary) -> void:
 		box.add_child(award)
 	if bool(r.get("all_done", false)):
 		var fin := _label(32, GOOD)
-		fin.text = "You finished all seven story chapters. Endless forest journeys are now open."
+		fin.text = "You finished all eight original stories. Endless survival missions remain available."
 		box.add_child(fin)
-		box.add_child(_button("Continue to Endless Forest", _on_next, 28, 96.0))
+		box.add_child(_button("Continue to Endless Survival", _on_next, 28, 96.0))
 	elif bool(r.get("fresh_adventure", false)):
 		box.add_child(_button("Start Another Endless Journey", _on_next, 28, 96.0))
 	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
