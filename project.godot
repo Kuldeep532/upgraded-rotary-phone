@@ -12,6 +12,7 @@ config/quit_on_go_back=false
 [autoload]
 
 GameManager="*res://autoload/GameManager.gd"
+StoryAddon3D="*res://scripts/StoryAddon3D.gd"
 
 [display]
 
