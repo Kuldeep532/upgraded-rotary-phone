@@ -142,8 +142,40 @@ func _ready() -> void:
 	account_gate.name = "AccountGate"
 	account_gate.authenticated.connect(_on_online_account_authenticated)
 	account_gate.play_offline_requested.connect(_on_play_offline_requested)
+	account_gate.admin_account_created.connect(_on_admin_account_created)
+	hud.team_requested.connect(_on_team_requested)
+	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
+	hud.admin_account_create_requested.connect(_on_admin_account_create_requested)
 	add_child(account_gate)
 
+
+
+func _on_team_requested() -> void:
+	if account_gate == null:
+		return
+	hud.show_team_screen(account_gate.get_access_token())
+
+
+func _on_team_mission_start_requested(seed: int) -> void:
+	if mission == null or seed <= 0:
+		return
+	hud.close_modal()
+	mission.start_free_adventure(seed)
+
+
+func _on_admin_account_create_requested(username: String, password: String, gender: String, full_name: String) -> void:
+	if account_gate == null:
+		hud.show_feedback("The administrator account is not ready. Please log in again.", false)
+		return
+	account_gate.create_family_account(username, password, gender, full_name)
+
+
+func _on_admin_account_created(result: Dictionary) -> void:
+	if result.has("error"):
+		hud.show_feedback("The family account could not be created. Check administrator access and the account details.", false)
+		return
+	hud.show_feedback("Family account created. Share the username and temporary password privately with that member.", true, 6.0)
+	hud.show_profile()
 
 
 func _on_online_account_authenticated(profile: Dictionary) -> void:
@@ -154,7 +186,9 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("account_username", String(profile.get("username", "")), false)
 	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
 	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
+	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.save_game()
+	hud.set_team_access_token(account_gate.get_access_token())
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
 	var profile_character := String(profile.get("character_id", "arjun"))
@@ -192,7 +226,9 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("animal_owner", "", false)
 	GameManager.set_setting("animal_companion", "", false)
 	GameManager.set_setting("animal_choice_set", false, false)
+	GameManager.set_setting("is_admin", false, false)
 	GameManager.save_game()
+	hud.set_team_access_token("")
 	hud.visible = true
 	if bool(GameManager.settings.get("setup_completed", false)):
 		if GameManager.has_selected_avatar():
