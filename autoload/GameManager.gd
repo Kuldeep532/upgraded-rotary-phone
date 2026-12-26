@@ -117,7 +117,7 @@ func get_avatar_options(gender: String) -> Array:
 
 func is_female_avatar(value: String = "") -> bool:
 	var data := get_avatar_data(value)
-	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer"]
+	return String(data.get("gender", "")) == "female" or value in ["kavya", "sanya", "sita", "leela", "school_girl", "visitor_woman", "elder_woman", "female_volunteer", "female_ranger"]
 
 
 func get_avatar_gender(value: String = "") -> String:
