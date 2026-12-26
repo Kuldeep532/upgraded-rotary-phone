@@ -1106,6 +1106,10 @@ func get_mission_site_guidance() -> String:
 	if is_at_mission_site():
 		return "You have reached the mission site. Mission choices are opening now."
 	var offset := _mission_site_position - _player_position
+	if _endless_roaming:
+		var direction := "ahead" if offset.z < -1.5 else ("behind you" if offset.z > 1.5 else ("left" if offset.x < 0.0 else "right"))
+		var distance := int(round(Vector2(offset.x, offset.z).length()))
+		return "Open-world exploration is unrestricted. The next mission beacon is about %d metres %s. You may continue in any direction and return to the beacon whenever you are ready." % [distance, direction]
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var current_point := _nearest_trail_point(_player_position)
 		var target_point := _nearest_trail_point(_mission_site_position)
@@ -1481,9 +1485,25 @@ func _build_daisy_companion() -> void:
 	var collar := TorusMesh.new()
 	collar.inner_radius = 0.25
 	collar.outer_radius = 0.29
-	var collar_node := _mi(collar, Color(0.72, 0.12, 0.16), _player_position + Vector3(-2.93, 0.67, 1.0))
+	var collar_node := _mi(collar, Color(0.08, 0.68, 0.78), _player_position + Vector3(-2.93, 0.67, 1.0))
 	collar_node.rotation_degrees.x = 90.0
-	collar_node.name = "Daisy_Red_Collar"
+	collar_node.name = "Daisy_Reflective_Rescue_Collar"
+	var harness := BoxMesh.new()
+	harness.size = Vector3(0.22, 0.28, 0.48)
+	var harness_node := _mi(harness, Color(0.08, 0.32, 0.28), _player_position + Vector3(-2.4, 0.72, 1.0))
+	harness_node.name = "Daisy_Rescue_Harness"
+	var rescue_pouch := BoxMesh.new()
+	rescue_pouch.size = Vector3(0.3, 0.22, 0.16)
+	var pouch_node := _mi(rescue_pouch, Color(0.82, 0.68, 0.32), _player_position + Vector3(-2.42, 0.68, 0.62))
+	pouch_node.name = "Daisy_Field_Pouch"
+	var beacon := SphereMesh.new()
+	beacon.radius = 0.1
+	beacon.height = 0.14
+	var beacon_node := _mi(beacon, Color(0.18, 0.86, 0.92), _player_position + Vector3(-2.75, 0.88, 0.8))
+	beacon_node.name = "Daisy_Audible_Rescue_Beacon"
+	var beacon_material := beacon_node.material_override as StandardMaterial3D
+	beacon_material.emission_enabled = true
+	beacon_material.emission = Color(0.08, 0.5, 0.62)
 	# Keep every dog part together so the whole character follows the player.
 	var dog_parts: Array[Node] = []
 	for child_index in range(first_daisy_child, _stage.get_child_count()):
@@ -1749,6 +1769,8 @@ func get_footstep_surface() -> String:
 
 
 func get_movement_guidance() -> String:
+	if _endless_roaming:
+		return get_mission_site_guidance()
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var nearest := _nearest_trail_point(_player_position)
 		var segment_index := int(nearest["index"])
