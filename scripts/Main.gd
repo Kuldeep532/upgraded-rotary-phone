@@ -655,7 +655,6 @@ func _begin_story(index: int) -> void:
 func _on_choice(index: int) -> void:
 	if _swim_action_busy:
 		return
-	audio.play_cue("choice")
 	var scene_id := mission.current_scene_id()
 	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8") and index == 0
 	if is_water_jump:
