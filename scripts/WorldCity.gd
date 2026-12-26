@@ -3240,6 +3240,51 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			reed.bottom_radius = 0.06
 			reed.height = rng.randf_range(0.7, 1.5)
 			_add_endless_mesh(chunk, reed, Color(0.2, 0.42, 0.18), center + Vector3(rng.randf_range(-23.0, 23.0), reed.height * 0.5, rng.randf_range(-23.0, 23.0)))
+	elif region_setting == "ancient_ruins":
+		for pillar_index in range(4):
+			var pillar := CylinderMesh.new()
+			pillar.top_radius = 0.38
+			pillar.bottom_radius = 0.62
+			pillar.height = 5.0
+			var side := -1.0 if pillar_index % 2 == 0 else 1.0
+			var depth := -1.0 if pillar_index < 2 else 1.0
+			_add_endless_mesh(chunk, pillar, Color(0.43, 0.42, 0.36), center + Vector3(side * 8.0, 2.5, depth * 9.0))
+		var lintel := BoxMesh.new()
+		lintel.size = Vector3(17.0, 0.9, 1.8)
+		_add_endless_mesh(chunk, lintel, Color(0.48, 0.45, 0.37), center + Vector3(0.0, 5.1, -9.0))
+	elif region_setting == "crystal_canyon":
+		for crystal_index in range(8):
+			var crystal := CylinderMesh.new()
+			crystal.top_radius = 0.08
+			crystal.bottom_radius = rng.randf_range(0.65, 1.35)
+			crystal.height = rng.randf_range(4.0, 10.0)
+			var crystal_colour := [Color(0.18, 0.62, 0.72), Color(0.42, 0.38, 0.78), Color(0.32, 0.72, 0.58)][rng.randi_range(0, 2)]
+			_add_endless_mesh(chunk, crystal, crystal_colour, center + Vector3(rng.randf_range(-24.0, 24.0), crystal.height * 0.5, rng.randf_range(-24.0, 24.0)))
+	elif region_setting == "canopy_highlands":
+		for canopy_index in range(12):
+			var canopy_trunk := CylinderMesh.new()
+			canopy_trunk.top_radius = 0.12
+			canopy_trunk.bottom_radius = 0.25
+			canopy_trunk.height = rng.randf_range(5.0, 8.0)
+			var canopy_pos := center + Vector3(rng.randf_range(-26.0, 26.0), canopy_trunk.height * 0.5, rng.randf_range(-26.0, 26.0))
+			_add_endless_mesh(chunk, canopy_trunk, Color(0.25, 0.18, 0.1), canopy_pos)
+			var canopy_top := SphereMesh.new()
+			canopy_top.radius = rng.randf_range(1.5, 2.4)
+			canopy_top.height = canopy_top.radius * 1.4
+			_add_endless_mesh(chunk, canopy_top, Color(0.08, 0.31, 0.14), canopy_pos + Vector3(0.0, canopy_trunk.height * 0.62, 0.0))
+	elif region_setting == "hidden_caves":
+		var cave_opening := BoxMesh.new()
+		cave_opening.size = Vector3(8.0, 5.2, 0.55)
+		_add_endless_mesh(chunk, cave_opening, Color(0.035, 0.045, 0.055), center + Vector3(0.0, 2.6, -19.0))
+		for cave_side in [-1.0, 1.0]:
+			var cave_pillar := CylinderMesh.new()
+			cave_pillar.top_radius = 1.1
+			cave_pillar.bottom_radius = 1.8
+			cave_pillar.height = 6.0
+			_add_endless_mesh(chunk, cave_pillar, Color(0.31, 0.33, 0.32), center + Vector3(cave_side * 5.0, 3.0, -19.0))
+		var cave_roof := BoxMesh.new()
+		cave_roof.size = Vector3(12.0, 1.8, 3.0)
+		_add_endless_mesh(chunk, cave_roof, Color(0.34, 0.35, 0.33), center + Vector3(0.0, 6.0, -19.0))
 	if int(region.get("seed", 0)) % 3 != 0:
 		var pond := CylinderMesh.new()
 		pond.top_radius = rng.randf_range(4.5, 8.0)
