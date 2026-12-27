@@ -101,6 +101,10 @@ signal team_mission_start_requested(seed: int)
 signal team_voice_pressed
 signal team_voice_released
 signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
+signal power_application_requested(power_id: String)
+signal power_admin_list_requested
+signal power_assignment_requested(username: String, power_id: String, enabled: bool)
+signal power_review_requested(application_id: String, username: String, power_id: String, decision: String)
 
 const ACCENT := Color(1.0, 0.86, 0.1)
 const GOOD := Color(0.45, 1.0, 0.65)
@@ -1257,6 +1261,29 @@ func show_profile() -> void:
 		box.add_child(_button("Log in to an online account", func(): login_requested.emit(), 28, 88.0))
 	else:
 		box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+		var granted_options := GameManager.get_granted_power_options()
+		if not granted_options.is_empty():
+			var power_label := _label(20, Color(0.82, 0.94, 0.9))
+			power_label.text = "Assigned Guardian Power"
+			box.add_child(power_label)
+			var power_picker := OptionButton.new()
+			power_picker.custom_minimum_size = Vector2(0, 72)
+			power_picker.accessibility_name = "Choose assigned guardian power"
+			for option_index in range(granted_options.size()):
+				var power_data: Dictionary = granted_options[option_index]
+				power_picker.add_item(String(power_data.get("name", power_data.get("id", "Guardian Power"))))
+				power_picker.set_item_metadata(option_index, String(power_data.get("id", "")))
+				if String(power_data.get("id", "")) == GameManager.get_selected_power():
+					power_picker.select(option_index)
+			power_picker.item_selected.connect(func(index: int):
+				GameManager.select_power(String(power_picker.get_item_metadata(index)))
+				announce_action("Selected " + power_picker.get_item_text(index))
+			)
+			box.add_child(power_picker)
+		if bool(GameManager.settings.get("is_admin", false)):
+			box.add_child(_button("Manage Super Powers", show_power_admin_panel, 26, 84.0))
+		else:
+			box.add_child(_button("Apply for a Super Power", show_power_application_panel, 26, 84.0))
 	box.add_child(_button("Get my current location", func(): location_requested.emit(), 26, 84.0))
 	var location_note := _label(19, Color(0.76, 0.88, 0.9))
 	location_note.text = "Optional: the game requests one location reading only after you press this button. It is not saved to your profile or shared with your team."
@@ -1303,6 +1330,98 @@ func show_admin_panel() -> void:
 		admin_account_create_requested.emit(username.text.strip_edges(), password.text, "female" if gender.selected == 1 else "male", full_name.text.strip_edges())
 	, 26, 84.0))
 	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_power_application_panel() -> void:
+	var box := _open_modal("power_application")
+	box.add_child(_head("REQUEST A SUPER POWER", 40, ACCENT))
+	var note := _label(21, Color.WHITE)
+	note.text = "Creating an account does not grant powers. Your profile must complete at least one finished team mission with another signed-in player. Kuldeep then reviews every request."
+	box.add_child(note)
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(0, 72)
+	picker.accessibility_name = "Choose a power to request"
+	for power_id in GameManager.POWER_CATALOG:
+		var data: Dictionary = GameManager.POWER_CATALOG[power_id]
+		picker.add_item(String(data.get("name", power_id)))
+		picker.set_item_metadata(picker.item_count - 1, power_id)
+	box.add_child(picker)
+	box.add_child(_button("Submit Power Request", func():
+		power_application_requested.emit(String(picker.get_item_metadata(picker.selected)))
+	, 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_power_admin_panel() -> void:
+	var box := _open_modal("power_admin")
+	box.add_child(_head("SUPER POWER CONTROL", 40, ACCENT))
+	var note := _label(20, Color.WHITE)
+	note.text = "Only Kuldeep's administrator profile can assign or remove powers. Kavya can create invited player accounts but cannot change powers."
+	box.add_child(note)
+	var username := LineEdit.new()
+	username.placeholder_text = "Player username"
+	username.accessibility_name = "Player username for power assignment"
+	username.custom_minimum_size = Vector2(0, 72)
+	box.add_child(username)
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(0, 72)
+	picker.accessibility_name = "Choose a super power"
+	for power_id in GameManager.POWER_CATALOG:
+		var data: Dictionary = GameManager.POWER_CATALOG[power_id]
+		picker.add_item(String(data.get("name", power_id)))
+		picker.set_item_metadata(picker.item_count - 1, power_id)
+	box.add_child(picker)
+	box.add_child(_button("Assign Power", func():
+		if username.text.strip_edges().is_empty():
+			show_feedback("Enter the player's username first.", false)
+			return
+		power_assignment_requested.emit(username.text.strip_edges(), String(picker.get_item_metadata(picker.selected)), true)
+	, 26, 84.0))
+	box.add_child(_button("Remove Power", func():
+		if username.text.strip_edges().is_empty():
+			show_feedback("Enter the player's username first.", false)
+			return
+		power_assignment_requested.emit(username.text.strip_edges(), String(picker.get_item_metadata(picker.selected)), false)
+	, 26, 84.0))
+	box.add_child(_button("Review Power Requests", func(): power_admin_list_requested.emit(), 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_power_admin_results(result: Dictionary) -> void:
+	var box := _open_modal("power_admin_results")
+	box.add_child(_head("POWER REQUESTS", 40, ACCENT))
+	var profiles_by_id: Dictionary = {}
+	for profile in result.get("profiles", []):
+		if typeof(profile) == TYPE_DICTIONARY:
+			profiles_by_id[String(profile.get("user_id", ""))] = String(profile.get("username", "Player"))
+	var applications: Array = result.get("applications", [])
+	if applications.is_empty():
+		var empty_note := _label(21, Color.WHITE)
+		empty_note.text = "There are no power requests yet."
+		box.add_child(empty_note)
+	for application in applications:
+		if typeof(application) != TYPE_DICTIONARY:
+			continue
+		var app_id := String(application.get("id", ""))
+		var user_id := String(application.get("user_id", ""))
+		var username := String(profiles_by_id.get(user_id, "Player"))
+		var power_id := String(application.get("power_id", ""))
+		var power_data: Dictionary = GameManager.POWER_CATALOG.get(power_id, {})
+		var app_note := _label(20, Color.WHITE)
+		app_note.text = username + " — " + String(power_data.get("name", power_id)) + "\nStatus: " + String(application.get("status", "pending")) + "\n" + String(application.get("review_note", ""))
+		box.add_child(app_note)
+		if String(application.get("status", "")) == "eligible":
+			box.add_child(_button("Approve " + username, func():
+				power_review_requested.emit(app_id, username, power_id, "approve")
+			, 23, 76.0))
+		if String(application.get("status", "")) in ["eligible", "needs_team", "pending"]:
+			box.add_child(_button("Decline " + username, func():
+				power_review_requested.emit(app_id, username, power_id, "decline")
+			, 23, 76.0))
+	box.add_child(_button("Back to Power Control", show_power_admin_panel, 24, 80.0))
 	call_deferred("_announce_screen_content")
 
 
