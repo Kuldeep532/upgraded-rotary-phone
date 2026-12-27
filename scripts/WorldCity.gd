@@ -294,7 +294,7 @@ func _apply_scene_performance() -> void:
 		"d3": "shelter", "d4": "reassure", "d6": "count",
 		"e2": "warning", "e3": "care", "e6": "plant",
 		"e7": "clear", "f8": "listen", "f10": "investigate",
-		"s1": "inspect", "s2": "prepare", "s3": "warning",
+		"s1": "inspect", "s2": "prepare", "s3": "warning", "s_water_crossing": "cross", "s_rescue_plan": "help",
 		"s4": "help", "s5": "investigate", "s6": "warning", "s7": "celebrate",
 		"m1": "inspect", "m2": "warning", "m3": "listen", "m4": "help",
 		"m5": "warning", "m6": "help", "m7": "record", "m8": "celebrate"
@@ -2576,6 +2576,13 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 			arc_height = 1.7
 			stroke_time = 1.25
 			swim_strokes = 6
+		"s_water_crossing":
+			entry_offset = Vector3(-0.5, 0.0, -0.8)
+			mid_offset = Vector3(-2.2, -0.1, -2.4)
+			exit_offset = Vector3(-5.5, 0.0, -2.8)
+			arc_height = 1.45
+			stroke_time = 1.05
+			swim_strokes = 4
 	var bank_position := _player_position
 	var start_rotation := _avatar_rig.rotation
 	_avatar_rig.set_water_pose(true)
