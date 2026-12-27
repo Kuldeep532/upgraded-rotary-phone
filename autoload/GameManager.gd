@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -103,6 +103,10 @@ func _default_settings() -> Dictionary:
 		"animal_choice_set": false,
 		"is_admin": false,
 		"power_entitlements": [],
+		"offline_power_entitlements": [],
+		"offline_power_username": "",
+		"offline_profile_username": "",
+		"offline_profile_is_admin": false,
 		"selected_power": "verdant_rift",
 		"player_name": "",
 		"setup_completed": false,
@@ -163,33 +167,44 @@ func get_player_name() -> String:
 
 func has_niharika_guardian_access() -> bool:
 	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
-	var account_username := String(settings.get("account_username", "")).to_lower()
-	return account_mode == "online" and account_username == "kuldeep" and bool(settings.get("is_admin", false))
+	if account_mode == "online":
+		return String(settings.get("account_username", "")).to_lower() == "kuldeep" and bool(settings.get("is_admin", false))
+	return String(settings.get("offline_profile_username", "")).to_lower() == "kuldeep" and bool(settings.get("offline_profile_is_admin", false))
 
 
-func set_power_entitlements(power_ids: Array) -> void:
+func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) -> void:
 	var allowed: Array[String] = []
 	for value in power_ids:
 		var power_id := String(value).strip_edges().to_lower()
 		if POWER_CATALOG.has(power_id) and not allowed.has(power_id):
 			allowed.append(power_id)
 	settings["power_entitlements"] = allowed
-	if not allowed.has(String(settings.get("selected_power", ""))):
-		settings["selected_power"] = allowed[0] if not allowed.is_empty() else ""
+	if cache_for_offline:
+		settings["offline_power_entitlements"] = allowed.duplicate()
+		settings["offline_power_username"] = String(settings.get("account_username", "")).to_lower()
+	if not allowed.has(String(settings.get("selected_power", ""))) and not allowed.is_empty():
+		settings["selected_power"] = allowed[0]
 	settings_changed.emit()
 	save_game()
 
 
+func get_power_entitlement_ids() -> Array:
+	if String(settings.get("account_mode", "guest")).to_lower() == "online":
+		return settings.get("power_entitlements", [])
+	var offline_username := String(settings.get("offline_profile_username", "")).to_lower()
+	var cached_username := String(settings.get("offline_power_username", "")).to_lower()
+	if offline_username.is_empty() or offline_username != cached_username:
+		return []
+	return settings.get("offline_power_entitlements", [])
+
+
 func has_power(power_id: String) -> bool:
-	if String(settings.get("account_mode", "guest")).to_lower() != "online":
-		return false
-	var granted: Array = settings.get("power_entitlements", [])
-	return granted.has(power_id)
+	return get_power_entitlement_ids().has(power_id)
 
 
 func get_granted_power_options() -> Array:
 	var options: Array = []
-	for power_id in settings.get("power_entitlements", []):
+	for power_id in get_power_entitlement_ids():
 		if POWER_CATALOG.has(String(power_id)):
 			var item: Dictionary = POWER_CATALOG[String(power_id)].duplicate(true)
 			item["id"] = String(power_id)
