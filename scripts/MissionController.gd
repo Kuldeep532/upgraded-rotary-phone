@@ -250,7 +250,7 @@ func _show(id: String) -> void:
 	var available_actions: Array[String] = ["interact", "power"]
 	if id in ["p3", "p4", "p8"] or context_text.contains("jump") or context_text.contains("leap"):
 		available_actions.append("jump")
-	if id == "c20" or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
+	if id in ["c20", "s_rescue_plan"] or context_text.contains("rescue the volunteer") or context_text.contains("rescue line"):
 		available_actions.append("rescue")
 	var bandit_context := context_text.contains("iron veil") or context_text.contains("bandit") or context_text.contains("gang") or context_text.contains("raider") or context_text.contains("poacher") or context_text.contains("smuggler") or context_text.contains("robber") or context_text.contains("stolen supplies")
 	if bandit_context:
