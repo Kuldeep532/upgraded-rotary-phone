@@ -362,6 +362,8 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 			var assignment_message := "The power assignment could not be changed. Only Kuldeep's administrator profile can assign powers."
 			if assignment_error == "VERIFIED_TEAM_MISSION_REQUIRED":
 				assignment_message = "This player must first complete a team mission with another signed-in player. An account alone is not enough."
+			elif assignment_error == "POWER_RESERVED_FOR_KULDEEP":
+				assignment_message = "Niharika's Aegis Link and Nexus Surge are reserved for your own Kuldeep profile and cannot be assigned to another player."
 			hud.show_feedback(assignment_message, false, 7.0)
 	elif action == "admin_power_list":
 		if bool(result.get("success", false)):
