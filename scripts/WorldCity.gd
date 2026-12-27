@@ -1066,10 +1066,16 @@ func use_teleport_room(confirmed_stuck: bool = false) -> String:
 		_food_count = maxi(0, _food_count - 1)
 		_water_count = maxi(0, _water_count - 1)
 		_weapon_ammo = maxi(0, _weapon_ammo - 6)
-		_apply_guardian_damage(42)
+		_apply_guardian_damage(65)
 		var trap_direction := Vector3(1.0, 0.0, 1.0).normalized()
 		_player_position += trap_direction * 58.0
 		_sync_avatar()
+		# Spawn real nearby pursuers so the trap creates an active escape encounter.
+		for trap_index in range(2):
+			var trap_angle := (TAU / 2.0) * float(trap_index)
+			var trap_position := _player_position + Vector3(cos(trap_angle) * 8.0, 0.0, sin(trap_angle) * 8.0)
+			var pursuer := _create_bandit_actor(trap_position, trap_index)
+			_bandit_nodes.append({"node":pursuer,"health":3,"name":"Rift Pursuer","phase":float(trap_index)})
 		if _endless_roaming:
 			_ensure_endless_chunks()
 		await get_tree().create_timer(5.0).timeout
