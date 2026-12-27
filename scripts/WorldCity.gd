@@ -3583,11 +3583,16 @@ func _update_daisy_alerts() -> void:
 			direction = "to your right" if relative.x > 0.0 else "to your left"
 		elif relative.z > 0.0:
 			direction = "behind you"
+		var distance_text := str(snappedf(closest, 0.5)) + " metres"
 		var alert_message := ""
 		if has_daisy:
-			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her scent-tracking and guardian awareness to detect " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Her warning gives the team time to choose a safer route."
-		else:
-			alert_message = "Arrow, Kavya's cat and Moonbeam Scout, senses " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Her moonbeam guidance points you toward the safer side of the trail."
+			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her guardian scent-sense to detect " + threat_name + " " + direction + ", about " + distance_text + " away."
+		if has_cat_scout:
+			var safe_direction := "to your left" if direction == "to your right" else ("to your right" if direction == "to your left" else "back along the trail")
+			if not alert_message.is_empty():
+				alert_message += " "
+			alert_message += "Arrow, Kavya's cat and Moonbeam Scout, adds a fairy-light route hint: the clearer direction is " + safe_direction + "."
+		alert_message += " Keep a safe distance and follow the marked route."
 		daisy_alert_requested.emit(alert_message)
 	elif closest > 20.0:
 		_daisy_threat_alerted = false
