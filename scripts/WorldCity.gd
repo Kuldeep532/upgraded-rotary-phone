@@ -3587,7 +3587,7 @@ func _update_daisy_alerts() -> void:
 		if has_daisy:
 			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her scent-tracking and guardian awareness to detect " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Her warning gives the team time to choose a safer route."
 		else:
-			alert_message = "Your cat scout has noticed " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Keep a safe distance and check the Mission Guide."
+			alert_message = "Arrow, Kavya's cat and Moonbeam Scout, senses " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Her moonbeam guidance points you toward the safer side of the trail."
 		daisy_alert_requested.emit(alert_message)
 	elif closest > 20.0:
 		_daisy_threat_alerted = false
