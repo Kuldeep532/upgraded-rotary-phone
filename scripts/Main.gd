@@ -442,6 +442,13 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("account_email", "", false)
 	GameManager.set_setting("is_admin", false, false)
 	GameManager.set_setting("is_account_manager", false, false)
+	# Never carry privileged identity or power grants into Guest Mode.
+	# Device-local saves are not a trusted source of authorization.
+	GameManager.set_setting("offline_profile_username", "", false)
+	GameManager.set_setting("offline_profile_is_admin", false, false)
+	GameManager.set_setting("offline_power_username", "", false)
+	GameManager.set_setting("offline_power_entitlements", [], false)
+	GameManager.set_setting("power_entitlements", [], false)
 	GameManager.save_game()
 	hud.set_team_access_token("")
 	hud.visible = true
@@ -946,7 +953,7 @@ func _on_scene(info: Dictionary) -> void:
 	if is_kuldeep_profile:
 		info["text"] = String(info.get("text", "")) + " Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned only to Kuldeep and never switches to another player."
 	if is_kuldeep_profile:
-		info["text"] = String(info.get("text", "")) + " Your profile carries the Niharika's Guardian insignia. Niharika remains your permanent protector and her Aegis support is exclusive to this signed-in profile. Spider-inspired hero abilities are available to every hero except Kavya, whose powers are fairy magic."
+		info["text"] = String(info.get("text", "")) + " Your profile carries the Niharika's Guardian insignia. Niharika remains your permanent protector and her Aegis support is exclusive to this signed-in profile. Spider-inspired hero abilities are reserved for the authorised Kuldeep and Kavyanshu profiles. Other heroes use their own assigned skills."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
