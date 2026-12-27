@@ -744,15 +744,19 @@ func _guardian_wall_climb() -> String:
 
 
 func activate_guardian_power(level: int, niharika_guardian_access: bool = false, avatar_id: String = "kuldeep") -> Dictionary:
-	# Kavya has her own fairy-magic path and never receives Spider-Man-style powers.
-	if avatar_id.to_lower() == "kavya":
-		return _activate_fairy_power(level)
+	var hero_id := avatar_id.strip_edges().to_lower()
+	if hero_id == "sahadiya":
+		return {"success":false,"message":"Survivor Mode has no superpowers. Use equipment, vehicles, cover and rescue skills to complete the mission."}
+	if hero_id == "kavya":
+		return _activate_kavya_support(level)
+	if hero_id not in ["kuldeep", "kavyanshu"]:
+		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
 	_guardian_power_cooldown = 4.0
 	# Every hero except Kavya can unlock the Spider-inspired movement and rescue set.
 	# Niharika's private companion support remains independently account-gated.
-	var tier_limit := 20
+	var tier_limit := 21 if hero_id == "kuldeep" else 22
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
@@ -889,10 +893,85 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			var landing_pulse := activate_wildlife_deterrent()
 			_spawn_combat_flash(_player_position + Vector3(0.0, 0.15, 0.0), Color(0.2, 0.95, 0.65))
 			return {"success":true,"name":"Hero Landing","tier":tier,"message":"Hero Landing ends with a wide protective pulse and an eight-second shield. " + String(landing_pulse.get("message", ""))}
+		21:
+			var flight_report := _guardian_power_flight()
+			return {"success":last_move_succeeded,"name":"Guardian Flight","tier":tier,"message":flight_report}
+		22:
+			var teleport_report := _guardian_teleport()
+			return {"success":last_move_succeeded,"name":"Rescue Teleport","tier":tier,"message":teleport_report}
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
-func _activate_fairy_power(level: int) -> Dictionary:
+func _guardian_power_flight() -> String:
+	if _climb_in_progress or not is_instance_valid(_avatar_rig) or not _endless_roaming:
+		last_move_succeeded = false
+		return "Guardian Flight is available during Endless Adventure when no other movement is active."
+	_climb_in_progress = true
+	var start := _player_position
+	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
+	var landing := start + forward * 9.0
+	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
+	var tween := create_tween()
+	tween.tween_property(_avatar_rig, "position", peak, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.18, 0.48)
+	tween.tween_property(_avatar_rig, "position", landing, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.0, 0.58)
+	await tween.finished
+	_player_position = landing
+	_sync_avatar()
+	_climb_in_progress = false
+	_ensure_endless_chunks()
+	last_move_succeeded = true
+	return "Guardian Flight carries you above the route and lands safely beyond the obstacle. Use it to reach rescue points and help teammates."
+
+
+func _guardian_teleport() -> String:
+	if _climb_in_progress or not is_instance_valid(_avatar_rig) or not _endless_roaming:
+		last_move_succeeded = false
+		return "Rescue Teleport is available during Endless Adventure when no other movement is active."
+	_climb_in_progress = true
+	var origin := _player_position
+	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
+	var destination := origin + forward * 13.0
+	_spawn_combat_flash(origin + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
+	var fade := create_tween()
+	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
+	fade.tween_callback(func():
+		if is_instance_valid(_avatar_rig):
+			_avatar_rig.position = destination
+			_spawn_combat_flash(destination + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
+	)
+	fade.tween_property(_avatar_rig, "scale", Vector3.ONE, 0.16)
+	await fade.finished
+	_player_position = destination
+	_sync_avatar()
+	_climb_in_progress = false
+	_ensure_endless_chunks()
+	last_move_succeeded = true
+	return "Rescue Teleport moves you safely across the route. Use it to reach stranded teammates, protect civilians and answer urgent rescue calls."
+
+
+func _activate_kavya_support(level: int) -> Dictionary:
+	if _guardian_power_cooldown > 0.0:
+		return {"success":false,"message":"Kavya's support ability is recharging. Try again shortly."}
+	_guardian_power_cooldown = 4.0
+	var tier := 1 + posmod(maxi(1, level) - 1, 4)
+	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.35, 0.82, 0.72))
+	match tier:
+		1:
+			var before := _survival_health
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 18)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			return {"success":_survival_health > before,"name":"Field Recovery","tier":tier,"message":"Kavya uses a small recovery boost to restore up to eighteen health points."}
+		2:
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 8.0)
+			return {"success":true,"name":"Team Cover","tier":tier,"message":"Kavya activates a short eight-second protective field to help her survive beside the team."}
+		3:
+			return {"success":true,"name":"Rescue Focus","tier":tier,"message":"Kavya checks nearby rescue markers and safe routes so the team can reach people safely."}
+		4:
+			var quick_step := move_player(Vector2(0.0, -1.0), 4.0)
+			return {"success":last_move_succeeded,"name":"Quick Escape","tier":tier,"message":"Kavya makes a short evasive move to reach cover. " + quick_step}
+	return {"success":false,"message":"Kavya's support ability is unavailable in this scene."}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Kavya's fairy energy is recharging. Try again shortly."}
 	_guardian_power_cooldown = 4.0
