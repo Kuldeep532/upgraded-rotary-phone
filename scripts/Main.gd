@@ -24,6 +24,7 @@ var _online_profile: Dictionary = {}
 var _team_mission_active: bool = false
 var _accessibility_poll_elapsed: float = 0.0
 var _context_action_elapsed: float = 0.0
+var _recent_blocked_moves: int = 0
 
 
 func _process(delta: float) -> void:
@@ -791,7 +792,11 @@ func _on_teleport_room_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
 	hud.announce_action("Teleport Room opened. Safe return works when you are more than 24 metres from the active mission beacon. An unnecessary jump can trigger a dangerous rift trap.")
-	var report: String = await world.use_teleport_room()
+	var confirmed_stuck := _recent_blocked_moves >= 3
+	if not confirmed_stuck:
+		hud.show_feedback("Safe return is locked until three movement attempts are blocked. Use the Mission Guide to follow the marked route. An unnecessary jump is dangerous.", false, 6.0)
+		return
+	var report: String = await world.use_teleport_room(confirmed_stuck)
 	if hud != null:
 		hud.show_feedback(report, not report.to_lower().contains("rift trap"), 7.0)
 		hud.announce_action(report)
@@ -814,6 +819,10 @@ func _on_movement_requested(direction: Vector2) -> void:
 		return
 	var move_scale := 0.48 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 1.0
 	var report := world.move_with_direction(direction, move_scale)
+	if world.last_move_succeeded:
+		_recent_blocked_moves = 0
+	else:
+		_recent_blocked_moves += 1
 	var region_changed := world.consume_endless_region_change()
 	if world.last_move_succeeded:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
