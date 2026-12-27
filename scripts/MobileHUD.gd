@@ -629,7 +629,7 @@ func _build() -> void:
 	quick_actions.add_child(guide_button)
 	var teleport_room_button := _button("TELEPORT ROOM", func(): teleport_room_requested.emit(), 17, 58.0)
 	teleport_room_button.accessibility_name = "Teleport Room"
-	teleport_room_button.accessibility_description = "Open the emergency travel room. Safe return is available when you are far from the active mission marker; unnecessary attempts can trigger a dangerous rift trap."
+	teleport_room_button.accessibility_description = "Open the emergency travel room. Safe return unlocks after three blocked movement attempts; using it without being stuck can trigger a dangerous rift trap."
 	quick_actions.add_child(teleport_room_button)
 	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
 	camera_button.accessibility_name = "Look Around"
