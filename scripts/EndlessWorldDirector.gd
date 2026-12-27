@@ -3,7 +3,7 @@ extends RefCounted
 ## Deterministic, memory-light region and encounter catalogue for endless exploration.
 ## Regions are generated from coordinates; the game stores only the nearby active chunks.
 
-const REGION_SIZE := 64.0
+const REGION_SIZE := 256.0 # Each procedural region covers 256 m × 256 m; only nearby regions are loaded.
 const ACTIVE_RADIUS := 1
 
 const BIOMES := [
