@@ -346,8 +346,12 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 		var application: Dictionary = result.get("application", {})
 		var status := String(application.get("status", result.get("status", "pending")))
 		var message := String(application.get("review_note", result.get("message", "Your power request has been received.")))
-		if status == "needs_team":
-			message = "Your request is saved. First complete a team mission with another signed-in team member. " + message
+		if not bool(result.get("success", false)):
+			message = "Your power request could not be checked right now. Please reconnect and try again."
+			if String(result.get("error", "")) == "VERIFIED_TEAM_MISSION_REQUIRED":
+				message = "Complete a team mission yourself with another signed-in player before requesting this power."
+		elif status == "needs_team":
+			message = "Your request is saved. First complete a team mission yourself with another signed-in player. " + message
 		elif status == "eligible":
 			message = "Your profile passed the team-mission check. Kuldeep's approval is still required. " + message
 		if hud != null:
