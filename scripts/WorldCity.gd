@@ -693,11 +693,14 @@ func _guardian_wall_climb() -> String:
 	return "Wall Climb carries you up a short rock face and onto the next ledge."
 
 
-func activate_guardian_power(level: int) -> Dictionary:
+func activate_guardian_power(level: int, niharika_guardian_access: bool = false) -> Dictionary:
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
 	_guardian_power_cooldown = 4.0
-	var tier := 1 + posmod(maxi(1, level) - 1, 20)
+	# The original ten guardian powers remain available to everyone.
+	# Advanced web-hero abilities are exclusive to Kuldeep's authenticated profile.
+	var tier_limit := 20 if niharika_guardian_access else 10
+	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
 		1:
@@ -1004,10 +1007,7 @@ func _rebuild_scene_cast() -> void:
 	# Niharika is Kuldeep's private companion. Other signed-in team members
 	# do not receive or share her; she remains beside Kuldeep in solo and team missions.
 	if GameManager.has_selected_avatar():
-		var account_mode := String(GameManager.settings.get("account_mode", "guest")).to_lower()
-		var account_username := String(GameManager.settings.get("account_username", "guest")).to_lower()
-		var is_kuldeep_profile := account_username == "kuldeep" or (account_mode == "guest" and String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kuldeep")
-		if is_kuldeep_profile:
+		if GameManager.has_niharika_guardian_access():
 			_niharika_rig = ProceduralRanger.new()
 			_niharika_rig.name = "Niharika_Private_Companion"
 			_stage.add_child(_niharika_rig)
