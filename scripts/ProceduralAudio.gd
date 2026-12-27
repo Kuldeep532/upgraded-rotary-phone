@@ -429,15 +429,35 @@ func play_cue(cue_name: String) -> void:
 			_play_natural("res://assets/sounds/mixkit-game-level-completed-2059.wav", 0.7)
 			_notes([[523.0, 0.12], [659.0, 0.12], [784.0, 0.12], [1047.0, 0.35]])
 		"focus":
-			_notes([[880.0, 0.045]], 0.16)
+			# A very short, quiet piano-like tick for navigation focus.
+			_notes([[880.0, 0.035]], 0.12)
 		"click":
-			_notes([[620.0, 0.035], [820.0, 0.045]], 0.20)
+			_notes([[620.0, 0.035], [820.0, 0.045]], 0.16)
 		"choice":
-			_notes([[440.0, 0.07], [554.0, 0.09]], 0.38)
+			_notes([[440.0, 0.07], [554.0, 0.09]], 0.30)
 		"open":
-			_notes([[392.0, 0.09], [587.0, 0.12]], 0.32)
+			_notes([[392.0, 0.09], [587.0, 0.12]], 0.26)
+		"menu_open":
+			_notes([[392.0, 0.07], [523.0, 0.09]], 0.22)
+		"menu_back":
+			_notes([[523.0, 0.07], [392.0, 0.09]], 0.20)
+		"movement_step":
+			# Soft low-mid wood-and-earth cue; deliberately quieter than mission audio.
+			_voice(_rng.randf_range(74.0, 88.0), 0.055, 0.12, 0.0, 4)
+			_voice(_rng.randf_range(150.0, 180.0), 0.028, 0.045, 0.006, 4)
+		"action_ready":
+			_notes([[587.0, 0.045], [784.0, 0.065]], 0.20)
+		"warning_soft":
+			# A calm, two-note warning without a siren or sudden bass burst.
+			_notes([[330.0, 0.10], [277.0, 0.16]], 0.22)
+		"power_ready":
+			_notes([[440.0, 0.08], [659.0, 0.10], [880.0, 0.14]], 0.22)
+		"power_activate":
+			_notes([[392.0, 0.08], [587.0, 0.09], [784.0, 0.16]], 0.24)
+		"heal":
+			_notes([[523.0, 0.10], [659.0, 0.14]], 0.20)
 		"discovery":
-			_notes([[659.0, 0.08], [784.0, 0.1], [988.0, 0.18]], 0.28)
+			_notes([[659.0, 0.08], [784.0, 0.1], [988.0, 0.18]], 0.24)
 		"warning":
 			_notes([[220.0, 0.16], [196.0, 0.22]], 0.34)
 		"water":
