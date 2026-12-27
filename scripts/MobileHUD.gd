@@ -1435,7 +1435,7 @@ func _show_social_media() -> void:
 	var box := _open_modal("social_media")
 	box.add_child(_head("SOCIAL MEDIA", 42, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Follow the creator for updates. More social profiles will be added here later."
+	intro.text = "Follow game updates and community news. More social profiles will be added here later."
 	box.add_child(intro)
 	box.add_child(_button("Instagram profile", func(): OS.shell_open("https://www.instagram.com/_kuldeep_kumar_yadav/"), 26, 84.0))
 	box.add_child(_button("GitHub profile", func(): OS.shell_open("https://github.com/Kuldeep532"), 26, 84.0))
