@@ -87,6 +87,7 @@ signal fire_requested
 signal weapon_cycle_requested
 signal eat_requested
 signal drink_requested
+signal rest_requested
 signal camera_view_requested
 signal mission_guide_requested
 signal teleport_room_requested
@@ -169,6 +170,7 @@ var _power_button: Button
 var _weapon_cycle_button: Button
 var _eat_button: Button
 var _drink_button: Button
+var _rest_button: Button
 var _camera_button: Button
 var _more_button: Button
 var _team_voice_button: Button
@@ -361,6 +363,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
+	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
 	if _vehicle_button != null: _vehicle_button.visible = bool(actions.get("vehicle", false))
 
 
@@ -571,6 +574,8 @@ func _build() -> void:
 	_action_column.add_child(_eat_button)
 	_drink_button = _context_button("DRINK", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
 	_action_column.add_child(_drink_button)
+	_rest_button = _context_button("REST", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
+	_action_column.add_child(_rest_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
 	_camera_button.accessibility_name = "Look Around"
