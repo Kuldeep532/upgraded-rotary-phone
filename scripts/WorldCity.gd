@@ -2417,6 +2417,8 @@ func describe_mission_route() -> String:
 			return "Swimming route: jump from the marked low platform and swim with the guide. Alternative route: stay dry and follow the lakeside path around the lake."
 		"s_water_crossing":
 			return "Water crossing: choose the supervised marked swimming lane with a life jacket, or stay dry and follow the marked footbridge. Both routes reach the same mission area."
+		"s_rescue_plan":
+			return "Rescue route: reach the marked point on firm ground and use the RESCUE action to throw the line. Do not enter dangerous water or unstable ground."
 	return get_movement_guidance()
 
 
