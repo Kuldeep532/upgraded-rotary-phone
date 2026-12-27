@@ -707,18 +707,28 @@ func _guardian_wall_climb() -> String:
 		jump_player()
 		return move_player(Vector2(0.0, -1.0), 8.0)
 	var start_position := _player_position
-	var climb_peak := start_position + Vector3(0.0, 4.5, -2.5)
-	var landing_position := start_position + Vector3(0.0, 0.0, -5.0)
+	var reduced := reduce_motion
+	var wall_contact := start_position + Vector3(0.0, 1.4 if not reduced else 0.7, -1.2)
+	var climb_peak := start_position + Vector3(0.0, 4.8 if not reduced else 2.4, -3.0)
+	var landing_position := start_position + Vector3(0.0, 0.0, -5.5)
 	_player_position = landing_position
 	_climb_in_progress = true
 	last_move_succeeded = true
-	_avatar_moving_timer = 0.8
+	_avatar_moving_timer = 0.9 if not reduced else 0.55
 	if is_instance_valid(_avatar_rig):
 		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
 			_avatar_move_tween.kill()
+		var starting_rotation := _avatar_rig.rotation
 		_avatar_move_tween = create_tween()
-		_avatar_move_tween.tween_property(_avatar_rig, "position", climb_peak, 0.42).set_trans(Tween.TRANS_SINE)
-		_avatar_move_tween.tween_property(_avatar_rig, "position", landing_position, 0.34).set_trans(Tween.TRANS_SINE)
+		var contact_time := 0.16 if not reduced else 0.1
+		var climb_time := 0.3 if not reduced else 0.18
+		var landing_time := 0.34 if not reduced else 0.22
+		_avatar_move_tween.tween_property(_avatar_rig, "position", wall_contact, contact_time).set_trans(Tween.TRANS_SINE)
+		_avatar_move_tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.22, contact_time)
+		_avatar_move_tween.tween_property(_avatar_rig, "position", climb_peak, climb_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_avatar_move_tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.2, climb_time)
+		_avatar_move_tween.tween_property(_avatar_rig, "position", landing_position, landing_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_avatar_move_tween.parallel().tween_property(_avatar_rig, "rotation", starting_rotation, landing_time)
 		_avatar_move_tween.tween_callback(func():
 			_climb_in_progress = false
 			_ensure_endless_chunks()
@@ -727,7 +737,7 @@ func _guardian_wall_climb() -> String:
 		_climb_in_progress = false
 		_sync_avatar()
 		_ensure_endless_chunks()
-	return "Wall Climb carries you up a short rock face and onto the next ledge."
+	return "Wall Climb grips the rock face, pulls you over the ledge and settles into a controlled landing."
 
 
 func activate_guardian_power(level: int, niharika_guardian_access: bool = false) -> Dictionary:
