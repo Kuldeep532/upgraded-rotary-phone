@@ -152,15 +152,23 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		var scene: Dictionary = scenes[scene_index].duplicate(true)
 		if String(scene.get("id", "")) == "s2" and not challenge_added:
 			var choices: Array = scene.get("c", [])
-			choices.append([String(variant.get("choice", "Complete the optional field check")), "s3", 3])
+			choices.append(["Try an optional field challenge", "s2_bonus", 3])
 			scene["c"] = choices
 			challenge_added = true
 		if String(scene.get("id", "")) == "s3":
-			scene["objective"] = String(scene.get("objective", "Complete the field task.")) + " Optional challenge: " + String(variant.get("challenge", ""))
-			scene["text"] = String(scene.get("text", "")) + " Field condition: " + String(variant.get("condition", "")) + " This operation also includes a small optional challenge: " + String(variant.get("challenge", ""))
+			scene["text"] = String(scene.get("text", "")) + " Field condition: " + String(variant.get("condition", ""))
 		if String(scene.get("id", "")) == "s5" or String(scene.get("id", "")) == "s7":
 			scene["tip"] = String(scene.get("tip", "")) + " Field lesson: " + String(variant.get("lesson", ""))
 		scenes[scene_index] = scene
+	var optional_scene := {
+		"id": "s2_bonus",
+		"set": String(region.get("setting", "jungle")),
+		"objective": "Optional field challenge: " + String(variant.get("challenge", "")),
+		"text": "You have chosen an optional field challenge. " + String(variant.get("condition", "")) + " " + String(variant.get("challenge", "")) + " You can complete this small learning activity or skip it. Your main mission progress is safe either way.",
+		"c": [["Complete the field check and record your findings", "s3", 3], ["Skip the optional challenge and continue", "s3", 3]],
+		"tip": String(variant.get("lesson", "Every careful observation can help the next ranger."))
+	}
+	scenes.append(optional_scene)
 	mission["scenes"] = scenes
 	mission["title"] = String(mission.get("title", "Field Mission")) + " — " + String(variant.get("name", "Field Variation"))
 	mission["summary"] = String(mission.get("summary", "")) + " " + String(variant.get("condition", "")) + " Optional challenge: " + String(variant.get("challenge", ""))
