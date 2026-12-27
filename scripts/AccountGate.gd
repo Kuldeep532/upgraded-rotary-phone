@@ -667,6 +667,8 @@ func _friendly_error(error_key: String) -> String:
 			return "This email address is already linked to another account."
 		"RECOVERY_EMAIL_REQUIRED":
 			return "Add a recovery email to your profile before resetting your password."
+		"ACCOUNT_DISABLED":
+			return "This account has been suspended by the game administrator. Contact game support if you think this is a mistake."
 		_:
 			return "We could not complete this request. Check your connection and try again."
 
