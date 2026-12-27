@@ -179,6 +179,10 @@ func _ready() -> void:
 	hud.team_voice_pressed.connect(_on_team_voice_pressed)
 	hud.team_voice_released.connect(_on_team_voice_released)
 	hud.admin_account_create_requested.connect(_on_admin_account_create_requested)
+	hud.power_application_requested.connect(_on_power_application_requested)
+	hud.power_admin_list_requested.connect(_on_power_admin_list_requested)
+	hud.power_assignment_requested.connect(_on_power_assignment_requested)
+	hud.power_review_requested.connect(_on_power_review_requested)
 	add_child(account_gate)
 	_setup_location_plugin()
 	_on_play_offline_requested()
@@ -302,6 +306,26 @@ func _on_admin_account_created(result: Dictionary) -> void:
 
 
 
+func _on_power_application_requested(power_id: String) -> void:
+	if account_gate != null:
+		account_gate.apply_for_power(power_id)
+
+
+func _on_power_admin_list_requested() -> void:
+	if account_gate != null:
+		account_gate.load_power_admin()
+
+
+func _on_power_assignment_requested(username: String, power_id: String, enabled: bool) -> void:
+	if account_gate != null:
+		account_gate.assign_power(username, power_id, enabled)
+
+
+func _on_power_review_requested(application_id: String, username: String, power_id: String, decision: String) -> void:
+	if account_gate != null:
+		account_gate.review_power(application_id, username, power_id, decision)
+
+
 func _on_power_action_completed(action: String, result: Dictionary) -> void:
 	if action == "my_powers":
 		var granted: Array = []
@@ -329,7 +353,9 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 		else:
 			hud.show_feedback("The power assignment could not be changed. Only Kuldeep's administrator profile can assign powers.", false, 6.0)
 	elif action == "admin_power_list":
-		if not bool(result.get("success", false)):
+		if bool(result.get("success", false)):
+			hud.show_power_admin_results(result)
+		else:
 			hud.show_feedback("Only Kuldeep's administrator profile can review power requests.", false, 5.0)
 
 func _on_online_account_authenticated(profile: Dictionary) -> void:
