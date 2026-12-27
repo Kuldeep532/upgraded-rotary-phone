@@ -791,7 +791,7 @@ func _on_mission_guide_requested() -> void:
 func _on_teleport_room_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	hud.announce_action("Teleport Room opened. Safe return works when you are more than 24 metres from the active mission beacon. An unnecessary jump can trigger a dangerous rift trap.")
+	hud.announce_action("Teleport Room opened. Safe return unlocks after three consecutive blocked movement attempts. An unnecessary jump can trigger a dangerous rift trap.")
 	var confirmed_stuck := _recent_blocked_moves >= 3
 	var report: String = await world.use_teleport_room(confirmed_stuck)
 	_recent_blocked_moves = 0
