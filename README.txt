@@ -1,32 +1,50 @@
-JUNGLE GUARDIAN
-Godot 4.3 or newer. Mobile-friendly, offline story and forest safety game.
+JUNGLE SURVIVAL
+
+Godot 4.8 or newer. Mobile-friendly, offline story campaign and endless
+forest adventure with third-person action gameplay.
 
 HOW TO RUN
 1. Extract the project ZIP.
-2. Open Godot 4.3 or newer and select project.godot.
+2. Open Godot and select project.godot.
 3. Run the project to play.
-4. For Android, configure an Android export preset in Godot and export the project.
+4. Android export is available from the Godot project settings.
 
 GAMEPLAY
-Choose a story and make decisions in forest and river safety situations.
-The game includes six story chapters, branching choices, field feedback,
-progress tracking, resumable local saves, a calm break, and an optional 3D view.
-A reminder appears after 45 minutes. Gameplay pauses after 60 minutes for a
-two-hour break. The saved story resumes from the last saved scene.
+The original story campaign remains available alongside Endless Survival.
+Explore procedurally generated regions, complete rescue and ranger missions,
+protect people and wildlife, and continue exploring without a fixed ending.
+The original action controls and ten Guardian Powers remain available to all
+players.
+
+PRIVATE GUARDIAN PROFILE
+Kuldeep's authenticated profile carries the Niharika's Guardian insignia.
+Niharika remains his exclusive protector and field partner. Advanced web-hero
+abilities, including Web Swing, Web Shot, Spider Sense, Web Shield, Super
+Jump, Wall Climb, Rescue Line, Web Trap and Hero Landing, are reserved for
+that signed-in profile. Guest players and other accounts do not receive this
+private companion or advanced ability set.
 
 ACCESSIBILITY
-Large controls and text, high contrast, reduced motion, spoken menus and
-screen-reader guidance are available. The game uses the phone's installed
+Large controls, high contrast, reduced motion, spoken menus, TalkBack support
+and screen-reader guidance are available. The game uses the phone's installed
 speech engine for accessibility guidance. Follow the in-game setup and
 tutorial before using swipe gestures.
 
 AUDIO
-Natural forest, river, rain and storm recordings are included and mixed with
-procedural sound. Scene ambience continues while its scene is active.
+Natural forest, river, rain and storm recordings are mixed with procedural
+sound. Existing story dialogue and offline narration assets are preserved.
 
-STORY AUDIO
-The existing story dialogue and narration assets are preserved. This gameplay
-update does not edit the authored story text, generated dialogue audio, or the
-Kitten TTS narration workflow.
+SAVED PROGRESS AND BREAKS
+Game progress and preferences are saved locally on the device. A reminder
+appears after 45 minutes. Gameplay pauses after 60 minutes for a two-hour
+break, and the saved journey resumes from its last checkpoint.
 
-All game progress and preferences are saved locally on the device.
+ONLINE FEATURES
+Guest play does not require an account. Sign-in is available from the Profile
+page for invited players who want to use online team features. Public account
+registration is closed. Team voice chat is optional and uses live audio only;
+the game does not record or store voice conversations.
+
+The story, characters and action gameplay remain original. The superhero
+movement and rescue abilities are inspired by broad action-adventure ideas
+and do not reproduce any film's characters, scenes or plot.
