@@ -125,6 +125,7 @@ func _ready() -> void:
 	hud.attack_requested.connect(_on_attack_requested)
 	hud.fire_requested.connect(_on_fire_requested)
 	hud.guardian_power_requested.connect(_on_guardian_power_requested)
+	hud.vehicle_travel_requested.connect(_on_vehicle_travel_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
@@ -574,6 +575,13 @@ func _on_attack_requested() -> void:
 	_show_world_action_result(result, "fight_swing")
 	if bool(result.get("success", false)):
 		audio.play_cue("fight_impact")
+
+
+func _on_vehicle_travel_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
+		return
+	var result := world.use_nearby_vehicle()
+	_show_world_action_result(result, "vehicle_engine")
 
 
 func _on_guardian_power_requested() -> void:
