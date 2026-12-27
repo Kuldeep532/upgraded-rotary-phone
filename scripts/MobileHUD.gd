@@ -1343,6 +1343,8 @@ func show_power_application_panel() -> void:
 	picker.custom_minimum_size = Vector2(0, 72)
 	picker.accessibility_name = "Choose a power to request"
 	for power_id in GameManager.POWER_CATALOG:
+		if power_id in ["aegis_link", "nexus_surge"]:
+			continue
 		var data: Dictionary = GameManager.POWER_CATALOG[power_id]
 		picker.add_item(String(data.get("name", power_id)))
 		picker.set_item_metadata(picker.item_count - 1, power_id)
