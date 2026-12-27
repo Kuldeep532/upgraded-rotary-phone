@@ -89,6 +89,7 @@ signal eat_requested
 signal drink_requested
 signal camera_view_requested
 signal mission_guide_requested
+signal teleport_room_requested
 signal exit_requested
 signal native_accessibility_setup_requested
 signal login_requested
@@ -626,6 +627,10 @@ func _build() -> void:
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
 	quick_actions.add_child(guide_button)
+	var teleport_room_button := _button("TELEPORT ROOM", func(): teleport_room_requested.emit(), 17, 58.0)
+	teleport_room_button.accessibility_name = "Teleport Room"
+	teleport_room_button.accessibility_description = "Open the emergency travel room. Safe return is available when you are far from the active mission marker; unnecessary attempts can trigger a dangerous rift trap."
+	quick_actions.add_child(teleport_room_button)
 	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
 	camera_button.accessibility_name = "Look Around"
 	camera_button.accessibility_description = "Change the camera view around the ranger."
