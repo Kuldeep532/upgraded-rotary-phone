@@ -2246,6 +2246,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				jump_player()
 				_player_position.z = river_z + 5.0
 				_sync_avatar()
+				last_move_succeeded = true
 				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
 		else:
 			# The river runs along the Z axis. Cross it from either firm bank
