@@ -199,8 +199,30 @@ func _ready() -> void:
 	hud.power_assignment_requested.connect(_on_power_assignment_requested)
 	hud.power_review_requested.connect(_on_power_review_requested)
 	add_child(account_gate)
+	call_deferred("_handle_password_recovery_link")
 	_setup_location_plugin()
 	_on_play_offline_requested()
+
+
+func _handle_password_recovery_link() -> void:
+	if account_gate == null:
+		return
+	for argument in OS.get_cmdline_args():
+		var candidate := String(argument)
+		if not candidate.begins_with("junglesurvival://auth/reset"):
+			continue
+		var fragment_at := candidate.find("#")
+		if fragment_at < 0:
+			return
+		var fragment := candidate.substr(fragment_at + 1)
+		var values := {}
+		for pair in fragment.split("&"):
+			var separator := pair.find("=")
+			if separator > 0:
+				values[ String.uri_decode(pair.substr(0, separator)) ] = String.uri_decode(pair.substr(separator + 1))
+		if String(values.get("type", "")) == "recovery":
+			account_gate.open_password_recovery(String(values.get("access_token", "")))
+		return
 
 
 func _setup_location_plugin() -> void:
