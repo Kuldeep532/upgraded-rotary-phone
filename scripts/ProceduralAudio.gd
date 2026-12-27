@@ -125,6 +125,9 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.68], ["res://assets/sounds/nickype-river-flow_nature-sound-151039.mp3", 0.30], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
 		"waterfall":
 			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.72], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.34], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.12]]
+		"forest_city", "city", "city_edge", "urban":
+			# A forest-edge settlement: distant people, soft wind and a light nature bed.
+			layers = [["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.24], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.16], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.10]]
 		"storm":
 			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.62], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.30], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.08]]
 		"hut":
@@ -280,6 +283,62 @@ func play_cue(cue_name: String) -> void:
 			_voice(880.0, 0.18, 0.12, 0.0, 5)
 			_voice(1320.0, 0.22, 0.1, 0.045, 5)
 			_voice(1760.0, 0.28, 0.08, 0.09, 5)
+		"verdant_rift":
+			# Portal opening: a soft rising shimmer followed by a short airy release.
+			_voice(310.0, 0.34, 0.20, 0.0, 2)
+			_voice(520.0, 0.28, 0.16, 0.035, 5)
+			_voice(780.0, 0.22, 0.13, 0.075, 5)
+			_voice(1180.0, 0.16, 0.09, 0.12, 5)
+			_voice(190.0, 0.20, 0.12, 0.18, 4)
+		"guardian_pulse":
+			# A rounded outward pulse with a bright, readable edge.
+			_voice(92.0, 0.42, 0.24, 0.0, 2)
+			_voice(184.0, 0.34, 0.18, 0.025, 2)
+			_voice(620.0, 0.22, 0.14, 0.055, 5)
+			_voice(930.0, 0.18, 0.08, 0.09, 5)
+		"chrono_veil":
+			# Time veil: descending, softened tones rather than a harsh alarm.
+			_voice(1040.0, 0.30, 0.13, 0.0, 5)
+			_voice(780.0, 0.34, 0.12, 0.08, 5)
+			_voice(520.0, 0.38, 0.10, 0.16, 5)
+			_voice(260.0, 0.42, 0.09, 0.24, 2)
+		"nature_bind":
+			# Living vines: gentle woody creak and leaf-like noise texture.
+			_voice(145.0, 0.32, 0.18, 0.0, 3)
+			_voice(225.0, 0.24, 0.13, 0.06, 3)
+			_voice(680.0, 0.10, 0.08, 0.12, 4)
+			_voice(920.0, 0.08, 0.06, 0.20, 4)
+		"aegis_link":
+			# Two warm tones answer one another to represent the companion bond.
+			_voice(392.0, 0.48, 0.16, 0.0, 1)
+			_voice(587.0, 0.52, 0.14, 0.16, 1)
+			_voice(784.0, 0.42, 0.10, 0.32, 5)
+			_voice(196.0, 0.55, 0.09, 0.0, 1)
+		"skybreak_flight":
+			# Air rush with a smooth upward lift; no sudden high-volume burst.
+			_voice(110.0, 0.52, 0.16, 0.0, 4)
+			_voice(260.0, 0.42, 0.12, 0.035, 4)
+			_voice(440.0, 0.34, 0.13, 0.08, 5)
+			_voice(660.0, 0.28, 0.10, 0.13, 5)
+			_voice(880.0, 0.22, 0.07, 0.18, 5)
+		"rescue_beacon":
+			# Three evenly spaced locator tones are easy to distinguish from warnings.
+			_voice(660.0, 0.12, 0.16, 0.0, 5)
+			_voice(880.0, 0.12, 0.16, 0.22, 5)
+			_voice(1100.0, 0.24, 0.17, 0.44, 5)
+		"nexus_surge":
+			# A broad, warm chord layers Kuldeep's and Niharika's guardian energy.
+			_voice(98.0, 0.62, 0.18, 0.0, 2)
+			_voice(392.0, 0.48, 0.15, 0.0, 1)
+			_voice(494.0, 0.52, 0.13, 0.08, 1)
+			_voice(587.0, 0.58, 0.12, 0.16, 1)
+			_voice(784.0, 0.46, 0.09, 0.24, 5)
+		"rescue_success":
+			# A reassuring completion cue, distinct from the generic menu success sound.
+			_notes([[440.0, 0.10], [554.0, 0.12], [659.0, 0.18], [880.0, 0.28]], 0.34)
+		"mission_alert":
+			# Two low-mid notes signal a new objective without a startling siren.
+			_notes([[294.0, 0.14], [392.0, 0.20]], 0.28)
 		"vehicle_engine":
 			_voice(58.0, 0.9, 0.28, 0.0, 2)
 			_voice(86.0, 0.7, 0.2, 0.08, 3)
