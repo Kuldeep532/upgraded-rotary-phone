@@ -71,6 +71,10 @@ func _try_auto_open_mission_options() -> void:
 		return
 	if world.is_at_mission_site():
 		_auto_prompt_scene_id = scene_id
+		if scene_id in ["c20", "s_rescue_plan"]:
+			hud.show_feedback("Rescue point reached. Use the RESCUE action from firm ground to help the waiting volunteer.", true, 5.0)
+			hud.announce_action("Rescue point reached. Use the RESCUE action from firm ground.")
+			return
 		audio.play_cue("discovery")
 		hud.open_action_prompt()
 
@@ -624,6 +628,9 @@ func _on_rescue_requested() -> void:
 		return
 	if mission.current_scene_id() not in ["c20", "s_rescue_plan"]:
 		hud.speak("The rescue line is available only when a rescue volunteer is waiting at the marked rescue point.", true)
+		return
+	if not world.is_at_mission_site():
+		hud.speak("Reach the marked rescue point before throwing the rescue line.", true)
 		return
 	_swim_action_busy = true
 	mission.paused = true
