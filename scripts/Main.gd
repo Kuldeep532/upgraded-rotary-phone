@@ -622,13 +622,13 @@ func _on_jump_requested() -> void:
 func _on_rescue_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	if mission.current_scene_id() != "c20":
-		hud.speak("The rescue line is available only in the river rescue mission.", true)
+	if mission.current_scene_id() not in ["c20", "s_rescue_plan"]:
+		hud.speak("The rescue line is available only when a rescue volunteer is waiting at the marked rescue point.", true)
 		return
 	_swim_action_busy = true
 	mission.paused = true
 	audio.play_cue("choice")
-	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to safety. Stay on the bank.", true)
+	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to the marked safe point. Stay on firm ground.", true)
 	await world.animate_bank_rescue()
 	mission.paused = false
 	_swim_action_busy = false
