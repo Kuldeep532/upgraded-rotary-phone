@@ -134,6 +134,7 @@ func _ready() -> void:
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
+	hud.rest_requested.connect(_on_rest_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.teleport_room_requested.connect(_on_teleport_room_requested)
@@ -745,6 +746,12 @@ func _on_drink_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.drink_clean_water(), "water")
+
+
+func _on_rest_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
+		return
+	_show_world_action_result(world.rest_at_safe_camp(), "choice")
 
 
 func _on_world_combat_event(message: String, sound_name: String) -> void:
