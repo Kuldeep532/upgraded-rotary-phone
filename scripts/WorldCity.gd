@@ -2007,7 +2007,7 @@ func _build_aira_companion() -> void:
 		_aira_root.call("build_aira")
 	else:
 		_aira_root.call("build_companion", companion_id)
-	_aira_root.name = "Selected_Animal_Companion"
+	_aira_root.name = "Arrow_Companion"
 	_aira_root.scale = Vector3(0.58, 0.58, 0.58) if companion_id != "pony" else Vector3(0.48, 0.48, 0.48)
 	_aira_root.position = _player_position + Vector3(-2.1, 0.0, 1.25)
 	_stage.add_child(_aira_root)
