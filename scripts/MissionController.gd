@@ -307,12 +307,13 @@ func choose(index: int) -> void:
 		_risk_strikes = maxi(0, _risk_strikes - 1)
 	if ch.size() > 1:
 		_earned += pts
-		if pts >= best:
-			GameManager.add_karma(12, "Helpful, protective or honest mission choice")
-		elif pts == 2:
-			GameManager.add_karma(3, "Considerate but imperfect mission choice")
-		else:
-			GameManager.add_karma(-8, "Risky mission choice")
+		if pts > 1:
+			if pts >= best:
+				GameManager.add_karma(12, "Helpful, protective or honest mission choice")
+			elif pts == 2:
+				GameManager.add_karma(3, "Considerate but imperfect mission choice")
+			else:
+				GameManager.add_karma(-8, "Risky mission choice")
 		_possible += best
 		if pts >= best:
 			feedback.emit("Learning point: " + String(s.get("tip", "Good decisions are based on careful observation and clear communication.")), true)
@@ -339,7 +340,6 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> bool:
 	# strike; reckless choices add two. Good decisions later reduce the risk.
 	var decision := String(choice[0])
 	var lesson := String(scene.get("tip", DEFAULT_TIP))
-	var failed_scene_id := _current
 	_risk_strikes = mini(4, _risk_strikes + (2 if points == 0 else 1))
 	_tips += 1
 	GameManager.add_karma(-15 if points == 0 else -8, "A risky mission decision")
@@ -410,7 +410,7 @@ func _finish() -> void:
 	_current = ""
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
-	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey"))}
+	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes}
 	var unlocked: Array = []
 	if _free_adventure:
 		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count)
