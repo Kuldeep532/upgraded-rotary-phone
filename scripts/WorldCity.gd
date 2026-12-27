@@ -3561,8 +3561,11 @@ func _has_cover_from(threat_position: Vector3) -> bool:
 
 func _update_daisy_alerts() -> void:
 	var has_daisy := is_instance_valid(_daisy_root)
-	var has_cat_scout := is_instance_valid(_aira_root)
-	if not has_daisy and not has_cat_scout:
+	var companion_id := String(GameManager.settings.get("animal_companion", ""))
+	var companion_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
+	var has_arrow := is_instance_valid(_aira_root) and companion_id == "aira" and companion_owner == "kavya"
+	var has_other_companion := is_instance_valid(_aira_root) and not has_arrow
+	if not has_daisy and not is_instance_valid(_aira_root):
 		return
 	var closest := 999.0
 	var threat_name := "dangerous wildlife"
@@ -3597,11 +3600,15 @@ func _update_daisy_alerts() -> void:
 		var alert_message := ""
 		if has_daisy:
 			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her guardian scent-sense to detect " + threat_name + " " + direction + ", about " + distance_text + " away."
-		if has_cat_scout:
+		if has_arrow:
 			var safe_direction := "to your left" if direction == "to your right" else ("to your right" if direction == "to your left" else ("forward along the trail" if direction == "behind you" else "back along the trail"))
 			if not alert_message.is_empty():
 				alert_message += " "
 			alert_message += "Arrow, Kavya's cat and Moonbeam Scout, adds a fairy-light route hint: the clearer direction is " + safe_direction + "."
+		elif has_other_companion:
+			if not alert_message.is_empty():
+				alert_message += " "
+			alert_message += "Your selected animal companion also senses the nearby danger and stays close to you."
 		alert_message += " Keep a safe distance and follow the marked route."
 		daisy_alert_requested.emit(alert_message)
 	elif closest > 20.0:
