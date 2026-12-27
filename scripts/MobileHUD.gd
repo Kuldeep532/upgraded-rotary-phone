@@ -933,6 +933,7 @@ func open_action_prompt() -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = false
 	_decision_active = true
+	accessibility_sound_requested.emit("choice")
 	action_prompt_changed.emit(true)
 	_movement_controls.visible = false
 	_choices.visible = true
@@ -1161,6 +1162,7 @@ func hide_all_panels() -> void:
 
 func _open_modal(kind: String) -> VBoxContainer:
 	_modal_kind = kind
+	accessibility_sound_requested.emit("menu_open")
 	_clear(_modal_box)
 	_dim.visible = true
 	if view_container != null and _in_story:
@@ -1175,6 +1177,7 @@ func close_modal() -> void:
 	_summary_auto_advance = null
 	_dim.visible = false
 	_modal_kind = ""
+	accessibility_sound_requested.emit("menu_back")
 	if view_container != null:
 		view_container.visible = _in_story
 	_update_blocked()
