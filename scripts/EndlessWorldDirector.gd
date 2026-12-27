@@ -108,7 +108,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var mission_type: String = MISSION_TYPES[rng.randi_range(0, MISSION_TYPES.size() - 1)]
 	if mission_type.contains("bandit") or mission_type.contains("stolen") or mission_type.contains("village defence") or mission_type.contains("poacher") or mission_type.contains("convoy defence") or mission_type.contains("smuggler") or mission_type.contains("hostage") or mission_type.contains("logging camp"):
 		var bandit_mission := _create_bandit_mission(region, sequence, player_name, mission_type, rng)
-		return _decorate_mission(bandit_mission, region, sequence, rng)
+		return decorate_mission(bandit_mission, region, sequence, rng)
 	var animal: String = String(region.get("species", ["forest animal"])[rng.randi_range(0, 4)])
 	var place: String = String(region.get("region_name", "the next region"))
 	var water: String = String(region.get("water_name", "the nearby pond"))
@@ -141,10 +141,10 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		"region":region.duplicate(true),
 		"sequence":sequence
 	}
-	return _decorate_mission(generated_mission, region, sequence, rng)
+	return decorate_mission(generated_mission, region, sequence, rng)
 
 
-static func _decorate_mission(mission: Dictionary, region: Dictionary, sequence: int, rng: RandomNumberGenerator) -> Dictionary:
+static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: int, rng: RandomNumberGenerator) -> Dictionary:
 	var variant: Dictionary = MISSION_VARIANTS[rng.randi_range(0, MISSION_VARIANTS.size() - 1)]
 	var scenes: Array = mission.get("scenes", [])
 	var challenge_added := false
