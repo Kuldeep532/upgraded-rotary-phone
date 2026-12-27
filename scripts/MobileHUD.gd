@@ -487,7 +487,7 @@ func _build() -> void:
 	_choices_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_choices_panel.offset_left = 96.0
 	_choices_panel.offset_right = -96.0
-	_choices_panel.offset_top = -352.0
+	_choices_panel.offset_top = -420.0
 	_choices_panel.offset_bottom = -104.0
 	add_child(_choices_panel)
 	_choices = VBoxContainer.new()
@@ -653,9 +653,14 @@ func _build() -> void:
 	_quick_actions_panel.offset_top = -600.0
 	_quick_actions_panel.offset_bottom = -100.0
 	add_child(_quick_actions_panel)
+	var quick_scroll := ScrollContainer.new()
+	quick_scroll.custom_minimum_size = Vector2(0, 460)
+	quick_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_quick_actions_panel.add_child(quick_scroll)
 	var quick_actions := VBoxContainer.new()
 	quick_actions.add_theme_constant_override("separation", 8)
-	_quick_actions_panel.add_child(quick_actions)
+	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quick_scroll.add_child(quick_actions)
 	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
@@ -789,7 +794,6 @@ func set_in_story(value: bool) -> void:
 	if _choices != null:
 		_choices.visible = false
 	_choices_panel.visible = false
-		_choices_panel.visible = false
 	if _decision_active:
 		action_prompt_changed.emit(false)
 	_decision_active = false
@@ -880,6 +884,7 @@ func show_scene(info: Dictionary) -> void:
 	_feedback.visible = false
 	_movement_controls.visible = true
 	_choices.visible = false
+	_choices_panel.visible = false
 	_current_text = String(info["text"])
 	_current_scene_id = String(info.get("scene_id", ""))
 	if _objective_label != null:
@@ -931,6 +936,7 @@ func open_action_prompt() -> void:
 	action_prompt_changed.emit(true)
 	_movement_controls.visible = false
 	_choices.visible = true
+	_choices_panel.visible = true
 	_choices.modulate = Color.WHITE
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	call_deferred("_announce_action_prompt")
@@ -2235,6 +2241,7 @@ func _on_choice(index: int) -> void:
 	_decision_active = false
 	action_prompt_changed.emit(false)
 	_choices.visible = false
+	_choices_panel.visible = false
 	_movement_controls.visible = _in_story
 	choice_selected.emit(index)
 
