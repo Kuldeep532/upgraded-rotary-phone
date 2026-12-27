@@ -1055,13 +1055,12 @@ func _guardian_teleport() -> String:
 	return "Rescue Teleport moves you safely across the route. Use it to reach stranded teammates, protect civilians and answer urgent rescue calls."
 
 
-func use_teleport_room() -> String:
+func use_teleport_room(confirmed_stuck: bool = false) -> String:
 	if not active or not is_instance_valid(_avatar_rig):
 		return "The Teleport Room is available only during an active adventure."
 	if _climb_in_progress:
 		return "The travel room is waiting for your current movement to finish."
-	var distance_to_beacon := Vector2(_player_position.x - _mission_site_position.x, _player_position.z - _mission_site_position.z).length()
-	if distance_to_beacon <= 24.0:
+	if not confirmed_stuck:
 		# An unnecessary jump is deliberately unsafe: the unstable rift wastes
 		# supplies and time, then drops the player into a hostile area.
 		_food_count = maxi(0, _food_count - 1)
@@ -1074,7 +1073,7 @@ func use_teleport_room() -> String:
 		if _endless_roaming:
 			_ensure_endless_chunks()
 		await get_tree().create_timer(5.0).timeout
-		return "RIFT TRAP! The beacon was already nearby, so the unnecessary jump destabilised the portal. You lost supplies, ammunition and health, and five seconds. A hostile presence is closing in. Use Mission Guide and follow the marked route instead of forcing another jump."
+		return "RIFT TRAP! You were not stuck, so the unnecessary jump destabilised the portal. You lost supplies, ammunition and health, and five seconds. A hostile presence is closing in. Use Mission Guide and follow the marked route instead of forcing another jump."
 	var origin := _player_position
 	var destination := _mission_site_position + Vector3(0.0, 0.0, 2.5)
 	_climb_in_progress = true
@@ -1093,7 +1092,7 @@ func use_teleport_room() -> String:
 	_climb_in_progress = false
 	if _endless_roaming:
 		_ensure_endless_chunks()
-	return "Safe travel complete. You have returned to firm ground beside the active mission beacon. Follow the marker to continue."
+	return "Safe travel complete. After three blocked movement attempts, the room returned you to firm ground beside the active mission beacon. Follow the marker to continue."
 
 
 func _activate_kavya_support(level: int) -> Dictionary:
