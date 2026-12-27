@@ -120,36 +120,89 @@ static func _make_solo_variant(source: Dictionary) -> Dictionary:
 	var mission := source.duplicate(true)
 	mission["mode"] = "solo"
 	mission["title"] = "Solo Mission: " + String(mission.get("title", "Forest Adventure"))
+	var solo_character := String(GameManager.settings.get("avatar", "kuldeep")).strip_edges().to_lower()
+	var is_sahadiya := solo_character == "sahadiya"
 	var scenes: Array = mission.get("scenes", [])
 	for scene_index in range(scenes.size()):
 		var scene: Dictionary = scenes[scene_index].duplicate(true)
 		for field in ["text", "objective", "tip", "female_line", "male_line"]:
 			var line := String(scene.get(field, ""))
-			line = line.replace("The team", "You and Niharika")
-			line = line.replace("the team", "you and Niharika")
-			line = line.replace("team needs", "you need")
-			line = line.replace("team must", "you must")
-			line = line.replace("team can", "you can")
-			line = line.replace("team has", "you have")
-			line = line.replace("keep the team together", "stay on your marked route")
-			line = line.replace("with the team", "with Niharika")
-			line = line.replace("the ranger team", "ranger radio support")
-			line = line.replace("the ranger unit", "ranger radio support")
+			if is_sahadiya:
+				line = line.replace("Niharika and Kavyanshu point out", "You identify")
+				line = line.replace("Niharika checks", "You check")
+				line = line.replace("Niharika points out", "You identify")
+				line = line.replace("Niharika stays beside you", "You continue independently")
+				line = line.replace("Niharika stands beside you", "You stand at the safe checkpoint")
+				line = line.replace("Niharika guides", "Your field guide helps you plan")
+				line = line.replace("Niharika", "you")
+				line = line.replace("Kavyanshu coordinates the radio", "Your radio log records the signal")
+				line = line.replace("Kavyanshu tests the radio", "You test the radio")
+				line = line.replace("Kavyanshu confirms", "You confirm")
+				line = line.replace("Kavya coordinates the response", "Your field notes record the response")
+				line = line.replace("Kavya opens", "You open")
+				line = line.replace("Daisy listens", "Your field receiver listens")
+				line = line.replace("Daisy gives", "Your field receiver gives")
+				line = line.replace("Daisy stays", "Your field receiver stays")
+				line = line.replace("Daisy searches", "Your field receiver scans")
+				line = line.replace("Daisy relaxes", "You rest")
+				line = line.replace("Daisy is listening", "Your field receiver is listening")
+				line = line.replace("Daisy will alert us", "Your receiver will alert you")
+				line = line.replace("the team", "you")
+				line = line.replace("The team", "You")
+				line = line.replace("team needs", "you need")
+				line = line.replace("team must", "you must")
+				line = line.replace("team can", "you can")
+				line = line.replace("team has", "you have")
+				line = line.replace("keep you together", "keep to your marked route")
+				line = line.replace("keep the team together", "stay on your marked route")
+				line = line.replace("with the team", "independently")
+				line = line.replace("with Niharika", "with your field kit")
+				line = line.replace("Niharika's", "your")
+				line = line.replace("the ranger team", "the ranger radio service")
+				line = line.replace("the ranger unit", "the ranger radio service")
+				line = line.replace("the wildlife team", "the wildlife rescue service")
+				line = line.replace("the trained ranger team", "your field equipment")
+				line = line.replace("the team", "you")
+			else:
+				line = line.replace("The team", "You and Niharika")
+				line = line.replace("the team", "you and Niharika")
+				line = line.replace("team needs", "you need")
+				line = line.replace("team must", "you must")
+				line = line.replace("team can", "you can")
+				line = line.replace("team has", "you have")
+				line = line.replace("keep the team together", "stay on your marked route")
+				line = line.replace("with the team", "with Niharika")
+				line = line.replace("the ranger team", "ranger radio support")
+				line = line.replace("the ranger unit", "ranger radio support")
 			scene[field] = line
 		var choices: Array = scene.get("c", [])
 		for choice_index in range(choices.size()):
 			var choice: Array = choices[choice_index]
 			var label := String(choice[0])
-			label = label.replace("Ask the trained ranger team to take the specialist task", "Use your field kit while Niharika guides the route")
-			label = label.replace("Ask the wildlife team to verify the signs", "Check the tracks from a safe distance using your field guide")
-			label = label.replace("Ask the ranger unit to check the area before moving the cargo", "Check the route from cover and send a radio request for backup")
-			label = label.replace("Coordinate with the ranger unit to surround and arrest the gang", "Use cover and activate the ranger emergency beacon for backup")
-			label = label.replace("the trained ranger team", "Niharika")
+			if is_sahadiya:
+				label = label.replace("Ask the trained ranger team to take the specialist task", "Use your field kit to complete the specialist task")
+				label = label.replace("Ask the wildlife team to verify the signs", "Check the tracks from a safe distance using your field guide")
+				label = label.replace("Ask the ranger unit to check the area before moving the cargo", "Check the route from cover and request radio backup")
+				label = label.replace("Coordinate with the ranger unit to surround and arrest the gang", "Use cover and activate the ranger emergency beacon for backup")
+				label = label.replace("Niharika", "your field guide")
+				label = label.replace("Kavyanshu", "your radio")
+				label = label.replace("Daisy", "your field receiver")
+				label = label.replace("the team", "you")
+			else:
+				label = label.replace("Ask the trained ranger team to take the specialist task", "Use your field kit while Niharika guides the route")
+				label = label.replace("Ask the wildlife team to verify the signs", "Check the tracks from a safe distance using your field guide")
+				label = label.replace("Ask the ranger unit to check the area before moving the cargo", "Check the route from cover and send a radio request for backup")
+				label = label.replace("Coordinate with the ranger unit to surround and arrest the gang", "Use cover and activate the ranger emergency beacon for backup")
+				label = label.replace("the trained ranger team", "Niharika")
 			choices[choice_index] = [label, choice[1], choice[2]]
 		scene["c"] = choices
 		scenes[scene_index] = scene
 	mission["scenes"] = scenes
-	mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself. Niharika remains exclusively beside Kuldeep as his permanent companion; radio support can be requested when the story allows it."
+	if is_sahadiya:
+		mission["character_id"] = "sahadiya"
+		mission["summary"] = String(mission.get("summary", "")) + " Solo survivor mode: Sahadiya has no superpowers, teleportation, flight or companion abilities. Every objective is completed with field equipment, vehicles, first aid, cover, route planning and radio support when available."
+	else:
+		mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself. Niharika remains exclusively beside Kuldeep as his permanent companion; radio support can be requested when the story allows it."
 	return mission
 
 static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Dictionary = {}) -> Dictionary:
