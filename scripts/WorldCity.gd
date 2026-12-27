@@ -758,7 +758,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
 	# Every hero except Kavya can unlock the Spider-inspired movement and rescue set.
 	# Niharika's private companion support remains independently account-gated.
-	var tier_limit := 22
+	var tier_limit := 26
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
 	if hero_id == "kavyanshu" and tier == 22:
 		var teleport_block_reason := _teleport_block_reason()
@@ -915,6 +915,21 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 			_spawn_combat_flash(_player_position + Vector3(0.0, 1.4, 0.0), Color(0.18, 0.95, 0.72))
 			return {"success":true,"name":"Verdant Nexus","tier":tier,"message":"Verdant Nexus is Kuldeep's signature power. It restores up to twenty-four health points and creates an eighteen-second guardian shield to protect the whole team."}
+		23:
+			var zipline_report := _guardian_web_swing()
+			return {"success":last_move_succeeded,"name":"Web Zipline","tier":tier,"message":"Web Zipline anchors a safe line ahead and carries you across a short gap. " + zipline_report}
+		24:
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 22.0)
+			var dome_pulse := activate_wildlife_deterrent()
+			_spawn_combat_flash(_player_position + Vector3(0.0, 1.4, 0.0), Color(0.42, 0.82, 1.0))
+			return {"success":true,"name":"Spider Guard Dome","tier":tier,"message":"A wide web-energy dome protects nearby teammates for twenty-two seconds and pushes immediate danger away. " + String(dome_pulse.get("message", ""))}
+		25:
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 5.0)
+			var reflex_dash := move_player(Vector2(1.0, 0.0), 11.0)
+			return {"success":last_move_succeeded,"name":"Spider Reflex","tier":tier,"message":"Spider Reflex combines a rapid evasive dash with a brief protective shield. " + reflex_dash}
+		26:
+			var rescue_net := _web_trap_nearby_bandits(22.0, 10.0)
+			return {"success":bool(rescue_net.get("success", false)),"name":"Web Rescue Net","tier":tier,"message":"Web Rescue Net safely restrains nearby hostile attackers so the rescue team can secure the area without injury. " + String(rescue_net.get("message", ""))}
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
