@@ -1067,7 +1067,7 @@ func handle_system_back() -> void:
 		close_modal()
 		if previous_modal in ["privacy", "terms", "about"]:
 			show_profile()
-		elif previous_modal in ["contact", "awards", "credits"]:
+		elif previous_modal in ["contact", "awards", "credits", "accessibility_settings", "gameplay_controls_settings", "audio_settings"]:
 			show_settings()
 		elif previous_modal == "settings":
 			show_profile()
@@ -1485,17 +1485,35 @@ func show_power_admin_results(result: Dictionary) -> void:
 func show_settings() -> void:
 	var box := _open_modal("settings")
 	box.add_child(_head("SETTINGS", 44, ACCENT))
-	var screen_reader_on := _screen_reader_active()
-	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if screen_reader_on else "ON"), func():
-		GameManager.complete_accessibility_setup(true, not screen_reader_on)
-		show_settings()
-		if not screen_reader_on:
+	var intro := _label(24, Color(0.82, 0.94, 0.9))
+	intro.text = "Choose a settings area. Each area has its own screen and a clear way back."
+	box.add_child(intro)
+	box.add_child(_button("Accessibility", show_accessibility_settings, 27, 88.0))
+	box.add_child(_button("Gameplay Controls", show_gameplay_controls_settings, 27, 88.0))
+	box.add_child(_button("Audio and Comfort", show_audio_settings, 27, 88.0))
+	box.add_child(_button("Awards and Achievements", _open_awards, 26, 84.0))
+	box.add_child(_button("Credits", _show_game_credits, 26, 84.0))
+	box.add_child(_button("Contact Support", _show_contact, 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_accessibility_settings() -> void:
+	var box := _open_modal("accessibility_settings")
+	box.add_child(_head("ACCESSIBILITY", 42, ACCENT))
+	var reader_on := _screen_reader_active()
+	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if reader_on else "ON"), func():
+		GameManager.complete_accessibility_setup(true, not reader_on)
+		show_accessibility_settings()
+		if not reader_on:
 			call_deferred("_announce_screen_content")
 		else:
 			DisplayServer.tts_stop()
 	, 27, 88.0))
+	var reader_note := _label(23, Color.WHITE)
+	reader_note.text = "The game reader provides spoken control names and guidance. Android TalkBack remains separate and is never changed by the game."
+	box.add_child(reader_note)
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		# Menus and profile screens remain separate from the 3D gameplay view.
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
 		box.add_child(text_label)
@@ -1505,17 +1523,38 @@ func show_settings() -> void:
 		text_slider.step = 2.0
 		text_slider.value = float(GameManager.settings["text_size"])
 		text_slider.custom_minimum_size = Vector2(0, 56)
+		text_slider.accessibility_name = "Text size"
 		text_slider.value_changed.connect(func(value: float): GameManager.set_setting("text_size", int(value), false))
 		text_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 		box.add_child(text_slider)
-	box.add_child(HSeparator.new())
-	box.add_child(_head("Comfort and well-being", 30, ACCENT))
+	box.add_child(_button("Screen Reader Tutorial", _open_tutorial_from_menu, 25, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_gameplay_controls_settings() -> void:
+	var box := _open_modal("gameplay_controls_settings")
+	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
+	var normal := _label(24, Color.WHITE)
+	normal.text = "Normal Mode: hold and move the joystick on the left to travel. Tap an action button on the right once to use it."
+	box.add_child(normal)
+	var reader := _label(24, Color.WHITE)
+	reader.text = "Game Screen Reader Mode: the left side has four movement buttons. Single tap Forward, Back, Left or Right. Up moves forward on the vertical Y direction; down moves backward. Repeat single taps for quick steps. The right side has action buttons: tap once to hear the action name, then double tap the same button to activate it."
+	box.add_child(reader)
+	var navigation := _label(23, Color(0.82, 0.94, 0.9))
+	navigation.text = "Menus: swipe up or down to move through controls, then double tap the selected control. During a mission decision, swipe up or down to browse choices and double tap to confirm."
+	box.add_child(navigation)
+	box.add_child(_button("Open Full Gameplay Tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_audio_settings() -> void:
+	var box := _open_modal("audio_settings")
+	box.add_child(_head("AUDIO AND COMFORT", 42, ACCENT))
 	_add_toggle(box, "Reduce movement and visual effects", "reduce_motion")
 	_add_toggle(box, "Optional 3D story scenes", "view_3d")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
-	var comfort_note := _label(22, Color(0.8, 0.95, 1.0))
-	comfort_note.text = "Take regular breaks, look away from the screen and stop playing if your eyes feel tired or uncomfortable. These settings can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
-	box.add_child(comfort_note)
 	_add_toggle(box, "Sound and background music", "sound")
 	_add_toggle(box, "Story spoken audio", "live_narration_enabled")
 	var volume_label := _label(25, Color.WHITE)
@@ -1527,16 +1566,14 @@ func show_settings() -> void:
 	volume_slider.step = 0.05
 	volume_slider.value = float(GameManager.settings["volume"])
 	volume_slider.custom_minimum_size = Vector2(0, 56)
+	volume_slider.accessibility_name = "Sound volume"
 	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
 	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 	box.add_child(volume_slider)
-	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
-	box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
-	box.add_child(HSeparator.new())
-	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
-	box.add_child(_button("Credits", _show_game_credits, 26, 84.0))
-	box.add_child(_button("Contact Support", _show_contact, 26, 84.0))
-	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	var comfort_note := _label(22, Color(0.8, 0.95, 1.0))
+	comfort_note.text = "Take regular breaks and stop playing if your eyes or body feel uncomfortable. These options can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
+	box.add_child(comfort_note)
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
