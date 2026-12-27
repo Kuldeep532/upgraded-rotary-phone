@@ -1240,6 +1240,59 @@ func show_profile() -> void:
 	status.text += "\nAccount: " + ("Invited online account" if account_mode == "online" else "Guest — basic local play")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
+	var name_label := _label(25, Color.WHITE)
+	name_label.text = "Your name"
+	box.add_child(name_label)
+	var profile_name := LineEdit.new()
+	profile_name.placeholder_text = "Enter your name"
+	profile_name.accessibility_name = "Your name"
+	profile_name.accessibility_description = "Enter or edit your player name."
+	profile_name.text = String(GameManager.settings.get("player_name", ""))
+	profile_name.custom_minimum_size = Vector2(0, 76)
+	profile_name.add_theme_font_size_override("font_size", 28)
+	profile_name.focus_mode = Control.FOCUS_ALL
+	box.add_child(profile_name)
+	box.add_child(_button("Save Name", func():
+		GameManager.set_setting("player_name", profile_name.text.strip_edges())
+		announce_action("Name saved")
+		show_settings()
+	, 26, 84.0))
+	var animal_label := _label(25, Color.WHITE)
+	animal_label.text = "Animal companion (optional)"
+	box.add_child(animal_label)
+	var animal_choice := OptionButton.new()
+	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony", "wolf", "red_panda", "deer", "falcon"]
+	var animal_labels := ["No animal companion", "Arrow — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout"]
+	for animal_index in range(animal_ids.size()):
+		animal_choice.add_item(animal_labels[animal_index], animal_index)
+	animal_choice.custom_minimum_size = Vector2(0, 76)
+	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	animal_choice.accessibility_name = "Choose animal companion"
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon."
+	var current_animal := String(GameManager.settings.get("animal_companion", ""))
+	var current_animal_index := animal_ids.find(current_animal)
+	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
+	var is_kuldeep_account := String(GameManager.settings.get("account_username", "")).to_lower() == "kuldeep"
+	if is_kuldeep_account:
+		for animal_index in range(1, animal_ids.size()):
+			animal_choice.set_item_disabled(animal_index, true)
+		animal_choice.select(0)
+	box.add_child(animal_choice)
+	if not is_kuldeep_account:
+		box.add_child(_button("Save Animal Choice", func():
+			var selected_animal := String(animal_ids[animal_choice.selected])
+			GameManager.set_setting("animal_companion", selected_animal, false)
+			GameManager.set_setting("animal_owner", String(GameManager.settings.get("account_username", "Guest")).to_lower(), false)
+			GameManager.set_setting("animal_choice_set", true, false)
+			GameManager.save_game()
+			animal_companion_changed.emit()
+			announce_action("Animal choice saved")
+			show_settings()
+		, 26, 84.0))
+	else:
+		var no_animal_note := _label(21, Color(0.72, 0.88, 0.8))
+		no_animal_note.text = "Your story companion is Niharika. No animal is assigned to your character."
+		box.add_child(no_animal_note)
 	if account_mode != "online":
 		box.add_child(_button("Sign in to an invited account", func(): login_requested.emit(), 27, 88.0))
 	else:
@@ -1417,59 +1470,6 @@ func show_power_admin_results(result: Dictionary) -> void:
 func show_settings() -> void:
 	var box := _open_modal("settings")
 	box.add_child(_head("SETTINGS", 44, ACCENT))
-	var name_label := _label(25, Color.WHITE)
-	name_label.text = "Your name"
-	box.add_child(name_label)
-	var profile_name := LineEdit.new()
-	profile_name.placeholder_text = "Enter your name"
-	profile_name.accessibility_name = "Your name"
-	profile_name.accessibility_description = "Enter or edit your player name."
-	profile_name.text = String(GameManager.settings.get("player_name", ""))
-	profile_name.custom_minimum_size = Vector2(0, 76)
-	profile_name.add_theme_font_size_override("font_size", 28)
-	profile_name.focus_mode = Control.FOCUS_ALL
-	box.add_child(profile_name)
-	box.add_child(_button("Save Name", func():
-		GameManager.set_setting("player_name", profile_name.text.strip_edges())
-		announce_action("Name saved")
-		show_settings()
-	, 26, 84.0))
-	var animal_label := _label(25, Color.WHITE)
-	animal_label.text = "Animal companion (optional)"
-	box.add_child(animal_label)
-	var animal_choice := OptionButton.new()
-	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony", "wolf", "red_panda", "deer", "falcon"]
-	var animal_labels := ["No animal companion", "Arrow — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout"]
-	for animal_index in range(animal_ids.size()):
-		animal_choice.add_item(animal_labels[animal_index], animal_index)
-	animal_choice.custom_minimum_size = Vector2(0, 76)
-	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	animal_choice.accessibility_name = "Choose animal companion"
-	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon."
-	var current_animal := String(GameManager.settings.get("animal_companion", ""))
-	var current_animal_index := animal_ids.find(current_animal)
-	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
-	var is_kuldeep_account := String(GameManager.settings.get("account_username", "")).to_lower() == "kuldeep"
-	if is_kuldeep_account:
-		for animal_index in range(1, animal_ids.size()):
-			animal_choice.set_item_disabled(animal_index, true)
-		animal_choice.select(0)
-	box.add_child(animal_choice)
-	if not is_kuldeep_account:
-		box.add_child(_button("Save Animal Choice", func():
-			var selected_animal := String(animal_ids[animal_choice.selected])
-			GameManager.set_setting("animal_companion", selected_animal, false)
-			GameManager.set_setting("animal_owner", String(GameManager.settings.get("account_username", "Guest")).to_lower(), false)
-			GameManager.set_setting("animal_choice_set", true, false)
-			GameManager.save_game()
-			animal_companion_changed.emit()
-			announce_action("Animal choice saved")
-			show_settings()
-		, 26, 84.0))
-	else:
-		var no_animal_note := _label(21, Color(0.72, 0.88, 0.8))
-		no_animal_note.text = "Your story companion is Niharika. No animal is assigned to your character."
-		box.add_child(no_animal_note)
 	var screen_reader_on := _screen_reader_active()
 	box.add_child(_button("Turn Game Screen Reader " + ("OFF" if screen_reader_on else "ON"), func():
 		GameManager.complete_accessibility_setup(true, not screen_reader_on)
