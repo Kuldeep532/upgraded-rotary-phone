@@ -166,10 +166,13 @@ func get_player_name() -> String:
 
 
 func has_niharika_guardian_access() -> bool:
-	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
-	if account_mode == "online":
-		return String(settings.get("account_username", "")).to_lower() == "kuldeep" and bool(settings.get("is_admin", false))
-	return String(settings.get("offline_profile_username", "")).to_lower() == "kuldeep" and bool(settings.get("offline_profile_is_admin", false))
+	# Private companion access is granted only by a live authenticated session.
+	# Local profile files are editable on a device and must never grant privileges.
+	return (
+		String(settings.get("account_mode", "guest")).to_lower() == "online"
+		and String(settings.get("account_username", "")).to_lower() == "kuldeep"
+		and bool(settings.get("is_admin", false))
+	)
 
 
 func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) -> void:
@@ -192,13 +195,11 @@ func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) ->
 
 
 func get_power_entitlement_ids() -> Array:
-	if String(settings.get("account_mode", "guest")).to_lower() == "online":
-		return settings.get("power_entitlements", [])
-	var offline_username := String(settings.get("offline_profile_username", "")).to_lower()
-	var cached_username := String(settings.get("offline_power_username", "")).to_lower()
-	if offline_username.is_empty() or offline_username != cached_username:
+	# Advanced powers are never restored from editable local save data.
+	# A current online session must re-verify grants with the account service.
+	if String(settings.get("account_mode", "guest")).to_lower() != "online":
 		return []
-	return settings.get("offline_power_entitlements", [])
+	return settings.get("power_entitlements", [])
 
 
 func has_power(power_id: String) -> bool:
