@@ -3588,7 +3588,7 @@ func _update_daisy_alerts() -> void:
 		if has_daisy:
 			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her guardian scent-sense to detect " + threat_name + " " + direction + ", about " + distance_text + " away."
 		if has_cat_scout:
-			var safe_direction := "to your left" if direction == "to your right" else ("to your right" if direction == "to your left" else "back along the trail")
+			var safe_direction := "to your left" if direction == "to your right" else ("to your right" if direction == "to your left" else ("forward along the trail" if direction == "behind you" else "back along the trail"))
 			if not alert_message.is_empty():
 				alert_message += " "
 			alert_message += "Arrow, Kavya's cat and Moonbeam Scout, adds a fairy-light route hint: the clearer direction is " + safe_direction + "."
