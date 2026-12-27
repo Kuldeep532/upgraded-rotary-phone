@@ -173,6 +173,7 @@ func _ready() -> void:
 	account_gate.authenticated.connect(_on_online_account_authenticated)
 	account_gate.play_offline_requested.connect(_on_play_offline_requested)
 	account_gate.admin_account_created.connect(_on_admin_account_created)
+	account_gate.power_action_completed.connect(_on_power_action_completed)
 	hud.team_requested.connect(_on_team_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
 	hud.team_voice_pressed.connect(_on_team_voice_pressed)
@@ -300,6 +301,37 @@ func _on_admin_account_created(result: Dictionary) -> void:
 	hud.show_profile()
 
 
+
+func _on_power_action_completed(action: String, result: Dictionary) -> void:
+	if action == "my_powers":
+		var granted: Array = []
+		for entry in result.get("powers", []):
+			if typeof(entry) == TYPE_DICTIONARY:
+				granted.append(String(entry.get("power_id", "")))
+		GameManager.set_power_entitlements(granted)
+		if hud != null and hud.visible:
+			hud.show_feedback("Your assigned guardian powers have been checked against your online profile.", true, 4.0)
+	elif action == "apply_power":
+		var application: Dictionary = result.get("application", {})
+		var status := String(application.get("status", result.get("status", "pending")))
+		var message := String(application.get("review_note", result.get("message", "Your power request has been received.")))
+		if status == "needs_team":
+			message = "Your request is saved. First complete a team mission with another signed-in team member. " + message
+		elif status == "eligible":
+			message = "Your profile passed the team-mission check. Kuldeep's approval is still required. " + message
+		if hud != null:
+			hud.show_feedback(message, bool(result.get("success", false)), 7.0)
+			hud.announce_action(message)
+	elif action in ["admin_assign_power", "admin_review_power"]:
+		if bool(result.get("success", false)):
+			hud.show_feedback("The power assignment has been updated.", true, 5.0)
+			account_gate.request_my_powers()
+		else:
+			hud.show_feedback("The power assignment could not be changed. Only Kuldeep's administrator profile can assign powers.", false, 6.0)
+	elif action == "admin_power_list":
+		if not bool(result.get("success", false)):
+			hud.show_feedback("Only Kuldeep's administrator profile can review power requests.", false, 5.0)
+
 func _on_online_account_authenticated(profile: Dictionary) -> void:
 	if hud == null:
 		return
@@ -311,6 +343,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
 	GameManager.save_game()
+	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
@@ -354,6 +387,7 @@ func _on_play_offline_requested() -> void:
 		GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.set_setting("is_admin", false, false)
 	GameManager.set_setting("is_account_manager", false, false)
+	GameManager.set_power_entitlements([])
 	GameManager.save_game()
 	hud.set_team_access_token("")
 	hud.visible = true
@@ -600,10 +634,16 @@ func _on_guardian_power_requested() -> void:
 	if verdant_power_levels.has(active_scene):
 		power_level = int(verdant_power_levels[active_scene])
 	var selected_hero := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
-	var result: Dictionary = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
+	var selected_power := GameManager.get_selected_power()
+	var result: Dictionary
+	if not selected_power.is_empty():
+		result = await world.activate_exclusive_power(selected_power)
+	else:
+		result = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
 	var power_name := String(result.get("name", ""))
-	if power_name == "Web Swing" or power_name == "Super Jump" or power_name == "Wall Climb" or power_name == "Guardian Flight":
+	if power_name in ["Web Swing", "Super Jump", "Wall Climb", "Guardian Flight", "Skybreak Flight", "Verdant Rift"]:
+
 		audio.play_cue("web_swing")
 	elif power_name == "Web Shot" or power_name == "Web Trap" or power_name == "Rescue Teleport":
 		audio.play_cue("web_shot")
