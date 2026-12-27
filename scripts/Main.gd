@@ -147,6 +147,7 @@ func _ready() -> void:
 	hud.login_requested.connect(_on_profile_login_requested)
 	hud.guest_requested.connect(_on_profile_guest_requested)
 	hud.profile_completion_requested.connect(_on_profile_completion_requested)
+	hud.password_change_requested.connect(_on_password_change_requested)
 	hud.location_requested.connect(_on_location_requested)
 	hud.animal_companion_changed.connect(_on_animal_companion_changed)
 	hud.gameplay_tutorial_start_requested.connect(_begin_story)
@@ -185,11 +186,14 @@ func _ready() -> void:
 	account_gate.play_offline_requested.connect(_on_play_offline_requested)
 	account_gate.admin_account_created.connect(_on_admin_account_created)
 	account_gate.power_action_completed.connect(_on_power_action_completed)
+	account_gate.admin_control_completed.connect(_on_admin_control_completed)
 	hud.team_requested.connect(_on_team_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
 	hud.team_voice_pressed.connect(_on_team_voice_pressed)
 	hud.team_voice_released.connect(_on_team_voice_released)
 	hud.admin_account_create_requested.connect(_on_admin_account_create_requested)
+	hud.admin_account_list_requested.connect(_on_admin_account_list_requested)
+	hud.admin_account_status_requested.connect(_on_admin_account_status_requested)
 	hud.power_application_requested.connect(_on_power_application_requested)
 	hud.power_admin_list_requested.connect(_on_power_admin_list_requested)
 	hud.power_assignment_requested.connect(_on_power_assignment_requested)
@@ -301,6 +305,32 @@ func _stop_team_voice() -> void:
 		team_voice.leave_team()
 	if hud != null:
 		hud.set_team_voice_available(false)
+
+
+func _on_password_change_requested() -> void:
+	if account_gate != null:
+		account_gate.open_password_change()
+
+
+func _on_admin_account_list_requested() -> void:
+	if account_gate != null:
+		account_gate.load_admin_accounts()
+
+
+func _on_admin_account_status_requested(username: String, disabled: bool) -> void:
+	if account_gate != null:
+		account_gate.set_account_status(username, disabled)
+
+
+func _on_admin_control_completed(action: String, result: Dictionary) -> void:
+	if action == "admin_list_accounts":
+		hud.show_admin_account_list(result)
+		return
+	if result.has("error"):
+		hud.show_feedback("The account access change could not be completed. Check the username and your administrator access.", false, 5.0)
+	else:
+		hud.show_feedback("Player access has been " + ("suspended." if bool(result.get("disabled", false)) else "restored."), true, 5.0)
+		hud.show_admin_account_controls()
 
 
 func _on_admin_account_create_requested(username: String, password: String, gender: String, full_name: String) -> void:
