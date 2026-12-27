@@ -335,6 +335,25 @@ func choose(index: int) -> void:
 		feedback.emit("OBJECTIVE COMPLETE. New objective: " + next_task, true)
 
 
+func choose_safest_option() -> void:
+	if not active or paused or _current == "":
+		return
+	var choices: Array = _scenes[_current].get("c", [])
+	var best_display_index := -1
+	var best_points := -1
+	for display_index in range(_presented_choice_indices.size()):
+		var original_index := int(_presented_choice_indices[display_index])
+		if original_index < 0 or original_index >= choices.size():
+			continue
+		var option: Array = choices[original_index]
+		var points := int(option[2])
+		if points > best_points:
+			best_points = points
+			best_display_index = display_index
+	if best_display_index >= 0:
+		choose(best_display_index)
+
+
 func _fail_decision(scene: Dictionary, choice: Array, points: int) -> bool:
 	# A poor decision is not automatically fatal. Small mistakes add one risk
 	# strike; reckless choices add two. Good decisions later reduce the risk.
