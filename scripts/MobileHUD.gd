@@ -940,15 +940,8 @@ func show_safety_break() -> void:
 	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_safety_label)
 	var remaining: int = GameManager.get_safety_remaining()
-	_safety_label.text = "You have reached your play-time limit.\nA one-hour rest is required before another session. Your journey is saved on this device.\nTime remaining: %d hours, %d minutes and %d seconds." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
-	if GameManager.can_use_safety_extension():
-		box.add_child(_button("Continue for 15 more minutes", func():
-			safety_extension_requested.emit()
-		, 26, 92.0))
-		var extension_note := _label(22, Color(0.8, 0.95, 1.0))
-		extension_note.text = "This one-time option is available only after your first play limit. Your final daily session will end with a longer rest. Your journey remains saved."
-		box.add_child(extension_note)
-	call_deferred("_announce_screen_content")
+	var rest_message := "You have reached today's play limit. Your saved journey will be ready tomorrow." if GameManager.safety_sessions_completed >= GameManager.SAFETY_MAX_SESSIONS else "A one-hour rest is required before your next session. Your journey is saved on this device."
+	_safety_label.text = rest_message + "\nTime remaining: %d hours, %d minutes and %d seconds." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
 
 
 func _announce_screen_content(force: bool = false) -> void:
