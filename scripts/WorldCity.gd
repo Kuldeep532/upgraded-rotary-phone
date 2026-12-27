@@ -1227,7 +1227,7 @@ func _rebuild_scene_cast() -> void:
 		cast = [
 			{"type": "kavya", "position": Vector3(4.7, 0.0, 1.2), "expression": kavya_expression, "gear": ["radio", "map", "first_aid"]}
 		]
-		if scene_id in ["s4", "s7"]:
+		if scene_id in ["s4", "s7", "s_rescue_plan"]:
 			cast.append({"type": "female_volunteer", "position": Vector3(-4.2, 0.0, 2.1), "expression": "worried", "gear": ["water_bottle", "first_aid"]})
 	elif scene_id.begins_with("a"):
 		cast = [
@@ -1283,9 +1283,10 @@ func _rebuild_scene_cast() -> void:
 		actor.position = entry["position"]
 		actor.set_equipment(entry["gear"])
 		actor.set_expression(String(entry["expression"]))
-		if scene_id == "c20" and String(entry["type"]) == "female_volunteer":
-			actor.set_water_pose(true)
-			actor.set_expression("scared")
+		if scene_id in ["c20", "s_rescue_plan"] and String(entry["type"]) == "female_volunteer":
+			if scene_id == "c20":
+				actor.set_water_pose(true)
+				actor.set_expression("scared")
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
