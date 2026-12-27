@@ -1095,9 +1095,12 @@ func handle_system_back() -> void:
 			show_profile()
 		elif previous_modal in ["contact", "awards", "credits", "accessibility_settings", "gameplay_controls_settings", "audio_settings"]:
 			show_settings()
-			show_settings()
-		elif previous_modal in ["settings", "admin_dashboard", "admin_account_controls", "admin_account_list"]:
+		elif previous_modal in ["settings", "admin_dashboard"]:
 			show_profile()
+		elif previous_modal in ["admin_account_controls", "admin_panel", "power_admin"]:
+			show_admin_dashboard() if bool(GameManager.settings.get("is_admin", false)) else show_profile()
+		elif previous_modal == "admin_account_list":
+			show_admin_account_controls()
 		elif previous_modal == "profile_name":
 			if bool(GameManager.settings.get("setup_completed", false)):
 				show_menu(_in_story)
@@ -1483,7 +1486,7 @@ func show_admin_panel() -> void:
 			return
 		admin_account_create_requested.emit(username.text.strip_edges(), password.text, "female" if gender.selected == 1 else "male", full_name.text.strip_edges())
 	, 26, 84.0))
-	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	box.add_child(_button("Back", func(): show_admin_dashboard() if bool(GameManager.settings.get("is_admin", false)) else show_profile(), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
