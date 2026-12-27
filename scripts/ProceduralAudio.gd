@@ -267,6 +267,19 @@ func play_cue(cue_name: String) -> void:
 	if not enabled:
 		return
 	match cue_name:
+		"web_swing":
+			# Original synthetic web-line snap and airy movement; not a film recording.
+			_voice(1480.0, 0.045, 0.22, 0.0, 5)
+			_voice(920.0, 0.16, 0.18, 0.035, 4)
+			_voice(260.0, 0.32, 0.16, 0.08, 2)
+		"web_shot":
+			_voice(1760.0, 0.035, 0.2, 0.0, 5)
+			_voice(1120.0, 0.085, 0.18, 0.025, 4)
+			_voice(420.0, 0.14, 0.16, 0.06, 3)
+		"fairy_magic":
+			_voice(880.0, 0.18, 0.12, 0.0, 5)
+			_voice(1320.0, 0.22, 0.1, 0.045, 5)
+			_voice(1760.0, 0.28, 0.08, 0.09, 5)
 		"vehicle_engine":
 			_voice(58.0, 0.9, 0.28, 0.0, 2)
 			_voice(86.0, 0.7, 0.2, 0.08, 3)
