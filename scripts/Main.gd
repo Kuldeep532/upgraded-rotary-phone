@@ -597,7 +597,15 @@ func _on_guardian_power_requested() -> void:
 	var selected_hero := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var result: Dictionary = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
-	audio.play_cue("discovery")
+	var power_name := String(result.get("name", ""))
+	if power_name == "Web Swing" or power_name == "Super Jump" or power_name == "Wall Climb":
+		audio.play_cue("web_swing")
+	elif power_name == "Web Shot" or power_name == "Web Trap":
+		audio.play_cue("web_shot")
+	elif power_name.begins_with("Fairy") or power_name in ["Starlight Dash", "Royal Aegis", "Moonbeam Leap", "Queen's Radiance"]:
+		audio.play_cue("fairy_magic")
+	else:
+		audio.play_cue("discovery")
 	hud.show_feedback(message, bool(result.get("success", false)), 4.5)
 	hud.announce_action(message)
 
