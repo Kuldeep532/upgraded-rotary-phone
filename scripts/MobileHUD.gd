@@ -2232,6 +2232,12 @@ func _team_request(action: String, data: Dictionary = {}) -> void:
 			_team_status_label.text = "Could not connect to the team service. Check your internet connection and try again."
 
 
+func finish_team_mission(completed: bool) -> void:
+	if _team_access_token.is_empty():
+		return
+	_team_request("finish", {"completed": completed})
+
+
 func _poll_team_status() -> void:
 	if _team_access_token.is_empty() or _team_busy:
 		return
@@ -2267,7 +2273,7 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 	match _team_action:
 		"search_players":
 			_render_team_search(data.get("players", []))
-		"create_team", "invite", "respond_invite", "ready", "leave_team":
+		"create_team", "invite", "respond_invite", "ready", "leave_team", "finish":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
 			_team_request("status")
