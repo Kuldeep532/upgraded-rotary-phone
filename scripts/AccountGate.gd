@@ -46,8 +46,32 @@ func _ready() -> void:
 	_request.timeout = 25.0
 	add_child(_request)
 	_request.request_completed.connect(_on_request_completed)
-	hide()
-	_restore_saved_session()
+	var recovery_token := _read_password_recovery_token()
+	if not recovery_token.is_empty():
+		open_password_recovery(recovery_token)
+	else:
+		hide()
+		_restore_saved_session()
+
+
+func _read_password_recovery_token() -> String:
+	for argument in OS.get_cmdline_args():
+		var candidate := String(argument)
+		if not candidate.begins_with("junglesurvival://auth/reset"):
+			continue
+		var fragment_at := candidate.find("#")
+		if fragment_at < 0:
+			return ""
+		var values := {}
+		for pair in candidate.substr(fragment_at + 1).split("&"):
+			var separator := pair.find("=")
+			if separator > 0:
+				var key := pair.substr(0, separator).uri_decode()
+				var value := pair.substr(separator + 1).uri_decode()
+				values[key] = value
+		if String(values.get("type", "")) == "recovery":
+			return String(values.get("access_token", ""))
+	return ""
 
 
 func get_access_token() -> String:
