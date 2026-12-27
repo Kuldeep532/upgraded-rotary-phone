@@ -47,7 +47,10 @@ func _process(delta: float) -> void:
 			world.move_with_direction(_mobile_move_axis)
 			world.consume_endless_region_change()
 			if world.last_move_succeeded:
+				_recent_blocked_moves = 0
 				audio.play_footstep(world.get_footstep_surface())
+			else:
+				_recent_blocked_moves += 1
 	else:
 		_mobile_move_elapsed = 0.0
 	_context_action_elapsed += delta
