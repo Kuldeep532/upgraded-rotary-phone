@@ -506,7 +506,7 @@ func _build() -> void:
 	_movement_controls.add_child(_touch_joystick)
 	_reader_direction_pad = GridContainer.new()
 	_reader_direction_pad.name = "SingleTapMovement"
-	_reader_direction_pad.columns = 2
+	_reader_direction_pad.columns = 3
 	_reader_direction_pad.add_theme_constant_override("h_separation", 8)
 	_reader_direction_pad.add_theme_constant_override("v_separation", 8)
 	_reader_direction_pad.visible = false
@@ -522,14 +522,20 @@ func _build() -> void:
 	_action_column.add_theme_constant_override("h_separation", 8)
 	_action_column.add_theme_constant_override("v_separation", 8)
 	_movement_controls.add_child(_action_column)
-	for move_data in [
-		{"label": "MOVE FORWARD", "direction": Vector2.UP},
-		{"label": "MOVE LEFT", "direction": Vector2.LEFT},
-		{"label": "MOVE RIGHT", "direction": Vector2.RIGHT},
-		{"label": "MOVE BACK", "direction": Vector2.DOWN}
-	]:
-		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 18, 52.0)
-		move_button.custom_minimum_size = Vector2(64.0, 52.0)
+	var move_layout := [
+		null, {"label": "MOVE FORWARD", "direction": Vector2.UP}, null,
+		{"label": "MOVE LEFT", "direction": Vector2.LEFT}, null, {"label": "MOVE RIGHT", "direction": Vector2.RIGHT},
+		null, {"label": "MOVE BACK", "direction": Vector2.DOWN}, null
+	]
+	for move_data in move_layout:
+		if move_data == null:
+			var pad_space := Control.new()
+			pad_space.custom_minimum_size = Vector2(48.0, 52.0)
+			pad_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_reader_direction_pad.add_child(pad_space)
+			continue
+		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 16, 52.0)
+		move_button.custom_minimum_size = Vector2(48.0, 52.0)
 		move_button.accessibility_name = "Single tap: " + String(move_data["label"]).replace("MOVE ", "move ").to_lower()
 		move_button.accessibility_description = "Single tap once to move " + String(move_data["label"]).replace("MOVE ", "").to_lower() + ". Tap again to take another quick step. These movement controls are on the left side. Action controls are on the right and need a double tap."
 		move_button.visible = false
