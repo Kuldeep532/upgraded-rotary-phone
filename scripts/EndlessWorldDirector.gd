@@ -129,6 +129,33 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Help the team and secure the return route.","text":"A second report arrives from %s. The weather is still %s. The team needs to finish the task and make sure everyone can return to the ranger station." % [water, weather],"female_line":"Niharika says: I will count the team while you check the return path. Kavyanshu will keep the radio open, and Daisy will alert us if anything changes.","c":[[action_b,"s5",3],["Ask the trained ranger team to take the specialist task","s5",3],["Leave the team behind and take an unknown shortcut","s5",0]],"tip":"Keep the group together and use known paths, especially near water or steep ground."},
 		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Record the result and share the safety lesson.","text":"The field operation is nearly complete. The %s is secure, the wildlife team has received the report, and Niharika and Kavyanshu confirm that everyone is accounted for. Daisy gives a calm bark as the next beacon appears beyond %s." % [mission_type, place],"c":[["Save the field notes and prepare for the next beacon","END",3],["Thank the team and restock the ranger supplies","END",3]],"tip":"Every careful report helps the next ranger team protect people and wildlife."}
 	]
+	# Real, playable swimming routes are inserted only into water-crossing
+	# operations. Every swim has a marked launch, guide and dry bypass.
+	var water_mission_types := [
+		"river crossing challenge",
+		"flood evacuation",
+		"riverbank safe-crossing operation",
+		"riverfront flood evacuation",
+		"monsoon floodplain mapping"
+	]
+	if mission_type in water_mission_types:
+		var preparation_choices: Array = scenes[1].get("c", [])
+		for choice_index in range(preparation_choices.size()):
+			preparation_choices[choice_index][1] = "s_water_crossing"
+		scenes[1]["c"] = preparation_choices
+		scenes.insert(2, {
+			"id":"s_water_crossing",
+			"set":"river",
+			"objective":"Cross the checked water lane or take the dry route around it.",
+			"text":"The mission route reaches a supervised swimming lane. The ranger guide has checked the depth, current, launch platform and far-bank exit. A life jacket is ready. You may take the short guided swim or remain on firm ground and use the marked footbridge. Swimming is optional; both routes reach the same mission area.",
+			"female_line":"The guide says: I will stay beside the marked lane. Keep your life jacket fastened and follow my signal.",
+			"c":[
+				["Wear the life jacket and swim across the marked lane with the guide","s3",3],
+				["Stay dry and follow the marked footbridge to the far bank","s3",3],
+				["Enter the unmarked water without checking the route","s3",0]
+			],
+			"tip":"Only use the marked, supervised water lane in the game. In real life, never enter floodwater or an unchecked current."
+		})
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
 		"title":"Field Mission %d: %s" % [sequence, place],
