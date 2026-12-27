@@ -419,6 +419,9 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 
 func _on_play_offline_requested() -> void:
 	_stop_team_voice()
+	_team_mission_active = false
+	if world != null:
+		world.set_team_mission_active(false)
 	if hud == null:
 		return
 	var keep_guest_companion := String(GameManager.settings.get("account_mode", "guest")) == "guest" and String(GameManager.settings.get("account_username", "Guest")) == "Guest"
