@@ -26,6 +26,17 @@ const AVATAR_CATALOG := {
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."}
 }
 
+const POWER_CATALOG := {
+	"verdant_rift": {"name": "Verdant Rift", "description": "Kuldeep opens a short green portal to cross a blocked route or reach a rescue point.", "mission": "Rift Crossing"},
+	"guardian_pulse": {"name": "Guardian Pulse", "description": "A wide protective pulse briefly pushes danger away from nearby survivors.", "mission": "Crowd Protection"},
+	"chrono_veil": {"name": "Chrono Veil", "description": "A short slow-motion veil creates time to escape a dangerous encounter.", "mission": "Timed Escape"},
+	"nature_bind": {"name": "Nature Bind", "description": "Living vines hold a hostile target in place without harming wildlife.", "mission": "Safe Capture"},
+	"aegis_link": {"name": "Niharika Aegis Link", "description": "Niharika links her Guardian Aegis with Kuldeep, sharing a protective shield.", "mission": "Companion Rescue"},
+	"skybreak_flight": {"name": "Skybreak Flight", "description": "A controlled flight burst reaches elevated rescue platforms and rooftops.", "mission": "High-Rise Rescue"},
+	"rescue_beacon": {"name": "Rescue Beacon", "description": "Marks a safe route and guides nearby civilians toward the rescue point.", "mission": "Evacuation"},
+	"nexus_surge": {"name": "Nexus Surge", "description": "Kuldeep and Niharika combine their guardian energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"}
+}
+
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
 const SURVIVAL_MISSIONS_PER_LEVEL := 5
@@ -91,6 +102,8 @@ func _default_settings() -> Dictionary:
 		"animal_owner": "",
 		"animal_choice_set": false,
 		"is_admin": false,
+		"power_entitlements": [],
+		"selected_power": "verdant_rift",
 		"player_name": "",
 		"setup_completed": false,
 		"accessibility_enabled": false,
@@ -152,6 +165,50 @@ func has_niharika_guardian_access() -> bool:
 	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
 	var account_username := String(settings.get("account_username", "")).to_lower()
 	return account_mode == "online" and account_username == "kuldeep" and bool(settings.get("is_admin", false))
+
+
+func set_power_entitlements(power_ids: Array) -> void:
+	var allowed: Array[String] = []
+	for value in power_ids:
+		var power_id := String(value).strip_edges().to_lower()
+		if POWER_CATALOG.has(power_id) and not allowed.has(power_id):
+			allowed.append(power_id)
+	settings["power_entitlements"] = allowed
+	if not allowed.has(String(settings.get("selected_power", ""))):
+		settings["selected_power"] = allowed[0] if not allowed.is_empty() else ""
+	settings_changed.emit()
+	save_game()
+
+
+func has_power(power_id: String) -> bool:
+	if String(settings.get("account_mode", "guest")).to_lower() != "online":
+		return false
+	var granted: Array = settings.get("power_entitlements", [])
+	return granted.has(power_id)
+
+
+func get_granted_power_options() -> Array:
+	var options: Array = []
+	for power_id in settings.get("power_entitlements", []):
+		if POWER_CATALOG.has(String(power_id)):
+			var item: Dictionary = POWER_CATALOG[String(power_id)].duplicate(true)
+			item["id"] = String(power_id)
+			options.append(item)
+	return options
+
+
+func get_selected_power() -> String:
+	var selected := String(settings.get("selected_power", ""))
+	return selected if has_power(selected) else ""
+
+
+func select_power(power_id: String) -> bool:
+	if not has_power(power_id):
+		return false
+	settings["selected_power"] = power_id
+	settings_changed.emit()
+	save_game()
+	return true
 
 
 func get_player_role() -> String:
