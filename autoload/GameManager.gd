@@ -19,8 +19,10 @@ const AVATAR_CATALOG := {
 	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with a deep-blue field outfit."},
 	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
 	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Squad Specialist", "description": "A confident trail adventurer with a warm amber outfit."},
+	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A Spider-inspired hero with web skills, flight and rescue teleportation."},
+	"sahadiya": {"id": "sahadiya", "name": "Sahadiya", "gender": "female", "role": "Solo Adventure Survivor", "description": "A skilled solo survivor who relies on equipment, vehicles, strategy and rescue training rather than superpowers."},
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
-	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Fairy Guardian", "description": "A fairy-powered heroine with protective light, healing and flight abilities. She likes Ansh and does not use Spider-Man-style powers."},
+	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Team Support Adventurer", "description": "A capable team adventurer with modest recovery, short protection and escape support. She has no Spider-Man-style powers, web abilities, flight or teleportation."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."}
 }
 
