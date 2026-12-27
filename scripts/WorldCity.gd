@@ -3998,7 +3998,7 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"vehicle":_aircraft_pass_active}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
@@ -4031,6 +4031,16 @@ func get_contextual_actions() -> Dictionary:
 		if is_instance_valid(animal):
 			nearest_dangerous_wildlife = minf(nearest_dangerous_wildlife, _player_position.distance_to(animal.position))
 	actions["attack"] = nearest_bandit <= 4.2
+	# Rest is available only at the current marked safe point, with supplies
+	# and no hostile person or dangerous wildlife close enough to interrupt.
+	var nearest_hostile := nearest_bandit
+	for entry in _animal_roots:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+			continue
+		var threat_node := entry.get("node") as Node3D
+		if is_instance_valid(threat_node):
+			nearest_hostile = minf(nearest_hostile, _player_position.distance_to(threat_node.position))
+	actions["rest"] = _player_position.distance_to(_mission_site_position) <= 6.0 and nearest_hostile > 12.0 and _wildlife_threat_state == "clear" and _food_count > 0 and _water_count > 0
 	var wildlife_threat_active := _wildlife_threat_state in ["stalking", "charging", "attack"] and nearest_dangerous_wildlife <= 24.0
 	var hostile_target_in_range := nearest_bandit <= 24.0 or wildlife_threat_active
 	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
@@ -4287,6 +4297,28 @@ func fire_at_bandit() -> Dictionary:
 		return {"success":true,"defeated":true,"sound":sound_name,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
+
+
+func rest_at_safe_camp() -> Dictionary:
+	if _player_position.distance_to(_mission_site_position) > 6.0:
+		return {"success":false,"message":"Reach the marked ranger rest point before resting."}
+	if _food_count <= 0 or _water_count <= 0:
+		return {"success":false,"message":"Rest requires one food portion and one clean-water flask."}
+	for entry in _bandit_nodes:
+		var hostile := entry.get("node") as Node3D
+		if is_instance_valid(hostile) and _player_position.distance_to(hostile.position) <= 12.0:
+			return {"success":false,"message":"A hostile threat is nearby. Move to safety before resting."}
+	for entry in _animal_roots:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+			continue
+		var animal := entry.get("node") as Node3D
+		if is_instance_valid(animal) and _player_position.distance_to(animal.position) <= 12.0:
+			return {"success":false,"message":"Dangerous wildlife is nearby. Create distance before resting."}
+	_food_count -= 1
+	_water_count -= 1
+	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	return {"success":true,"message":"You rested at the ranger point, ate one food portion and drank clean water. Health restored by up to 30 points. Remaining food: " + str(_food_count) + ". Remaining water: " + str(_water_count) + "."}
 
 
 func use_food() -> Dictionary:
