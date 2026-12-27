@@ -173,6 +173,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 			"id":"s_rescue_plan",
 			"set":String(region.get("setting","jungle")),
 			"objective":"Reach the rescue point and bring the person or animal to trained help.",
+			"available_actions":["rescue","interact"],
 			"text":"The distress signal leads to a marked rescue point. A person or animal needs help, but the approach must remain safe. The ranger team has a radio, first-aid kit and approved reach-or-throw rescue equipment. Keep the casualty calm and let trained responders handle dangerous access.",
 			"female_line":"The guide says: Stay on firm ground, keep the radio open and follow the rescue team's instructions.",
 			"c":[
