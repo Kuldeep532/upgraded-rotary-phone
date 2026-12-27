@@ -214,22 +214,10 @@ func _show(id: String) -> void:
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if objective.is_empty():
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
-	var objective_parts := objective.split(".")
-	if not objective_parts.is_empty():
-		objective = String(objective_parts[0]).strip_edges()
-	if objective.length() > 150:
-		objective = objective.substr(0, 147).strip_edges() + "..."
-	var marker_guidance := [
-		"Follow the glowing gold field marker to the active mission point. Your choices open when you arrive.",
-		"Find the highlighted ranger marker. The next decision appears automatically at the marked location.",
-		"Walk toward the gold mission point shown in the world. You do not need to press Start or Interact.",
-		"Use the glowing field marker as your guide. The scene will open when you reach the correct place.",
-		"Head for the active mission marker. The order of decisions may change on a fresh replay."
-	]
-	var guidance := String(marker_guidance[_decision_rng.randi_range(0, marker_guidance.size() - 1)])
-	scene_text = "Mission objective: " + objective + ".\n\n" + guidance + "\n\n" + scene_text
-	if id == "c20":
-		scene_text += "\n\nA dedicated Rescue button appears in the lower-right action cluster. Use it to throw the rescue line from firm ground and pull the volunteer to safety. Do not enter the moving water."
+	# Keep the complete authored objective. Truncating at the first full stop
+	# used to remove important route or safety instructions from multi-sentence tasks.
+	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. Mission choices open automatically when you reach it."
+	scene_text = "MISSION OBJECTIVE: " + objective + "\\n\\nROUTE: " + guidance + "\\n\\n" + scene_text
 	var ch: Array = s["c"]
 	var order: Array[int] = []
 	for choice_index in range(ch.size()):
@@ -244,30 +232,13 @@ func _show(id: String) -> void:
 		order.push_back(order.pop_front())
 	_last_choice_orders[id] = order.duplicate()
 	_presented_choice_indices.clear()
-	var choice_styles := [
-		"Choice %d — %s",
-		"Possible move %d: %s",
-		"Your next step (%d): %s",
-		"Approach %d — %s",
-		"Decision %d: %s",
-		"Field option %d: %s"
-	]
-	var style_order: Array[int] = []
-	for style_index in range(choice_styles.size()):
-		style_order.append(style_index)
-	for i in range(style_order.size() - 1, 0, -1):
-		var j := _decision_rng.randi_range(0, i)
-		var style_swap := style_order[i]
-		style_order[i] = style_order[j]
-		style_order[j] = style_swap
 	for display_index in range(order.size()):
 		var original_index: int = order[display_index]
 		_presented_choice_indices.append(original_index)
 		var ca: Array = ch[original_index]
 		var choice_text := String(ca[0]).replace("{PLAYER}", GameManager.get_player_name())
 		if ch.size() > 1:
-			var style_index: int = style_order[display_index % style_order.size()]
-			opts.append(String(choice_styles[style_index]) % [display_index + 1, choice_text])
+			opts.append("Option %d — %s" % [display_index + 1, choice_text])
 		else:
 			opts.append(choice_text)
 	# Infer only safe, story-relevant actions from the current scene.
