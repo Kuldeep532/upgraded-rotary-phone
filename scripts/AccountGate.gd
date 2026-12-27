@@ -4,6 +4,7 @@ extends CanvasLayer
 signal authenticated(profile: Dictionary)
 signal play_offline_requested
 signal admin_account_created(profile: Dictionary)
+signal power_action_completed(action: String, result: Dictionary)
 
 const SUPABASE_URL := "https://cpbwiarqlvtlnwbkmpws.supabase.co"
 const SUPABASE_PUBLISHABLE_KEY := "sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3"
@@ -49,6 +50,25 @@ func _ready() -> void:
 
 func get_access_token() -> String:
 	return _access_token
+
+func request_my_powers() -> void:
+	_send_request({"action": "my_powers"}, "my_powers", true)
+
+
+func apply_for_power(power_id: String) -> void:
+	_send_request({"action": "apply_power", "power_id": power_id}, "apply_power", true)
+
+
+func load_power_admin() -> void:
+	_send_request({"action": "admin_power_list"}, "admin_power_list", true)
+
+
+func assign_power(username: String, power_id: String, enabled: bool = true) -> void:
+	_send_request({"action": "admin_assign_power", "username": username, "power_id": power_id, "enabled": enabled}, "admin_assign_power", true)
+
+
+func review_power(application_id: String, username: String, power_id: String, decision: String) -> void:
+	_send_request({"action": "admin_review_power", "application_id": application_id, "username": username, "power_id": power_id, "decision": decision}, "admin_review_power", true)
 
 
 func create_family_account(username: String, password: String, gender: String, full_name: String) -> void:
@@ -376,6 +396,9 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	_set_controls_enabled(true)
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY:
+		if _pending_action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
+			power_action_completed.emit(_pending_action, parsed)
+			return
 		if _pending_action == "admin_create" and bool(parsed.get("success", false)):
 			admin_account_created.emit(parsed)
 			_status.text = "Player account created successfully."
@@ -403,6 +426,9 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	var error_key := ""
 	if typeof(parsed) == TYPE_DICTIONARY:
 		error_key = String(parsed.get("error", ""))
+	if _pending_action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
+		power_action_completed.emit(_pending_action, {"error": error_key, "success": false})
+		return
 	if _pending_action == "admin_create":
 		admin_account_created.emit({"error": error_key})
 	if _pending_action == "refresh":
