@@ -7,12 +7,14 @@ Jungle Survivor keeps its original eight-chapter story and Endless Adventure. Th
 - The story campaign, solo survivor missions and Endless Adventure.
 - Procedural regions, weather, wildlife, crocodiles, fish, vehicles and aircraft.
 - Local player settings and saved single-player progress.
+- Guardian powers that were previously verified for the same signed-in profile are cached locally for offline use. A new power request or assignment still requires an online connection.
 - Mission decisions, survival actions, equipment and locally generated sound.
 - Solo character abilities that are available to the selected character and profile.
 
 ## What requires an internet connection
 
-- Signing in to an invited player account.
+- Signing in to an invited player account and initially verifying that profile's assigned powers.
+- Requesting or changing online power assignments.
 - Creating or accepting team invitations and viewing the online team roster.
 - Starting a shared team mission and verifying each player's completion.
 - Team voice communication and online power requests or approvals.
