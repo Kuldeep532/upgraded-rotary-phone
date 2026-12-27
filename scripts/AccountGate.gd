@@ -233,7 +233,7 @@ func _render_mode() -> void:
 			_reset_button.visible = false
 		"login":
 			_title.text = "Log in"
-			_description.text = "Sign in to connect with other players and join a team. Your saved story progress stays on this phone."
+			_description.text = "Sign in to connect with other players and join a team. Niharika's exclusive companion support and advanced web-hero abilities are available only through Kuldeep's private profile. Your saved story progress stays on this phone."
 			_main_button.text = "Log in"
 			_switch_button.text = "Back"
 		"reset":
