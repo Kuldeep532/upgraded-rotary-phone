@@ -27,7 +27,7 @@ const AVATAR_CATALOG := {
 }
 
 const POWER_CATALOG := {
-	"verdant_rift": {"name": "Verdant Rift", "description": "Kuldeep opens a short green portal to cross a blocked route or reach a rescue point.", "mission": "Rift Crossing"},
+	"verdant_rift": {"name": "Verdant Rift", "description": "You open a short green portal to cross a blocked route or reach a rescue point.", "mission": "Rift Crossing"},
 	"guardian_pulse": {"name": "Guardian Pulse", "description": "A wide protective pulse briefly pushes danger away from nearby survivors.", "mission": "Crowd Protection"},
 	"chrono_veil": {"name": "Chrono Veil", "description": "A short slow-motion veil creates time to escape a dangerous encounter.", "mission": "Timed Escape"},
 	"nature_bind": {"name": "Nature Bind", "description": "Living vines hold a hostile target in place without harming wildlife.", "mission": "Safe Capture"},
