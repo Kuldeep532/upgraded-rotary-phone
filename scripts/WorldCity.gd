@@ -3779,7 +3779,7 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"vehicle":false}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"vehicle":_aircraft_pass_active}
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
@@ -3831,8 +3831,14 @@ func use_nearby_vehicle() -> Dictionary:
 		if distance < best_distance:
 			best_distance = distance
 			best_index = index
+	if best_index < 0 and _aircraft_pass_active:
+		_player_position += Vector3(0.0, 0.0, -72.0)
+		_sync_avatar()
+		_ensure_endless_chunks()
+		vehicle_sound_requested.emit("vehicle_aircraft")
+		return {"success":true,"message":"The rescue aircraft lifts you above the canopy and carries you to the next marked landing zone."}
 	if best_index < 0:
-		return {"success":false,"message":"Move closer to a marked ranger vehicle to use fast travel."}
+		return {"success":false,"message":"Move closer to a marked ranger vehicle, or wait for the rescue aircraft, to use fast travel."}
 	var selected: Dictionary = _vehicle_roots[best_index]
 	var vehicle_node := selected.get("node") as Node3D
 	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
