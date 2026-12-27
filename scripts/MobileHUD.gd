@@ -1289,6 +1289,9 @@ func show_profile() -> void:
 	status.text = "Player: " + (full_name if not full_name.is_empty() else username if not username.is_empty() else "Guest")
 	status.text += "\nUsername: " + (username if not username.is_empty() else "Guest")
 	status.text += "\nAccount: " + ("Invited online account" if account_mode == "online" else "Guest — basic local play")
+	if account_mode == "online":
+		var recovery_email := String(GameManager.settings.get("account_email", ""))
+		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
 	var name_label := _label(25, Color.WHITE)
