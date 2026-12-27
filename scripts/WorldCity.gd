@@ -246,7 +246,7 @@ func _build_water_scene_landmarks(scene_id: String) -> void:
 		return
 	# Each approved water activity gets a recognisable launch, rescue or exit
 	# landmark, so the three sequences do not look like the same jump repeated.
-	if scene_id == "p3":
+	if scene_id == "p3" or scene_id == "s_water_crossing":
 		var platform := BoxMesh.new()
 		platform.size = Vector3(2.8, 0.35, 1.8)
 		_mi(platform, Color(0.48, 0.34, 0.2), Vector3(2.7, 0.22, 2.0))
@@ -1056,6 +1056,8 @@ func _guardian_teleport() -> String:
 
 
 func use_teleport_room(confirmed_stuck: bool = false) -> String:
+	if _team_mission_active:
+		return "Teleport Room is unavailable during a team mission. Stay with your teammates and use the shared route."
 	if not active or not is_instance_valid(_avatar_rig):
 		return "The Teleport Room is available only during an active adventure."
 	if _climb_in_progress:
@@ -2412,6 +2414,8 @@ func describe_mission_route() -> String:
 			return "Rescue route: the guided water route uses the marked pool and safety tether. Alternative route: stay on the bank, focus Rescue and use the rescue line from firm ground."
 		"p8":
 			return "Swimming route: jump from the marked low platform and swim with the guide. Alternative route: stay dry and follow the lakeside path around the lake."
+		"s_water_crossing":
+			return "Water crossing: choose the supervised marked swimming lane with a life jacket, or stay dry and follow the marked footbridge. Both routes reach the same mission area."
 	return get_movement_guidance()
 
 
