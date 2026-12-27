@@ -18,6 +18,7 @@ The game uses the sound recordings already stored in `assets/sounds`, mixed with
 - Waterfall: stronger river flow, a second water texture and distant forest ambience.
 - Storm: heavy rain, gusting tree wind and lightning/thunder events.
 - Ranger hut: quieter rain and wind, with forest ambience underneath.
+- Forest-edge city: distant pedestrian ambience, soft hillside wind and a light nature bed. This keeps the city alive without making it feel like a loud traffic-heavy downtown.
 
 ## Existing recordings used
 
@@ -44,10 +45,13 @@ The game uses the sound recordings already stored in `assets/sounds`, mixed with
 - Ranger movement: forest footsteps.
 - River crossing and rescue entry: water splash.
 - Storm lightning: lightning strike and low thunder body.
-- Story completion: existing completion sound and a short generated musical cue.
+- Story start: a gentle two-note mission alert.
+- Story completion: a warm rescue-completion phrase and the existing completion sound.
+- Guardian powers: each of the eight exclusive powers has its own original procedural sound signature: portal shimmer, protective pulse, softened time veil, living-vine creak, companion-link duet, rising flight rush, three-tone rescue beacon and a combined guardian chord.
+- Power failure: a low, brief warning cue rather than a startling alarm.
 - Accessibility and interface cues remain available separately from the cinematic ambience.
 
-The master sound setting and volume control apply to the music, ambience and effects. The screen-reader narration remains a separate feature.
+The master sound setting and volume control apply to the music, ambience and effects. Procedural power sounds are synthesized in-game and do not copy movie or game recordings. The screen-reader narration remains a separate feature.
 
 
 ## Recorded firearm effects — CC0
