@@ -879,6 +879,17 @@ func _on_choice(index: int) -> void:
 
 func _on_scene(info: Dictionary) -> void:
 	_auto_prompt_scene_id = ""
+	var scene_id := String(info.get("scene_id", ""))
+	var field_challenge := String(info.get("field_challenge", ""))
+	var learning_card := String(info.get("learning_card", ""))
+	if scene_id == "s3" and not field_challenge.is_empty():
+		info["text"] = String(info.get("text", "")) + " Optional field challenge: " + field_challenge
+	if scene_id in ["s5", "s7"] and not learning_card.is_empty():
+		info["text"] = String(info.get("text", "")) + " Field lesson: " + learning_card
+	if scene_id in ["s5", "s7"]:
+		var completion_prompt := String(info.get("completion_prompt", ""))
+		if not completion_prompt.is_empty():
+			info["text"] = String(info.get("text", "")) + " " + completion_prompt
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
 	var animal_id := String(GameManager.settings.get("animal_companion", ""))
 	if animal_owner == "kavya" and animal_id == "aira":
