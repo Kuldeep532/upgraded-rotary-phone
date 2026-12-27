@@ -978,9 +978,9 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 
 
 func _guardian_power_flight() -> String:
-	if _climb_in_progress or not is_instance_valid(_avatar_rig) or not _endless_roaming:
+	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
-		return "Guardian Flight is available during Endless Adventure when no other movement is active."
+		return "Guardian Flight is unavailable while another movement is active."
 	_climb_in_progress = true
 	var start := _player_position
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
@@ -995,15 +995,16 @@ func _guardian_power_flight() -> String:
 	_player_position = landing
 	_sync_avatar()
 	_climb_in_progress = false
-	_ensure_endless_chunks()
+	if _endless_roaming:
+		_ensure_endless_chunks()
 	last_move_succeeded = true
 	return "Guardian Flight carries you above the route and lands safely beyond the obstacle. Use it to reach rescue points and help teammates."
 
 
 func _guardian_teleport() -> String:
-	if _climb_in_progress or not is_instance_valid(_avatar_rig) or not _endless_roaming:
+	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
-		return "Rescue Teleport is available during Endless Adventure when no other movement is active."
+		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
 	var origin := _player_position
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
@@ -1021,7 +1022,8 @@ func _guardian_teleport() -> String:
 	_player_position = destination
 	_sync_avatar()
 	_climb_in_progress = false
-	_ensure_endless_chunks()
+	if _endless_roaming:
+		_ensure_endless_chunks()
 	last_move_succeeded = true
 	return "Rescue Teleport moves you safely across the route. Use it to reach stranded teammates, protect civilians and answer urgent rescue calls."
 
