@@ -756,7 +756,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 	_guardian_power_cooldown = 4.0
 	# Every hero except Kavya can unlock the Spider-inspired movement and rescue set.
 	# Niharika's private companion support remains independently account-gated.
-	var tier_limit := 21 if hero_id == "kuldeep" else 22
+	var tier_limit := 22
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
@@ -897,8 +897,15 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			var flight_report := _guardian_power_flight()
 			return {"success":last_move_succeeded,"name":"Guardian Flight","tier":tier,"message":flight_report}
 		22:
-			var teleport_report := _guardian_teleport()
-			return {"success":last_move_succeeded,"name":"Rescue Teleport","tier":tier,"message":teleport_report}
+			if hero_id == "kavyanshu":
+				var teleport_report := _guardian_teleport()
+				return {"success":last_move_succeeded,"name":"Rescue Teleport","tier":tier,"message":teleport_report}
+			var health_before_nexus := _survival_health
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 24)
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 18.0)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			_spawn_combat_flash(_player_position + Vector3(0.0, 1.4, 0.0), Color(0.18, 0.95, 0.72))
+			return {"success":true,"name":"Verdant Nexus","tier":tier,"message":"Verdant Nexus is Kuldeep's signature power. It restores up to twenty-four health points and creates an eighteen-second guardian shield to protect the whole team."}
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
