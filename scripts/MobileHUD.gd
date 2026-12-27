@@ -1515,9 +1515,8 @@ func show_settings() -> void:
 	volume_slider.value_changed.connect(func(value: float): GameManager.set_setting("volume", value, false))
 	volume_slider.drag_ended.connect(func(_changed: bool): GameManager.save_game())
 	box.add_child(volume_slider)
-	if bool(GameManager.settings.get("accessibility_enabled", false)):
-		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
-		box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
+	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
+	box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
 	box.add_child(HSeparator.new())
 	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
 	box.add_child(_button("Credits", _show_game_credits, 26, 84.0))
@@ -1816,7 +1815,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, use the joystick and tap essential action controls once. In Game Screen Reader Mode, swipe one finger up, down, left or right in the open world area to move. Touch Jump, Rescue, Deterrent or a mission choice once to hear its name, then double tap the same control to activate it. Walk to the glowing gold mission marker; choices open automatically when you arrive. The gameplay screen shows only the 3D world and essential game controls. Android TalkBack remains available. When it is detected, movement speed is automatically reduced for easier control. Four-finger left disables the game reader, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide. The Android hardware Back button opens the game's back confirmation."
+	body.text = "Explore the full-screen 3D world. In normal mode, hold and move the joystick on the left to travel, then tap an action on the right once. In Game Screen Reader Mode, the left side shows four movement buttons: single tap Move Forward, Move Back, Move Left or Move Right. Up moves forward on the vertical Y direction; down moves backward. Repeat single taps quickly to take consecutive steps. On the right side, tap an action once to hear its name, then double tap that same action to activate it. Mission choices also use double tap. Walk toward the glowing gold mission marker; choices open automatically when you arrive. Movement and action controls stay in separate areas to prevent accidental actions. Android TalkBack remains available independently. Four-finger left turns the game reader off, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide. The Android hardware Back button opens the game's back confirmation."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
