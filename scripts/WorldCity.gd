@@ -756,8 +756,8 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 		return _activate_kavya_support(level)
 	if hero_id not in ["kuldeep", "kavyanshu"]:
 		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
-	# Every hero except Kavya can unlock the Spider-inspired movement and rescue set.
-	# Niharika's private companion support remains independently account-gated.
+	# Only the authorised Kuldeep and Kavyanshu character profiles use this Spider-inspired set.
+	# The caller also requires a live signed-in account before invoking this ability cycle.
 	var tier_limit := 26
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
 	if hero_id == "kavyanshu" and tier == 22:
