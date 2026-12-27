@@ -2014,7 +2014,7 @@ func show_failure(result: Dictionary) -> void:
 	_in_story = false
 	var box := _open_modal("decision_failure")
 	var setback := String(result.get("failure_kind", "critical")) == "setback"
-	var heading := "MISSION PAUSED — TRY AGAIN" if not setback else "MISSION SETBACK — TRY AGAIN"
+	var heading := "DEFEAT — OPERATION ENDED" if not setback else "MISSION SETBACK — RECOVER AND RETRY"
 	box.add_child(_head(heading, 44, ACCENT))
 	box.add_child(_head(String(result.get("title", "Forest journey")), 32, GOOD))
 	var decision := _label(27, Color.WHITE)
@@ -2038,7 +2038,7 @@ func show_failure(result: Dictionary) -> void:
 func show_summary(r: Dictionary) -> void:
 	_in_story = false
 	var box := _open_modal("summary")
-	box.add_child(_head("Survival mission complete!" if bool(r.get("fresh_adventure", false)) else "Story complete!", 46, GOOD))
+	box.add_child(_head("VICTORY — SURVIVAL COMPLETE" if bool(r.get("fresh_adventure", false)) else "VICTORY — STORY COMPLETE", 46, GOOD))
 	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
 	var stars: int = int(r.get("stars", 1))
 	var body := _label(30, Color.WHITE)
