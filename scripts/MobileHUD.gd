@@ -1462,7 +1462,7 @@ func show_settings() -> void:
 	animal_choice.custom_minimum_size = Vector2(0, 76)
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
-	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Aira the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon."
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon."
 	var current_animal := String(GameManager.settings.get("animal_companion", ""))
 	var current_animal_index := animal_ids.find(current_animal)
 	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
