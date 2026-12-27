@@ -586,7 +586,8 @@ func _on_guardian_power_requested() -> void:
 	var verdant_power_levels := {"vg1":1,"vg2":1,"vg3":2,"vg4":3,"vg5":4,"vg6":5,"vg7":5,"vg8":5}
 	if verdant_power_levels.has(active_scene):
 		power_level = int(verdant_power_levels[active_scene])
-	var result: Dictionary = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access())
+	var selected_hero := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	var result: Dictionary = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
 	audio.play_cue("discovery")
 	hud.show_feedback(message, bool(result.get("success", false)), 4.5)
@@ -768,7 +769,7 @@ func _on_scene(info: Dictionary) -> void:
 	if is_kuldeep_profile:
 		info["text"] = String(info.get("text", "")) + " Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned only to Kuldeep and never switches to another player."
 	if is_kuldeep_profile:
-		info["text"] = String(info.get("text", "")) + " Your profile carries the Niharika's Guardian insignia. Her exclusive Aegis support and the advanced web-based guardian abilities are reserved for this signed-in profile."
+		info["text"] = String(info.get("text", "")) + " Your profile carries the Niharika's Guardian insignia. Niharika remains your permanent protector and her Aegis support is exclusive to this signed-in profile. Spider-inspired hero abilities are available to every hero except Kavya, whose powers are fairy magic."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
