@@ -725,6 +725,11 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
+	# Guest Mode keeps the basic story campaign. Endless and advanced mission runs require an invited account.
+	if index < 0 and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+		hud.show_feedback("Advanced Adventure requires a private invited player account. Open Profile and sign in to continue. Your basic Guest Mode story remains available.", false, 7.0)
+		hud.show_profile()
+		return
 	hud.hide_all_panels()
 	if not bool(GameManager.settings.get("gameplay_tutorial_seen", false)):
 		GameManager.set_setting("gameplay_tutorial_seen", true)
