@@ -3563,7 +3563,7 @@ func _update_daisy_alerts() -> void:
 	var has_daisy := is_instance_valid(_daisy_root)
 	var companion_id := String(GameManager.settings.get("animal_companion", ""))
 	var companion_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
-	var has_arrow := is_instance_valid(_aira_root) and companion_id == "aira" and companion_owner == "kavya"
+	var has_arrow := is_instance_valid(_aira_root) and companion_id == "aira" and (companion_owner == "kavya" or String(GameManager.settings.get("avatar", "")).to_lower() == "kavya")
 	var has_other_companion := is_instance_valid(_aira_root) and not has_arrow
 	if not has_daisy and not is_instance_valid(_aira_root):
 		return
