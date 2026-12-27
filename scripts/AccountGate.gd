@@ -316,7 +316,7 @@ func _render_mode() -> void:
 			_switch_button.text = "Back"
 		"reset":
 			_title.text = "Reset password"
-			_description.text = "Enter your username or recovery email. A reset message can only be sent after an email has been added to the account."
+			_description.text = "Enter your username or recovery email. If an email is saved, a secure link will return to Jungle Survival so you can choose a new password."
 			_main_button.text = "Send reset email"
 			_switch_button.text = "Back to log in"
 		"change_password":
