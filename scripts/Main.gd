@@ -924,11 +924,11 @@ func _on_scene(info: Dictionary) -> void:
 	var animal_owner := String(GameManager.settings.get("animal_owner", "")).to_lower()
 	var animal_id := String(GameManager.settings.get("animal_companion", ""))
 	if animal_owner == "kavya" and animal_id == "aira":
-		info["text"] = String(info.get("text", "")) + " Aira, Kavya's stylish cat companion and Trail Scout, pads beside her, watches the path and gives an early warning when danger approaches."
+		info["text"] = String(info.get("text", "")) + " Arrow, Kavya's stylish cat companion and Trail Scout, pads beside her, watches the path and gives an early warning when danger approaches."
 	elif animal_owner == "kavyanshu" and animal_id == "kavyanshu_german_shepherd":
 		info["text"] = String(info.get("text", "")) + " Kavyanshu's German Shepherd stays close, scans the forest trail and warns the team when a dangerous creature approaches."
 	elif animal_id == "aira":
-		info["text"] = String(info.get("text", "")) + " Aira, your chosen cat companion, follows the trail and watches for nearby danger."
+		info["text"] = String(info.get("text", "")) + " Arrow, your chosen cat companion, follows the trail and watches for nearby danger."
 	elif animal_id == "kavyanshu_german_shepherd":
 		info["text"] = String(info.get("text", "")) + " Your German Shepherd companion follows close by, scans the trail and warns you about danger."
 	elif animal_id != "":
