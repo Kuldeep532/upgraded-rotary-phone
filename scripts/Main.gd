@@ -380,6 +380,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
 	GameManager.save_game()
+	GameManager.set_power_entitlements([])
 	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
 	hud.visible = true
