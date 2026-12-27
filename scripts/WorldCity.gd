@@ -756,13 +756,17 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 		return _activate_kavya_support(level)
 	if hero_id not in ["kuldeep", "kavyanshu"]:
 		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
-	if _guardian_power_cooldown > 0.0:
-		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
-	_guardian_power_cooldown = 4.0
 	# Every hero except Kavya can unlock the Spider-inspired movement and rescue set.
 	# Niharika's private companion support remains independently account-gated.
 	var tier_limit := 22
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
+	if hero_id == "kavyanshu" and tier == 22:
+		var teleport_block_reason := _teleport_block_reason()
+		if not teleport_block_reason.is_empty():
+			return {"success":false,"message":teleport_block_reason}
+	if _guardian_power_cooldown > 0.0:
+		return {"success":false,"message":"Your Guardian Power is recharging. Wait a moment and try again."}
+	_guardian_power_cooldown = 4.0
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.1, 0.0), Color(0.16, 0.95, 0.58))
 	match tier:
 		1:
@@ -915,6 +919,10 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 
 
 func activate_exclusive_power(power_id: String) -> Dictionary:
+	if power_id == "verdant_rift":
+		var teleport_block_reason := _teleport_block_reason()
+		if not teleport_block_reason.is_empty():
+			return {"success":false,"message":teleport_block_reason}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your exclusive guardian power is recharging. Please wait a moment."}
 	if power_id not in ["verdant_rift", "guardian_pulse", "chrono_veil", "nature_bind", "aegis_link", "skybreak_flight", "rescue_beacon", "nexus_surge"]:
@@ -1006,19 +1014,21 @@ func _guardian_power_flight() -> String:
 	return "Guardian Flight carries you above the route and lands safely beyond the obstacle. Use it to reach rescue points and help teammates."
 
 
-func _guardian_teleport() -> String:
+func _teleport_block_reason() -> String:
 	if _team_mission_active:
-		last_move_succeeded = false
 		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
 	var mission_text := (String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
-	var approved_teleport_context := false
 	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap"]:
 		if mission_text.contains(required_context):
-			approved_teleport_context = true
-			break
-	if not approved_teleport_context:
+			return ""
+	return "Teleport is unavailable here because the mission does not require it. Save this ability for a marked rescue crossing or blocked route."
+
+
+func _guardian_teleport() -> String:
+	var block_reason := _teleport_block_reason()
+	if not block_reason.is_empty():
 		last_move_succeeded = false
-		return "Teleport is unavailable here because the mission does not require it. Save this ability for a marked rescue crossing or blocked route."
+		return block_reason
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
 		return "Rescue Teleport is unavailable while another movement is active."
