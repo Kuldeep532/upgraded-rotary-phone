@@ -972,52 +972,6 @@ func _activate_kavya_support(level: int) -> Dictionary:
 			var quick_step := move_player(Vector2(0.0, -1.0), 4.0)
 			return {"success":last_move_succeeded,"name":"Quick Escape","tier":tier,"message":"Kavya makes a short evasive move to reach cover. " + quick_step}
 	return {"success":false,"message":"Kavya's support ability is unavailable in this scene."}
-	if _guardian_power_cooldown > 0.0:
-		return {"success":false,"message":"Kavya's fairy energy is recharging. Try again shortly."}
-	_guardian_power_cooldown = 4.0
-	var tier := 1 + posmod(maxi(1, level) - 1, 10)
-	var fairy_glow := Color(0.62, 0.42, 1.0)
-	_spawn_combat_flash(_player_position + Vector3(0.0, 1.35, 0.0), fairy_glow)
-	match tier:
-		1:
-			var light_report := "Fairy Light reveals the safe trail, nearby rescue markers and hidden clues."
-			return {"success":true,"name":"Fairy Light","tier":tier,"message":light_report}
-		2:
-			jump_player()
-			var flight_step := move_player(Vector2(0.0, -1.0), 8.0)
-			return {"success":last_move_succeeded,"name":"Fairy Flight","tier":tier,"message":"Fairy Flight lifts Kavya into a graceful magical glide toward the next safe trail. " + flight_step}
-		3:
-			var before := _survival_health
-			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 28)
-			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-			return {"success":_survival_health > before,"name":"Healing Glow","tier":tier,"message":"Healing Glow restores Kavya's strength with gentle fairy light. Health: %d of %d." % [_survival_health, SURVIVAL_MAX_HEALTH]}
-		4:
-			_guardian_shield_timer = 14.0
-			return {"success":true,"name":"Fairy Shield","tier":tier,"message":"Fairy Shield surrounds Kavya with a protective magical barrier for fourteen seconds."}
-		5:
-			var dash := move_player(Vector2(1.0, 0.0), 8.0)
-			return {"success":last_move_succeeded,"name":"Starlight Dash","tier":tier,"message":"Starlight Dash carries Kavya safely across the trail. " + dash}
-		6:
-			var calm_result := activate_wildlife_deterrent()
-			return {"success":true,"name":"Forest Blessing","tier":tier,"message":"Forest Blessing sends a gentle guiding glow through the nearby forest. " + String(calm_result.get("message", "The path is calm."))}
-		7:
-			_guardian_shield_timer = 18.0
-			_spawn_combat_flash(_player_position + Vector3(0.0, 1.6, 0.0), Color(0.92, 0.76, 1.0))
-			return {"success":true,"name":"Royal Aegis","tier":tier,"message":"Royal Aegis creates a strong protective field around Kavya and nearby companions."}
-		8:
-			var leap := move_player(Vector2(0.0, -1.0), 11.0)
-			return {"success":last_move_succeeded,"name":"Moonbeam Leap","tier":tier,"message":"Moonbeam Leap carries Kavya over a short obstacle toward safe ground. " + leap}
-		9:
-			var health_before := _survival_health
-			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 16)
-			_guardian_shield_timer = maxf(_guardian_shield_timer, 8.0)
-			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-			return {"success":_survival_health > health_before,"name":"Fairy Grace","tier":tier,"message":"Fairy Grace restores health and surrounds Kavya with an eight-second protective glow."}
-		10:
-			_guardian_shield_timer = 20.0
-			var burst := activate_wildlife_deterrent()
-			return {"success":true,"name":"Queen's Radiance","tier":tier,"message":"Queen's Radiance releases a brilliant protective wave and a twenty-second shield. " + String(burst.get("message", "The team is protected."))}
-	return {"success":false,"message":"Kavya's fairy power is unavailable in this scene."}
 
 
 func activate_wildlife_deterrent() -> Dictionary:
