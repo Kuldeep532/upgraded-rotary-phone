@@ -4031,7 +4031,7 @@ func get_contextual_actions() -> Dictionary:
 		if is_instance_valid(animal):
 			nearest_dangerous_wildlife = minf(nearest_dangerous_wildlife, _player_position.distance_to(animal.position))
 	actions["attack"] = nearest_bandit <= 4.2
-	# Rest is available only at the current marked safe point, with supplies
+	# Rest is available only in a quiet, safe area, with supplies
 	# and no hostile person or dangerous wildlife close enough to interrupt.
 	var nearest_hostile := nearest_bandit
 	for entry in _animal_roots:
@@ -4040,7 +4040,7 @@ func get_contextual_actions() -> Dictionary:
 		var threat_node := entry.get("node") as Node3D
 		if is_instance_valid(threat_node):
 			nearest_hostile = minf(nearest_hostile, _player_position.distance_to(threat_node.position))
-	actions["rest"] = _player_position.distance_to(_mission_site_position) <= 6.0 and nearest_hostile > 12.0 and _wildlife_threat_state == "clear" and _food_count > 0 and _water_count > 0
+	actions["rest"] = nearest_hostile > 12.0 and _wildlife_threat_state == "clear" and current not in ["deep_river", "storm"] and _food_count > 0 and _water_count > 0
 	var wildlife_threat_active := _wildlife_threat_state in ["stalking", "charging", "attack"] and nearest_dangerous_wildlife <= 24.0
 	var hostile_target_in_range := nearest_bandit <= 24.0 or wildlife_threat_active
 	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
@@ -4300,8 +4300,8 @@ func fire_at_bandit() -> Dictionary:
 
 
 func rest_at_safe_camp() -> Dictionary:
-	if _player_position.distance_to(_mission_site_position) > 6.0:
-		return {"success":false,"message":"Reach the marked ranger rest point before resting."}
+	if current in ["deep_river", "storm"]:
+		return {"success":false,"message":"This is not a safe place to rest. Move away from the dangerous water or storm first."}
 	if _food_count <= 0 or _water_count <= 0:
 		return {"success":false,"message":"Rest requires one food portion and one clean-water flask."}
 	for entry in _bandit_nodes:
