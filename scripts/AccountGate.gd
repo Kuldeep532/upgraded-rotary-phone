@@ -282,14 +282,6 @@ func _render_mode() -> void:
 			_switch_button.text = "Back to log in"
 		"change_password":
 			_title.text = "Change password"
-			_description.text = "Choose a new password with at least 8 characters. Your current account will remain signed in."
-			_main_button.text = "Update password"
-			_switch_button.text = "Back to Profile"
-			_reset_button.visible = false
-			_switch_button.visible = true
-			_guest_button.visible = false
-		"change_password":
-			_title.text = "Change password"
 			_description.text = "Choose a new password with at least 8 characters. Your account will stay signed in."
 			_main_button.text = "Update password"
 			_switch_button.text = "Back to Profile"
@@ -311,9 +303,6 @@ func _switch_mode() -> void:
 	if _busy:
 		return
 	if _mode in ["login", "change_password"]:
-		hide()
-		return
-	if _mode == "change_password":
 		hide()
 		return
 	if _mode == "reset":
@@ -412,15 +401,6 @@ func _submit() -> void:
 				return
 			_send_request({"action": "update_password", "password": password_value}, "update_password", true)
 			return
-		"change_password":
-			if _access_token.is_empty():
-				_status.text = "Please sign in again before changing your password."
-				return
-			if password_value.length() < 8:
-				_status.text = "Choose a password with at least 8 characters."
-				return
-			_send_request({"action": "update_password", "password": password_value}, "update_password", true)
-			return
 		"complete":
 			if _access_token.is_empty():
 				_status.text = "Please log in again to update your profile."
@@ -457,6 +437,8 @@ func _send_request(payload: Dictionary, action: String, use_user_token: bool = f
 		_status.text = "Could not connect. Check your internet connection and try again."
 		if action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
 			power_action_completed.emit(action, {"success": false, "error": "NETWORK_UNAVAILABLE"})
+		elif action in ["admin_list_accounts", "admin_set_account_status"]:
+			admin_control_completed.emit(action, {"success": false, "error": "NETWORK_UNAVAILABLE"})
 
 
 func _on_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -471,7 +453,6 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 			admin_control_completed.emit(_pending_action, parsed)
 			return
 		if _pending_action == "update_password" and bool(parsed.get("success", false)):
-			_mode = "login"
 			_password.clear()
 			_status.text = "Your password has been changed successfully."
 			return
