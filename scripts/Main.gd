@@ -253,6 +253,7 @@ func _on_team_mission_start_requested(seed: int) -> void:
 		else:
 			hud.show_feedback("Your team voice room could not be identified. You can still play the team mission.", false, 5.0)
 	_team_mission_active = true
+	world.set_team_mission_active(true)
 	mission.start_free_adventure(seed, {}, false)
 
 
@@ -1032,6 +1033,7 @@ func _on_story_failed(result: Dictionary) -> void:
 	if _team_mission_active:
 		hud.finish_team_mission(false)
 		_team_mission_active = false
+		world.set_team_mission_active(false)
 	_stop_team_voice()
 	audio.stop_ambience()
 	live_announcer.stop()
@@ -1049,6 +1051,7 @@ func _on_story_finished(result: Dictionary) -> void:
 	if _team_mission_active:
 		hud.finish_team_mission(true)
 		_team_mission_active = false
+		world.set_team_mission_active(false)
 	_stop_team_voice()
 	audio.stop_ambience()
 	live_announcer.stop()
