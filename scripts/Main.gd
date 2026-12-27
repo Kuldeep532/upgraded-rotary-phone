@@ -332,7 +332,7 @@ func _on_power_review_requested(application_id: String, username: String, power_
 func _on_power_action_completed(action: String, result: Dictionary) -> void:
 	if action == "my_powers":
 		if not bool(result.get("success", false)):
-			GameManager.set_power_entitlements([])
+			GameManager.set_power_entitlements([], false)
 			if hud != null and hud.visible:
 				hud.show_feedback("Your powers could not be verified. Reconnect to the internet and sign in again before using them.", false, 6.0)
 			return
@@ -386,8 +386,10 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
 	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
+	GameManager.set_setting("offline_profile_username", String(profile.get("username", "")).to_lower(), false)
+	GameManager.set_setting("offline_profile_is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.save_game()
-	GameManager.set_power_entitlements([])
+	GameManager.set_power_entitlements([], false)
 	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
 	hud.visible = true
@@ -424,18 +426,12 @@ func _on_play_offline_requested() -> void:
 		world.set_team_mission_active(false)
 	if hud == null:
 		return
-	var keep_guest_companion := String(GameManager.settings.get("account_mode", "guest")) == "guest" and String(GameManager.settings.get("account_username", "Guest")) == "Guest"
 	GameManager.set_setting("account_mode", "guest", false)
 	GameManager.set_setting("account_username", "Guest", false)
 	GameManager.set_setting("account_full_name", "", false)
 	GameManager.set_setting("account_email", "", false)
-	if not keep_guest_companion:
-		GameManager.set_setting("animal_owner", "", false)
-		GameManager.set_setting("animal_companion", "", false)
-		GameManager.set_setting("animal_choice_set", false, false)
 	GameManager.set_setting("is_admin", false, false)
 	GameManager.set_setting("is_account_manager", false, false)
-	GameManager.set_power_entitlements([])
 	GameManager.save_game()
 	hud.set_team_access_token("")
 	hud.visible = true
