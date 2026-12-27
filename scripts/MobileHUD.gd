@@ -1191,13 +1191,28 @@ func show_menu(in_story: bool) -> void:
 	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d missions to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
 	box.add_child(info)
 	box.add_child(survival_info)
-	box.add_child(_button("Start Game", _continue_campaign, 30, 100.0))
+	box.add_child(_button("Start Game", show_start_game_screen, 30, 100.0))
 	box.add_child(_button("Play with Teams", func(): team_requested.emit(), 28, 92.0))
 	box.add_child(_button("Settings", show_profile, 28, 92.0))
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
 		resume_note.text = "Your current journey is saved. Start Game will continue it."
 		box.add_child(resume_note)
+	call_deferred("_announce_screen_content")
+
+
+func show_start_game_screen() -> void:
+	var box := _open_modal("start_game")
+	box.add_child(_head("START GAME", 44, ACCENT))
+	var intro := _label(25, Color.WHITE)
+	intro.text = "Choose how you want to explore. Your saved story journey remains available."
+	box.add_child(intro)
+	box.add_child(_button("Continue Story", _continue_campaign, 28, 92.0))
+	box.add_child(_button("Endless Adventure", func():
+		close_modal()
+		story_chosen.emit(-1)
+	, 28, 92.0))
+	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
