@@ -217,7 +217,7 @@ func _show(id: String) -> void:
 	# Keep the complete authored objective. Truncating at the first full stop
 	# used to remove important route or safety instructions from multi-sentence tasks.
 	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. Mission choices open automatically when you reach it."
-	scene_text = "MISSION OBJECTIVE: " + objective + "\\n\\nROUTE: " + guidance + "\\n\\n" + scene_text
+	scene_text = "MISSION OBJECTIVE: " + objective + "\n\nROUTE: " + guidance + "\n\n" + scene_text
 	var ch: Array = s["c"]
 	var order: Array[int] = []
 	for choice_index in range(ch.size()):
