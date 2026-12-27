@@ -587,6 +587,11 @@ func _on_vehicle_travel_requested() -> void:
 func _on_guardian_power_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
+	if String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+		var account_message := "Advanced hero abilities are reserved for invited player accounts. Guest Mode keeps the basic adventure available."
+		hud.show_feedback(account_message, false, 5.0)
+		hud.announce_action(account_message)
+		return
 	var power_level := maxi(1, GameManager.get_survival_level())
 	if mission.story_index >= 0:
 		power_level = maxi(power_level, mission.story_index + 1)
