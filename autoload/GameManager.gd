@@ -146,11 +146,15 @@ func get_player_name() -> String:
 	return "Ranger"
 
 
-func get_player_role() -> String:
+func has_niharika_guardian_access() -> bool:
 	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
 	var account_username := String(settings.get("account_username", "")).to_lower()
-	if String(settings.get("avatar", "kuldeep")).to_lower() == "kuldeep" and (account_mode == "guest" or account_username == "kuldeep"):
-		return "Game Creator and Canopy Guardian"
+	return account_mode == "online" and account_username == "kuldeep" and bool(settings.get("is_admin", false))
+
+
+func get_player_role() -> String:
+	if has_niharika_guardian_access():
+		return "Niharika's Guardian"
 	return "Field Guardian"
 
 
