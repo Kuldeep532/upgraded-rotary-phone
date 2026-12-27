@@ -129,8 +129,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Help the team and secure the return route.","text":"A second report arrives from %s. The weather is still %s. The team needs to finish the task and make sure everyone can return to the ranger station." % [water, weather],"female_line":"Niharika says: I will count the team while you check the return path. Kavyanshu will keep the radio open, and Daisy will alert us if anything changes.","c":[[action_b,"s5",3],["Ask the trained ranger team to take the specialist task","s5",3],["Leave the team behind and take an unknown shortcut","s5",0]],"tip":"Keep the group together and use known paths, especially near water or steep ground."},
 		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Record the result and share the safety lesson.","text":"The field operation is nearly complete. The %s is secure, the wildlife team has received the report, and Niharika and Kavyanshu confirm that everyone is accounted for. Daisy gives a calm bark as the next beacon appears beyond %s." % [mission_type, place],"c":[["Save the field notes and prepare for the next beacon","END",3],["Thank the team and restock the ranger supplies","END",3]],"tip":"Every careful report helps the next ranger team protect people and wildlife."}
 	]
-	# Real, playable swimming routes are inserted only into water-crossing
-	# operations. Every swim has a marked launch, guide and dry bypass.
+	# Rescue operations and supervised water crossings are real branches in
+	# the generated mission, not just words in a random objective.
 	var water_mission_types := [
 		"river crossing challenge",
 		"flood evacuation",
@@ -138,7 +138,14 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		"riverfront flood evacuation",
 		"monsoon floodplain mapping"
 	]
-	if mission_type in water_mission_types:
+	var rescue_mission := (
+		mission_type.contains("rescue") or mission_type.contains("evacuation")
+		or mission_type.contains("lost hiker") or mission_type.contains("missing child")
+		or mission_type.contains("search") or mission_type.contains("stranded")
+	)
+	var water_mission := mission_type in water_mission_types
+	var rescue_scene_id := "s_rescue_plan" if rescue_mission else "s3"
+	if water_mission:
 		var preparation_choices: Array = scenes[1].get("c", [])
 		for choice_index in range(preparation_choices.size()):
 			preparation_choices[choice_index][1] = "s_water_crossing"
@@ -150,11 +157,30 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 			"text":"The mission route reaches a supervised swimming lane. The ranger guide has checked the depth, current, launch platform and far-bank exit. A life jacket is ready. You may take the short guided swim or remain on firm ground and use the marked footbridge. Swimming is optional; both routes reach the same mission area.",
 			"female_line":"The guide says: I will stay beside the marked lane. Keep your life jacket fastened and follow my signal.",
 			"c":[
-				["Wear the life jacket and swim across the marked lane with the guide","s3",3],
-				["Stay dry and follow the marked footbridge to the far bank","s3",3],
-				["Enter the unmarked water without checking the route","s3",0]
+				["Wear the life jacket and swim across the marked lane with the guide",rescue_scene_id,3],
+				["Stay dry and follow the marked footbridge to the far bank",rescue_scene_id,3],
+				["Enter the unmarked water without checking the route",rescue_scene_id,0]
 			],
 			"tip":"Only use the marked, supervised water lane in the game. In real life, never enter floodwater or an unchecked current."
+		})
+	if rescue_mission:
+		if not water_mission:
+			var approach_choices: Array = scenes[1].get("c", [])
+			for choice_index in range(approach_choices.size()):
+				approach_choices[choice_index][1] = "s_rescue_plan"
+			scenes[1]["c"] = approach_choices
+		scenes.insert(3 if water_mission else 2, {
+			"id":"s_rescue_plan",
+			"set":String(region.get("setting","jungle")),
+			"objective":"Reach the rescue point and bring the person or animal to trained help.",
+			"text":"The distress signal leads to a marked rescue point. A person or animal needs help, but the approach must remain safe. The ranger team has a radio, first-aid kit and approved reach-or-throw rescue equipment. Keep the casualty calm and let trained responders handle dangerous access.",
+			"female_line":"The guide says: Stay on firm ground, keep the radio open and follow the rescue team's instructions.",
+			"c":[
+				["Call the trained rescue team and use the marked safe approach", "s3", 3],
+				["Use the approved rescue equipment from a secure position", "s3", 3],
+				["Enter a dangerous area alone without checking it", "s3", 0]
+			],
+			"tip":"In a real emergency, call local emergency services and trained responders. Do not enter floodwater, unstable slopes or dangerous wildlife areas."
 		})
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
