@@ -965,7 +965,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 		"rescue_beacon":
 			_spawn_combat_flash(_mission_site_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.78, 0.22))
 			var beacon_pulse := activate_wildlife_deterrent()
-			return {"success":true,"name":"Rescue Beacon","message":"A bright rescue beacon marks the safest route to the mission point and guides nearby survivors. " + String(beacon_pulse.get("message", ""))}
+			return {"success":true,"name":"Rescue Beacon","message":"A bright rescue beacon highlights the mission point and marks the safest route. " + String(beacon_pulse.get("message", ""))}
 		"nexus_surge":
 			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
 			_guardian_shield_timer = maxf(_guardian_shield_timer, 24.0)
