@@ -216,9 +216,9 @@ var _team_popup: ConfirmationDialog
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Settings. Android TalkBack remains available and is never switched off by the game. For faster gameplay guidance, the built-in Game Screen Reader is recommended because it is designed around the game's movement and action controls."},
-	{"title": "Move and activate", "body": "During free movement, swipe one finger up to move forward, down to move back, left to move left and right to move right. Swipes that begin on a game control do not move the ranger. Touch Jump, Rescue, Deterrent or a mission choice once to hear its name; double tap the same control within the short Android-style double-tap interval to activate it. During a mission decision, swipe to browse choices and double tap the chosen option."},
+	{"title": "Move and activate", "body": "In Game Screen Reader Mode, the left side has four movement controls. Single tap Move Forward to step forward, Move Back to step back, Move Left or Move Right to change direction. Repeat single taps for quick consecutive steps. The up and down controls use the vertical Y direction: up is forward and down is backward. The right side has action controls. Tap an action once to hear its name, then double tap that same action to activate it. During a mission decision, swipe up or down to move through choices and double tap the selected choice."},
 	{"title": "Screen reader safety gestures", "body": "Movement swipes work in the open world area and never start on a button. Two-finger swipes browse or repeat spoken guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. The Android hardware Back button opens the game's back or pause confirmation. Touching a button never counts as a movement swipe."},
-	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive; no Start or Interact button is needed. The gameplay screen keeps the 3D world and essential action controls visible. In Game Screen Reader Mode, one-finger swipes move the ranger and double taps activate focused actions. In normal mode, use the joystick and tap action controls once. The world pauses while choices are open."},
+	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive. In Game Screen Reader Mode, use single taps on the left-side movement pad and double taps on right-side action controls. In normal mode, hold and move the joystick on the left to travel, and tap action controls once on the right. Movement and action areas are kept separate so a quick movement gesture does not trigger an action. The world pauses while choices are open."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -1635,7 +1635,7 @@ func _show_game_credits() -> void:
 
 	box.add_child(HSeparator.new())
 	var note := _label(22, Color(0.8, 0.95, 1.0))
-	note.text = "Third-party asset credits are listed here with their creators and licence details. This list will be updated when more art packs are added."
+	note.text = "Third-party artwork and environment resources are acknowledged here with their creators and licence details."
 	box.add_child(note)
 	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 	call_deferred("_announce_screen_content")
