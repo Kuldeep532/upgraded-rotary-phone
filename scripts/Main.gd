@@ -686,8 +686,21 @@ func _on_guardian_power_requested() -> void:
 		result = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
 	var power_name := String(result.get("name", ""))
-	if power_name in ["Web Swing", "Super Jump", "Wall Climb", "Guardian Flight", "Skybreak Flight", "Verdant Rift"]:
-
+	if not bool(result.get("success", false)):
+		audio.play_cue("warning")
+	elif not selected_power.is_empty():
+		var power_sound_map := {
+			"verdant_rift": "verdant_rift",
+			"guardian_pulse": "guardian_pulse",
+			"chrono_veil": "chrono_veil",
+			"nature_bind": "nature_bind",
+			"aegis_link": "aegis_link",
+			"skybreak_flight": "skybreak_flight",
+			"rescue_beacon": "rescue_beacon",
+			"nexus_surge": "nexus_surge"
+		}
+		audio.play_cue(String(power_sound_map.get(selected_power, "discovery")))
+	elif power_name in ["Web Swing", "Super Jump", "Wall Climb", "Guardian Flight"]:
 		audio.play_cue("web_swing")
 	elif power_name == "Web Shot" or power_name == "Web Trap" or power_name == "Rescue Teleport":
 		audio.play_cue("web_shot")
