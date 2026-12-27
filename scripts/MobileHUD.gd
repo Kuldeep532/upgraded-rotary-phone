@@ -78,6 +78,7 @@ signal jump_requested
 signal inspect_requested
 signal rescue_requested
 signal weapon_requested
+signal vehicle_travel_requested
 signal guardian_power_requested
 signal pickup_requested
 signal equip_requested
@@ -158,6 +159,7 @@ var _pickup_button: Button
 var _equip_button: Button
 var _attack_button: Button
 var _fire_button: Button
+var _vehicle_button: Button
 var _power_button: Button
 var _weapon_cycle_button: Button
 var _eat_button: Button
@@ -354,6 +356,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
+	if _vehicle_button != null: _vehicle_button.visible = bool(actions.get("vehicle", false))
 
 
 func _screen_reader_active() -> bool:
@@ -550,6 +553,8 @@ func _build() -> void:
 	_action_column.add_child(_attack_button)
 	_fire_button = _context_button("FIRE", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
+	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
+	_action_column.add_child(_vehicle_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level. Powers include protection, fast movement and web-based rescue abilities.", func(): guardian_power_requested.emit())
 	_power_button.visible = true
 	_power_button.accessibility_name = "Guardian Power"
