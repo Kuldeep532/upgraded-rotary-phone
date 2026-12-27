@@ -2198,7 +2198,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 	if _climb_in_progress:
 		return "The climb is already in progress. Please wait."
 	if _endless_roaming:
-		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.8 * clampf(speed_scale, 0.65, 1.0))
+		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.0))
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
 		if bool(_cfg.get("fall", false)):
@@ -3640,9 +3640,9 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 	var ground := PlaneMesh.new()
 	ground.size = Vector2(chunk_size, chunk_size)
 	_add_endless_mesh(chunk, ground, Color(0.12, 0.31, 0.16), center)
-	for i in range(9):
-		var local_x := rng.randf_range(-25.0, 25.0)
-		var local_z := rng.randf_range(-25.0, 25.0)
+	for i in range(28):
+		var local_x := rng.randf_range(-116.0, 116.0)
+		var local_z := rng.randf_range(-116.0, 116.0)
 		var trunk := CylinderMesh.new()
 		trunk.top_radius = 0.18
 		trunk.bottom_radius = 0.32
@@ -3654,11 +3654,11 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		crown.height = crown.radius * 1.5
 		var leaf_colour := Color(0.1, 0.34, 0.16) if String(region.get("setting", "")) != "autumn_forest" else Color(0.58, 0.29, 0.1)
 		_add_endless_mesh(chunk, crown, leaf_colour, tree_pos + Vector3(0.0, trunk.height * 0.58, 0.0))
-	for i in range(7):
+	for i in range(18):
 		var rock := SphereMesh.new()
 		rock.radius = rng.randf_range(0.35, 1.0)
 		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
-		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-27.0, 27.0), 0.2, rng.randf_range(-27.0, 27.0)))
+		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-118.0, 118.0), 0.2, rng.randf_range(-118.0, 118.0)))
 	var region_setting := String(region.get("setting", "jungle"))
 	if region_setting == "mountain":
 		for peak_index in range(3):
@@ -3738,7 +3738,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		pond.top_radius = rng.randf_range(4.5, 8.0)
 		pond.bottom_radius = pond.top_radius
 		pond.height = 0.12
-		var pond_position := center + Vector3(rng.randf_range(-16.0, 16.0), 0.22, rng.randf_range(-16.0, 16.0))
+		var pond_position := center + Vector3(rng.randf_range(-96.0, 96.0), 0.22, rng.randf_range(-96.0, 96.0))
 		var water := _add_endless_mesh(chunk, pond, Color(0.08, 0.42, 0.62, 0.86), pond_position)
 		var water_material := water.material_override as StandardMaterial3D
 		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -3749,7 +3749,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 	beacon.top_radius = 0.07
 	beacon.bottom_radius = 0.11
 	beacon.height = 2.2
-	var beacon_node := _add_endless_mesh(chunk, beacon, Color(0.88, 0.7, 0.2), center + Vector3(rng.randf_range(-22.0, 22.0), 1.0, rng.randf_range(-22.0, 22.0)))
+	var beacon_node := _add_endless_mesh(chunk, beacon, Color(0.88, 0.7, 0.2), center + Vector3(rng.randf_range(-112.0, 112.0), 1.0, rng.randf_range(-112.0, 112.0)))
 	beacon_node.name = String(region.get("landmark", "Ranger Landmark")).replace(" ", "")
 	_stage.add_child(chunk)
 	return chunk
@@ -3804,7 +3804,7 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 	var foods := ["forest berries","wild guava","edible roots","forest fruit"]
 	for index in range(rng.randi_range(1, 3)):
 		var food_name := String(foods[rng.randi_range(0, foods.size() - 1)])
-		var position := center + Vector3(rng.randf_range(-22.0, 22.0), 0.35, rng.randf_range(-22.0, 22.0))
+		var position := center + Vector3(rng.randf_range(-112.0, 112.0), 0.35, rng.randf_range(-112.0, 112.0))
 		var plant := Node3D.new()
 		plant.name = "Gatherable_" + food_name.replace(" ", "_")
 		plant.position = position
