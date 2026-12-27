@@ -330,6 +330,11 @@ func _on_power_review_requested(application_id: String, username: String, power_
 
 func _on_power_action_completed(action: String, result: Dictionary) -> void:
 	if action == "my_powers":
+		if not bool(result.get("success", false)):
+			GameManager.set_power_entitlements([])
+			if hud != null and hud.visible:
+				hud.show_feedback("Your powers could not be verified. Reconnect to the internet and sign in again before using them.", false, 6.0)
+			return
 		var granted: Array = []
 		for entry in result.get("powers", []):
 			if typeof(entry) == TYPE_DICTIONARY:
@@ -353,7 +358,11 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 			hud.show_feedback("The power assignment has been updated.", true, 5.0)
 			account_gate.request_my_powers()
 		else:
-			hud.show_feedback("The power assignment could not be changed. Only Kuldeep's administrator profile can assign powers.", false, 6.0)
+			var assignment_error := String(result.get("error", ""))
+			var assignment_message := "The power assignment could not be changed. Only Kuldeep's administrator profile can assign powers."
+			if assignment_error == "VERIFIED_TEAM_MISSION_REQUIRED":
+				assignment_message = "This player must first complete a team mission with another signed-in player. An account alone is not enough."
+			hud.show_feedback(assignment_message, false, 7.0)
 	elif action == "admin_power_list":
 		if bool(result.get("success", false)):
 			hud.show_power_admin_results(result)
