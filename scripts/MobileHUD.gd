@@ -1456,7 +1456,7 @@ func show_settings() -> void:
 	box.add_child(animal_label)
 	var animal_choice := OptionButton.new()
 	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony", "wolf", "red_panda", "deer", "falcon"]
-	var animal_labels := ["No animal companion", "Aira — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout"]
+	var animal_labels := ["No animal companion", "Arrow — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout"]
 	for animal_index in range(animal_ids.size()):
 		animal_choice.add_item(animal_labels[animal_index], animal_index)
 	animal_choice.custom_minimum_size = Vector2(0, 76)
