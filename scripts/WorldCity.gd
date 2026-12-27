@@ -3550,22 +3550,46 @@ func _has_cover_from(threat_position: Vector3) -> bool:
 
 
 func _update_daisy_alerts() -> void:
-	if not is_instance_valid(_daisy_root) and not is_instance_valid(_aira_root):
+	var has_daisy := is_instance_valid(_daisy_root)
+	var has_cat_scout := is_instance_valid(_aira_root)
+	if not has_daisy and not has_cat_scout:
 		return
 	var closest := 999.0
+	var threat_name := "dangerous wildlife"
+	var threat_position := Vector3.ZERO
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
-			closest = minf(closest, _player_position.distance_to(animal.position))
-	if closest <= 10.0 and not _daisy_threat_alerted:
+			var distance := _player_position.distance_to(animal.position)
+			if distance < closest:
+				closest = distance
+				threat_name = String(entry.get("species", "dangerous wildlife"))
+				threat_position = animal.position
+	for entry in _bandit_nodes:
+		var bandit := entry.get("node") as Node3D
+		if is_instance_valid(bandit):
+			var distance := _player_position.distance_to(bandit.position)
+			if distance < closest:
+				closest = distance
+				threat_name = "a hostile person"
+				threat_position = bandit.position
+	if closest <= 16.0 and not _daisy_threat_alerted:
 		_daisy_threat_alerted = true
-		var animal_id := String(GameManager.settings.get("animal_companion", ""))
-		var animal_names := {"aira": "Aira the cat", "kavyanshu_german_shepherd": "German Shepherd", "labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony", "wolf": "Wolf Scout", "red_panda": "Red Panda Scout", "deer": "Deer Companion", "falcon": "Falcon Scout"}
-		var companion_name := String(animal_names.get(animal_id, "animal"))
-		daisy_alert_requested.emit("Your " + companion_name + " companion has noticed a dangerous animal nearby. Stay alert and use the Mission Guide to locate a safe route.")
-	elif closest > 15.0:
+		var relative := threat_position - _player_position
+		var direction := "ahead"
+		if absf(relative.x) > absf(relative.z):
+			direction = "to your right" if relative.x > 0.0 else "to your left"
+		elif relative.z > 0.0:
+			direction = "behind you"
+		var alert_message := ""
+		if has_daisy:
+			alert_message = "Daisy, Kavyanshu's German Shepherd, uses her scent-tracking and guardian awareness to detect " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Her warning gives the team time to choose a safer route."
+		else:
+			alert_message = "Your cat scout has noticed " + threat_name + " " + direction + ", about " + str(snappedf(closest, 0.5)) + " metres away. Keep a safe distance and check the Mission Guide."
+		daisy_alert_requested.emit(alert_message)
+	elif closest > 20.0:
 		_daisy_threat_alerted = false
 
 
