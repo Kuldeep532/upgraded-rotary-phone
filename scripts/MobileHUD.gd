@@ -1675,10 +1675,14 @@ func _show_about() -> void:
 	for item in links:
 		var link_title: String = String(item[0])
 		var link_url: String = String(item[1])
-		box.add_child(_button("Open " + link_title, func(): OS.shell_open(link_url), 25, 78.0))
+		box.add_child(_button("Open " + link_title, _open_social_link.bind(link_url), 25, 78.0))
 	box.add_child(_button("Contact Support", _show_contact, 25, 80.0))
 	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 	call_deferred("_announce_screen_content")
+
+
+func _open_social_link(url: String) -> void:
+	OS.shell_open(url)
 
 
 func _show_contact() -> void:
