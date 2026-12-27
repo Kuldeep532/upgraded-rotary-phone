@@ -839,6 +839,7 @@ func _begin_story(index: int) -> void:
 	world.active = true
 	audio.begin_gameplay()
 	audio.play_cue("open")
+	audio.play_cue("mission_alert")
 	if index < 0:
 		world.reset_survival_state()
 		var seed_value := 0
@@ -1055,7 +1056,7 @@ func _on_story_finished(result: Dictionary) -> void:
 		kitten_tts.stop()
 	hud.set_in_story(false)
 	world.active = false
-	audio.play_cue("discovery")
+	audio.play_cue("rescue_success")
 	audio.play_cue("success")
 	hud.show_summary(result)
 	if account_gate != null and String(GameManager.settings.get("account_mode", "guest")) == "online":
