@@ -36,6 +36,7 @@ var _profile: Dictionary = {}
 var _access_token := ""
 var _email_dialog: ConfirmationDialog
 var _email_prompt_field: LineEdit
+var _password_recovery_flow: bool = false
 
 
 func _ready() -> void:
@@ -87,7 +88,21 @@ func create_family_account(username: String, password: String, gender: String, f
 	_send_request({"action": "admin_create", "username": username, "password": password, "gender": gender, "full_name": full_name}, "admin_create", true)
 
 
+func open_password_recovery(access_token: String) -> void:
+	if access_token.is_empty():
+		return
+	_access_token = access_token
+	_password_recovery_flow = true
+	_mode = "change_password"
+	_render_mode()
+	_password.text = ""
+	_password.placeholder_text = "New password (at least 8 characters)"
+	_status.text = "Choose a new password for your account."
+	show()
+
+
 func open_password_change() -> void:
+	_password_recovery_flow = false
 	if _access_token.is_empty():
 		return
 	_mode = "change_password"
@@ -454,7 +469,15 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 			return
 		if _pending_action == "update_password" and bool(parsed.get("success", false)):
 			_password.clear()
-			_status.text = "Your password has been changed successfully."
+			if _password_recovery_flow:
+				_password_recovery_flow = false
+				_access_token = ""
+				_clear_saved_session()
+				_mode = "login"
+				_render_mode()
+				_status.text = "Your password has been reset. Please sign in with your new password."
+			else:
+				_status.text = "Your password has been changed successfully."
 			return
 		if _pending_action == "update_password" and bool(parsed.get("success", false)):
 			_password.clear()
