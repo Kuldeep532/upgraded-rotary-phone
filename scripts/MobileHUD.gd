@@ -1255,7 +1255,7 @@ func show_profile() -> void:
 	box.add_child(_button("Save Name", func():
 		GameManager.set_setting("player_name", profile_name.text.strip_edges())
 		announce_action("Name saved")
-		show_settings()
+		show_profile()
 	, 26, 84.0))
 	var animal_label := _label(25, Color.WHITE)
 	animal_label.text = "Animal companion (optional)"
@@ -1287,7 +1287,7 @@ func show_profile() -> void:
 			GameManager.save_game()
 			animal_companion_changed.emit()
 			announce_action("Animal choice saved")
-			show_settings()
+			show_profile()
 		, 26, 84.0))
 	else:
 		var no_animal_note := _label(21, Color(0.72, 0.88, 0.8))
