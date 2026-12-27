@@ -1180,27 +1180,13 @@ func show_menu(in_story: bool) -> void:
 	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d missions to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
 	box.add_child(info)
 	box.add_child(survival_info)
-	box.add_child(_button("Start game" if GameManager.completed_count() == 0 else "Continue game", _continue_campaign, 30, 100.0))
-	box.add_child(_button("Game controls tutorial", _open_gameplay_tutorial_from_menu, 27, 88.0))
-	box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 27, 88.0))
-	box.add_child(_button("Profile", show_profile, 28, 92.0))
-	if String(GameManager.settings.get("account_mode", "guest")) == "online":
-		box.add_child(_button("Play Online with Teams", func(): team_requested.emit(), 28, 92.0))
-	
-	box.add_child(_button("Jungle Survival — Endless Missions", func():
-		close_modal()
-		story_chosen.emit(-1)
-	, 28, 92.0))
+	box.add_child(_button("Start Game", _continue_campaign, 30, 100.0))
+	box.add_child(_button("Play with Teams", func(): team_requested.emit(), 28, 92.0))
+	box.add_child(_button("Settings", show_profile, 28, 92.0))
 	if in_story:
-		box.add_child(_button("Resume current level", close_modal, 28, 88.0))
-	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
-	if not checkpoint.is_empty() and int(checkpoint.get("story_index", -1)) >= 0:
-		var saved_story: Dictionary = checkpoint.get("story", {})
-		var saved_title: String = String(saved_story.get("title", "Saved journey"))
-		var resume_note := _label(24, Color(0.8, 0.95, 1.0))
-		resume_note.text = "Saved journey: " + saved_title
+		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
+		resume_note.text = "Your current journey is saved. Start Game will continue it."
 		box.add_child(resume_note)
-		box.add_child(_button("Resume saved journey", _resume_saved_journey, 28, 92.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -1233,41 +1219,23 @@ func _continue_campaign() -> void:
 
 func show_profile() -> void:
 	var box := _open_modal("profile")
-	box.add_child(_head("PLAYER PROFILE", 44, ACCENT))
+	box.add_child(_head("PROFILE", 44, ACCENT))
 	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
 	var username := String(GameManager.settings.get("account_username", GameManager.get_player_name()))
 	var full_name := String(GameManager.settings.get("account_full_name", ""))
 	var status := _label(25, Color.WHITE)
 	status.text = "Player: " + (full_name if not full_name.is_empty() else username if not username.is_empty() else "Guest")
-	status.text += "\\nUsername: " + (username if not username.is_empty() else "Guest")
-	status.text += "\\nAccount: " + ("Online account saved on this phone" if account_mode == "online" else "Guest — local play. Sign in only when you want online teams.")
+	status.text += "\nUsername: " + (username if not username.is_empty() else "Guest")
+	status.text += "\nAccount: " + ("Invited online account" if account_mode == "online" else "Guest — basic local play")
+	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
-
-	var reader_toggle := CheckButton.new()
-	reader_toggle.text = "Enable Screen Reader Mode"
-	reader_toggle.button_pressed = _screen_reader_active()
-	reader_toggle.custom_minimum_size = Vector2(0, 76)
-	reader_toggle.add_theme_font_size_override("font_size", 28)
-	reader_toggle.accessibility_name = "Enable Screen Reader Mode"
-	reader_toggle.accessibility_description = "Turn the game's own spoken guidance on or off. It is off by default. Android TalkBack remains available."
-	reader_toggle.toggled.connect(func(enabled: bool):
-		GameManager.complete_accessibility_setup(true, enabled)
-		GameManager.set_setting("screen_reader_preference_set", true)
-		show_profile()
-		if enabled:
-			call_deferred("_announce_screen_content")
-		else:
-			DisplayServer.tts_stop()
-	)
-	box.add_child(reader_toggle)
-
 	if account_mode != "online":
-		box.add_child(_button("Log in to an online account", func(): login_requested.emit(), 28, 88.0))
+		box.add_child(_button("Sign in to an invited account", func(): login_requested.emit(), 27, 88.0))
 	else:
-		box.add_child(_button("Complete profile", func(): profile_completion_requested.emit(), 26, 84.0))
+		box.add_child(_button("Edit profile information", func(): profile_completion_requested.emit(), 26, 84.0))
 		var granted_options := GameManager.get_granted_power_options()
 		if not granted_options.is_empty():
-			var power_label := _label(20, Color(0.82, 0.94, 0.9))
+			var power_label := _label(22, Color(0.82, 0.94, 0.9))
 			power_label.text = "Assigned Guardian Power"
 			box.add_child(power_label)
 			var power_picker := OptionButton.new()
@@ -1280,22 +1248,26 @@ func show_profile() -> void:
 				if String(power_data.get("id", "")) == GameManager.get_selected_power():
 					power_picker.select(option_index)
 			power_picker.item_selected.connect(func(index: int):
-				GameManager.select_power(String(power_picker.get_item_metadata(index)))
-				announce_action("Selected " + power_picker.get_item_text(index))
+					GameManager.select_power(String(power_picker.get_item_metadata(index)))
+					announce_action("Selected " + power_picker.get_item_text(index))
 			)
 			box.add_child(power_picker)
 		if bool(GameManager.settings.get("is_admin", false)):
-			box.add_child(_button("Manage Super Powers", show_power_admin_panel, 26, 84.0))
+			box.add_child(_button("Manage Guardian Powers", show_power_admin_panel, 25, 84.0))
 		else:
-			box.add_child(_button("Apply for a Super Power", show_power_application_panel, 26, 84.0))
-	box.add_child(_button("Get my current location", func(): location_requested.emit(), 26, 84.0))
-	var location_note := _label(19, Color(0.76, 0.88, 0.9))
-	location_note.text = "Optional: the game requests one location reading only after you press this button. It is not saved to your profile or shared with your team."
-	box.add_child(location_note)
+			box.add_child(_button("Request a Guardian Power", show_power_application_panel, 25, 84.0))
 	if bool(GameManager.settings.get("is_admin", false)) or bool(GameManager.settings.get("is_account_manager", false)):
-		box.add_child(_button("Add Player Account", show_admin_panel, 26, 84.0))
-	box.add_child(_button("Settings", show_settings, 26, 84.0))
-	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
+		box.add_child(_button("Manage invited player accounts", show_admin_panel, 25, 84.0))
+	box.add_child(_button("Settings", show_settings, 28, 88.0))
+	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
+	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
+	box.add_child(_button("About Us", _show_about, 26, 84.0))
+	var creative_credit := _label(22, GOOD)
+	creative_credit.text = "Creative direction, planning and game design: Niharika"
+	creative_credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(HSeparator.new())
+	box.add_child(creative_credit)
+	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -1433,7 +1405,7 @@ func show_power_admin_results(result: Dictionary) -> void:
 
 func show_settings() -> void:
 	var box := _open_modal("settings")
-	box.add_child(_head("PROFILE AND SETTINGS", 44, ACCENT))
+	box.add_child(_head("SETTINGS", 44, ACCENT))
 	var name_label := _label(25, Color.WHITE)
 	name_label.text = "Your name"
 	box.add_child(name_label)
@@ -1536,14 +1508,10 @@ func show_settings() -> void:
 		box.add_child(_button("Screen reader tutorial", _open_tutorial_from_menu, 25, 84.0))
 		box.add_child(_button("Gameplay controls tutorial", _open_gameplay_tutorial_from_menu, 25, 84.0))
 	box.add_child(HSeparator.new())
-	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
-	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
 	box.add_child(_button("Awards and achievements", _open_awards, 26, 84.0))
-	box.add_child(_button("Game Credits", _show_game_credits, 26, 84.0))
-	box.add_child(_button("Social media", _show_social_media, 26, 84.0))
-	box.add_child(_button("About Jungle Survival", _show_about, 26, 84.0))
-	box.add_child(_button("Contact Us", _show_contact, 26, 84.0))
-	box.add_child(_button("Back to main menu", func(): show_menu(_in_story), 26, 84.0))
+	box.add_child(_button("Credits", _show_game_credits, 26, 84.0))
+	box.add_child(_button("Contact Support", _show_contact, 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -1557,23 +1525,14 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 	if page == "contact":
 		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Survival%20Support"), 26, 84.0))
 		box.add_child(_button("Open GitHub support page", func(): OS.shell_open("https://github.com/Kuldeep532/upgraded-rotary-phone/issues"), 26, 84.0))
-	box.add_child(_button("Back to Profile and Settings", show_settings, 26, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
 func _show_social_media() -> void:
-	var box := _open_modal("social_media")
-	box.add_child(_head("SOCIAL MEDIA", 42, ACCENT))
-	var intro := _label(25, Color.WHITE)
-	intro.text = "Follow game updates and community news. More social profiles will be added here later."
-	box.add_child(intro)
-	box.add_child(_button("Instagram profile", func(): OS.shell_open("https://www.instagram.com/_kuldeep_kumar_yadav/"), 26, 84.0))
-	box.add_child(_button("GitHub profile", func(): OS.shell_open("https://github.com/Kuldeep532"), 26, 84.0))
-	var note := _label(22, Color(0.8, 0.95, 1.0))
-	note.text = "Other social links will appear here when they are ready."
-	box.add_child(note)
-	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
-	call_deferred("_announce_screen_content")
+	_show_about()
+
+
 
 
 func _open_awards() -> void:
@@ -1611,12 +1570,6 @@ func _show_game_credits() -> void:
 	var developer := _label(30, GOOD)
 	developer.text = "Developer\nKuldeep Kumar Yadav"
 	box.add_child(developer)
-
-	box.add_child(HSeparator.new())
-	var creative_credit := _label(26, GOOD)
-	creative_credit.text = "Creative direction, planning and game design: Niharika"
-	creative_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(creative_credit)
 
 	box.add_child(HSeparator.new())
 	box.add_child(_head("ART AND 3D ASSETS", 30, ACCENT))
@@ -1688,8 +1641,33 @@ func _show_terms() -> void:
 
 
 func _show_about() -> void:
-	_show_information_page("about", "ABOUT JUNGLE SURVIVAL",
-		"Jungle Survival is a story-led nature adventure about exploring forests, caring for wildlife, helping people and making thoughtful choices.\n\nExplore connected journeys, discover changing environments, listen for nearby animals and birds, and learn through the choices you make. Your progress and achievements are saved on this device.\n\nThe game offers a full-screen third-person 3D world, nature sounds, spoken story guidance, adjustable text and reduced-motion settings.\n\nCreated by Kuldeep Kumar Yadav.")
+	var box := _open_modal("about")
+	box.add_child(_head("ABOUT US", 42, ACCENT))
+	var intro := _label(26, Color.WHITE)
+	intro.text = "Jungle Survival is a story-led, open-ended nature adventure. Explore a living world, discover changing environments, protect wildlife, help people and make thoughtful choices. The original story campaign and Endless Adventure are designed to reward curiosity, teamwork and careful decisions."
+	box.add_child(intro)
+	var features := _label(24, Color(0.82, 0.94, 0.9))
+	features.text = "Explore forests and new regions. Meet animals and discover habitats. Complete story journeys and evolving survival missions. Play alone or join invited friends in team adventures. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
+	box.add_child(features)
+	var creator := _label(25, GOOD)
+	creator.text = "Created by Kuldeep Kumar Yadav\nIndependent game developer"
+	box.add_child(creator)
+	box.add_child(HSeparator.new())
+	box.add_child(_head("CONNECT", 30, ACCENT))
+	var links := [
+		["Instagram", "https://www.instagram.com/_kuldeep_kumar_yadav?gwpx=bG83bDFlazllYXZn"],
+		["LinkedIn", "https://www.linkedin.com/in/kuldeep-kumar-yadav-36042421b?utm_source=share_via&utm_content=profile&utm_medium=member_android"],
+		["Discord Community", "https://discord.gg/8yNMps5g"],
+		["Reddit", "https://www.reddit.com/u/kuldeep839/s/GotxpSJeCa"],
+		["Facebook", "https://www.facebook.com/share/1GD7x52DNn/"]
+	]
+	for item in links:
+		var link_title: String = String(item[0])
+		var link_url: String = String(item[1])
+		box.add_child(_button("Open " + link_title, func(): OS.shell_open(link_url), 25, 78.0))
+	box.add_child(_button("Contact Support", _show_contact, 25, 80.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
 
 
 func _show_contact() -> void:
