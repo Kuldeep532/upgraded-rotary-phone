@@ -2032,11 +2032,14 @@ func show_failure(result: Dictionary) -> void:
 	var lesson := _label(28, Color(0.8, 0.95, 1.0))
 	lesson.text = "REAL-LIFE LESSON\n" + String(result.get("lesson", "Pause, check the situation and ask trained people for help."))
 	box.add_child(lesson)
-	var retry_level := clampi(int(result.get("level_number", 1)) - 1, 0, StoryData.count() - 1)
-	box.add_child(_button("Retry this level from the beginning", func():
-		close_modal()
-		story_chosen.emit(retry_level)
-	, 28, 96.0))
+	if String(result.get("failure_kind", "")) == "survival":
+		box.add_child(_button("Retry Survival Mission", _on_next, 28, 96.0))
+	else:
+		var retry_level := clampi(int(result.get("level_number", 1)) - 1, 0, StoryData.count() - 1)
+		box.add_child(_button("Retry this level from the beginning", func():
+			close_modal()
+			story_chosen.emit(retry_level)
+		, 28, 96.0))
 	box.add_child(_button("Return to main menu", func(): show_menu(false), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
