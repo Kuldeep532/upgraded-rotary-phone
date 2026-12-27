@@ -158,6 +158,7 @@ var _recovered_supply_count: int = 0
 var _bandit_attack_cooldown: float = 0.0
 var _combat_cooldown: float = 0.0
 var _fish_animation_time: float = 0.0
+var _team_mission_active: bool = false
 
 
 func _ready() -> void:
@@ -212,6 +213,10 @@ func refresh_avatar() -> void:
 
 func set_scene_context(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
+
+
+func set_team_mission_active(active_value: bool) -> void:
+	_team_mission_active = active_value
 
 
 func show_story_scene(info: Dictionary) -> void:
@@ -1002,6 +1007,18 @@ func _guardian_power_flight() -> String:
 
 
 func _guardian_teleport() -> String:
+	if _team_mission_active:
+		last_move_succeeded = false
+		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
+	var mission_text := (String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var approved_teleport_context := false
+	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap"]:
+		if mission_text.contains(required_context):
+			approved_teleport_context = true
+			break
+	if not approved_teleport_context:
+		last_move_succeeded = false
+		return "Teleport is unavailable here because the mission does not require it. Save this ability for a marked rescue crossing or blocked route."
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
 		return "Rescue Teleport is unavailable while another movement is active."
@@ -2603,6 +2620,11 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Nilgai": [Color(0.38, 0.39, 0.32), 1.12, "antelope", "grassland"],
 		"Indian wild boar": [Color(0.25, 0.2, 0.16), 0.82, "wild_boar", "woodland"],
 		"Marsh crocodile": [Color(0.25, 0.34, 0.22), 1.55, "crocodile", "wetland"],
+		"Ancient Marsh Crocodile": [Color(0.18, 0.28, 0.2), 1.92, "crocodile", "wetland"],
+		"Moonfire Fox": [Color(0.42, 0.28, 0.62), 0.82, "fox", "woodland"],
+		"Crystal Antler Stag": [Color(0.34, 0.56, 0.58), 1.32, "deer", "crystal_lake"],
+		"Mossback Giant Turtle": [Color(0.22, 0.38, 0.28), 1.35, "turtle", "wetland"],
+		"Skyglider Roc": [Color(0.34, 0.48, 0.68), 1.72, "raptor", "mountain"],
 		"Asian elephant": [Color(0.43, 0.44, 0.42), 1.45, "elephant", "woodland"],
 		"Gaur": [Color(0.22, 0.17, 0.13), 1.22, "bovid", "woodland"],
 		"Indian bison calf": [Color(0.36, 0.28, 0.2), 0.72, "bovid", "woodland"],
@@ -2702,11 +2724,11 @@ func _populate_wildlife(scene_id: String) -> void:
 	var level := scene_id.substr(0, 1)
 	var habitat_by_level := {
 		"a": ["woodland", "grassland", "meadow", "wetland"],
-		"s": ["woodland", "grassland", "wetland", "mountain", "meadow", "dry_forest"],
+		"s": ["woodland", "grassland", "wetland", "mountain", "meadow", "dry_forest", "crystal_lake"],
 		"b": ["woodland", "grassland", "wetland"],
 		"c": ["woodland", "wetland"],
 		"d": ["woodland", "dry_forest", "grassland", "wetland"],
-		"e": ["woodland", "meadow", "wetland"],
+		"e": ["woodland", "meadow", "wetland", "crystal_lake"],
 		"f": ["woodland", "wetland", "grassland"],
 		"m": ["mountain", "woodland"]
 	}
@@ -3708,20 +3730,31 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 
 func _spawn_fish_school(parent: Node3D, water_position: Vector3, rng: RandomNumberGenerator, depth_level: int, species: Array) -> void:
 	var fish_count := rng.randi_range(2, 3) + clampi(depth_level, 1, 3)
+	var giant_fish_spawned := false
 	for index in range(fish_count):
 		var fish := Node3D.new()
 		var fish_species_name := String(species[index % species.size()]) if not species.is_empty() else "Freshwater fish"
-		fish.name = "Peaceful_" + fish_species_name.replace(" ", "_")
+		var is_giant_fish := fish_species_name.to_lower().contains("giant") or fish_species_name.to_lower().contains("titan") or fish_species_name.to_lower().contains("arowana")
+		if is_giant_fish and giant_fish_spawned:
+			fish_species_name = "Freshwater fish"
+			is_giant_fish = false
+		if is_giant_fish:
+			giant_fish_spawned = true
+		fish.name = ("Giant_" if is_giant_fish else "Peaceful_") + fish_species_name.replace(" ", "_")
 		fish.set_meta("species_name", fish_species_name)
 		fish.position = water_position + Vector3(rng.randf_range(-4.5, 4.5), -0.11 - float(depth_level) * 0.08, rng.randf_range(-4.5, 4.5))
 		var body := SphereMesh.new()
-		body.radius = 0.18 + float(depth_level) * 0.045
-		body.height = body.radius * 0.72
+		body.radius = (0.62 if is_giant_fish else 0.18) + float(depth_level) * (0.11 if is_giant_fish else 0.045)
+		body.height = body.radius * (0.62 if is_giant_fish else 0.72)
 		var colour := [Color(0.94, 0.65, 0.22), Color(0.78, 0.82, 0.86), Color(0.24, 0.62, 0.72)][rng.randi_range(0, 2)]
 		_add_endless_mesh(fish, body, colour, Vector3.ZERO)
 		var tail := PrismMesh.new()
-		tail.size = Vector3(0.18, 0.22, 0.06)
-		_add_endless_mesh(fish, tail, colour.darkened(0.12), Vector3(0.0, 0.0, 0.22 + float(depth_level) * 0.02))
+		tail.size = Vector3(0.18 if not is_giant_fish else 0.42, 0.22 if not is_giant_fish else 0.48, 0.06)
+		_add_endless_mesh(fish, tail, colour.darkened(0.12), Vector3(0.0, 0.0, 0.22 + float(depth_level) * (0.02 if not is_giant_fish else 0.045)))
+		if is_giant_fish:
+			var dorsal_fin := PrismMesh.new()
+			dorsal_fin.size = Vector3(0.24, 0.42, 0.08)
+			_add_endless_mesh(fish, dorsal_fin, colour.darkened(0.18), Vector3(0.0, body.radius * 0.82, -0.04))
 		parent.add_child(fish)
 		_fish_nodes.append({"node":fish,"origin":fish.position,"phase":rng.randf_range(0.0, TAU),"speed":rng.randf_range(0.22, 0.48),"depth":depth_level})
 
