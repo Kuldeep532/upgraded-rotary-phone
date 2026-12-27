@@ -909,6 +909,74 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
+func activate_exclusive_power(power_id: String) -> Dictionary:
+	if _guardian_power_cooldown > 0.0:
+		return {"success":false,"message":"Your exclusive guardian power is recharging. Please wait a moment."}
+	if power_id not in ["verdant_rift", "guardian_pulse", "chrono_veil", "nature_bind", "aegis_link", "skybreak_flight", "rescue_beacon", "nexus_surge"]:
+		return {"success":false,"message":"This power is not assigned to the current profile."}
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var mission_keywords := {
+		"verdant_rift": ["rescue", "route", "blocked", "lost", "search", "cross"],
+		"guardian_pulse": ["protect", "evacuat", "defend", "shelter", "crowd"],
+		"chrono_veil": ["escape", "timed", "chase", "urgent", "danger"],
+		"nature_bind": ["bandit", "hostile", "capture", "threat"],
+		"aegis_link": ["companion", "niharika", "guardian", "rescue", "protect"],
+		"skybreak_flight": ["roof", "high-rise", "tower", "airlift", "aircraft", "city"],
+		"rescue_beacon": ["lost", "search", "rescue", "evacuat", "radio", "beacon"],
+		"nexus_surge": ["final", "emergency", "crisis", "team", "mission"]
+	}
+	var matched := false
+	for keyword in mission_keywords[power_id]:
+		if mission_text.contains(keyword):
+			matched = true
+			break
+	if not matched:
+		return {"success":false,"message":"This power is linked to its own mission type. Complete a matching " + String(GameManager.POWER_CATALOG[power_id].get("mission", "guardian")) + " mission to use it."}
+	_guardian_power_cooldown = 4.0
+	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
+	match power_id:
+		"verdant_rift":
+			var teleport_message := await _guardian_teleport()
+			return {"success":last_move_succeeded,"name":"Verdant Rift","message":"Kuldeep opens a green rift and crosses the blocked route. " + teleport_message}
+		"guardian_pulse":
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 14.0)
+			var pulse_result := activate_wildlife_deterrent()
+			return {"success":true,"name":"Guardian Pulse","message":"A protective pulse surrounds nearby survivors and pushes immediate danger back. " + String(pulse_result.get("message", ""))}
+		"chrono_veil":
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 10.0)
+			_bandit_attack_cooldown = maxf(_bandit_attack_cooldown, 3.5)
+			_wildlife_attack_cooldown = maxf(_wildlife_attack_cooldown, 3.5)
+			var veil_move := move_player(Vector2(0.0, -1.0), 5.0)
+			return {"success":last_move_succeeded,"name":"Chrono Veil","message":"Time seems to slow around nearby threats while a short shield protects your escape. " + veil_move}
+		"nature_bind":
+			var bind_result := _web_trap_nearby_bandits(15.0, 8.0)
+			return {"success":bool(bind_result.get("success", false)),"name":"Nature Bind","message":"Living vines safely restrain nearby hostile attackers without harming wildlife. " + String(bind_result.get("message", ""))}
+		"aegis_link":
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 20.0)
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 18)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			if is_instance_valid(_niharika_rig):
+				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
+				_spawn_web_line(_niharika_rig.position + Vector3(0.0, 1.0, 0.0))
+			return {"success":true,"name":"Niharika Aegis Link","message":"Niharika links her Guardian Aegis with Kuldeep. Both are wrapped in a shared protective field for twenty seconds."}
+		"skybreak_flight":
+			var flight_message := await _guardian_power_flight()
+			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"Kuldeep rises above the danger and reaches the elevated rescue route. " + flight_message}
+		"rescue_beacon":
+			_spawn_combat_flash(_mission_site_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.78, 0.22))
+			var beacon_pulse := activate_wildlife_deterrent()
+			return {"success":true,"name":"Rescue Beacon","message":"A bright rescue beacon marks the safest route to the mission point and guides nearby survivors. " + String(beacon_pulse.get("message", ""))}
+		"nexus_surge":
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 24.0)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			_spawn_combat_flash(_player_position + Vector3(0.0, 1.5, 0.0), Color(0.2, 1.0, 0.72))
+			if is_instance_valid(_niharika_rig):
+				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.2, 0.0), Color(0.2, 1.0, 0.72))
+			return {"success":true,"name":"Nexus Surge","message":"Kuldeep and Niharika combine their guardian energy, restoring up to thirty health points and shielding the team for twenty-four seconds."}
+	return {"success":false,"message":"This guardian power is unavailable right now."}
+
+
 func _guardian_power_flight() -> String:
 	if _climb_in_progress or not is_instance_valid(_avatar_rig) or not _endless_roaming:
 		last_move_succeeded = false
