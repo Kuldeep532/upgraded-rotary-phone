@@ -1506,7 +1506,7 @@ func show_accessibility_settings() -> void:
 		GameManager.complete_accessibility_setup(true, not reader_on)
 		show_accessibility_settings()
 		if not reader_on:
-			call_deferred("_announce_screen_content")
+			speak("Game Screen Reader is on. Accessibility settings.", true)
 		else:
 			DisplayServer.tts_stop()
 	, 27, 88.0))
