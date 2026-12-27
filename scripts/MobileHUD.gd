@@ -196,6 +196,7 @@ var _team_poll_timer: Timer
 var _team_access_token := ""
 var _team_action := ""
 var _team_busy := false
+var _leave_team_after_failure: bool = false
 var _team_status_label: Label
 var _team_results: VBoxContainer
 var _team_invites: VBoxContainer
@@ -2240,6 +2241,7 @@ func _team_request(action: String, data: Dictionary = {}) -> void:
 func finish_team_mission(completed: bool) -> void:
 	if _team_access_token.is_empty():
 		return
+	_leave_team_after_failure = not completed
 	_team_request("finish", {"completed": completed})
 
 
@@ -2278,10 +2280,16 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 	match _team_action:
 		"search_players":
 			_render_team_search(data.get("players", []))
-		"create_team", "invite", "respond_invite", "ready", "leave_team", "finish":
+		"create_team", "invite", "respond_invite", "ready", "leave_team":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
 			_team_request("status")
+		"finish":
+			if _leave_team_after_failure:
+				_leave_team_after_failure = false
+				_team_request("leave_team")
+			else:
+				_team_request("status")
 		"start":
 			if int(data.get("mission_seed", 0)) > 0:
 				_start_team_mission(int(data["mission_seed"]))
