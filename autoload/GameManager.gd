@@ -20,7 +20,7 @@ const AVATAR_CATALOG := {
 	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
 	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Squad Specialist", "description": "A confident trail adventurer with a warm amber outfit."},
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
-	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Main Heroine", "description": "The central hero of the family adventure, with a distinctive emerald outfit."},
+	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Fairy Guardian", "description": "A fairy-powered heroine with protective light, healing and flight abilities. She likes Ansh and does not use Spider-Man-style powers."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."}
 }
 
