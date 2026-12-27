@@ -78,6 +78,16 @@ func create_family_account(username: String, password: String, gender: String, f
 	_send_request({"action": "admin_create", "username": username, "password": password, "gender": gender, "full_name": full_name}, "admin_create", true)
 
 
+func open_password_change() -> void:
+	if _access_token.is_empty():
+		return
+	_mode = "change_password"
+	_render_mode()
+	_password.text = ""
+	_password.placeholder_text = "New password (at least 8 characters)"
+	show()
+
+
 func open_gate() -> void:
 	_mode = "welcome"
 	_render_mode()
@@ -239,7 +249,7 @@ func _render_mode() -> void:
 	_username_row.visible = _mode in ["login", "reset"]
 	_email_row.visible = _mode in ["login", "reset", "complete"]
 	_full_name_row.visible = _mode == "complete"
-	_password_row.visible = _mode == "login"
+	_password_row.visible = _mode in ["login", "change_password"]
 	_main_button.visible = _mode != "welcome"
 	_switch_button.visible = _mode in ["login", "reset"]
 	_reset_button.visible = _mode == "login"
@@ -261,6 +271,14 @@ func _render_mode() -> void:
 			_description.text = "Enter your username or recovery email. A reset message can only be sent after an email has been added to the account."
 			_main_button.text = "Send reset email"
 			_switch_button.text = "Back to log in"
+		"change_password":
+			_title.text = "Change password"
+			_description.text = "Choose a new password with at least 8 characters. Your current account will remain signed in."
+			_main_button.text = "Update password"
+			_switch_button.text = "Back to Profile"
+			_reset_button.visible = false
+			_switch_button.visible = true
+			_guest_button.visible = false
 		"complete":
 			_title.text = "Complete your profile"
 			_description.text = "Add only the details needed for your game account. Your email is private. Age and date of birth are not required."
@@ -276,6 +294,9 @@ func _switch_mode() -> void:
 	if _busy:
 		return
 	if _mode == "login":
+		hide()
+		return
+	if _mode == "change_password":
 		hide()
 		return
 	if _mode == "reset":
@@ -355,6 +376,15 @@ func _submit() -> void:
 				_status.text = "Enter your username or recovery email."
 				return
 			payload = {"action": "request_password_reset", "username": username_value, "email": email_value}
+		"change_password":
+			if _access_token.is_empty():
+				_status.text = "Please sign in again before changing your password."
+				return
+			if password_value.length() < 8:
+				_status.text = "Choose a password with at least 8 characters."
+				return
+			_send_request({"action": "update_password", "password": password_value}, "update_password", true)
+			return
 		"complete":
 			if _access_token.is_empty():
 				_status.text = "Please log in again to update your profile."
@@ -400,6 +430,11 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	if response_code == 200 and typeof(parsed) == TYPE_DICTIONARY:
 		if _pending_action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
 			power_action_completed.emit(_pending_action, parsed)
+			return
+		if _pending_action == "update_password" and bool(parsed.get("success", false)):
+			_mode = "login"
+			_password.clear()
+			_status.text = "Your password has been changed successfully."
 			return
 		if _pending_action == "admin_create" and bool(parsed.get("success", false)):
 			admin_account_created.emit(parsed)
