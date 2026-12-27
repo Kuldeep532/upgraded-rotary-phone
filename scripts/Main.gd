@@ -639,7 +639,7 @@ func _on_rescue_requested() -> void:
 	await world.animate_bank_rescue()
 	mission.paused = false
 	_swim_action_busy = false
-	mission.choose(0)
+	mission.choose_safest_option()
 
 
 
