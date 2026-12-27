@@ -615,7 +615,7 @@ func _spawn_web_line(target: Vector3) -> void:
 	line_node.mesh = line_mesh
 	_stage.add_child(line_node)
 	var fade := create_tween()
-	fade.tween_interval(0.55)
+	fade.tween_interval(0.95)
 	fade.tween_callback(func():
 		if is_instance_valid(line_node):
 			line_node.queue_free()
@@ -660,6 +660,43 @@ func _web_trap_nearby_bandits(max_distance: float, duration: float) -> Dictionar
 	if trapped_count == 0:
 		return {"success":false,"message":"No hostile group is within the Web Trap radius."}
 	return {"success":true,"message":"Web Trap catches %d nearby hostile target(s) for %.0f seconds. Move to protect the people and secure the area." % [trapped_count, duration]}
+
+
+func _guardian_web_swing() -> String:
+	if not _endless_roaming:
+		last_move_succeeded = false
+		return "Web Swing is available during Endless Survival."
+	if _climb_in_progress:
+		last_move_succeeded = false
+		return "Your current movement action is still in progress."
+	var start_position := _player_position
+	var web_anchor := start_position + Vector3(0.0, 10.0, -7.0)
+	var swing_peak := start_position + Vector3(0.0, 4.8 if not reduce_motion else 2.2, -6.5)
+	var landing_position := start_position + Vector3(0.0, 0.0, -13.0)
+	_spawn_web_line(web_anchor)
+	_player_position = landing_position
+	_climb_in_progress = true
+	last_move_succeeded = true
+	_avatar_moving_timer = 0.95
+	if is_instance_valid(_avatar_rig):
+		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
+			_avatar_move_tween.kill()
+		var starting_rotation := _avatar_rig.rotation
+		_avatar_move_tween = create_tween()
+		var lift_time := 0.34 if not reduce_motion else 0.22
+		var travel_time := 0.48 if not reduce_motion else 0.28
+		_avatar_move_tween.tween_property(_avatar_rig, "position", swing_peak, lift_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_avatar_move_tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.24, lift_time)
+		_avatar_move_tween.tween_property(_avatar_rig, "position", landing_position, travel_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_avatar_move_tween.parallel().tween_property(_avatar_rig, "rotation", starting_rotation, travel_time)
+		_avatar_move_tween.tween_callback(func():
+			_climb_in_progress = false
+			_ensure_endless_chunks()
+		)
+	else:
+		_climb_in_progress = false
+		_ensure_endless_chunks()
+	return "Web Swing sends a bright line to an overhead anchor, carries you through a smooth aerial arc and lands you farther along the trail."
 
 
 func _guardian_wall_climb() -> String:
@@ -780,11 +817,8 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false)
 			var nova_message := String(nova_result.get("message", ""))
 			return {"success":true,"name":"Guardian Nova","tier":tier,"message":"Guardian Nova combines a protective shield with a wide warning pulse. " + nova_message}
 		11:
-			var web_anchor := _player_position + Vector3(0.0, 9.0, -7.0)
-			_spawn_web_line(web_anchor)
-			jump_player()
-			var swing_result := move_player(Vector2(0.0, -1.0), 13.0)
-			return {"success":last_move_succeeded,"name":"Web Swing","tier":tier,"message":"Web Swing launches a bright guardian line to an overhead anchor and carries you forward in a fast aerial arc. " + swing_result}
+			var swing_result := _guardian_web_swing()
+			return {"success":last_move_succeeded,"name":"Web Swing","tier":tier,"message":swing_result}
 		12:
 			var web_shot := _web_trap_nearest_bandit(16.0, 5.0)
 			return {"success":bool(web_shot.get("success", false)),"name":"Web Shot","tier":tier,"message":String(web_shot.get("message", "No target is in range."))}
