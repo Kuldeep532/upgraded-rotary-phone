@@ -35,5 +35,15 @@ class AndroidExportPlugin extends EditorExportPlugin:
 			"com.microsoft.onnxruntime:onnxruntime-android:1.20.0"
 		])
 
+	func _get_android_manifest_activity_element_contents(platform: EditorExportPlatform, debug: bool) -> String:
+		return """
+		<intent-filter>
+			<action android:name="android.intent.action.VIEW" />
+			<category android:name="android.intent.category.DEFAULT" />
+			<category android:name="android.intent.category.BROWSABLE" />
+			<data android:scheme="junglesurvival" android:host="auth" android:path="/reset" />
+		</intent-filter>
+		"""
+
 	func _get_name() -> String:
 		return PLUGIN_NAME
