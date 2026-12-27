@@ -442,6 +442,11 @@ func _on_play_offline_requested() -> void:
 			hud.show_avatar_setup(true)
 	else:
 		hud.show_accessibility_setup()
+	var offline_powers := GameManager.get_power_entitlement_ids()
+	var offline_message := "Story, solo adventures, wildlife and local progress work offline. Team invitations and shared missions need an internet connection."
+	if not offline_powers.is_empty():
+		offline_message += " Your previously verified guardian powers are also available for this saved profile."
+	hud.show_feedback(offline_message, true, 7.0)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 
