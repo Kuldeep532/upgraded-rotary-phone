@@ -260,7 +260,8 @@ func _process(delta: float) -> void:
 			rest_cue.emit("A little rest for your eyes and a gentle stretch can feel good. There is no rush.")
 
 func can_use_safety_extension() -> bool:
-	return not OS.has_feature("debug") and safety_sessions_completed == 1 and get_safety_remaining() > 0
+	# Healthy-play mode intentionally has no session-extension button.
+	return false
 
 
 func use_safety_extension() -> bool:
