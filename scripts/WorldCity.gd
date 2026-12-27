@@ -3779,7 +3779,12 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"vehicle":false}
+	for vehicle_entry in _vehicle_roots:
+		var nearby_vehicle := vehicle_entry.get("node") as Node3D
+		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
+			actions["vehicle"] = true
+			break
 	var nearest_pickup := 999.0
 	for index in range(_pickup_nodes.size() - 1, -1, -1):
 		var entry: Dictionary = _pickup_nodes[index]
@@ -3812,6 +3817,40 @@ func get_contextual_actions() -> Dictionary:
 	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
 	actions["weapons"] = not _owned_weapons.is_empty() and hostile_target_in_range
 	return actions
+
+
+func use_nearby_vehicle() -> Dictionary:
+	var best_index := -1
+	var best_distance := 8.0
+	for index in range(_vehicle_roots.size()):
+		var entry: Dictionary = _vehicle_roots[index]
+		var vehicle := entry.get("node") as Node3D
+		if not is_instance_valid(vehicle):
+			continue
+		var distance := _player_position.distance_to(vehicle.position)
+		if distance < best_distance:
+			best_distance = distance
+			best_index = index
+	if best_index < 0:
+		return {"success":false,"message":"Move closer to a marked ranger vehicle to use fast travel."}
+	var selected: Dictionary = _vehicle_roots[best_index]
+	var vehicle_node := selected.get("node") as Node3D
+	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
+	var destination := vehicle_node.position + Vector3(0.0, 0.0, -34.0)
+	if _endless_roaming:
+		_player_position = destination + Vector3(0.0, 0.0, 2.5)
+		vehicle_node.position = destination
+		_sync_avatar()
+		_ensure_endless_chunks()
+	else:
+		destination.x = clampf(destination.x, -22.0, 22.0)
+		destination.z = clampf(destination.z, -22.0, 22.0)
+		_player_position = destination + Vector3(0.0, 0.0, 2.5)
+		vehicle_node.position = destination
+		_sync_avatar()
+	vehicle_sound_requested.emit("vehicle_engine")
+	_last_vehicle_nearby_name = ""
+	return {"success":true,"message":"You travelled safely with the " + vehicle_name + " and reached the next marked route. The vehicle is ready nearby."}
 
 
 func collect_nearby_item() -> Dictionary:
