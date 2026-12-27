@@ -1096,6 +1096,7 @@ func use_teleport_room(confirmed_stuck: bool = false) -> String:
 	_player_position = destination
 	_sync_avatar()
 	_climb_in_progress = false
+	last_move_succeeded = true
 	if _endless_roaming:
 		_ensure_endless_chunks()
 	return "Safe travel complete. After three blocked movement attempts, the room returned you to firm ground beside the active mission beacon. Follow the marker to continue."
