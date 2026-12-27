@@ -1536,7 +1536,9 @@ func _show_information_page(page: String, heading: String, content: String) -> v
 	if page == "contact":
 		box.add_child(_button("Email support", func(): OS.shell_open("mailto:kuldeepky538@gmail.com?subject=Jungle%20Survival%20Support"), 26, 84.0))
 		box.add_child(_button("Open GitHub support page", func(): OS.shell_open("https://github.com/Kuldeep532/upgraded-rotary-phone/issues"), 26, 84.0))
-	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+		box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	else:
+		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
@@ -1637,7 +1639,7 @@ func _show_game_credits() -> void:
 	var note := _label(22, Color(0.8, 0.95, 1.0))
 	note.text = "Third-party artwork and environment resources are acknowledged here with their creators and licence details."
 	box.add_child(note)
-	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
