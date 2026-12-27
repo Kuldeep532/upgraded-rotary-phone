@@ -937,7 +937,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 	match power_id:
 		"verdant_rift":
 			var teleport_message := await _guardian_teleport()
-			return {"success":last_move_succeeded,"name":"Verdant Rift","message":"Kuldeep opens a green rift and crosses the blocked route. " + teleport_message}
+			return {"success":last_move_succeeded,"name":"Verdant Rift","message":"You open a green rift and cross the blocked route. " + teleport_message}
 		"guardian_pulse":
 			_guardian_shield_timer = maxf(_guardian_shield_timer, 14.0)
 			var pulse_result := activate_wildlife_deterrent()
@@ -961,7 +961,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 			return {"success":true,"name":"Niharika Aegis Link","message":"Niharika links her Guardian Aegis with Kuldeep. Both are wrapped in a shared protective field for twenty seconds."}
 		"skybreak_flight":
 			var flight_message := await _guardian_power_flight()
-			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"Kuldeep rises above the danger and reaches the elevated rescue route. " + flight_message}
+			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"You rise above the danger and reach the elevated rescue route. " + flight_message}
 		"rescue_beacon":
 			_spawn_combat_flash(_mission_site_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.78, 0.22))
 			var beacon_pulse := activate_wildlife_deterrent()
