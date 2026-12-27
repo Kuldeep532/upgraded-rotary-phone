@@ -891,7 +891,7 @@ func _on_choice(index: int) -> void:
 	if _swim_action_busy:
 		return
 	var scene_id := mission.current_scene_id()
-	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8") and index == 0
+	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0
 	if is_water_jump:
 		_swim_action_busy = true
 		mission.paused = true
