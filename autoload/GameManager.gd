@@ -33,7 +33,7 @@ const POWER_CATALOG := {
 	"nature_bind": {"name": "Nature Bind", "description": "Living vines hold a hostile target in place without harming wildlife.", "mission": "Safe Capture"},
 	"aegis_link": {"name": "Niharika Aegis Link", "description": "Niharika links her Guardian Aegis with Kuldeep, sharing a protective shield.", "mission": "Companion Rescue"},
 	"skybreak_flight": {"name": "Skybreak Flight", "description": "A controlled flight burst reaches elevated rescue platforms and rooftops.", "mission": "High-Rise Rescue"},
-	"rescue_beacon": {"name": "Rescue Beacon", "description": "Marks a safe route and guides nearby civilians toward the rescue point.", "mission": "Evacuation"},
+	"rescue_beacon": {"name": "Rescue Beacon", "description": "Highlights the mission rescue point and marks the safest route.", "mission": "Evacuation"},
 	"nexus_surge": {"name": "Nexus Surge", "description": "Kuldeep and Niharika combine their guardian energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"}
 }
 
