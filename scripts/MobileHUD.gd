@@ -156,6 +156,7 @@ var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _direction_pad: VBoxContainer
 var _action_column: GridContainer
+var _reader_direction_pad: GridContainer
 var _jump_button: Button
 var _interact_button: Button
 var _reader_toggle_button: Button
@@ -503,6 +504,13 @@ func _build() -> void:
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
 	_movement_controls.add_child(_touch_joystick)
+	_reader_direction_pad = GridContainer.new()
+	_reader_direction_pad.name = "SingleTapMovement"
+	_reader_direction_pad.columns = 2
+	_reader_direction_pad.add_theme_constant_override("h_separation", 8)
+	_reader_direction_pad.add_theme_constant_override("v_separation", 8)
+	_reader_direction_pad.visible = false
+	_movement_controls.add_child(_reader_direction_pad)
 	var action_spacer := Control.new()
 	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_movement_controls.add_child(action_spacer)
@@ -522,10 +530,11 @@ func _build() -> void:
 	]:
 		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 18, 52.0)
 		move_button.custom_minimum_size = Vector2(88.0, 52.0)
-		move_button.accessibility_description = "Move the ranger " + String(move_data["label"]).replace("MOVE ", "").to_lower() + "."
+		move_button.accessibility_name = "Single tap: " + String(move_data["label"]).replace("MOVE ", "move ").to_lower()
+		move_button.accessibility_description = "Single tap once to move " + String(move_data["label"]).replace("MOVE ", "").to_lower() + ". Tap again to take another quick step. These movement controls are on the left side. Action controls are on the right and need a double tap."
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
-		_action_column.add_child(move_button)
+		_reader_direction_pad.add_child(move_button)
 	# Keep the mission action first in the focus order. Contextual actions
 	# appear only when their scene needs them.
 	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 18, 68.0)
@@ -700,8 +709,9 @@ func apply_style() -> void:
 		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
+		_reader_direction_pad.visible = _screen_reader_active()
 		for move_button in _reader_move_buttons:
-			move_button.visible = false
+			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = _in_story and not _screen_reader_active()
@@ -736,10 +746,9 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = not _screen_reader_active()
-		# Directional text buttons are removed from the gameplay HUD.
-		# Screen Reader Mode uses the same one-finger directional swipes as requested.
+		_reader_direction_pad.visible = _screen_reader_active()
 		for move_button in _reader_move_buttons:
-			move_button.visible = false
+			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = value and not _screen_reader_active()
@@ -1056,10 +1065,12 @@ func handle_system_back() -> void:
 				show_exit_confirmation()
 			return
 		close_modal()
-		if previous_modal in ["privacy", "terms", "about", "contact", "social_media", "awards", "credits"]:
+		if previous_modal in ["privacy", "terms", "about"]:
+			show_profile()
+		elif previous_modal in ["contact", "awards", "credits"]:
 			show_settings()
 		elif previous_modal == "settings":
-			show_menu(_in_story)
+			show_profile()
 		elif previous_modal == "profile_name":
 			if bool(GameManager.settings.get("setup_completed", false)):
 				show_menu(_in_story)
@@ -1626,7 +1637,7 @@ func _show_game_credits() -> void:
 	var note := _label(22, Color(0.8, 0.95, 1.0))
 	note.text = "Third-party asset credits are listed here with their creators and licence details. This list will be updated when more art packs are added."
 	box.add_child(note)
-	box.add_child(_button("Back to Profile and Settings", show_settings, 26, 84.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 	call_deferred("_announce_screen_content")
 
 
