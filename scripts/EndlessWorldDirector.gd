@@ -177,7 +177,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	mission["variant_id"] = String(variant.get("name", "field_variation")).to_snake_case()
 	mission["mission_seed"] = abs(("%d:%d:%s" % [int(region.get("seed", 0)), sequence, String(variant.get("name", ""))]).hash())
 	mission["estimated_minutes"] = 12
-	mission["completion_prompt"] = "Your field notes are saved. You can stop here; the next expedition will be ready whenever you return."
+	mission["completion_prompt"] = "You have completed this expedition. You can stop here; the next expedition will be ready whenever you return."
 	return mission
 
 
