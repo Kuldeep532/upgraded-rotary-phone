@@ -503,10 +503,6 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 			else:
 				_status.text = "Your password has been changed successfully."
 			return
-		if _pending_action == "update_password" and bool(parsed.get("success", false)):
-			_password.clear()
-			_status.text = "Your password has been changed successfully."
-			return
 		if _pending_action == "admin_create" and bool(parsed.get("success", false)):
 			admin_account_created.emit(parsed)
 			_status.text = "Player account created successfully."
