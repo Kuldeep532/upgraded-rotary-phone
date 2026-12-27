@@ -1,5 +1,5 @@
 extends Node3D
-## Stylised 3D companion cat Aira. Built from lightweight meshes for mobile play.
+## Stylised 3D companion cat Arrow. Built from lightweight meshes for mobile play.
 
 var _tail: Node3D
 var _body: Node3D
@@ -8,8 +8,8 @@ var _wings: Array[Node3D] = []
 
 
 func build_aira() -> void:
-	name = "Aira"
-	set_meta("companion_role", "Trail Scout and Early-Warning Companion")
+	name = "Arrow"
+	set_meta("companion_role", "Moonbeam Scout and Early-Warning Companion")
 	_body = Node3D.new()
 	_body.name = "AiraBody"
 	add_child(_body)
