@@ -64,6 +64,7 @@ var _decision_rng := RandomNumberGenerator.new()
 var _presented_choice_indices: Array[int] = []
 var _last_choice_orders: Dictionary = {}
 var _survival_status_elapsed: float = 0.0
+var _risk_strikes: int = 0
 
 
 func _ready() -> void:
@@ -95,6 +96,7 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_earned = int(saved.get("earned", 0))
 	_possible = int(saved.get("possible", 0))
 	_tips = int(saved.get("tips", 0))
+	_risk_strikes = clampi(int(saved.get("risk_strikes", 0)), 0, 4)
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
 	_current = String(saved.get("current", story.get("start", "")))
@@ -118,6 +120,7 @@ func _save_checkpoint() -> void:
 		"earned": _earned,
 		"possible": _possible,
 		"tips": _tips,
+		"risk_strikes": _risk_strikes,
 		"scene_count": _scene_count,
 		"elapsed": _elapsed,
 	})
@@ -146,6 +149,7 @@ func _begin_story_data(data: Dictionary) -> void:
 	_earned = 0
 	_possible = 0
 	_tips = 0
+	_risk_strikes = 0
 	_scene_count = 0
 	_elapsed = 0.0
 	_setting = String(story["setting"])
@@ -297,8 +301,10 @@ func choose(index: int) -> void:
 		best = maxi(best, int(xa[2]))
 	var pts: int = int(c[2])
 	if pts <= 1:
-		_fail_decision(s, c, pts)
-		return
+		if _fail_decision(s, c, pts):
+			return
+	else:
+		_risk_strikes = maxi(0, _risk_strikes - 1)
 	if ch.size() > 1:
 		_earned += pts
 		if pts >= best:
@@ -328,40 +334,55 @@ func choose(index: int) -> void:
 		feedback.emit("OBJECTIVE COMPLETE. New objective: " + next_task, true)
 
 
-func _fail_decision(scene: Dictionary, choice: Array, points: int) -> void:
-	active = false
-	paused = false
-	var failed_scene_id := _current
-	_current = ""
-	GameManager.set_clock_running(false)
-	GameManager.clear_journey_checkpoint()
-	GameManager.add_karma(-15 if points == 0 else -8, "Mission decision caused avoidable harm or danger")
-	GameManager.add_karma(-15 if points == 0 else -8, "A harmful or reckless mission decision")
+func _fail_decision(scene: Dictionary, choice: Array, points: int) -> bool:
+	# A poor decision is not automatically fatal. Small mistakes add one risk
+	# strike; reckless choices add two. Good decisions later reduce the risk.
 	var decision := String(choice[0])
 	var lesson := String(scene.get("tip", DEFAULT_TIP))
-	var first_level_dead_end := false
-	var failure_kind := "critical" if points == 0 else "setback"
-	var consequence := "This choice could put people or wildlife at risk, delay help, or make the route unsafe. The mission stops here."
-	if first_level_dead_end:
-		consequence = "The team pauses at a safe point. You can retry this level, review the route marker and continue when ready."
-	elif points == 1:
-		consequence = "This decision creates a setback, but the journey is not permanently blocked. Retry this level and choose a safer route to continue."
-	if failed_scene_id in ["b6", "c3", "c4", "c7"] or String(scene.get("text", "")).to_lower().contains("water"):
-		consequence += " In real moving water, a person may remain in danger and an untrained rescuer can become another casualty. Call emergency services and trained rescuers; use a safe reach-or-throw aid if available. Do not enter dangerous water yourself."
-	var result := {
-		"title": String(story.get("title", "Forest journey")),
-		"decision": decision,
-		"lesson": lesson,
-		"consequence": consequence,
-		"failure_kind": failure_kind,
-		"first_level_dead_end": first_level_dead_end,
-		"level_number": story_index + 1,
-		"time": _elapsed,
-		"score": mastery(),
-		"tips": _tips + 1
-	}
-	story_failed.emit(result)
-
+	var failed_scene_id := _current
+	_risk_strikes = mini(4, _risk_strikes + (2 if points == 0 else 1))
+	_tips += 1
+	GameManager.add_karma(-15 if points == 0 else -8, "A risky mission decision")
+	var scene_text := String(scene.get("text", "")).to_lower()
+	var decision_text := decision.to_lower()
+	var explicit_critical := bool(scene.get("critical_failure", false))
+	var life_threatening := (
+		(scene_text.contains("raging current") or scene_text.contains("floodwater") or scene_text.contains("fast-moving water"))
+		and (decision_text.contains("enter the water") or decision_text.contains("jump into") or decision_text.contains("swim across"))
+	)
+	var exhausted_risk := _risk_strikes >= 4
+	if explicit_critical or life_threatening or exhausted_risk:
+		active = false
+		paused = false
+		_current = ""
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		var consequence := "The situation has become too dangerous to continue. The operation ends here. Your progress and lesson record are kept."
+		if life_threatening:
+			consequence += " In dangerous moving water, call trained rescuers and use a safe reach-or-throw aid. Do not enter the current yourself."
+		elif exhausted_risk and not explicit_critical:
+			consequence += " Several serious risks were ignored without correcting course. The team withdraws before anyone else is hurt."
+		story_failed.emit({
+			"title": String(story.get("title", "Forest journey")),
+			"decision": decision,
+			"lesson": lesson,
+			"consequence": consequence,
+			"failure_kind": "critical",
+			"level_number": story_index + 1,
+			"time": _elapsed,
+			"score": mastery(),
+			"tips": _tips,
+			"risk_strikes": _risk_strikes
+		})
+		return true
+	var setback := "This was a risky decision, but the team can still recover. "
+	if points == 0:
+		setback += "You lost time and supplies, and the team is taking a safer route now. "
+	else:
+		setback += "The team has slowed down to correct the mistake. "
+	setback += "Lesson: " + lesson
+	feedback.emit(setback, false)
+	return false
 
 func fail_survival_run() -> void:
 	if not active or not _free_adventure:
