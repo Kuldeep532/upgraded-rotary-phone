@@ -103,6 +103,9 @@ signal team_mission_start_requested(seed: int)
 signal team_voice_pressed
 signal team_voice_released
 signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
+signal password_change_requested
+signal admin_account_list_requested
+signal admin_account_status_requested(username: String, disabled: bool)
 signal power_application_requested(power_id: String)
 signal power_admin_list_requested
 signal power_assignment_requested(username: String, power_id: String, enabled: bool)
@@ -1092,7 +1095,8 @@ func handle_system_back() -> void:
 			show_profile()
 		elif previous_modal in ["contact", "awards", "credits", "accessibility_settings", "gameplay_controls_settings", "audio_settings"]:
 			show_settings()
-		elif previous_modal == "settings":
+			show_settings()
+		elif previous_modal in ["settings", "admin_dashboard", "admin_account_controls", "admin_account_list"]:
 			show_profile()
 		elif previous_modal == "profile_name":
 			if bool(GameManager.settings.get("setup_completed", false)):
@@ -1335,6 +1339,7 @@ func show_profile() -> void:
 		box.add_child(_button("Sign in to an invited account", func(): login_requested.emit(), 27, 88.0))
 	else:
 		box.add_child(_button("Edit profile information", func(): profile_completion_requested.emit(), 26, 84.0))
+		box.add_child(_button("Change Password", func(): password_change_requested.emit(), 26, 84.0))
 		var granted_options := GameManager.get_granted_power_options()
 		if not granted_options.is_empty():
 			var power_label := _label(22, Color(0.82, 0.94, 0.9))
@@ -1358,8 +1363,10 @@ func show_profile() -> void:
 			box.add_child(_button("Manage Guardian Powers", show_power_admin_panel, 25, 84.0))
 		else:
 			box.add_child(_button("Request a Guardian Power", show_power_application_panel, 25, 84.0))
-	if bool(GameManager.settings.get("is_admin", false)) or bool(GameManager.settings.get("is_account_manager", false)):
-		box.add_child(_button("Manage invited player accounts", show_admin_panel, 25, 84.0))
+	if bool(GameManager.settings.get("is_admin", false)):
+		box.add_child(_button("Admin Control Dashboard", show_admin_dashboard, 27, 88.0))
+	elif bool(GameManager.settings.get("is_account_manager", false)):
+		box.add_child(_button("Create Invited Player Account", show_admin_panel, 25, 84.0))
 	box.add_child(_button("Settings", show_settings, 28, 88.0))
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
@@ -1370,6 +1377,75 @@ func show_profile() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(creative_credit)
 	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_admin_dashboard() -> void:
+	if not bool(GameManager.settings.get("is_admin", false)):
+		show_profile()
+		return
+	var box := _open_modal("admin_dashboard")
+	box.add_child(_head("ADMIN CONTROL DASHBOARD", 40, ACCENT))
+	var note := _label(22, Color.WHITE)
+	note.text = "Owner controls are available only to Kuldeep's administrator account. Kavya can create invited player accounts but cannot ban players or change administrator settings."
+	box.add_child(note)
+	box.add_child(_button("Create New Player Account", show_admin_panel, 26, 86.0))
+	box.add_child(_button("Manage Player Access", show_admin_account_controls, 26, 86.0))
+	box.add_child(_button("Manage Guardian Powers", show_power_admin_panel, 26, 86.0))
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_admin_account_controls() -> void:
+	if not bool(GameManager.settings.get("is_admin", false)):
+		show_profile()
+		return
+	var box := _open_modal("admin_account_controls")
+	box.add_child(_head("PLAYER ACCOUNT ACCESS", 40, ACCENT))
+	var note := _label(22, Color.WHITE)
+	note.text = "Enter a player's username to suspend or restore access. Kuldeep's owner account is protected."
+	box.add_child(note)
+	var username := LineEdit.new()
+	username.placeholder_text = "Player username"
+	username.accessibility_name = "Player username"
+	username.custom_minimum_size = Vector2(0, 72)
+	box.add_child(username)
+	box.add_child(_button("Suspend Player", func():
+		if username.text.strip_edges().is_empty():
+			show_feedback("Enter a player username first.", false)
+			return
+		admin_account_status_requested.emit(username.text.strip_edges(), true)
+	, 25, 82.0))
+	box.add_child(_button("Restore Player Access", func():
+		if username.text.strip_edges().is_empty():
+			show_feedback("Enter a player username first.", false)
+			return
+		admin_account_status_requested.emit(username.text.strip_edges(), false)
+	, 25, 82.0))
+	box.add_child(_button("View All Player Accounts", func(): admin_account_list_requested.emit(), 25, 82.0))
+	box.add_child(_button("Back to Admin Dashboard", show_admin_dashboard, 25, 82.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_admin_account_list(result: Dictionary) -> void:
+	if not bool(GameManager.settings.get("is_admin", false)):
+		return
+	var box := _open_modal("admin_account_list")
+	box.add_child(_head("PLAYER ACCOUNTS", 40, ACCENT))
+	if result.has("error"):
+		var error_note := _label(22, Color.WHITE)
+		error_note.text = "The account list could not be loaded. Check your connection and try again."
+		box.add_child(error_note)
+	else:
+		var accounts: Array = result.get("accounts", [])
+		var summary := _label(22, Color(0.82, 0.94, 0.9))
+		summary.text = "Registered invited accounts: " + str(accounts.size())
+		box.add_child(summary)
+		for account in accounts:
+			var entry := _label(21, Color.WHITE)
+			entry.text = String(account.get("username", "Player")) + " — " + ("Suspended" if bool(account.get("disabled", false)) else "Active") + " — " + String(account.get("role", "player"))
+			box.add_child(entry)
+	box.add_child(_button("Back to Player Access", show_admin_account_controls, 25, 82.0))
 	call_deferred("_announce_screen_content")
 
 
