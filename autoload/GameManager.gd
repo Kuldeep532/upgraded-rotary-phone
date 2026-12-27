@@ -181,7 +181,10 @@ func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) ->
 	settings["power_entitlements"] = allowed
 	if cache_for_offline:
 		settings["offline_power_entitlements"] = allowed.duplicate()
-		settings["offline_power_username"] = String(settings.get("account_username", "")).to_lower()
+		var cache_username := String(settings.get("offline_profile_username", "")).to_lower()
+		if cache_username.is_empty():
+			cache_username = String(settings.get("account_username", "")).to_lower()
+		settings["offline_power_username"] = cache_username
 	if not allowed.has(String(settings.get("selected_power", ""))) and not allowed.is_empty():
 		settings["selected_power"] = allowed[0]
 	settings_changed.emit()
