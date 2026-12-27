@@ -16,6 +16,7 @@ signal combat_event(message: String, sound_name: String)
 
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
+	"city": {"sky": Color(0.42, 0.58, 0.72), "ground": Color(0.19, 0.22, 0.25), "trees": 0, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.95, "sun": Color(1.0, 0.91, 0.76)},
 	"waterfall": {"sky": Color(0.62, 0.82, 0.88), "ground": Color(0.14, 0.4, 0.2), "trees": 32, "river": true, "fall": true, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.98, 0.9)},
 	"river": {"sky": Color(0.6, 0.8, 0.9), "ground": Color(0.16, 0.42, 0.2), "trees": 26, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.88)},
 	"deep_river": {"sky": Color(0.32, 0.48, 0.58), "ground": Color(0.12, 0.25, 0.19), "trees": 20, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.82, "sun": Color(0.78, 0.86, 0.9)},
@@ -379,6 +380,8 @@ func show_setting(setting_name: String) -> void:
 	var ground := PlaneMesh.new()
 	ground.size = Vector2(100000.0, 100000.0) if _endless_roaming else Vector2(90.0, 90.0)
 	_mi(ground, _cfg["ground"], Vector3.ZERO)
+	if setting_name == "city":
+		_build_cityscape(rng)
 
 	if has_river:
 		var deep_channel := setting_name == "deep_river"
@@ -3036,6 +3039,42 @@ func _update_wildlife_threat(delta: float) -> void:
 		# reduce the impact of a close attack.
 		var damage := 8 if is_instance_valid(_niharika_rig) else 14
 		_apply_guardian_damage(damage)
+
+
+func _build_cityscape(rng: RandomNumberGenerator) -> void:
+	# A compact, procedural skyline frames city-protection missions without
+	# replacing the jungle opening or loading a large prebuilt city asset pack.
+	var road := BoxMesh.new()
+	road.size = Vector3(18.0, 0.08, 100000.0 if _endless_roaming else 84.0)
+	_mi(road, Color(0.075, 0.085, 0.1), Vector3.ZERO)
+	for lane_x in [-1.4, 1.4]:
+		var lane := BoxMesh.new()
+		lane.size = Vector3(0.12, 0.1, 100000.0 if _endless_roaming else 84.0)
+		_mi(lane, Color(0.92, 0.76, 0.34), Vector3(lane_x, 0.07, 0.0))
+	for side in [-1.0, 1.0]:
+		for index in range(9):
+			var height := rng.randf_range(9.0, 25.0)
+			var width := rng.randf_range(5.0, 9.0)
+			var depth := rng.randf_range(5.0, 10.0)
+			var building := BoxMesh.new()
+			building.size = Vector3(width, height, depth)
+			var shade := Color(0.22, 0.29, 0.36).lerp(Color(0.42, 0.47, 0.52), rng.randf())
+			_mi(building, shade, Vector3(side * rng.randf_range(13.0, 24.0), height * 0.5, -42.0 + float(index) * 10.5))
+			for floor_index in range(maxi(2, int(height / 3.2))):
+				var windows := BoxMesh.new()
+				windows.size = Vector3(width * 0.72, 0.42, 0.08)
+				var window_color := Color(0.92, 0.72, 0.32) if rng.randf() > 0.35 else Color(0.16, 0.28, 0.38)
+				_mi(windows, window_color, Vector3(side * rng.randf_range(13.0, 24.0), 1.5 + float(floor_index) * 2.5, -42.0 + float(index) * 10.5 + depth * 0.51))
+	for lamp_z in range(-32, 40, 16):
+		var pole := CylinderMesh.new()
+		pole.top_radius = 0.07
+		pole.bottom_radius = 0.1
+		pole.height = 5.0
+		_mi(pole, Color(0.16, 0.18, 0.2), Vector3(-7.5, 2.5, float(lamp_z)))
+		var lamp := SphereMesh.new()
+		lamp.radius = 0.28
+		lamp.height = 0.28
+		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
 
 func _build_vehicle_fleet() -> void:
