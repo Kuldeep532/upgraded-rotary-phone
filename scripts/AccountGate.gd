@@ -5,6 +5,7 @@ signal authenticated(profile: Dictionary)
 signal play_offline_requested
 signal admin_account_created(profile: Dictionary)
 signal power_action_completed(action: String, result: Dictionary)
+signal admin_control_completed(action: String, result: Dictionary)
 
 const SUPABASE_URL := "https://cpbwiarqlvtlnwbkmpws.supabase.co"
 const SUPABASE_PUBLISHABLE_KEY := "sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3"
@@ -69,6 +70,14 @@ func assign_power(username: String, power_id: String, enabled: bool = true) -> v
 
 func review_power(application_id: String, username: String, power_id: String, decision: String) -> void:
 	_send_request({"action": "admin_review_power", "application_id": application_id, "username": username, "power_id": power_id, "decision": decision}, "admin_review_power", true)
+
+
+func load_admin_accounts() -> void:
+	_send_request({"action": "admin_list_accounts"}, "admin_list_accounts", true)
+
+
+func set_account_status(username: String, disabled: bool) -> void:
+	_send_request({"action": "admin_set_account_status", "username": username, "disabled": disabled}, "admin_set_account_status", true)
 
 
 func create_family_account(username: String, password: String, gender: String, full_name: String) -> void:
@@ -279,6 +288,14 @@ func _render_mode() -> void:
 			_reset_button.visible = false
 			_switch_button.visible = true
 			_guest_button.visible = false
+		"change_password":
+			_title.text = "Change password"
+			_description.text = "Choose a new password with at least 8 characters. Your account will stay signed in."
+			_main_button.text = "Update password"
+			_switch_button.text = "Back to Profile"
+			_switch_button.visible = true
+			_guest_button.visible = false
+			_reset_button.visible = false
 		"complete":
 			_title.text = "Complete your profile"
 			_description.text = "Add only the details needed for your game account. Your email is private. Age and date of birth are not required."
@@ -293,7 +310,7 @@ func _render_mode() -> void:
 func _switch_mode() -> void:
 	if _busy:
 		return
-	if _mode == "login":
+	if _mode in ["login", "change_password"]:
 		hide()
 		return
 	if _mode == "change_password":
@@ -321,6 +338,16 @@ func _on_guest_button_pressed() -> void:
 		_skip_email_prompt()
 	else:
 		_continue_offline()
+
+
+func open_password_change() -> void:
+	if _access_token.is_empty():
+		return
+	_mode = "change_password"
+	_render_mode()
+	_password.text = ""
+	_password.placeholder_text = "New password (at least 8 characters)"
+	show()
 
 
 func open_profile_completion(profile: Dictionary) -> void:
@@ -385,6 +412,15 @@ func _submit() -> void:
 				return
 			_send_request({"action": "update_password", "password": password_value}, "update_password", true)
 			return
+		"change_password":
+			if _access_token.is_empty():
+				_status.text = "Please sign in again before changing your password."
+				return
+			if password_value.length() < 8:
+				_status.text = "Choose a password with at least 8 characters."
+				return
+			_send_request({"action": "update_password", "password": password_value}, "update_password", true)
+			return
 		"complete":
 			if _access_token.is_empty():
 				_status.text = "Please log in again to update your profile."
@@ -431,8 +467,15 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 		if _pending_action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
 			power_action_completed.emit(_pending_action, parsed)
 			return
+		if _pending_action in ["admin_list_accounts", "admin_set_account_status"]:
+			admin_control_completed.emit(_pending_action, parsed)
+			return
 		if _pending_action == "update_password" and bool(parsed.get("success", false)):
 			_mode = "login"
+			_password.clear()
+			_status.text = "Your password has been changed successfully."
+			return
+		if _pending_action == "update_password" and bool(parsed.get("success", false)):
 			_password.clear()
 			_status.text = "Your password has been changed successfully."
 			return
@@ -465,6 +508,9 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 		error_key = String(parsed.get("error", ""))
 	if _pending_action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
 		power_action_completed.emit(_pending_action, {"error": error_key, "success": false})
+		return
+	if _pending_action in ["admin_list_accounts", "admin_set_account_status"]:
+		admin_control_completed.emit(_pending_action, {"error": error_key, "success": false})
 		return
 	if _pending_action == "admin_create":
 		admin_account_created.emit({"error": error_key})
