@@ -884,7 +884,7 @@ func _on_scene(info: Dictionary) -> void:
 	var learning_card := String(info.get("learning_card", ""))
 	if scene_id == "s1" and int(info.get("estimated_minutes", 0)) > 0:
 		info["text"] = String(info.get("text", "")) + " This is a short expedition designed for about " + str(int(info.get("estimated_minutes", 12))) + " minutes. Your progress is saved as you go, and you can stop whenever you need."
-	if scene_id == "s3" and not field_challenge.is_empty():
+	if scene_id == "s2_bonus" and not field_challenge.is_empty():
 		info["text"] = String(info.get("text", "")) + " Optional field challenge: " + field_challenge
 	if scene_id in ["s5", "s7"] and not learning_card.is_empty():
 		info["text"] = String(info.get("text", "")) + " Field lesson: " + learning_card
