@@ -301,6 +301,7 @@ func _show(id: String) -> void:
 		"field_challenge": String(story.get("field_challenge", "")),
 		"learning_card": String(story.get("learning_card", "")),
 		"completion_prompt": String(story.get("completion_prompt", "")),
+		"estimated_minutes": int(story.get("estimated_minutes", 0)),
 		"child_line": String(s.get("child_line", "")),
 		"female_line": String(s.get("female_line", "")),
 		"male_line": String(s.get("male_line", "")),
