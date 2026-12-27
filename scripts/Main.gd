@@ -25,6 +25,7 @@ var _team_mission_active: bool = false
 var _accessibility_poll_elapsed: float = 0.0
 var _context_action_elapsed: float = 0.0
 var _recent_blocked_moves: int = 0
+var _last_reported_health: int = -1
 
 
 func _process(delta: float) -> void:
@@ -1024,6 +1025,8 @@ func _on_wildlife_threat_state_changed(state: String, species: String, distance:
 	if state == "clear":
 		hud.show_feedback("The immediate threat has moved away. Stay aware of your surroundings.", true, 3.0)
 		return
+	if state in ["alert", "stalking", "charging", "attack"]:
+		audio.play_cue("warning_soft")
 	var distance_text := str(snappedf(distance, 0.1)) + " metres"
 	var message := ""
 	match state:
@@ -1058,7 +1061,13 @@ func _on_vehicle_sound_requested(sound_kind: String) -> void:
 func _on_survival_health_changed(current_health: int, maximum_health: int) -> void:
 	if hud == null or mission == null or not mission.active:
 		return
-	audio.play_cue("guardian_damage")
+	if _last_reported_health >= 0 and current_health > _last_reported_health:
+		audio.play_cue("heal")
+	elif current_health <= 0:
+		audio.play_cue("guardian_damage")
+	elif current_health < _last_reported_health or _last_reported_health < 0:
+		audio.play_cue("warning_soft" if current_health * 3 <= maximum_health else "guardian_damage")
+	_last_reported_health = current_health
 	var message := "Guardian health: %d out of %d." % [current_health, maximum_health]
 	if current_health <= 0:
 		message += " The survival mission has ended."
