@@ -490,7 +490,6 @@ func _build() -> void:
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 10)
 	_choices.visible = true
-	_choices_panel.visible = true
 	_choices_panel.add_child(_choices)
 
 	_movement_controls = HBoxContainer.new()
