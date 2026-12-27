@@ -389,6 +389,8 @@ func _send_request(payload: Dictionary, action: String, use_user_token: bool = f
 		_busy = false
 		_set_controls_enabled(true)
 		_status.text = "Could not connect. Check your internet connection and try again."
+		if action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
+			power_action_completed.emit(action, {"success": false, "error": "NETWORK_UNAVAILABLE"})
 
 
 func _on_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
