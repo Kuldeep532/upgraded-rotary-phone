@@ -137,6 +137,7 @@ var _scroll: ScrollContainer
 var _text: Label
 var _feedback: Label
 var _choices: VBoxContainer
+var _choices_panel: PanelContainer
 var _dim: ColorRect
 var _modal_box: VBoxContainer
 var _modal_kind: String = ""
@@ -316,6 +317,7 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 
 func _style_gameplay_button(button: Button) -> void:
 	# Compact translucent tactical-forest surfaces with a clear gold focus ring.
+	button.focus_entered.connect(func(): accessibility_sound_requested.emit("focus"))
 	button.add_theme_stylebox_override("normal", _box(Color(0.018, 0.055, 0.042, 0.88), Color(0.72, 0.67, 0.42, 0.96), 2, 12, 6))
 	button.add_theme_stylebox_override("hover", _box(Color(0.10, 0.17, 0.12, 0.97), ACCENT, 3, 12, 6))
 	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.98), Color.WHITE, 3, 12, 6))
@@ -345,8 +347,8 @@ func is_in_swipe_area(screen_position: Vector2) -> bool:
 
 
 func _context_button(label: String, description: String, callback: Callable) -> Button:
-	var button := _button(label, callback, 16, 58.0)
-	button.custom_minimum_size = Vector2(112.0, 58.0)
+	var button := _button(label, callback, 18, 68.0)
+	button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(button)
 	button.accessibility_name = label.capitalize()
 	button.accessibility_description = description
@@ -474,15 +476,22 @@ func _build() -> void:
 	_feedback.visible = false
 	vb.add_child(_feedback)
 
+	_choices_panel = PanelContainer.new()
+	_choices_panel.name = "MissionChoiceCard"
+	_choices_panel.visible = false
+	_choices_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_choices_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.035, 0.028, 0.97), Color(0.92, 0.78, 0.30, 0.98), 3, 18, 16))
+	_choices_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_choices_panel.offset_left = 96.0
+	_choices_panel.offset_right = -96.0
+	_choices_panel.offset_top = -352.0
+	_choices_panel.offset_bottom = -104.0
+	add_child(_choices_panel)
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 10)
-	_choices.visible = false
-	add_child(_choices)
-	_choices.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_choices.offset_left = 18.0
-	_choices.offset_right = -18.0
-	_choices.offset_top = -360.0
-	_choices.offset_bottom = -120.0
+	_choices.visible = true
+	_choices_panel.visible = true
+	_choices_panel.add_child(_choices)
 
 	_movement_controls = HBoxContainer.new()
 	_movement_controls.name = "ActionHUD"
@@ -530,21 +539,22 @@ func _build() -> void:
 	for move_data in move_layout:
 		if move_data == null:
 			var pad_space := Control.new()
-			pad_space.custom_minimum_size = Vector2(48.0, 52.0)
+			pad_space.custom_minimum_size = Vector2(62.0, 58.0)
 			pad_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_reader_direction_pad.add_child(pad_space)
 			continue
-		var move_button := _button(String(move_data["label"]), func(): movement_requested.emit(move_data["direction"]), 16, 52.0)
-		move_button.custom_minimum_size = Vector2(48.0, 52.0)
-		move_button.accessibility_name = "Single tap: " + String(move_data["label"]).replace("MOVE ", "move ").to_lower()
-		move_button.accessibility_description = "Single tap once to move " + String(move_data["label"]).replace("MOVE ", "").to_lower() + ". Tap again to take another quick step. These movement controls are on the left side. Action controls are on the right and need a double tap."
+		var short_label := String(move_data["label"]).replace("MOVE ", "")
+		var move_button := _button(short_label, func(): movement_requested.emit(move_data["direction"]), 18, 60.0)
+		move_button.custom_minimum_size = Vector2(62.0, 60.0)
+		move_button.accessibility_name = "Move " + short_label.to_lower() + " — single tap"
+		move_button.accessibility_description = "Tap once to move " + short_label.to_lower() + ". Repeat taps for quick steps. Movement is on the left; actions are on the right."
 		move_button.visible = false
 		_reader_move_buttons.append(move_button)
 		_reader_direction_pad.add_child(move_button)
 	# Keep the mission action first in the focus order. Contextual actions
 	# appear only when their scene needs them.
 	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 18, 68.0)
-	_interact_button.custom_minimum_size = Vector2(148.0, 68.0)
+	_interact_button.custom_minimum_size = Vector2(152.0, 72.0)
 	_style_gameplay_button(_interact_button)
 	_interact_button.add_theme_stylebox_override("normal", _box(Color(0.22, 0.16, 0.035, 0.96), Color(1.0, 0.82, 0.25), 3, 18, 10))
 	_interact_button.add_theme_stylebox_override("focus", _box(Color(0.30, 0.22, 0.04, 0.99), Color(1.0, 0.92, 0.42), 5, 18, 10))
@@ -552,18 +562,18 @@ func _build() -> void:
 	_action_column.add_child(_interact_button)
 	_interact_button.visible = false
 	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
-	_jump_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_jump_button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(_jump_button)
 	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
 	_action_column.add_child(_jump_button)
 	_rescue_button = _button("RESCUE", func(): rescue_requested.emit(), 16, 58.0)
-	_rescue_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_rescue_button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(_rescue_button)
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
 	_weapon_button = _button("DETER", func(): weapon_requested.emit(), 16, 58.0)
-	_weapon_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_weapon_button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(_weapon_button)
 	_weapon_button.accessibility_name = "Activate wildlife deterrent"
 	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
@@ -659,6 +669,12 @@ func _build() -> void:
 	quick_actions.add_child(_button("SETTINGS", _quick_open_settings, 17, 58.0))
 	quick_actions.add_child(_button("GAME MENU", _quick_open_menu, 17, 58.0))
 	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
+	# Keep secondary survival tools out of the always-visible action cluster.
+	# They remain one tap away in the compact Quick Actions drawer.
+	for secondary in [_pickup_button, _equip_button, _vehicle_button, _weapon_cycle_button, _eat_button, _drink_button, _rest_button]:
+		if secondary.get_parent() == _action_column:
+			_action_column.remove_child(secondary)
+			quick_actions.add_child(secondary)
 
 	# One-tap switch for the game's own reader; never changes Android TalkBack.
 	_reader_toggle_button = _button("Game Reader: OFF", _toggle_game_reader, 18, 58.0)
@@ -770,6 +786,8 @@ func set_in_story(value: bool) -> void:
 		_feedback.visible = false
 	if _choices != null:
 		_choices.visible = false
+	_choices_panel.visible = false
+		_choices_panel.visible = false
 	if _decision_active:
 		action_prompt_changed.emit(false)
 	_decision_active = false
