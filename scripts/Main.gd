@@ -132,6 +132,7 @@ func _ready() -> void:
 	hud.drink_requested.connect(_on_drink_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
+	hud.teleport_room_requested.connect(_on_teleport_room_requested)
 	hud.exit_requested.connect(_exit_game)
 	hud.native_accessibility_setup_requested.connect(_show_native_accessibility_setup)
 	hud.login_requested.connect(_on_profile_login_requested)
@@ -784,6 +785,16 @@ func _on_mission_guide_requested() -> void:
 		hud.announce_action("Mission choices are open. Use a two-finger swipe in the upper swipe area to move focus. Touch an option to hear its name, then double tap it to confirm.")
 		return
 	hud.announce_action("Mission guide. " + mission.status_text() + ". Current task: " + objective + ". Mission location: " + site_guidance + ". Route guidance: " + route + ". Use the upper swipe area to move or browse controls. Touch action buttons and double tap to activate them.")
+
+
+func _on_teleport_room_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	hud.announce_action("Teleport Room opened. Safe return works when you are more than 24 metres from the active mission beacon. An unnecessary jump can trigger a dangerous rift trap.")
+	var report: String = await world.use_teleport_room()
+	if hud != null:
+		hud.show_feedback(report, not report.to_lower().contains("rift trap"), 7.0)
+		hud.announce_action(report)
 
 
 func _on_inspect_requested() -> void:
