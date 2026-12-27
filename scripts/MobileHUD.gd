@@ -548,6 +548,7 @@ func _build() -> void:
 		var short_label := String(move_data["label"]).replace("MOVE ", "")
 		var move_button := _button(short_label, func(): movement_requested.emit(move_data["direction"]), 18, 60.0)
 		move_button.custom_minimum_size = Vector2(62.0, 60.0)
+		_style_gameplay_button(move_button)
 		move_button.accessibility_name = "Move " + short_label.to_lower() + " — single tap"
 		move_button.accessibility_description = "Tap once to move " + short_label.to_lower() + ". Repeat taps for quick steps. Movement is on the left; actions are on the right."
 		move_button.visible = false
