@@ -839,7 +839,10 @@ func _on_inspect_requested() -> void:
 func _on_movement_requested(direction: Vector2) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
-	var move_scale := 0.48 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 1.0
+	# Keep single-tap movement responsive in spoken mode; ordinary movement
+	# does not need a long spoken report after every step.
+	var reader_mode := _system_screen_reader_active or (hud != null and hud._screen_reader_active())
+	var move_scale := 0.85 if reader_mode else 1.0
 	var report := world.move_with_direction(direction, move_scale)
 	if world.last_move_succeeded:
 		_recent_blocked_moves = 0
@@ -851,8 +854,8 @@ func _on_movement_requested(direction: Vector2) -> void:
 			audio.play_cue("splash")
 		else:
 			audio.play_footstep(world.get_footstep_surface())
-	hud.show_feedback(report, world.last_move_succeeded, 4.5)
-	if not region_changed:
+	hud.show_feedback(report, world.last_move_succeeded, 1.5)
+	if not region_changed and not reader_mode:
 		hud.announce_action(report)
 
 
