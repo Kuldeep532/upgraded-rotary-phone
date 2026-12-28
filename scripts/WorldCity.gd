@@ -1150,6 +1150,7 @@ func can_return_from_teleport() -> bool:
 
 
 func return_from_teleport() -> String:
+	last_move_succeeded = false
 	if not can_return_from_teleport():
 		return "There is no saved teleport return point right now."
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
@@ -1178,6 +1179,7 @@ func return_from_teleport() -> String:
 
 
 func use_teleport_room(_confirmed_stuck: bool = true) -> String:
+	last_move_succeeded = false
 	if _team_mission_active:
 		return "Safe Route Return is unavailable during a team mission. Stay with your teammates and follow the shared route."
 	if not active or not is_instance_valid(_avatar_rig):
@@ -4284,7 +4286,7 @@ func get_contextual_actions() -> Dictionary:
 			break
 	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
-	actions["teleport_return"] = special_profile and special_account and _teleport_return_available
+	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
 	actions["firecraft"] = special_profile and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
