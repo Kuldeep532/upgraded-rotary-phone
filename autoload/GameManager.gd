@@ -34,7 +34,9 @@ const POWER_CATALOG := {
 	"aegis_link": {"name": "Niharika Aegis Link", "description": "Niharika links her Guardian Aegis with Kuldeep, sharing a protective shield.", "mission": "Companion Rescue"},
 	"skybreak_flight": {"name": "Skybreak Flight", "description": "A controlled flight burst reaches elevated rescue platforms and rooftops.", "mission": "High-Rise Rescue"},
 	"rescue_beacon": {"name": "Rescue Beacon", "description": "Highlights the mission rescue point and marks the safest route.", "mission": "Evacuation"},
-	"nexus_surge": {"name": "Nexus Surge", "description": "Kuldeep and Niharika combine their guardian energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"}
+	"nexus_surge": {"name": "Nexus Surge", "description": "Kuldeep and Niharika combine their guardian energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"},
+	"guardian_teleport": {"name": "Guardian Teleport", "description": "Kuldeep crosses a marked rescue gap or blocked route. It cannot skip ordinary challenges or team objectives.", "mission": "Marked Rescue Crossing"},
+	"embercraft": {"name": "Guardian Firecraft", "description": "Kuldeep and Niharika kindle a brief, controlled signal fire at a safe dry location to guide rescuers and warm the camp.", "mission": "Camp and Rescue Signal"}
 }
 
 const TOTAL_TARGET_SECONDS := 72000.0
