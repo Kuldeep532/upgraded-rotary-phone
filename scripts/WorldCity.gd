@@ -940,7 +940,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 			return {"success":false,"message":teleport_block_reason}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your exclusive guardian power is recharging. Please wait a moment."}
-	if power_id not in ["verdant_rift", "guardian_pulse", "chrono_veil", "nature_bind", "aegis_link", "skybreak_flight", "rescue_beacon", "nexus_surge"]:
+	if power_id not in ["verdant_rift", "guardian_pulse", "chrono_veil", "nature_bind", "aegis_link", "skybreak_flight", "rescue_beacon", "nexus_surge", "guardian_teleport", "embercraft"]:
 		return {"success":false,"message":"This power is not assigned to the current profile."}
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var mission_keywords := {
@@ -951,7 +951,9 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 		"aegis_link": ["companion", "niharika", "guardian", "rescue", "protect"],
 		"skybreak_flight": ["roof", "high-rise", "tower", "airlift", "aircraft", "city"],
 		"rescue_beacon": ["lost", "search", "rescue", "evacuat", "radio", "beacon"],
-		"nexus_surge": ["final", "emergency", "crisis", "team", "mission"]
+		"nexus_surge": ["final", "emergency", "crisis", "team", "mission"],
+		"guardian_teleport": ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap"],
+		"embercraft": ["camp", "shelter", "signal", "rescue", "cold", "fire"]
 	}
 	var matched := false
 	for keyword in mission_keywords[power_id]:
@@ -966,6 +968,11 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 		"verdant_rift":
 			var teleport_message := await _guardian_teleport()
 			return {"success":last_move_succeeded,"name":"Verdant Rift","message":"You open a green rift and cross the blocked route. " + teleport_message}
+		"guardian_teleport":
+			var guardian_teleport_report := await _guardian_teleport()
+			return {"success":last_move_succeeded,"name":"Guardian Teleport","message":guardian_teleport_report}
+		"embercraft":
+			return _ignite_guardian_signal_fire()
 		"guardian_pulse":
 			_guardian_shield_timer = maxf(_guardian_shield_timer, 14.0)
 			var pulse_result := activate_wildlife_deterrent()
@@ -1117,6 +1124,58 @@ func use_teleport_room(confirmed_stuck: bool = false) -> String:
 	if _endless_roaming:
 		_ensure_endless_chunks()
 	return "Safe travel complete. After three blocked movement attempts, the room returned you to firm ground beside the active mission beacon. Follow the marker to continue."
+
+
+func _ignite_guardian_signal_fire() -> Dictionary:
+	if current in ["deep_river", "river", "storm", "waterfall"]:
+		return {"success":false,"name":"Guardian Firecraft","message":"The ground is too wet or exposed for a safe fire. Find a dry, sheltered camp first."}
+	if _stage == null:
+		return {"success":false,"name":"Guardian Firecraft","message":"There is no safe place to light a signal fire here."}
+	var fire_root := Node3D.new()
+	fire_root.name = "GuardianSignalFire"
+	fire_root.position = _player_position + Vector3(0.0, 0.08, 0.0)
+	_stage.add_child(fire_root)
+	var wood_material := StandardMaterial3D.new()
+	wood_material.albedo_color = Color(0.24, 0.13, 0.07)
+	wood_material.roughness = 1.0
+	for index in range(3):
+		var log := MeshInstance3D.new()
+		var log_mesh := CylinderMesh.new()
+		log_mesh.top_radius = 0.055
+		log_mesh.bottom_radius = 0.055
+		log_mesh.height = 0.78
+		log.mesh = log_mesh
+		log.material_override = wood_material
+		log.position = Vector3(0.0, 0.08 + float(index) * 0.025, 0.0)
+		log.rotation.y = float(index) * PI / 3.0
+		log.rotation.z = 0.12 if index == 1 else -0.12
+		fire_root.add_child(log)
+	for index in range(2):
+		var flame := MeshInstance3D.new()
+		var flame_mesh := SphereMesh.new()
+		flame_mesh.radius = 0.22
+		flame_mesh.height = 0.62
+		flame.mesh = flame_mesh
+		var flame_material := StandardMaterial3D.new()
+		flame_material.albedo_color = Color(1.0, 0.34 + float(index) * 0.2, 0.06, 0.92)
+		flame_material.emission_enabled = true
+		flame_material.emission = Color(1.0, 0.22, 0.025)
+		flame_material.emission_energy_multiplier = 1.8
+		flame_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		flame.material_override = flame_material
+		flame.position = Vector3(0.0, 0.42 + float(index) * 0.08, 0.0)
+		flame.scale = Vector3(0.72, 1.0, 0.72) if index == 0 else Vector3(0.48, 0.78, 0.48)
+		fire_root.add_child(flame)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.42, 0.12)
+	glow.light_energy = 1.6
+	glow.omni_range = 8.0
+	glow.position = Vector3(0.0, 0.9, 0.0)
+	fire_root.add_child(glow)
+	var lifetime := create_tween()
+	lifetime.tween_interval(22.0)
+	lifetime.tween_callback(fire_root.queue_free)
+	return {"success":true,"name":"Guardian Firecraft","message":"Kuldeep and Niharika kindle a controlled signal fire. Its light can guide rescuers and help the team at camp. It will fade after a short time; it cannot burn enemies or wildlife."}
 
 
 func _activate_kavya_support(level: int) -> Dictionary:

@@ -753,7 +753,9 @@ func _on_guardian_power_requested() -> void:
 			"aegis_link": "aegis_link",
 			"skybreak_flight": "skybreak_flight",
 			"rescue_beacon": "rescue_beacon",
-			"nexus_surge": "nexus_surge"
+			"nexus_surge": "nexus_surge",
+			"guardian_teleport": "web_shot",
+			"embercraft": "discovery"
 		}
 		audio.play_cue(String(power_sound_map.get(selected_power, "discovery")))
 	elif power_name in ["Web Swing", "Super Jump", "Wall Climb", "Guardian Flight"]:

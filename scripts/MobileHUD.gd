@@ -1103,7 +1103,7 @@ func handle_system_back() -> void:
 			show_profile()
 		elif previous_modal in ["contact", "awards", "credits", "accessibility_settings", "gameplay_controls_settings", "audio_settings"]:
 			show_settings()
-		elif previous_modal in ["settings", "admin_dashboard"]:
+		elif previous_modal in ["settings", "admin_dashboard", "field_journal"]:
 			show_profile()
 		elif previous_modal in ["admin_account_controls", "admin_panel", "power_admin"]:
 			show_admin_dashboard() if bool(GameManager.settings.get("is_admin", false)) else show_profile()
@@ -1283,6 +1283,30 @@ func _continue_campaign() -> void:
 	call_deferred("_announce_screen_content")
 
 
+func show_field_journal() -> void:
+	var box := _open_modal("field_journal")
+	box.add_child(_head("FIELD JOURNAL", 42, ACCENT))
+	var intro := _label(22, Color.WHITE)
+	intro.text = "Your saved discoveries from optional world activities. These records stay on this device."
+	box.add_child(intro)
+	var entries: Array = GameManager.get_field_journal_entries()
+	var count := _label(24, GOOD)
+	count.text = "Discoveries recorded: " + str(entries.size())
+	box.add_child(count)
+	if entries.is_empty():
+		var empty := _label(23, Color(0.78, 0.86, 0.82))
+		empty.text = "No discoveries yet. During an expedition, choose an optional world activity to begin your journal."
+		box.add_child(empty)
+	else:
+		for entry in entries:
+			var title := _label(24, Color.WHITE)
+			title.text = String(entry.get("title", "Field Discovery"))
+			title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(title)
+	box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
 func show_profile() -> void:
 	var box := _open_modal("profile")
 	box.add_child(_head("PROFILE", 44, ACCENT))
@@ -1384,6 +1408,7 @@ func show_profile() -> void:
 	elif bool(GameManager.settings.get("is_account_manager", false)):
 		box.add_child(_button("Create Invited Player Account", show_admin_panel, 25, 84.0))
 	box.add_child(_button("Settings", show_settings, 28, 88.0))
+	box.add_child(_button("Field Journal", show_field_journal, 28, 88.0))
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
 	box.add_child(_button("About Us", _show_about, 26, 84.0))
