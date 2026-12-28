@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -23,7 +23,14 @@ const AVATAR_CATALOG := {
 	"sahadiya": {"id": "sahadiya", "name": "Sahadiya", "gender": "female", "role": "Solo Adventure Survivor", "description": "A skilled solo survivor who relies on equipment, vehicles, strategy and rescue training rather than superpowers."},
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
 	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Team Support Adventurer", "description": "A capable team adventurer with modest recovery, short protection and escape support. She has no Spider-Man-style powers, web abilities, flight or teleportation."},
-	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."}
+	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."},
+	"niharika": {"id": "niharika", "name": "Niharika", "gender": "female", "role": "Guardian Protector", "description": "Kuldeep's trusted protector. Her Guardian Aegis shields the team and supports safe rescues."},
+	"aanya": {"id": "aanya", "name": "Aanya", "gender": "female", "role": "Field Medic", "description": "A calm rescue medic who organises first aid, triage and safe evacuation."},
+	"dev": {"id": "dev", "name": "Dev", "gender": "male", "role": "Wildlife Ranger", "description": "A wildlife ranger who reads animal tracks and protects safe habitat corridors."},
+	"rehan": {"id": "rehan", "name": "Rehan", "gender": "male", "role": "Rescue Pilot", "description": "A rescue pilot who coordinates safe landing areas and emergency supply drops."},
+	"mira": {"id": "mira", "name": "Mira", "gender": "female", "role": "Wildlife Scientist", "description": "A field scientist who records rare species and habitat changes without disturbing wildlife."},
+	"ishaan": {"id": "ishaan", "name": "Ishaan", "gender": "male", "role": "Field Engineer", "description": "A field engineer who checks bridges, beacons and rescue equipment."},
+	"tara": {"id": "tara", "name": "Tara", "gender": "female", "role": "Trail Scout", "description": "A trail scout who maps safe routes and watches for changing weather."}
 }
 
 const POWER_CATALOG := {
@@ -54,6 +61,7 @@ var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
 var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
+var field_discoveries: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
 var karma_score: int = 0
@@ -395,6 +403,26 @@ func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
 	return {"earned": earned_points, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
+func record_field_discovery(discovery_id: String, title: String) -> bool:
+	var clean_id := discovery_id.strip_edges().to_lower()
+	if clean_id.is_empty() or field_discoveries.has(clean_id):
+		return false
+	field_discoveries[clean_id] = {
+		"title": title.strip_edges(),
+		"found_unix": int(Time.get_unix_time_from_system())
+	}
+	survival_score += 30
+	achievements["field_discoveries"] = field_discoveries.size()
+	if field_discoveries.size() >= 5:
+		achievements["regional_explorer"] = true
+	save_game()
+	return true
+
+
+func get_field_discovery_count() -> int:
+	return field_discoveries.size()
+
+
 func is_story_completed(index: int) -> bool:
 	var s: Dictionary = StoryData.get_story(index)
 	var res: Dictionary = story_results.get(String(s["id"]), {})
@@ -524,6 +552,7 @@ func reset_progress() -> void:
 	survival_score = 0
 	survival_runs = 0
 	journey_checkpoint.clear()
+	field_discoveries.clear()
 	total_play_seconds = 0.0
 	current_story_index = 0
 	save_game()
@@ -548,6 +577,7 @@ func save_game() -> bool:
 		"story_results": story_results,
 		"journey_checkpoint": journey_checkpoint,
 		"achievements": achievements,
+		"field_discoveries": field_discoveries,
 		"survival_score": survival_score,
 		"survival_runs": survival_runs,
 		"karma_score": karma_score,
@@ -598,6 +628,9 @@ func load_game() -> bool:
 	var saved_achievements: Variant = d.get("achievements", {})
 	if typeof(saved_achievements) == TYPE_DICTIONARY:
 		achievements = saved_achievements
+	var saved_discoveries: Variant = d.get("field_discoveries", {})
+	if typeof(saved_discoveries) == TYPE_DICTIONARY:
+		field_discoveries = saved_discoveries
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
 	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
