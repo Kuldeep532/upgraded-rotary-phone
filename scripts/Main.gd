@@ -712,9 +712,12 @@ func _on_attack_requested() -> void:
 	_show_world_action_result(result, "combat_swing")
 	if bool(result.get("success", false)):
 		if bool(result.get("defeated", false)):
-			GameManager.record_hostile_defeat()
-			GameManager.award_survival_points(45)
-			audio.play_cue("combat_enemy_down")
+			if bool(result.get("hostile_person", false)):
+				GameManager.record_hostile_defeat()
+				GameManager.award_survival_points(45)
+				audio.play_cue("combat_enemy_down")
+			else:
+				audio.play_cue("combat_block")
 		else:
 			audio.play_cue("combat_hit")
 
