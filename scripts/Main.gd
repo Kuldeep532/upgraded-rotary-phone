@@ -137,6 +137,7 @@ func _ready() -> void:
 	hud.guardian_power_requested.connect(_on_guardian_power_requested)
 	hud.flight_requested.connect(func(): _on_contextual_profile_power_requested("skybreak_flight"))
 	hud.teleport_requested.connect(func(): _on_contextual_profile_power_requested("guardian_teleport"))
+	hud.teleport_back_requested.connect(_on_teleport_back_requested)
 	hud.firecraft_requested.connect(func(): _on_contextual_profile_power_requested("embercraft"))
 	hud.vehicle_travel_requested.connect(_on_vehicle_travel_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
@@ -796,14 +797,18 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		hud.announce_action(account_message)
 		return
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
-	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
-	var sound_name := "discovery"
 	if power_id == "skybreak_flight":
-		sound_name = "skybreak_flight"
+		audio.play_cue("flight_launch")
 	elif power_id == "guardian_teleport":
-		sound_name = "verdant_rift"
+		audio.play_cue("verdant_rift")
+	elif power_id == "embercraft":
+		audio.play_cue("fire_ignite")
+	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
 	if bool(result.get("success", false)):
-		audio.play_cue(sound_name)
+		if power_id == "skybreak_flight":
+			audio.play_cue("soft_landing")
+		elif power_id == "guardian_teleport":
+			audio.play_cue("teleport_arrive")
 	else:
 		audio.play_cue("warning")
 	var message := String(result.get("message", "That action is not available here."))
@@ -902,13 +907,22 @@ func _on_mission_guide_requested() -> void:
 func _on_teleport_room_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	hud.announce_action("Teleport Room opened. Safe return unlocks after three consecutive blocked movement attempts. An unnecessary jump can trigger a dangerous rift trap.")
-	var confirmed_stuck := _recent_blocked_moves >= 3
-	var report: String = await world.use_teleport_room(confirmed_stuck)
+	hud.announce_action("Safe Route Return. You will return to the mission beacon on firm ground. Your progress, supplies and score will stay unchanged.")
+	var report: String = await world.use_teleport_room(true)
 	_recent_blocked_moves = 0
 	if hud != null:
-		hud.show_feedback(report, not report.to_lower().contains("rift trap"), 7.0)
+		hud.show_feedback(report, world.last_move_succeeded, 6.0)
 		hud.announce_action(report)
+
+
+func _on_teleport_back_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
+		return
+	var report: String = await world.return_from_teleport()
+	if world.last_move_succeeded:
+		audio.play_cue("teleport_arrive")
+	hud.show_feedback(report, world.last_move_succeeded, 5.0)
+	hud.announce_action(report)
 
 
 func _on_inspect_requested() -> void:
@@ -935,6 +949,13 @@ func _on_movement_requested(direction: Vector2) -> void:
 		_recent_blocked_moves = 0
 	else:
 		_recent_blocked_moves += 1
+		if _recent_blocked_moves >= 3 and not world._endless_roaming:
+			var recovery_report: String = await world.use_teleport_room(true)
+			_recent_blocked_moves = 0
+			audio.play_cue("teleport_arrive")
+			hud.show_feedback("Path recovery. " + recovery_report, true, 6.0)
+			hud.announce_action("Path recovery. " + recovery_report)
+			return
 	var region_changed := world.consume_endless_region_change()
 	if world.last_move_succeeded:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
