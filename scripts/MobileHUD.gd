@@ -1327,6 +1327,14 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
+	var achievement_entries: Array = GameManager.get_achievement_entries()
+	var achievements_unlocked := 0
+	for achievement in achievement_entries:
+		if bool(achievement.get("unlocked", false)):
+			achievements_unlocked += 1
+	var achievement_summary := _label(23, GOOD)
+	achievement_summary.text = "Achievements unlocked: %d of %d" % [achievements_unlocked, achievement_entries.size()]
+	box.add_child(achievement_summary)
 	var name_label := _label(25, Color.WHITE)
 	name_label.text = "Your name"
 	box.add_child(name_label)
