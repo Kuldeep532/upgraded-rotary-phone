@@ -30,7 +30,7 @@ A network failure must never prevent a player from opening the offline campaign 
 ## Character and solo-mode rules
 
 - Sahadiya is a power-free solo survivor. Her missions rely on equipment, vehicles, first aid, cover, route planning and available radio support. Do not give her flight, teleportation, web abilities or companion powers.
-- Kavya remains a support-focused character without Spider-style powers, web abilities, flight or teleportation.
+- Kavya remains a support-focused character with Field Recovery, Team Cover, Rescue Focus and Quick Escape. She has no Spider-style powers, web abilities, flight, teleportation or signal-fire power.
 - Kavyanshu retains his assigned hero and rescue abilities, subject to the team teleport restriction.
 - Kuldeep retains his profile-exclusive Guardian and Niharika companion abilities.
 - Niharika remains Kuldeep's private companion, not an additional online team account.
