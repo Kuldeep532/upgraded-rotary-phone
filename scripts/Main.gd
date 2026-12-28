@@ -806,14 +806,14 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		audio.play_cue("flight_launch")
 	elif power_id == "guardian_teleport":
 		audio.play_cue("verdant_rift")
-	elif power_id == "embercraft":
-		audio.play_cue("fire_ignite")
 	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
 	if bool(result.get("success", false)):
 		if power_id == "skybreak_flight":
 			audio.play_cue("soft_landing")
 		elif power_id == "guardian_teleport":
 			audio.play_cue("teleport_arrive")
+		elif power_id == "embercraft":
+			audio.play_cue("fire_ignite")
 	else:
 		audio.play_cue("warning")
 	var message := String(result.get("message", "That action is not available here."))
@@ -915,6 +915,8 @@ func _on_teleport_room_requested() -> void:
 	hud.announce_action("Safe Route Return. You will return to the mission beacon on firm ground. Your progress, supplies and score will stay unchanged.")
 	var report: String = await world.use_teleport_room(true)
 	_recent_blocked_moves = 0
+	if world.last_move_succeeded:
+		audio.play_cue("teleport_arrive")
 	if hud != null:
 		hud.show_feedback(report, world.last_move_succeeded, 6.0)
 		hud.announce_action(report)
