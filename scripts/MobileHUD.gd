@@ -180,6 +180,7 @@ var _flight_button: Button
 var _teleport_button: Button
 var _teleport_back_button: Button
 var _firecraft_button: Button
+var _last_contextual_actions: Dictionary = {}
 var _weapon_cycle_button: Button
 var _eat_button: Button
 var _drink_button: Button
@@ -371,6 +372,22 @@ func _context_button(label: String, description: String, callback: Callable) -> 
 func update_contextual_actions(actions: Dictionary) -> void:
 	if not _in_story or _decision_active:
 		return
+	var newly_available: Array[String] = []
+	var action_names := {
+		"teleport":"Teleport",
+		"teleport_return":"Teleport Back",
+		"flight":"Fly Over",
+		"firecraft":"Signal Fire",
+		"fire":"Shoot"
+	}
+	for action_id in action_names.keys():
+		if bool(actions.get(action_id, false)) and not bool(_last_contextual_actions.get(action_id, false)):
+			newly_available.append(String(action_names[action_id]))
+	if not newly_available.is_empty():
+		var announcement := ", ".join(PackedStringArray(newly_available)) + " now available for this mission."
+		announce_action(announcement)
+		accessibility_sound_requested.emit("action_ready")
+	_last_contextual_actions = actions.duplicate(true)
 	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
 	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
 	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
@@ -894,6 +911,7 @@ func _close_quick_actions() -> void:
 
 
 func show_scene(info: Dictionary) -> void:
+	_last_contextual_actions.clear()
 	# Gameplay is a clean full-screen world: no main-menu or profile controls remain visible.
 	if _top_bar != null:
 		_top_bar.visible = false
