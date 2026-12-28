@@ -944,7 +944,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 
 func activate_profile_context_power(power_id: String, avatar_id: String) -> Dictionary:
 	var hero_id := avatar_id.strip_edges().to_lower()
-	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
+	if hero_id not in ["kuldeep", "kavyanshu"]:
 		return {"success":false,"message":"This profile does not have flight, teleport or signal-fire powers."}
 	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
 		return {"success":false,"message":"That special action is not available to this profile."}
@@ -972,17 +972,22 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 			return {"success":false,"message":teleport_reason}
 	if power_id == "embercraft" and current in ["deep_river", "river", "storm", "waterfall"]:
 		return {"success":false,"message":"The ground is too wet or exposed. Wait until you reach a dry, sheltered signal point."}
-	_guardian_power_cooldown = 4.0
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
 	match power_id:
 		"skybreak_flight":
-			var flight_message := await _guardian_power_flight(hero_id == "kavya")
+			var flight_message := await _guardian_power_flight()
+			if last_move_succeeded:
+				_guardian_power_cooldown = 4.0
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":flight_message}
 		"guardian_teleport":
 			var teleport_message := await _guardian_teleport()
+			if last_move_succeeded:
+				_guardian_power_cooldown = 4.0
 			return {"success":last_move_succeeded,"name":"Guardian Teleport","message":teleport_message}
 		"embercraft":
 			var fire_result := _ignite_guardian_signal_fire()
+			if bool(fire_result.get("success", false)):
+				_guardian_power_cooldown = 4.0
 			fire_result["message"] = String(fire_result.get("message", "")).replace("Kuldeep and Niharika kindle", hero_id.capitalize() + " kindles")
 			return fire_result
 	return {"success":false,"message":"That special action is unavailable right now."}
@@ -1122,7 +1127,7 @@ func _guardian_teleport() -> String:
 	# Both story and endless missions use the mission's safe landing marker.
 	# Never guess a destination from the camera angle; that can send a player
 	# away from the objective or beyond the generated world.
-	var destination := _mission_site_position + Vector3(0.0, 0.0, 5.0)
+	var destination := _mission_site_position
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
