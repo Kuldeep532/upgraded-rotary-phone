@@ -227,6 +227,8 @@ func show_story_scene(info: Dictionary) -> void:
 	_rebuild_scene_cast()
 	var episode_name := String(_scene_info.get("header", ""))
 	if episode_name != _episode_key:
+		_teleport_return_available = false
+		_teleport_return_position = Vector3.ZERO
 		_episode_key = episode_name
 		_episode_elapsed = 0.0
 		_weather_state = "clear"
@@ -1878,7 +1880,8 @@ func get_mission_site_guidance() -> String:
 		var current_point := _nearest_trail_point(_player_position)
 		var target_point := _nearest_trail_point(_mission_site_position)
 		if float(current_point.get("distance", 0.0)) > 4.8:
-			return "You have stepped away from the marked trail. Turn %s toward the nearest trail, then follow the gold beacon. You can always move backward to retrace your route." % _relative_direction_to(current_point.get("point", _player_position))
+			var nearest_trail_position: Vector3 = current_point.get("point", _player_position)
+			return "You have stepped away from the marked trail. Turn %s toward the nearest trail, then follow the gold beacon. You can always move backward to retrace your route." % _relative_direction_to(nearest_trail_position)
 		if int(target_point.get("index", 0)) < int(current_point.get("index", 0)):
 			return "The mission marker is behind you. Turn around and follow the marked trail back. Keep the gold beacon in front of you."
 		return "Follow the marked forest trail %s toward the glowing gold mission marker, about %d metres away. You can move backward at any time to retrace your steps." % [direction, distance]
