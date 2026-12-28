@@ -186,6 +186,7 @@ var _drink_button: Button
 var _rest_button: Button
 var _camera_button: Button
 var _more_button: Button
+var _mission_guide_button: Button
 var _team_voice_button: Button
 var _team_voice_available: bool = false
 var _team_voice_transmitting: bool = false
@@ -642,6 +643,13 @@ func _build() -> void:
 	_more_button.accessibility_description = "Open the mission guide, camera and settings."
 	_style_gameplay_button(_more_button)
 	_action_column.add_child(_more_button)
+	_mission_guide_button = _button("MISSION GUIDE", _quick_mission_guide, 16, 58.0)
+	_mission_guide_button.name = "MissionGuideButton"
+	_mission_guide_button.custom_minimum_size = Vector2(148.0, 58.0)
+	_mission_guide_button.accessibility_name = "Mission Guide"
+	_mission_guide_button.accessibility_description = "Hear your current objective, the direction of the next marker, nearby hazards and the next action to take."
+	_style_gameplay_button(_mission_guide_button)
+	_action_column.add_child(_mission_guide_button)
 	_team_voice_button = _button("HOLD TO TALK", func():
 		if _screen_reader_active():
 			if _team_voice_transmitting:
@@ -752,7 +760,11 @@ func apply_style() -> void:
 		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
 		_reader_toggle_button.visible = false
 	if _more_button != null:
-		_more_button.visible = not _in_story
+		_more_button.visible = _in_story and not _decision_active
+	if _mission_guide_button != null:
+		_mission_guide_button.visible = _in_story and not _decision_active
+	if _mission_guide_button != null:
+		_mission_guide_button.visible = _in_story and not _decision_active
 	if _team_voice_button != null:
 		_team_voice_button.visible = _team_voice_available and _in_story and not _decision_active
 	if _movement_controls != null:
