@@ -52,6 +52,11 @@ func _process(delta: float) -> void:
 				audio.play_footstep(world.get_footstep_surface())
 			else:
 				_recent_blocked_moves += 1
+				if _recent_blocked_moves == 2 and hud != null:
+					hud.announce_action("Route guidance. " + world.get_mission_site_guidance())
+				if _recent_blocked_moves >= 3 and not world._endless_roaming:
+					_recent_blocked_moves = 0
+					call_deferred("_on_teleport_room_requested")
 	else:
 		_mobile_move_elapsed = 0.0
 	_context_action_elapsed += delta
@@ -949,6 +954,10 @@ func _on_movement_requested(direction: Vector2) -> void:
 		_recent_blocked_moves = 0
 	else:
 		_recent_blocked_moves += 1
+		if _recent_blocked_moves == 2:
+			var route_hint := world.get_mission_site_guidance()
+			hud.show_feedback("Route guidance. " + route_hint, false, 4.0)
+			hud.announce_action("Route guidance. " + route_hint)
 		if _recent_blocked_moves >= 3 and not world._endless_roaming:
 			var recovery_report: String = await world.use_teleport_room(true)
 			_recent_blocked_moves = 0
