@@ -2577,9 +2577,9 @@ func describe_surroundings() -> String:
 	return ". ".join(parts) + "."
 
 
-func animate_bank_rescue() -> void:
+func animate_bank_rescue() -> bool:
 	if not is_instance_valid(_avatar_rig) or not is_instance_valid(_rescue_victim):
-		return
+		return false
 	# The volunteer is pulled to shore with a throw line; the player stays on firm ground.
 	var bank_position := _player_position
 	bank_position.x = 3.8
@@ -2616,6 +2616,7 @@ func animate_bank_rescue() -> void:
 	rope.queue_free()
 	_player_position = bank_position
 	_sync_avatar()
+	return true
 
 func animate_swim_rescue(scene_id: String = "") -> void:
 	if not is_instance_valid(_avatar_rig):
