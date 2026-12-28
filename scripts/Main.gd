@@ -135,6 +135,9 @@ func _ready() -> void:
 	hud.attack_requested.connect(_on_attack_requested)
 	hud.fire_requested.connect(_on_fire_requested)
 	hud.guardian_power_requested.connect(_on_guardian_power_requested)
+	hud.flight_requested.connect(func(): _on_contextual_profile_power_requested("skybreak_flight"))
+	hud.teleport_requested.connect(func(): _on_contextual_profile_power_requested("guardian_teleport"))
+	hud.firecraft_requested.connect(func(): _on_contextual_profile_power_requested("embercraft"))
 	hud.vehicle_travel_requested.connect(_on_vehicle_travel_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.eat_requested.connect(_on_eat_requested)
@@ -781,6 +784,30 @@ func _on_guardian_power_requested() -> void:
 	else:
 		audio.play_cue("discovery")
 	hud.show_feedback(message, bool(result.get("success", false)), 4.5)
+	hud.announce_action(message)
+
+
+func _on_contextual_profile_power_requested(power_id: String) -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
+		return
+	if String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+		var account_message := "Sign in with an invited special profile to use flight, teleport and signal-fire abilities. Guest Mode keeps the basic adventure available."
+		hud.show_feedback(account_message, false, 5.0)
+		hud.announce_action(account_message)
+		return
+	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
+	var sound_name := "discovery"
+	if power_id == "skybreak_flight":
+		sound_name = "skybreak_flight"
+	elif power_id == "guardian_teleport":
+		sound_name = "verdant_rift"
+	if bool(result.get("success", false)):
+		audio.play_cue(sound_name)
+	else:
+		audio.play_cue("warning")
+	var message := String(result.get("message", "That action is not available here."))
+	hud.show_feedback(message, bool(result.get("success", false)), 5.0)
 	hud.announce_action(message)
 
 
