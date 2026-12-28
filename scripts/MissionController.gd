@@ -177,7 +177,7 @@ func status_text() -> String:
 	if _free_adventure:
 		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
 		if SURVIVAL_RUN_LIMIT_SECONDS <= 0.0:
-			return "Jungle Survival Open World | Level %d | Mission %d of %d | Score %d | Discoveries %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.get_field_discovery_count(), GameManager.karma_status(), _scene_count, _setting]
+			return "Jungle Survival Open World | Level %d | Mission %d of %d | Score %d | World Activities %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, int(GameManager.achievements.get("world_activities_completed", 0)), GameManager.karma_status(), _scene_count, _setting]
 		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
 		return "Jungle Survival | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
 	return "Story %d of %d | Scene %d | Safety mastery %d%% | %s | Place: %s" % [
@@ -302,10 +302,10 @@ func choose(index: int) -> void:
 	var pts: int = int(c[2])
 	if _current == "s_world_event" and original_index == 0 and pts >= 3:
 		var event_data: Dictionary = story.get("world_event", {})
-		var discovery_id := String(event_data.get("id", ""))
-		var discovery_title := String(event_data.get("name", "Field Discovery"))
-		if GameManager.record_field_discovery(discovery_id, discovery_title):
-			feedback.emit("Field journal updated: " + discovery_title + ". Your discovery has been saved. Exploration score increased by 30.", true)
+		var activity_id := String(event_data.get("id", ""))
+		var activity_title := String(event_data.get("name", "World Activity"))
+		if GameManager.record_world_activity(activity_id):
+			feedback.emit("World activity completed: " + activity_title + ". Exploration score increased by 30. Your achievement progress has been updated.", true)
 	if pts <= 1:
 		if _fail_decision(s, c, pts):
 			return
