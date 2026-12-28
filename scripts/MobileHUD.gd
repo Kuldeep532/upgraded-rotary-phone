@@ -763,8 +763,6 @@ func apply_style() -> void:
 		_more_button.visible = _in_story and not _decision_active
 	if _mission_guide_button != null:
 		_mission_guide_button.visible = _in_story and not _decision_active
-	if _mission_guide_button != null:
-		_mission_guide_button.visible = _in_story and not _decision_active
 	if _team_voice_button != null:
 		_team_voice_button.visible = _team_voice_available and _in_story and not _decision_active
 	if _movement_controls != null:
@@ -836,12 +834,12 @@ func set_in_story(value: bool) -> void:
 	if _top_bar != null:
 		_top_bar.visible = not value
 	if _more_button != null:
-		_more_button.visible = not value
+		_more_button.visible = value and not _decision_active
+	if _mission_guide_button != null:
+		_mission_guide_button.visible = value and not _decision_active
 	if _reader_toggle_button != null:
 		# Screen reader controls are available only in Settings.
 		_reader_toggle_button.visible = false
-	if _more_button != null:
-		_more_button.visible = not value
 	if _bg != null:
 		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
 	if view_container != null:
