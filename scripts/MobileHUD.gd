@@ -82,6 +82,7 @@ signal vehicle_travel_requested
 signal guardian_power_requested
 signal flight_requested
 signal teleport_requested
+signal teleport_back_requested
 signal firecraft_requested
 signal pickup_requested
 signal equip_requested
@@ -177,6 +178,7 @@ var _vehicle_button: Button
 var _power_button: Button
 var _flight_button: Button
 var _teleport_button: Button
+var _teleport_back_button: Button
 var _firecraft_button: Button
 var _weapon_cycle_button: Button
 var _eat_button: Button
@@ -375,6 +377,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _power_button != null: _power_button.visible = false
 	if _flight_button != null: _flight_button.visible = bool(actions.get("flight", false))
 	if _teleport_button != null: _teleport_button.visible = bool(actions.get("teleport", false))
+	if _teleport_back_button != null: _teleport_back_button.visible = bool(actions.get("teleport_return", false))
 	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false))
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
@@ -602,6 +605,9 @@ func _build() -> void:
 	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
 	_teleport_button.accessibility_name = "Teleport"
 	_action_column.add_child(_teleport_button)
+	_teleport_back_button = _context_button("TELEPORT BACK", "Return to the exact place where your last teleport began. Mission progress is preserved.", func(): teleport_back_requested.emit())
+	_teleport_back_button.accessibility_name = "Teleport Back"
+	_action_column.add_child(_teleport_back_button)
 	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
 	_flight_button.accessibility_name = "Fly over"
 	_action_column.add_child(_flight_button)
@@ -682,9 +688,9 @@ func _build() -> void:
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
 	quick_actions.add_child(guide_button)
-	var teleport_room_button := _button("TELEPORT ROOM", func(): teleport_room_requested.emit(), 17, 58.0)
-	teleport_room_button.accessibility_name = "Teleport Room"
-	teleport_room_button.accessibility_description = "Open the emergency travel room. Safe return unlocks after three blocked movement attempts; using it without being stuck can trigger a dangerous rift trap."
+	var teleport_room_button := _button("RETURN TO SAFE ROUTE", func(): teleport_room_requested.emit(), 17, 58.0)
+	teleport_room_button.accessibility_name = "Return to Safe Route"
+	teleport_room_button.accessibility_description = "Return to the known mission beacon on safe ground at any time. Your mission progress, supplies and score are preserved."
 	quick_actions.add_child(teleport_room_button)
 	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
 	camera_button.accessibility_name = "Look Around"
@@ -1251,29 +1257,48 @@ func show_menu(in_story: bool) -> void:
 		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
 	box.add_child(info)
 	box.add_child(survival_info)
-	box.add_child(_button("Explore World", show_start_game_screen, 30, 100.0))
-	box.add_child(_button("Play with Teams", func(): team_requested.emit(), 28, 92.0))
-	box.add_child(_button("Settings", show_profile, 28, 92.0))
+	var operations_heading := _label(22, ACCENT)
+	operations_heading.text = "SELECT YOUR OPERATION"
+	box.add_child(operations_heading)
+	var solo := _button("SOLO OPERATIONS", show_start_game_screen, 30, 108.0)
+	solo.accessibility_name = "Solo Operations"
+	solo.accessibility_description = "Open Story Campaign and Endless Survival. Your saved story progress is kept."
+	box.add_child(solo)
+	var team := _button("TEAM OPERATIONS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Team Operations"
+	team.accessibility_description = "Open the online squad lobby to find players, invite teammates, check readiness and deploy."
+	box.add_child(team)
+	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Profile and Settings"
+	profile.accessibility_description = "View your profile, achievements, accessibility, privacy and game settings."
+	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
-		resume_note.text = "Your current journey is saved. Open Explore World to return to it."
+		resume_note.text = "Your current operation is saved. Open Solo Operations to return to it."
 		box.add_child(resume_note)
 	call_deferred("_announce_screen_content")
 
 
 func show_start_game_screen() -> void:
-	var box := _open_modal("world_hub")
-	box.add_child(_head("EXPLORE WORLD", 44, ACCENT))
+	var box := _open_modal("operation_select")
+	box.add_child(_head("SOLO OPERATIONS", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose a living story journey or enter the endless wilderness. Your saved progress is kept on this device."
+	intro.text = "Choose your operation. Story Campaign follows the eight original chapters. Endless Survival creates a continuing open-world expedition."
 	box.add_child(intro)
-	box.add_child(_button("Living Story", _continue_campaign, 28, 92.0))
-	box.add_child(_button("Endless Expedition", func():
+	var story_button := _button("STORY CAMPAIGN", _continue_campaign, 30, 108.0)
+	story_button.accessibility_name = "Story Campaign"
+	story_button.accessibility_description = "Play or resume the eight original story chapters. Your saved checkpoint is restored automatically."
+	box.add_child(story_button)
+	var survival_button := _button("ENDLESS SURVIVAL", func():
 		close_modal()
 		story_chosen.emit(-1)
-	, 28, 92.0))
-	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
+	, 30, 108.0)
+	survival_button.accessibility_name = "Endless Survival"
+	survival_button.accessibility_description = "Enter the continuing open world with procedurally generated survival missions."
+	box.add_child(survival_button)
+	box.add_child(_button("BACK TO MAIN LOBBY", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
+
 
 
 func _continue_campaign() -> void:
@@ -2360,9 +2385,9 @@ func show_team_screen(access_token: String = "") -> void:
 	if not access_token.is_empty():
 		set_team_access_token(access_token)
 	var box := _open_modal("team")
-	box.add_child(_head("PLAY ONLINE WITH TEAMS", 42, ACCENT))
+	box.add_child(_head("TEAM OPERATIONS LOBBY", 42, ACCENT))
 	var team_help := _label(20, Color(0.82, 0.92, 0.88))
-	team_help.text = "Any accepted team member can search for and invite another signed-in player. Guest players are not listed."
+	team_help.text = "Build your squad, invite signed-in players, check every member's readiness, then deploy together. Guest players are not listed."
 	box.add_child(team_help)
 	_team_status_label = _label(23, Color.WHITE)
 	_team_status_label.text = "Checking your online team…"
@@ -2390,7 +2415,7 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_results = VBoxContainer.new()
 	_team_results.add_theme_constant_override("separation", 8)
 	box.add_child(_team_results)
-	_team_create_button = _button("Create New Team", func(): _team_request("create_team"), 26, 84.0)
+	_team_create_button = _button("CREATE SQUAD", func(): _team_request("create_team"), 26, 84.0)
 	box.add_child(_team_create_button)
 	var invite_heading := _label(24, ACCENT)
 	invite_heading.text = "Pending Invitations"
@@ -2404,14 +2429,14 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_members = VBoxContainer.new()
 	_team_members.add_theme_constant_override("separation", 8)
 	box.add_child(_team_members)
-	_team_ready_button = _button("I am Ready", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
+	_team_ready_button = _button("READY CHECK", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
 	_team_ready_button.visible = false
 	box.add_child(_team_ready_button)
-	_team_play_button = _button("Team is Ready — Play Now", func(): _team_request("start"), 26, 84.0)
+	_team_play_button = _button("DEPLOY TEAM", func(): _team_request("start"), 28, 96.0)
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
-	_team_leave_button = _button("Leave Team", func(): _team_request("leave_team"), 24, 78.0)
+	_team_leave_button = _button("LEAVE SQUAD", func(): _team_request("leave_team"), 24, 78.0)
 	_team_leave_button.visible = false
 	box.add_child(_team_leave_button)
 	box.add_child(_button("Back to Menu", func():
