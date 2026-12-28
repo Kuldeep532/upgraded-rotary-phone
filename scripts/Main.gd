@@ -674,9 +674,10 @@ func _on_rescue_requested() -> void:
 	mission.paused = true
 	audio.play_cue("choice")
 	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to the marked safe point. Stay on firm ground.", true)
-	await world.animate_bank_rescue()
-	GameManager.record_rescue_completed()
-	audio.play_cue("rescue_success")
+	var rescue_completed: bool = await world.animate_bank_rescue()
+	if rescue_completed:
+		GameManager.record_rescue_completed()
+		audio.play_cue("rescue_success")
 	mission.paused = false
 	_swim_action_busy = false
 	mission.choose_safest_option()
