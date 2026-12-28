@@ -38,7 +38,7 @@ Regions may host optional world activities such as wildlife migration observatio
 - **Kuldeep:** receives controlled Guardian Flight, marked-route Guardian Teleport and Guardian Firecraft. His abilities are advanced tools, not automatic wins.
 - **Kavyanshu:** receives the same mission-gated Flight, Teleport and safe Firecraft set, with Daisy remaining his companion.
 - **Kavya:** retains Field Recovery, Team Cover, Rescue Focus and Quick Escape, and also receives mission-gated Flight, Teleport, Soft Landing and safe Firecraft. She receives no web-based powers.
-- **Niharika:** remains Kuldeep's exclusive protector and field partner. Her Guardian Aegis is her signature defensive ability. Guardian Firecraft is a shared camp/rescue signal ability for Kuldeep and Niharika; it is not an attack.
+- **Niharika:** remains Kuldeep's exclusive protector and field partner. Her Guardian Aegis is her signature defensive ability. Guardian Firecraft is a shared camp/rescue signal ability for the authorised Kuldeep, Kavyanshu and Kavya profiles; Niharika may assist Kuldeep as his protector. It is not an attack.
 - **Kavyanshu:** retains his distinct specialist hero abilities and Rescue Teleport. Daisy remains his companion and early-warning partner.
 - **Kavya:** remains a non-Spider support adventurer. She keeps recovery, cover, route awareness and escape, and may use the shared mission-gated Flight, Teleport, Soft Landing and safe Firecraft abilities. Do not give her Spider-style webs or turn her into an overpowered combat hero.
 - **Sahadiya:** remains a no-superpower solo survivor who relies on preparation, equipment, vehicles, cover and sound decisions.
