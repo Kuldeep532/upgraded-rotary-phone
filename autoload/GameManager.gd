@@ -658,8 +658,13 @@ func load_game() -> bool:
 		achievements = saved_achievements
 	var legacy_discoveries: Variant = d.get("field_discoveries", {})
 	if typeof(legacy_discoveries) == TYPE_DICTIONARY:
-		var legacy_count := (legacy_discoveries as Dictionary).size()
-		achievements["world_activities_completed"] = maxi(int(achievements.get("world_activities_completed", 0)), legacy_count)
+		var migrated_ids: Array = achievements.get("world_activity_ids", [])
+		for legacy_id in (legacy_discoveries as Dictionary).keys():
+			var clean_legacy_id := String(legacy_id)
+			if not migrated_ids.has(clean_legacy_id):
+				migrated_ids.append(clean_legacy_id)
+		achievements["world_activity_ids"] = migrated_ids
+		achievements["world_activities_completed"] = maxi(int(achievements.get("world_activities_completed", 0)), migrated_ids.size())
 		achievements.erase("field_discoveries")
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
