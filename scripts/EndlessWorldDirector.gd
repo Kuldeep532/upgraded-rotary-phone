@@ -265,7 +265,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		"set": String(region.get("setting", "jungle")),
 		"objective": "Optional world activity: " + String(event_data.get("name", "Field Discovery")),
 		"text": String(event_data.get("description", "A separate field activity is available nearby.")) + " " + String(event_data.get("activity", "Record the finding and return to the marked route.")) + " This activity is separate from the main mission and can be skipped without losing progress.",
-		"c": [["Complete the world activity and complete the activity and update achievement progress", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
+		"c": [["Complete the world activity and update achievement progress", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
 		"tip": String(event_data.get("lesson", "Observe carefully, record what you know and leave the area safe for others."))
 	}
 	scenes.append(world_event_scene)
