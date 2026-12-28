@@ -423,6 +423,15 @@ func get_field_discovery_count() -> int:
 	return field_discoveries.size()
 
 
+func get_field_journal_entries() -> Array:
+	var entries: Array = []
+	for discovery_id in field_discoveries:
+		var saved: Dictionary = field_discoveries[discovery_id]
+		entries.append({"id": String(discovery_id), "title": String(saved.get("title", "Field Discovery")), "found_unix": int(saved.get("found_unix", 0))})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.get("title", "")) < String(b.get("title", "")))
+	return entries
+
+
 func is_story_completed(index: int) -> bool:
 	var s: Dictionary = StoryData.get_story(index)
 	var res: Dictionary = story_results.get(String(s["id"]), {})
