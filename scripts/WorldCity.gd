@@ -604,6 +604,7 @@ func _apply_guardian_damage(amount: int) -> void:
 	if _guardian_shield_timer > 0.0:
 		final_damage = maxi(1, int(round(float(amount) * 0.25)))
 		_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - 0.8)
+		combat_event.emit("Your guardian shield blocked most of the incoming impact.", "combat_block")
 	_survival_health = maxi(0, _survival_health - final_damage)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
@@ -2576,9 +2577,9 @@ func describe_surroundings() -> String:
 	return ". ".join(parts) + "."
 
 
-func animate_bank_rescue() -> void:
+func animate_bank_rescue() -> bool:
 	if not is_instance_valid(_avatar_rig) or not is_instance_valid(_rescue_victim):
-		return
+		return false
 	# The volunteer is pulled to shore with a throw line; the player stays on firm ground.
 	var bank_position := _player_position
 	bank_position.x = 3.8
@@ -2615,6 +2616,7 @@ func animate_bank_rescue() -> void:
 	rope.queue_free()
 	_player_position = bank_position
 	_sync_avatar()
+	return true
 
 func animate_swim_rescue(scene_id: String = "") -> void:
 	if not is_instance_valid(_avatar_rig):
@@ -4022,20 +4024,21 @@ func _refresh_bandit_encounter() -> void:
 	if not _endless_roaming and not verdant_encounter:
 		return
 	var story_text := (String(_scene_info.get("text", "")) + " " + String(_scene_info.get("objective", ""))).to_lower()
-	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber","iron veil"]
+	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber","iron veil","hostile outpost","armed intruder","raider camp","smuggler convoy","illegal weapons","hostile patrol"]
 	var is_hostile_mission := false
 	for word in hostile_words:
 		if story_text.contains(word):
 			is_hostile_mission = true
 			break
-	if not is_hostile_mission or (not story_text.contains("members are guarding") and scene_id not in ["s3", "s6"] and not verdant_encounter):
+	if not is_hostile_mission:
 		return
-	var names := ["Gang lookout","Supply robber","Gang leader"]
+	var names := ["Gang lookout","Outpost guard","Outpost captain"]
+	var enemy_health := [2, 4, 7]
 	for index in range(3):
 		var angle := (TAU / 3.0) * float(index)
 		var spawn_position := _player_position + Vector3(cos(angle) * 13.0, 0.0, sin(angle) * 13.0 - 5.0)
 		var actor := _create_bandit_actor(spawn_position, index)
-		_bandit_nodes.append({"node":actor,"health":3,"name":names[index],"phase":float(index) * 1.7})
+		_bandit_nodes.append({"node":actor,"health":enemy_health[index],"max_health":enemy_health[index],"name":names[index],"phase":float(index) * 1.7,"role":"Elite leader" if index == 2 else ("Armoured guard" if index == 1 else "Lookout")})
 	var cache := Node3D.new()
 	cache.name = "RangerWeaponCache"
 	cache.position = _player_position + Vector3(3.2, 0.0, 2.5)
@@ -4335,7 +4338,7 @@ func attack_nearby_bandit() -> Dictionary:
 		_bandit_nodes.remove_at(best_index)
 		if _bandit_nodes.is_empty():
 			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"message":"The bandit has been defeated. The route is safer. No graphic injury is shown."}
+		return {"success":true,"defeated":true,"hostile_person":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. The route is safer. No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"message":"Defensive strike landed. The bandit is weakened. Stay alert and protect the civilians."}
 
@@ -4418,7 +4421,7 @@ func fire_at_bandit() -> Dictionary:
 		_bandit_nodes.remove_at(best_index)
 		if _bandit_nodes.is_empty():
 			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"sound":sound_name,"message":"The hostile bandit has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
+		return {"success":true,"defeated":true,"hostile_person":true,"sound":sound_name,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
 

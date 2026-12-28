@@ -674,7 +674,10 @@ func _on_rescue_requested() -> void:
 	mission.paused = true
 	audio.play_cue("choice")
 	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to the marked safe point. Stay on firm ground.", true)
-	await world.animate_bank_rescue()
+	var rescue_completed: bool = await world.animate_bank_rescue()
+	if rescue_completed:
+		GameManager.record_rescue_completed()
+		audio.play_cue("rescue_success")
 	mission.paused = false
 	_swim_action_busy = false
 	mission.choose_safest_option()
@@ -706,9 +709,20 @@ func _on_attack_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
-	_show_world_action_result(result, "fight_swing")
+	_show_world_action_result(result, "combat_swing")
 	if bool(result.get("success", false)):
-		audio.play_cue("fight_impact")
+		await get_tree().create_timer(0.09).timeout
+		if mission == null or not mission.active:
+			return
+		if bool(result.get("defeated", false)):
+			if bool(result.get("hostile_person", false)):
+				GameManager.record_hostile_defeat()
+				GameManager.award_survival_points(45)
+				audio.play_cue("combat_enemy_down")
+			else:
+				audio.play_cue("combat_block")
+		else:
+			audio.play_cue("combat_hit")
 
 
 func _on_vehicle_travel_requested() -> void:
@@ -775,6 +789,19 @@ func _on_fire_requested() -> void:
 		return
 	var result := world.fire_at_bandit()
 	_show_world_action_result(result, String(result.get("sound", "gunshot_realistic")))
+	if bool(result.get("success", false)):
+		await get_tree().create_timer(0.07).timeout
+		if mission == null or not mission.active:
+			return
+		if bool(result.get("defeated", false)):
+			if bool(result.get("hostile_person", false)):
+				GameManager.record_hostile_defeat()
+				GameManager.award_survival_points(45)
+				audio.play_cue("combat_enemy_down")
+			else:
+				audio.play_cue("combat_block")
+		else:
+			audio.play_cue("combat_hit")
 
 
 func _on_weapon_cycle_requested() -> void:
