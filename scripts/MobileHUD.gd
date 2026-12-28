@@ -80,6 +80,9 @@ signal rescue_requested
 signal weapon_requested
 signal vehicle_travel_requested
 signal guardian_power_requested
+signal flight_requested
+signal teleport_requested
+signal firecraft_requested
 signal pickup_requested
 signal equip_requested
 signal attack_requested
@@ -172,6 +175,9 @@ var _attack_button: Button
 var _fire_button: Button
 var _vehicle_button: Button
 var _power_button: Button
+var _flight_button: Button
+var _teleport_button: Button
+var _firecraft_button: Button
 var _weapon_cycle_button: Button
 var _eat_button: Button
 var _drink_button: Button
@@ -366,7 +372,10 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
 	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
 	if _fire_button != null: _fire_button.visible = bool(actions.get("fire", false))
-	if _power_button != null: _power_button.visible = bool(actions.get("power", true))
+	if _power_button != null: _power_button.visible = false
+	if _flight_button != null: _flight_button.visible = bool(actions.get("flight", false))
+	if _teleport_button != null: _teleport_button.visible = bool(actions.get("teleport", false))
+	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false))
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
@@ -588,14 +597,21 @@ func _build() -> void:
 	_action_column.add_child(_equip_button)
 	_attack_button = _context_button("ATTACK", "Defend yourself against a nearby hostile bandit.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
-	_fire_button = _context_button("FIRE", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
+	_fire_button = _context_button("SHOOT", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
+	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
+	_teleport_button.accessibility_name = "Teleport"
+	_action_column.add_child(_teleport_button)
+	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
+	_flight_button.accessibility_name = "Fly over"
+	_action_column.add_child(_flight_button)
+	_firecraft_button = _context_button("FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button.accessibility_name = "Light signal fire"
+	_action_column.add_child(_firecraft_button)
 	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
-	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level. Powers include protection, fast movement and web-based rescue abilities.", func(): guardian_power_requested.emit())
-	_power_button.visible = true
-	_power_button.accessibility_name = "Guardian Power"
-	_power_button.accessibility_description = "Activate the special protective ability unlocked for your current level."
+	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
+	_power_button.visible = false
 	_action_column.add_child(_power_button)
 	_weapon_cycle_button = _context_button("WEAPONS", "Change between the ranger weapons you have collected.", func(): weapon_cycle_requested.emit())
 	_action_column.add_child(_weapon_cycle_button)
