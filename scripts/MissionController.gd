@@ -300,6 +300,12 @@ func choose(index: int) -> void:
 		var xa: Array = x
 		best = maxi(best, int(xa[2]))
 	var pts: int = int(c[2])
+	if _current == "s_world_event" and original_index == 0 and pts >= 3:
+		var event_data: Dictionary = story.get("world_event", {})
+		var discovery_id := String(event_data.get("id", ""))
+		var discovery_title := String(event_data.get("name", "Field Discovery"))
+		if GameManager.record_field_discovery(discovery_id, discovery_title):
+			feedback.emit("Field journal updated: " + discovery_title + ". Your discovery has been saved. Exploration score increased by 30.", true)
 	if pts <= 1:
 		if _fail_decision(s, c, pts):
 			return
