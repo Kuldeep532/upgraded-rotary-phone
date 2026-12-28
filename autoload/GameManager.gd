@@ -16,13 +16,13 @@ const SAVE_VERSION := 7
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
-	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with controlled flight, marked-route teleportation and shared signal-fire abilities, guided by Niharika as his protector."},
+	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with controlled flight, marked-route teleportation and a safe signal-fire ability, guided by Niharika as his protector."},
 	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
 	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Squad Specialist", "description": "A confident trail adventurer with a warm amber outfit."},
-	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A Spider-inspired hero with web skills, flight and rescue teleportation."},
+	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A specialist guardian with web skills, controlled flight, marked-route teleportation and a controlled signal-fire ability."},
 	"sahadiya": {"id": "sahadiya", "name": "Sahadiya", "gender": "female", "role": "Solo Adventure Survivor", "description": "A skilled solo survivor who relies on equipment, vehicles, strategy and rescue training rather than superpowers."},
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
-	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Team Support Adventurer", "description": "A capable team adventurer with modest recovery, short protection and escape support. She has no Spider-Man-style powers, web abilities, flight or teleportation."},
+	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Sky and Rescue Support Guardian", "description": "Kavya combines recovery and team protection with carefully timed flight, marked-route teleportation, gentle landing control and a safe signal-fire ability. She has no web-based powers."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."},
 	"niharika": {"id": "niharika", "name": "Niharika", "gender": "female", "role": "Guardian Protector", "description": "Kuldeep's trusted protector. Her Guardian Aegis shields the team and supports safe rescues."},
 	"aanya": {"id": "aanya", "name": "Aanya", "gender": "female", "role": "Field Medic", "description": "A calm rescue medic who organises first aid, triage and safe evacuation."},
