@@ -58,7 +58,7 @@ const WORLD_EVENTS := [
 	{"id":"migration_window","name":"Wildlife Migration Window","description":"A seasonal wildlife movement has been reported beyond the observation ridge.","activity":"Record the migration direction from the marked lookout and leave the animals undisturbed.","lesson":"Wildlife needs quiet corridors. Observe from a distance and never block a migration route."},
 	{"id":"supply_cache","name":"Hidden Supply Cache","description":"A ranger supply marker has appeared near an old field shelter.","activity":"Check the cache inventory, take only approved essentials and report the remaining supplies.","lesson":"Shared supplies should be recorded and left ready for the next rescue team."},
 	{"id":"weather_shift","name":"Sudden Weather Shift","description":"The local forecast has changed and a safer return route may be needed.","activity":"Compare the weather marker with the trail map and choose a sheltered route.","lesson":"A good explorer updates the plan when conditions change."},
-	{"id":"lost_field_notes","name":"Lost Field Report","description":"A weatherproof field report has been reported near a public trail marker.","activity":"Recover the journal and return it to the ranger station without changing its notes.","lesson":"Accurate records help the next team understand what happened."},
+	{"id":"lost_field_notes","name":"Lost Field Report","description":"A weatherproof field report has been reported near a public trail marker.","activity":"Recover the report and return it to the ranger station without changing its notes.","lesson":"Accurate records help the next team understand what happened."},
 	{"id":"quiet_sanctuary","name":"Quiet Sanctuary Discovery","description":"A previously unmarked wildlife observation area has been found nearby.","activity":"Mark the public approach and report the sensitive habitat boundary.","lesson":"Discovery comes with responsibility: protect habitats and respect restricted areas."},
 	{"id":"radio_echo","name":"Unknown Radio Echo","description":"A repeating signal is coming from an old relay point.","activity":"Check the signal from the safe access path and log its source for the radio team.","lesson":"Verify unusual information before acting on it."},
 	{"id":"community_camp","name":"Community Camp Gathering","description":"A nearby camp is preparing a shared supply and safety point.","activity":"Help organise clean water, shelter supplies and a clear emergency route.","lesson":"A prepared community is safer when everyone shares responsibility."},
@@ -66,7 +66,7 @@ const WORLD_EVENTS := [
 ]
 
 const MISSION_VARIANTS := [
-	{"name":"Monsoon Shift","condition":"A short monsoon shower changes the safest route.","challenge":"Find the raised trail and keep the field journal dry.","choice":"Take the raised route and protect the field journal","lesson":"Rain changes trail grip and water levels. Recheck a route after rainfall."},
+	{"name":"Monsoon Shift","condition":"A short monsoon shower changes the safest route.","challenge":"Find the raised trail and keep the field report dry.","choice":"Take the raised route and protect the field report","lesson":"Rain changes trail grip and water levels. Recheck a route after rainfall."},
 	{"name":"Quiet Wildlife Window","condition":"Wildlife is unusually active near the water at dawn.","challenge":"Observe without approaching nests, dens or the river edge.","choice":"Record wildlife from the marked observation point","lesson":"Quiet observation protects animals and helps researchers collect better information."},
 	{"name":"Low Battery Signal","condition":"The nearest ranger beacon has a weak battery.","challenge":"Conserve radio power and restore the nearest signal marker.","choice":"Use the low-power radio procedure and repair the beacon","lesson":"A short, clear radio message can be more useful than repeated transmissions."},
 	{"name":"Broken Footbridge","condition":"A section of the usual footbridge is closed for inspection.","challenge":"Locate the approved alternate crossing before moving supplies.","choice":"Check the alternate crossing and report the damaged bridge","lesson":"Never cross a damaged bridge. Report it and use an approved route."},
@@ -265,7 +265,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		"set": String(region.get("setting", "jungle")),
 		"objective": "Optional world activity: " + String(event_data.get("name", "Field Discovery")),
 		"text": String(event_data.get("description", "A separate field activity is available nearby.")) + " " + String(event_data.get("activity", "Record the finding and return to the marked route.")) + " This activity is separate from the main mission and can be skipped without losing progress.",
-		"c": [["Complete the world activity and add the discovery to your field journal", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
+		"c": [["Complete the world activity and complete the activity and update achievement progress", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
 		"tip": String(event_data.get("lesson", "Observe carefully, record what you know and leave the area safe for others."))
 	}
 	scenes.append(world_event_scene)
