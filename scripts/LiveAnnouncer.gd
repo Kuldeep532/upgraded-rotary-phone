@@ -37,14 +37,9 @@ func announce_scene(info: Dictionary) -> void:
 	narration_requested.emit(scene_text, voice_role, 1.0)
 
 
-func announce_event(message: String) -> void:
-	if not _active or _paused or not _screen_reader_requested():
-		return
-	var clean := message.strip_edges()
-	if clean.is_empty():
-		return
-	narration_requested.emit(clean, "narrator", 1.0)
-
+func announce_event(_message: String) -> void:
+	# MobileHUD owns short event announcements to avoid duplicate speech.
+	return
 
 func announce_character(message: String, character_role: String) -> void:
 	if not _active or _paused or not _screen_reader_requested():
