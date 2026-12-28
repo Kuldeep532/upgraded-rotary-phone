@@ -1119,14 +1119,13 @@ func _guardian_teleport() -> String:
 		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
 	var origin := _player_position
+	# Both story and endless missions use the mission's safe landing marker.
+	# Never guess a destination from the camera angle; that can send a player
+	# away from the objective or beyond the generated world.
 	var destination := _mission_site_position + Vector3(0.0, 0.0, 1.5)
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
-	if _endless_roaming:
-		var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
-		destination = origin + forward * 10.0
-		_ensure_endless_chunks()
 	_spawn_combat_flash(origin + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
 	var fade := create_tween()
 	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
@@ -1187,14 +1186,8 @@ func use_teleport_room(_confirmed_stuck: bool = true) -> String:
 		return "Safe Route Return is waiting for your current movement to finish."
 	var origin := _player_position
 	var destination := _mission_site_position
-	if _endless_roaming:
-		var nearest_chunk := Vector2i(roundi(_player_position.x / 36.0), roundi(_player_position.z / 36.0))
-		var safe_x := clampf(float(nearest_chunk.x) * 36.0, -24.0, 24.0)
-		var safe_z := clampf(float(nearest_chunk.y) * 36.0, -24.0, 24.0)
-		destination = Vector3(safe_x, 0.0, safe_z)
-	else:
-		# The mission beacon is placed on the safe bank or a marked trail point.
-		destination = _mission_site_position
+	# The mission beacon is placed on the safe bank or a marked trail point.
+	# This same recovery works in story and endless operations.
 	_climb_in_progress = true
 	_spawn_combat_flash(origin + Vector3.UP, Color(0.25, 0.82, 0.58))
 	var fade := create_tween()
