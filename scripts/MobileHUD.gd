@@ -1231,24 +1231,24 @@ func show_menu(in_story: bool) -> void:
 	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d missions to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
 	box.add_child(info)
 	box.add_child(survival_info)
-	box.add_child(_button("Start Game", show_start_game_screen, 30, 100.0))
+	box.add_child(_button("Explore World", show_start_game_screen, 30, 100.0))
 	box.add_child(_button("Play with Teams", func(): team_requested.emit(), 28, 92.0))
 	box.add_child(_button("Settings", show_profile, 28, 92.0))
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
-		resume_note.text = "Your current journey is saved. Start Game will continue it."
+		resume_note.text = "Your current journey is saved. Open Explore World to return to it."
 		box.add_child(resume_note)
 	call_deferred("_announce_screen_content")
 
 
 func show_start_game_screen() -> void:
-	var box := _open_modal("start_game")
-	box.add_child(_head("START GAME", 44, ACCENT))
+	var box := _open_modal("world_hub")
+	box.add_child(_head("EXPLORE WORLD", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose how you want to explore. Your saved story journey remains available."
+	intro.text = "Choose a living story journey or enter the endless wilderness. Your saved progress is kept on this device."
 	box.add_child(intro)
-	box.add_child(_button("Continue Story", _continue_campaign, 28, 92.0))
-	box.add_child(_button("Endless Adventure", func():
+	box.add_child(_button("Living Story", _continue_campaign, 28, 92.0))
+	box.add_child(_button("Endless Expedition", func():
 		close_modal()
 		story_chosen.emit(-1)
 	, 28, 92.0))
@@ -1268,13 +1268,13 @@ func _continue_campaign() -> void:
 			story_chosen.emit(i)
 			return
 	var box := _open_modal("campaign_complete")
-	box.add_child(_head("Journey complete!", 42, GOOD))
+	box.add_child(_head("THE LIVING STORY CONTINUES", 42, GOOD))
 	var finished := _label(28, Color.WHITE)
-	finished.text = "You have completed all eight original stories. Endless survival missions are also available."
+	finished.text = "All eight original story chapters are complete. Your journey now continues through an evolving wilderness story, with new rescues, changing routes and fresh decisions."
 	box.add_child(finished)
-	box.add_child(_button("Start Endless Forest Journey", func():
+	box.add_child(_button("Enter Living Story", func():
 		close_modal()
-		story_chosen.emit(-1)
+		story_chosen.emit(-2)
 	, 28, 92.0))
 	box.add_child(_button("Replay Chapter One", func():
 		close_modal()
