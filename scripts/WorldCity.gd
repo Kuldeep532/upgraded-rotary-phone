@@ -946,7 +946,7 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 	var keywords: Array = []
 	match power_id:
 		"skybreak_flight":
-			keywords = ["roof", "high-rise", "tower", "airlift", "aircraft", "city", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]
+			keywords = ["roof", "high-rise", "tower", "airlift", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]
 		"guardian_teleport":
 			keywords = ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]
 		"embercraft":
@@ -1179,53 +1179,23 @@ func use_teleport_room(confirmed_stuck: bool = false) -> String:
 func _ignite_guardian_signal_fire() -> Dictionary:
 	if current in ["deep_river", "river", "storm", "waterfall"]:
 		return {"success":false,"name":"Guardian Firecraft","message":"The ground is too wet or exposed for a safe fire. Find a dry, sheltered camp first."}
-	if _stage == null:
-		return {"success":false,"name":"Guardian Firecraft","message":"There is no safe place to light a signal fire here."}
-	var fire_root := Node3D.new()
-	fire_root.name = "GuardianSignalFire"
-	fire_root.position = _player_position + Vector3(0.0, 0.08, 0.0)
-	_stage.add_child(fire_root)
-	var wood_material := StandardMaterial3D.new()
-	wood_material.albedo_color = Color(0.24, 0.13, 0.07)
-	wood_material.roughness = 1.0
-	for index in range(3):
-		var log := MeshInstance3D.new()
-		var log_mesh := CylinderMesh.new()
-		log_mesh.top_radius = 0.055
-		log_mesh.bottom_radius = 0.055
-		log_mesh.height = 0.78
-		log.mesh = log_mesh
-		log.material_override = wood_material
-		log.position = Vector3(0.0, 0.08 + float(index) * 0.025, 0.0)
-		log.rotation.y = float(index) * PI / 3.0
-		log.rotation.z = 0.12 if index == 1 else -0.12
-		fire_root.add_child(log)
-	for index in range(2):
-		var flame := MeshInstance3D.new()
-		var flame_mesh := SphereMesh.new()
-		flame_mesh.radius = 0.22
-		flame_mesh.height = 0.62
-		flame.mesh = flame_mesh
-		var flame_material := StandardMaterial3D.new()
-		flame_material.albedo_color = Color(1.0, 0.34 + float(index) * 0.2, 0.06, 0.92)
-		flame_material.emission_enabled = true
-		flame_material.emission = Color(1.0, 0.22, 0.025)
-		flame_material.emission_energy_multiplier = 1.8
-		flame_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		flame.material_override = flame_material
-		flame.position = Vector3(0.0, 0.42 + float(index) * 0.08, 0.0)
-		flame.scale = Vector3(0.72, 1.0, 0.72) if index == 0 else Vector3(0.48, 0.78, 0.48)
-		fire_root.add_child(flame)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.42, 0.12)
-	glow.light_energy = 1.6
-	glow.omni_range = 8.0
-	glow.position = Vector3(0.0, 0.9, 0.0)
-	fire_root.add_child(glow)
+	if not is_instance_valid(_campfire_root):
+		return {"success":false,"name":"Guardian Firecraft","message":"The safe campfire ring is not available in this area."}
+	if _campfire_root.visible:
+		return {"success":false,"name":"Guardian Firecraft","message":"The signal fire is already burning. Use its light to guide the rescue team."}
+	_campfire_root.position = _player_position
+	_campfire_root.visible = true
+	if is_instance_valid(_campfire_light):
+		_campfire_light.light_energy = 1.6
 	var lifetime := create_tween()
 	lifetime.tween_interval(22.0)
-	lifetime.tween_callback(fire_root.queue_free)
-	return {"success":true,"name":"Guardian Firecraft","message":"Kuldeep and Niharika kindle a controlled signal fire. Its light can guide rescuers and help the team at camp. It will fade after a short time; it cannot burn enemies or wildlife."}
+	lifetime.tween_callback(func():
+		if is_instance_valid(_campfire_root):
+			_campfire_root.visible = false
+		if is_instance_valid(_campfire_light):
+			_campfire_light.light_energy = 0.0
+	)
+	return {"success":true,"name":"Guardian Firecraft","message":"A controlled signal fire is burning at the safe camp. Its light can guide rescuers and warm the team. It will fade after a short time; it cannot burn people or wildlife."}
 
 
 func _activate_kavya_support(level: int) -> Dictionary:
@@ -4190,7 +4160,7 @@ func get_contextual_actions() -> Dictionary:
 			break
 	actions["flight"] = special_profile and flight_context and not _team_mission_active
 	actions["teleport"] = special_profile and _teleport_block_reason().is_empty()
-	actions["firecraft"] = special_profile and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not is_instance_valid(_campfire_root)
+	actions["firecraft"] = special_profile and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and (not is_instance_valid(_campfire_root) or not _campfire_root.visible)
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
