@@ -934,6 +934,52 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 	return {"success":false,"message":"Guardian Power is unavailable in this scene."}
 
 
+func activate_profile_context_power(power_id: String, avatar_id: String) -> Dictionary:
+	var hero_id := avatar_id.strip_edges().to_lower()
+	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
+		return {"success":false,"message":"This profile does not have flight, teleport or signal-fire powers."}
+	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
+		return {"success":false,"message":"That special action is not available to this profile."}
+	if _guardian_power_cooldown > 0.0:
+		return {"success":false,"message":"Your special ability is recharging. Wait a moment and try again."}
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var keywords: Array = []
+	match power_id:
+		"skybreak_flight":
+			keywords = ["roof", "high-rise", "tower", "airlift", "aircraft", "city", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]
+		"guardian_teleport":
+			keywords = ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]
+		"embercraft":
+			keywords = ["signal fire", "light a fire", "campfire", "cold camp", "fire beacon", "sheltered camp", "rescue signal"]
+	var matched := false
+	for keyword in keywords:
+		if mission_text.contains(String(keyword)):
+			matched = true
+			break
+	if not matched:
+		return {"success":false,"message":"This action is not needed in the current mission. It will appear when the route or rescue objective calls for it."}
+	if power_id == "guardian_teleport":
+		var teleport_reason := _teleport_block_reason()
+		if not teleport_reason.is_empty():
+			return {"success":false,"message":teleport_reason}
+	if power_id == "embercraft" and current in ["deep_river", "river", "storm", "waterfall"]:
+		return {"success":false,"message":"The ground is too wet or exposed. Wait until you reach a dry, sheltered signal point."}
+	_guardian_power_cooldown = 4.0
+	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
+	match power_id:
+		"skybreak_flight":
+			var flight_message := await _guardian_power_flight(hero_id == "kavya")
+			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":flight_message}
+		"guardian_teleport":
+			var teleport_message := await _guardian_teleport()
+			return {"success":last_move_succeeded,"name":"Guardian Teleport","message":teleport_message}
+		"embercraft":
+			var fire_result := _ignite_guardian_signal_fire()
+			fire_result["message"] = String(fire_result.get("message", "")).replace("Kuldeep and Niharika kindle", hero_id.capitalize() + " kindles")
+			return fire_result
+	return {"success":false,"message":"That special action is unavailable right now."}
+
+
 func activate_exclusive_power(power_id: String) -> Dictionary:
 	if power_id == "verdant_rift":
 		var teleport_block_reason := _teleport_block_reason()
@@ -1013,7 +1059,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 	return {"success":false,"message":"This guardian power is unavailable right now."}
 
 
-func _guardian_power_flight() -> String:
+func _guardian_power_flight(soft_landing: bool = false) -> String:
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
 		return "Guardian Flight is unavailable while another movement is active."
@@ -1022,11 +1068,12 @@ func _guardian_power_flight() -> String:
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
 	var landing := start + forward * 9.0
 	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
+	var landing_duration := 0.84 if soft_landing else 0.58
 	var tween := create_tween()
 	tween.tween_property(_avatar_rig, "position", peak, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.18, 0.48)
-	tween.tween_property(_avatar_rig, "position", landing, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.0, 0.58)
+	tween.tween_property(_avatar_rig, "position", landing, landing_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.0, landing_duration)
 	await tween.finished
 	_player_position = landing
 	_sync_avatar()
@@ -1034,14 +1081,16 @@ func _guardian_power_flight() -> String:
 	if _endless_roaming:
 		_ensure_endless_chunks()
 	last_move_succeeded = true
+	if soft_landing:
+		return "Kavya glides over the obstacle and uses Soft Landing to settle gently on safe ground."
 	return "Guardian Flight carries you above the route and lands safely beyond the obstacle. Use it to reach rescue points and help teammates."
 
 
 func _teleport_block_reason() -> String:
 	if _team_mission_active:
 		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
-	var mission_text := (String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
-	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap"]:
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]:
 		if mission_text.contains(required_context):
 			return ""
 	return "Teleport is unavailable here because the mission does not require it. Save this ability for a marked rescue crossing or blocked route."
@@ -4125,7 +4174,23 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
+	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var flight_context := false
+	for keyword in ["roof", "high-rise", "tower", "airlift", "aircraft", "city", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]:
+		if mission_text.contains(keyword):
+			flight_context = true
+			break
+	var fire_context := false
+	for keyword in ["signal fire", "light a fire", "campfire", "cold camp", "fire beacon", "sheltered camp", "rescue signal"]:
+		if mission_text.contains(keyword):
+			fire_context = true
+			break
+	actions["flight"] = special_profile and flight_context and not _team_mission_active
+	actions["teleport"] = special_profile and _teleport_block_reason().is_empty()
+	actions["firecraft"] = special_profile and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not is_instance_valid(_campfire_root)
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
