@@ -99,8 +99,10 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	var weather: String = WEATHER[rng.randi_range(0, WEATHER.size() - 1)]
 	var event: Dictionary = WORLD_EVENTS[rng.randi_range(0, WORLD_EVENTS.size() - 1)].duplicate(true)
 	var specialist_pool: Array = FIELD_SPECIALISTS.duplicate(true)
-	specialist_pool.shuffle()
-	var selected_specialists: Array = specialist_pool.slice(0, 3)
+	var selected_specialists: Array = []
+	for specialist_index in range(3):
+		var chosen_index := rng.randi_range(0, specialist_pool.size() - 1)
+		selected_specialists.append(specialist_pool.pop_at(chosen_index))
 	var water_depth := rng.randi_range(1, 3)
 	var fish_pool := ["Rohu","Catla","Mrigal","Golden Mahseer","Hill Trout","Freshwater Barb","Silver Carp","Giant Golden Mahseer","River Titan Catfish","Silver Arowana","Crystalfin Giant Carp","Moonfin Koi","Bluewater Mahseer","Crystalback Catfish","Amber River Carp","Mistwater Stingray"]
 	var fish_species: Array[String] = []
