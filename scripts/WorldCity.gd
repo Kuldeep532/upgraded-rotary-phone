@@ -4338,7 +4338,7 @@ func attack_nearby_bandit() -> Dictionary:
 		_bandit_nodes.remove_at(best_index)
 		if _bandit_nodes.is_empty():
 			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. The route is safer. No graphic injury is shown."}
+		return {"success":true,"defeated":true,"hostile_person":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. The route is safer. No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"message":"Defensive strike landed. The bandit is weakened. Stay alert and protect the civilians."}
 
@@ -4421,7 +4421,7 @@ func fire_at_bandit() -> Dictionary:
 		_bandit_nodes.remove_at(best_index)
 		if _bandit_nodes.is_empty():
 			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"sound":sound_name,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
+		return {"success":true,"defeated":true,"hostile_person":true,"sound":sound_name,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
 	_bandit_nodes[best_index] = entry
 	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
 
