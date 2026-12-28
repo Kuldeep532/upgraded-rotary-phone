@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -49,6 +49,17 @@ const POWER_CATALOG := {
 const TOTAL_TARGET_SECONDS := 72000.0
 const AUTOSAVE_INTERVAL := 30.0
 const SURVIVAL_MISSIONS_PER_LEVEL := 5
+const DIAMOND_MISSIONS_REQUIRED := 240
+const DIAMOND_QUALITY_RUNS_REQUIRED := 60
+const DIAMOND_RESCUES_REQUIRED := 25
+const DIAMOND_KARMA_REQUIRED := 500
+const DIAMOND_SCORE_REQUIRED := 50000
+const SURVIVAL_RANK_NAMES := [
+	"Trail Scout", "Forest Runner", "Path Finder", "River Guardian",
+	"Canopy Ranger", "Rescue Sentinel", "Storm Keeper", "Wildland Protector",
+	"Horizon Warden", "Apex Guardian", "Mythic Guardian", "Eternal Guardian",
+	"Diamond Guardian"
+]
 const REST_CUE_INTERVAL := 600.0
 const SAFETY_WARNING_SECONDS := 900.0
 const SAFETY_LIMIT_SECONDS := 1500.0
@@ -374,12 +385,41 @@ func get_story_count() -> int:
 
 
 func get_survival_level() -> int:
-	# Five completed survival missions unlock the next level.
-	return 1 + int(floor(float(maxi(0, survival_runs)) / 5.0))
+	# Twelve named guardian ranks lead to a separately judged, difficult Diamond gate.
+	if is_diamond_eligible():
+		return 13
+	return mini(12, 1 + int(floor(float(maxi(0, survival_runs)) / float(SURVIVAL_MISSIONS_PER_LEVEL))))
+
+
+func get_survival_rank_name() -> String:
+	var rank_index := clampi(get_survival_level() - 1, 0, SURVIVAL_RANK_NAMES.size() - 1)
+	return String(SURVIVAL_RANK_NAMES[rank_index])
+
+
+func is_diamond_eligible() -> bool:
+	return survival_runs >= DIAMOND_MISSIONS_REQUIRED \
+		and survival_score >= DIAMOND_SCORE_REQUIRED \
+		and int(achievements.get("diamond_quality_runs", 0)) >= DIAMOND_QUALITY_RUNS_REQUIRED \
+		and int(achievements.get("rescues_completed", 0)) >= DIAMOND_RESCUES_REQUIRED \
+		and karma_score >= DIAMOND_KARMA_REQUIRED
+
+
+func get_diamond_progress_report() -> String:
+	return "Diamond trial: %d/%d successful missions; %d/%d high-quality missions; %d/%d rescues; %d/%d guardian points; %d/%d score." % [
+		mini(survival_runs, DIAMOND_MISSIONS_REQUIRED), DIAMOND_MISSIONS_REQUIRED,
+		mini(int(achievements.get("diamond_quality_runs", 0)), DIAMOND_QUALITY_RUNS_REQUIRED), DIAMOND_QUALITY_RUNS_REQUIRED,
+		mini(int(achievements.get("rescues_completed", 0)), DIAMOND_RESCUES_REQUIRED), DIAMOND_RESCUES_REQUIRED,
+		mini(karma_score, DIAMOND_KARMA_REQUIRED), DIAMOND_KARMA_REQUIRED,
+		mini(survival_score, DIAMOND_SCORE_REQUIRED), DIAMOND_SCORE_REQUIRED
+	]
 
 
 func get_survival_score_to_next_level() -> int:
-	return 5 - posmod(maxi(0, survival_runs), 5)
+	if get_survival_level() >= 13:
+		return 0
+	if get_survival_level() == 12:
+		return maxi(0, DIAMOND_MISSIONS_REQUIRED - survival_runs)
+	return SURVIVAL_MISSIONS_PER_LEVEL - posmod(maxi(0, survival_runs), SURVIVAL_MISSIONS_PER_LEVEL)
 
 
 func award_survival_points(points: int) -> Dictionary:
@@ -396,6 +436,8 @@ func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
 	var old_level := get_survival_level()
 	survival_score += earned_points
 	survival_runs += 1
+	if safe_score >= 95 and scenes_completed >= 3:
+		achievements["diamond_quality_runs"] = int(achievements.get("diamond_quality_runs", 0)) + 1
 	var new_level := get_survival_level()
 	achievements["survival_runs"] = survival_runs
 	save_game()
@@ -449,7 +491,8 @@ func get_achievement_entries() -> Array:
 		{"name":"Rescue Specialist","description":"Complete five rescue operations.","unlocked":rescues >= 5,"progress":str(rescues) + "/5 rescues"},
 		{"name":"Defender","description":"Defeat ten hostile attackers.","unlocked":kills >= 10,"progress":str(kills) + "/10 hostile attackers"},
 		{"name":"World Explorer","description":"Complete five different optional world activities.","unlocked":activities >= 5,"progress":str(activities) + "/5 activities"},
-		{"name":"Compassionate Guardian","description":"Build a strong record of helpful decisions.","unlocked":karma_score >= 500,"progress":str(maxi(0, karma_score)) + "/500 guardian points"}
+		{"name":"Compassionate Guardian","description":"Build a strong record of helpful decisions.","unlocked":karma_score >= 500,"progress":str(maxi(0, karma_score)) + "/500 guardian points"},
+		{"name":"Diamond Guardian","description":"Earn the elite Diamond rank through exceptional survival, rescue work and high-quality missions.","unlocked":is_diamond_eligible(),"progress":get_diamond_progress_report()}
 	]
 
 
