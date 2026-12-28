@@ -321,6 +321,25 @@ func play_cue(cue_name: String) -> void:
 			_voice(440.0, 0.34, 0.13, 0.08, 5)
 			_voice(660.0, 0.28, 0.10, 0.13, 5)
 			_voice(880.0, 0.22, 0.07, 0.18, 5)
+		"flight_launch":
+			# A recorded game jump transient layered with a restrained airy rise.
+			_play_natural("res://assets/sounds/mixkit-player-jumping-in-a-video-game-2043.wav", 0.38)
+			_voice(180.0, 0.22, 0.11, 0.0, 3)
+			_voice(360.0, 0.28, 0.08, 0.05, 4)
+		"soft_landing":
+			# A soft double-contact landing, designed to remain clear without a sharp thud.
+			_voice(92.0, 0.11, 0.16, 0.0, 2)
+			_voice(196.0, 0.09, 0.10, 0.055, 3)
+			_notes([[523.0, 0.07], [659.0, 0.11]], 0.12)
+		"teleport_arrive":
+			# A gentle arrival signature distinct from the rising portal-opening sound.
+			_notes([[392.0, 0.08], [587.0, 0.10], [784.0, 0.18]], 0.2)
+			_voice(130.0, 0.12, 0.09, 0.0, 2)
+		"fire_ignite":
+			# Controlled campfire ignition: a soft crackle and warm, brief resonance.
+			_voice(125.0, 0.13, 0.12, 0.0, 7)
+			_voice(185.0, 0.10, 0.10, 0.035, 7)
+			_voice(440.0, 0.18, 0.07, 0.07, 5)
 		"rescue_beacon":
 			# Three evenly spaced locator tones are easy to distinguish from warnings.
 			_voice(660.0, 0.12, 0.16, 0.0, 5)
@@ -379,24 +398,13 @@ func play_cue(cue_name: String) -> void:
 			_voice(104.0, 0.16, 0.26, 0.025, 3)
 			_voice(205.0, 0.09, 0.12, 0.07, 4)
 		"combat_swing":
-			# A layered, short air cut with a soft upper sweep; safe for repeated taps.
-			_voice(_rng.randf_range(260.0, 310.0), 0.10, 0.19, 0.0, 4)
-			_voice(_rng.randf_range(520.0, 590.0), 0.075, 0.12, 0.025, 5)
-			_voice(_rng.randf_range(820.0, 940.0), 0.045, 0.055, 0.055, 5)
+			_play_natural("res://assets/sounds/punch.ogg", 0.58)
 		"combat_hit":
-			# A clear, compact impact layered with a restrained low-mid body.
-			_voice(_rng.randf_range(82.0, 96.0), 0.17, 0.30, 0.0, 2)
-			_voice(_rng.randf_range(180.0, 230.0), 0.09, 0.16, 0.018, 4)
-			_voice(_rng.randf_range(640.0, 760.0), 0.045, 0.07, 0.045, 5)
+			_play_natural("res://assets/sounds/armor-hit.ogg", 0.55)
 		"combat_block":
-			# A defensive shield response: short wooden thud and a bright, readable ring.
-			_voice(118.0, 0.16, 0.22, 0.0, 3)
-			_voice(392.0, 0.22, 0.12, 0.018, 1)
-			_voice(784.0, 0.12, 0.065, 0.045, 5)
+			_play_natural("res://assets/sounds/shield-block.ogg", 0.58)
 		"combat_enemy_down":
-			# A low, soft confirmation followed by a rising two-note resolution.
-			_voice(92.0, 0.19, 0.20, 0.0, 2)
-			_notes([[392.0, 0.08], [523.0, 0.11], [659.0, 0.16]], 0.20)
+			_play_natural("res://assets/sounds/body-fall.ogg", 0.46)
 		"guardian_shot":
 			# Fictional energy launcher: a soft, clearly synthetic pulse.
 			_voice(980.0, 0.045, 0.22, 0.0, 5)

@@ -36,16 +36,20 @@ Regions may host optional world activities such as wildlife migration observatio
 ## Character rules
 
 - **Kuldeep:** receives controlled Guardian Flight, marked-route Guardian Teleport and Guardian Firecraft. His abilities are advanced tools, not automatic wins.
+- **Kavyanshu:** receives the same mission-gated Flight, Teleport and safe Firecraft set, with Daisy remaining his companion.
+- **Kavya:** retains Field Recovery, Team Cover, Rescue Focus and Quick Escape, and also receives mission-gated Flight, Teleport, Soft Landing and safe Firecraft. She receives no web-based powers.
 - **Niharika:** remains Kuldeep's exclusive protector and field partner. Her Guardian Aegis is her signature defensive ability. Guardian Firecraft is a shared camp/rescue signal ability for Kuldeep and Niharika; it is not an attack.
 - **Kavyanshu:** retains his distinct specialist hero abilities and Rescue Teleport. Daisy remains his companion and early-warning partner.
-- **Kavya:** remains a non-Spider support adventurer. Her support should help with recovery, cover, route awareness and escape; do not give her Spider-style webs or turn her into an overpowered combat hero.
+- **Kavya:** remains a non-Spider support adventurer. She keeps recovery, cover, route awareness and escape, and may use the shared mission-gated Flight, Teleport, Soft Landing and safe Firecraft abilities. Do not give her Spider-style webs or turn her into an overpowered combat hero.
 - **Sahadiya:** remains a no-superpower solo survivor who relies on preparation, equipment, vehicles, cover and sound decisions.
 - **Arrow:** remains Kavya's companion and gives safe-route guidance. Do not transfer ownership or companion identity.
 
 ## Power balance rules
 
 - Flight is controlled traversal: it must respect ceiling clearance, weather, stamina/energy, destination safety and landing space. It cannot carry the player through every obstacle.
-- Teleport is allowed only when the active mission text and world marker identify an approved rescue crossing or blocked route. Never teleport through a locked story gate, into a hazard, or away from a shared team objective.
+- Teleport appears only for an approved rescue crossing or blocked route. It targets the safe mission landing point and saves the exact origin. A separate Teleport Back action returns to the saved origin. Safe Route Return is available as a recovery path and never removes health, supplies or score.
+- Flight appears only for an elevated mission route and lands at the marked safe platform. Kavya's landing is deliberately softer. Never teleport through a locked story gate, into a hazard, or away from a shared team objective.
+- The endless mission cycle must regularly include broken-bridge teleport rescue, high-canopy flight rescue and signal-fire rescue coordination, so these controls are exercised in real missions.
 - Guardian Firecraft is a short-lived visual signal fire for a dry, sheltered camp/rescue context. It must not damage people, animals, trees or structures and must be unavailable in dangerous wet/storm locations.
 - Powers have meaningful cooldowns. Repeated use should require timing and judgement, not button mashing.
 - Strong animals may resist deterrents, change direction, guard territory or force a retreat. Players should win through observation and planning, not by pressing the strongest power repeatedly.
@@ -54,6 +58,8 @@ Regions may host optional world activities such as wildlife migration observatio
 
 - Support Android TalkBack and the built-in spoken guide without stealing focus.
 - Keep all controls labelled with action and state. Movement should be distinguishable from actions; screen-reader users should have predictable single-tap focus and double-tap activation.
+- Keep the main lobby organised like a modern mobile action-game lobby: distinct Solo Operations and Team Operations entries, clear mode selection, player status, squad readiness and a prominent Deploy action. Do not copy protected game art or branding.
+- Keep Mission Guide visible during play. It must state the objective, facing-relative direction, approximate distance, nearby hazards and the next action. After repeated blocked movement, speak a route correction and safely return the player to the mission beacon.
 - Offer high contrast, scalable text, reduced motion, independent sound/voice controls, subtitle and narration settings, and left/right audio balance where supported.
 - Keep critical mission information available in text as well as audio. Never rely on stereo direction alone.
 - Replace internal wording such as “developer”, “debug”, “placeholder”, “not implemented” or raw failure details with a short explanation and a next step that makes sense to a player.
