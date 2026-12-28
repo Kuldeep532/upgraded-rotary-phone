@@ -138,6 +138,8 @@ var _wildlife_call_timer: float = 6.0
 var _trail_points: Array[Vector3] = []
 var _trail_width: float = 3.0
 var _mission_site_position := Vector3.ZERO
+var _teleport_return_position := Vector3.ZERO
+var _teleport_return_available: bool = false
 var _mission_site_marker: MeshInstance3D
 var _mission_site_beacon: MeshInstance3D
 var _mission_site_light: OmniLight3D
@@ -1108,8 +1110,13 @@ func _guardian_teleport() -> String:
 		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
 	var origin := _player_position
-	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
-	var destination := origin + forward * 13.0
+	var destination := _mission_site_position + Vector3(0.0, 0.0, 2.0)
+	_teleport_return_position = origin
+	_teleport_return_available = true
+	if _endless_roaming:
+		var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
+		destination = origin + forward * 10.0
+		_ensure_endless_chunks()
 	_spawn_combat_flash(origin + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
 	var fade := create_tween()
 	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
@@ -1126,38 +1133,58 @@ func _guardian_teleport() -> String:
 	if _endless_roaming:
 		_ensure_endless_chunks()
 	last_move_succeeded = true
-	return "Rescue Teleport moves you safely across the route. Use it to reach stranded teammates, protect civilians and answer urgent rescue calls."
+	return "Teleport complete. You are at the marked mission route. A Teleport Back button is now available if you need to return to the exact place where you started."
 
 
-func use_teleport_room(confirmed_stuck: bool = false) -> String:
+func can_return_from_teleport() -> bool:
+	return _teleport_return_available and not _team_mission_active and active
+
+
+func return_from_teleport() -> String:
+	if not can_return_from_teleport():
+		return "There is no saved teleport return point right now."
+	if _climb_in_progress or not is_instance_valid(_avatar_rig):
+		return "Teleport return is waiting for the current movement to finish."
+	_climb_in_progress = true
+	var destination := _teleport_return_position
+	_spawn_combat_flash(_player_position + Vector3.UP, Color(0.35, 0.8, 1.0))
+	var fade := create_tween()
+	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
+	fade.tween_callback(func():
+		if is_instance_valid(_avatar_rig):
+			_avatar_rig.position = destination
+			_spawn_combat_flash(destination + Vector3.UP, Color(0.35, 0.8, 1.0))
+	)
+	fade.tween_property(_avatar_rig, "scale", Vector3.ONE, 0.16)
+	await fade.finished
+	_player_position = destination
+	_teleport_return_available = false
+	_sync_avatar()
+	_climb_in_progress = false
+	last_move_succeeded = true
+	return "You have returned to the exact place where you started. Your mission progress is unchanged."
+
+
+
+
+
+func use_teleport_room(_confirmed_stuck: bool = true) -> String:
 	if _team_mission_active:
-		return "Teleport Room is unavailable during a team mission. Stay with your teammates and use the shared route."
+		return "Safe Route Return is unavailable during a team mission. Stay with your teammates and follow the shared route."
 	if not active or not is_instance_valid(_avatar_rig):
-		return "The Teleport Room is available only during an active adventure."
+		return "Safe Route Return is available only during an active adventure."
 	if _climb_in_progress:
-		return "The travel room is waiting for your current movement to finish."
-	if not confirmed_stuck:
-		# An unnecessary jump is deliberately unsafe: the unstable rift wastes
-		# supplies and time, then drops the player into a hostile area.
-		_food_count = maxi(0, _food_count - 1)
-		_water_count = maxi(0, _water_count - 1)
-		_weapon_ammo = maxi(0, _weapon_ammo - 6)
-		_apply_guardian_damage(65)
-		var trap_direction := Vector3(1.0, 0.0, 1.0).normalized()
-		_player_position += trap_direction * 58.0
-		_sync_avatar()
-		# Spawn real nearby pursuers so the trap creates an active escape encounter.
-		for trap_index in range(2):
-			var trap_angle := (TAU / 2.0) * float(trap_index)
-			var trap_position := _player_position + Vector3(cos(trap_angle) * 8.0, 0.0, sin(trap_angle) * 8.0)
-			var pursuer := _create_bandit_actor(trap_position, trap_index)
-			_bandit_nodes.append({"node":pursuer,"health":3,"name":"Rift Pursuer","phase":float(trap_index)})
-		if _endless_roaming:
-			_ensure_endless_chunks()
-		await get_tree().create_timer(5.0).timeout
-		return "RIFT TRAP! You were not stuck, so the unnecessary jump destabilised the portal. You lost supplies, ammunition and health, and five seconds. A hostile presence is closing in. Use Mission Guide and follow the marked route instead of forcing another jump."
+		return "Safe Route Return is waiting for your current movement to finish."
 	var origin := _player_position
-	var destination := _mission_site_position + Vector3(0.0, 0.0, 2.5)
+	var destination := _mission_site_position
+	if _endless_roaming:
+		var nearest_chunk := Vector2i(roundi(_player_position.x / 36.0), roundi(_player_position.z / 36.0))
+		var safe_x := clampf(float(nearest_chunk.x) * 36.0, -24.0, 24.0)
+		var safe_z := clampf(float(nearest_chunk.y) * 36.0, -24.0, 24.0)
+		destination = Vector3(safe_x, 0.0, safe_z)
+	else:
+		# The mission beacon is placed on the safe bank or a marked trail point.
+		destination = _mission_site_position
 	_climb_in_progress = true
 	_spawn_combat_flash(origin + Vector3.UP, Color(0.25, 0.82, 0.58))
 	var fade := create_tween()
@@ -1170,12 +1197,16 @@ func use_teleport_room(confirmed_stuck: bool = false) -> String:
 	fade.tween_property(_avatar_rig, "scale", Vector3.ONE, 0.2)
 	await fade.finished
 	_player_position = destination
+	_teleport_return_available = false
 	_sync_avatar()
 	_climb_in_progress = false
 	last_move_succeeded = true
 	if _endless_roaming:
 		_ensure_endless_chunks()
-	return "Safe travel complete. After three blocked movement attempts, the room returned you to firm ground beside the active mission beacon. Follow the marker to continue."
+	return "Safe Route Return complete. You are back on firm ground at a known route point. Your mission progress, supplies and score are unchanged."
+
+
+
 
 
 func _ignite_guardian_signal_fire() -> Dictionary:
@@ -1820,24 +1851,43 @@ func is_at_mission_site() -> bool:
 	return horizontal_distance <= 3.0 and absf(_player_position.y - _mission_site_position.y) <= 3.2
 
 
+func _relative_direction_to(target: Vector3) -> String:
+	var offset := target - _player_position
+	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
+	var right := forward.cross(Vector3.UP).normalized()
+	var forward_amount := offset.dot(forward)
+	var right_amount := offset.dot(right)
+	if absf(forward_amount) > absf(right_amount) * 1.25:
+		return "ahead" if forward_amount >= 0.0 else "behind you"
+	if absf(right_amount) > absf(forward_amount) * 1.25:
+		return "right" if right_amount >= 0.0 else "left"
+	if forward_amount >= 0.0:
+		return "ahead and to your right" if right_amount >= 0.0 else "ahead and to your left"
+	return "behind you and to your right" if right_amount >= 0.0 else "behind you and to your left"
+
+
 func get_mission_site_guidance() -> String:
 	if is_at_mission_site():
-		return "You have reached the mission site. Mission choices are opening now."
+		return "You have reached the mission site. The next mission action is ready."
 	var offset := _mission_site_position - _player_position
+	var direction := _relative_direction_to(_mission_site_position)
+	var distance := int(round(Vector2(offset.x, offset.z).length()))
 	if _endless_roaming:
-		var direction := "ahead" if offset.z < -1.5 else ("behind you" if offset.z > 1.5 else ("left" if offset.x < 0.0 else "right"))
-		var distance := int(round(Vector2(offset.x, offset.z).length()))
-		return "Open-world exploration is unrestricted. The next mission beacon is about %d metres %s. You may continue in any direction and return to the beacon whenever you are ready." % [distance, direction]
+		return "The next mission beacon is about %d metres %s. You may explore freely, turn around at any time, and return to this beacon whenever you are ready." % [distance, direction]
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
 		var current_point := _nearest_trail_point(_player_position)
 		var target_point := _nearest_trail_point(_mission_site_position)
-		if int(target_point.get("index", 0)) > int(current_point.get("index", 0)):
-			return "Follow the marked forest trail forward to the glowing gold mission marker. The mission will open when you reach it."
+		if float(current_point.get("distance", 0.0)) > 4.8:
+			return "You have stepped away from the marked trail. Turn %s toward the nearest trail, then follow the gold beacon. You can always move backward to retrace your route." % _relative_direction_to(current_point.get("point", _player_position))
+		if int(target_point.get("index", 0)) < int(current_point.get("index", 0)):
+			return "The mission marker is behind you. Turn around and follow the marked trail back. Keep the gold beacon in front of you."
+		return "Follow the marked forest trail %s toward the glowing gold mission marker, about %d metres away. You can move backward at any time to retrace your steps." % [direction, distance]
 	if bool(_cfg.get("river", false)):
-		var side := "left" if offset.x < 0.0 else "right"
-		return "Stay on firm ground and follow the riverbank toward the gold marker on your " + side + ". Do not enter the water."
-	var direction := "ahead" if offset.z < -1.5 else ("behind you" if offset.z > 1.5 else ("left" if offset.x < 0.0 else "right"))
-	return "Move " + direction + " toward the glowing gold mission marker. Mission choices open automatically when you reach it."
+		return "Stay on firm ground and follow the riverbank %s toward the gold marker, about %d metres away. Do not enter the water unless the marked crossing is active. You can turn back along the same bank." % [direction, distance]
+	return "Move %s toward the glowing gold mission marker, about %d metres away. If you overshoot, turn around and walk back; mission choices open automatically when you reach it." % [direction, distance]
+
+
+
 
 
 func _nearest_trail_point(position: Vector3) -> Dictionary:
@@ -4183,7 +4233,7 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
@@ -4198,7 +4248,8 @@ func get_contextual_actions() -> Dictionary:
 			fire_context = true
 			break
 	actions["flight"] = special_profile and flight_context and not _team_mission_active
-	actions["teleport"] = special_profile and _teleport_block_reason().is_empty()
+	actions["teleport"] = special_profile and _teleport_block_reason().is_empty() and not _teleport_return_available
+	actions["teleport_return"] = special_profile and _teleport_return_available
 	actions["firecraft"] = special_profile and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
