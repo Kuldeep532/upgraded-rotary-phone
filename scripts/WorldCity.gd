@@ -604,6 +604,7 @@ func _apply_guardian_damage(amount: int) -> void:
 	if _guardian_shield_timer > 0.0:
 		final_damage = maxi(1, int(round(float(amount) * 0.25)))
 		_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - 0.8)
+		combat_event.emit("Your guardian shield blocked most of the incoming impact.", "combat_block")
 	_survival_health = maxi(0, _survival_health - final_damage)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
