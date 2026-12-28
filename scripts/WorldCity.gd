@@ -140,6 +140,7 @@ var _trail_width: float = 3.0
 var _mission_site_position := Vector3.ZERO
 var _teleport_return_position := Vector3.ZERO
 var _teleport_return_available: bool = false
+var _special_crossing_open: bool = false
 var _mission_site_marker: MeshInstance3D
 var _mission_site_beacon: MeshInstance3D
 var _mission_site_light: OmniLight3D
@@ -229,6 +230,7 @@ func show_story_scene(info: Dictionary) -> void:
 	if episode_name != _episode_key:
 		_teleport_return_available = false
 		_teleport_return_position = Vector3.ZERO
+		_special_crossing_open = false
 		_episode_key = episode_name
 		_episode_elapsed = 0.0
 		_weather_state = "clear"
@@ -1072,7 +1074,10 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	_climb_in_progress = true
 	var start := _player_position
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var landing := start + forward * 9.0
+	if mission_text.contains("high canopy flight rescue"):
+		landing = _mission_site_position + Vector3(0.0, 0.0, 1.5)
 	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
 	var landing_duration := 0.84 if soft_landing else 0.58
 	var tween := create_tween()
@@ -1082,6 +1087,8 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.0, landing_duration)
 	await tween.finished
 	_player_position = landing
+	if mission_text.contains("high canopy flight rescue"):
+		_special_crossing_open = true
 	_sync_avatar()
 	_climb_in_progress = false
 	if _endless_roaming:
@@ -1112,7 +1119,8 @@ func _guardian_teleport() -> String:
 		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
 	var origin := _player_position
-	var destination := _mission_site_position + Vector3(0.0, 0.0, 2.0)
+	var destination := _mission_site_position + Vector3(0.0, 0.0, 1.5)
+	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
 	if _endless_roaming:
@@ -1922,6 +1930,13 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	var tangent: Vector3 = nearest["tangent"]
 	var right := tangent.cross(Vector3.UP).normalized()
 	var proposed := _player_position + right * direction.x * distance + tangent * -direction.y * distance
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var requires_special_crossing := mission_text.contains("broken bridge teleport rescue") or mission_text.contains("high canopy flight rescue")
+	var current_site_distance := Vector2(_mission_site_position.x - _player_position.x, _mission_site_position.z - _player_position.z).length()
+	var next_site_distance := Vector2(_mission_site_position.x - proposed.x, _mission_site_position.z - proposed.z).length()
+	if requires_special_crossing and not _special_crossing_open and current_site_distance <= 13.0 and next_site_distance < current_site_distance:
+		var required_action := "TELEPORT" if mission_text.contains("broken bridge teleport rescue") else "FLY OVER"
+		return "The direct route is closed at the marked crossing. Use the " + required_action + " button to reach the safe landing point. You can still turn around and walk back along the trail."
 	var next_nearest := _nearest_trail_point(proposed)
 	# Keep the marked route easy to follow without making it a narrow invisible
 	# corridor. Players may step aside to explore nearby clear ground and rejoin.
