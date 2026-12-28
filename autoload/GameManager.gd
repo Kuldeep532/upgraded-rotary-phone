@@ -12,7 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -61,7 +61,6 @@ var total_play_seconds: float = 0.0
 var story_results: Dictionary = {}
 var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
-var field_discoveries: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
 var karma_score: int = 0
@@ -403,33 +402,55 @@ func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
 	return {"earned": earned_points, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
-func record_field_discovery(discovery_id: String, title: String) -> bool:
-	var clean_id := discovery_id.strip_edges().to_lower()
-	if clean_id.is_empty() or field_discoveries.has(clean_id):
+func record_world_activity(activity_id: String) -> bool:
+	var clean_id := activity_id.strip_edges().to_lower()
+	if clean_id.is_empty():
 		return false
-	field_discoveries[clean_id] = {
-		"title": title.strip_edges(),
-		"found_unix": int(Time.get_unix_time_from_system())
-	}
+	var completed: Array = achievements.get("world_activity_ids", [])
+	if completed.has(clean_id):
+		return false
+	completed.append(clean_id)
+	achievements["world_activity_ids"] = completed
+	achievements["world_activities_completed"] = completed.size()
 	survival_score += 30
-	achievements["field_discoveries"] = field_discoveries.size()
-	if field_discoveries.size() >= 5:
-		achievements["regional_explorer"] = true
 	save_game()
 	return true
 
 
-func get_field_discovery_count() -> int:
-	return field_discoveries.size()
+func record_hostile_defeat() -> void:
+	achievements["hostiles_defeated"] = int(achievements.get("hostiles_defeated", 0)) + 1
+	if int(achievements["hostiles_defeated"]) >= 10:
+		achievements["ten_hostiles_defeated"] = true
+	save_game()
 
 
-func get_field_journal_entries() -> Array:
-	var entries: Array = []
-	for discovery_id in field_discoveries:
-		var saved: Dictionary = field_discoveries[discovery_id]
-		entries.append({"id": String(discovery_id), "title": String(saved.get("title", "Field Discovery")), "found_unix": int(saved.get("found_unix", 0))})
-	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.get("title", "")) < String(b.get("title", "")))
-	return entries
+func record_rescue_completed() -> void:
+	achievements["rescues_completed"] = int(achievements.get("rescues_completed", 0)) + 1
+	if int(achievements["rescues_completed"]) >= 5:
+		achievements["five_rescues"] = true
+	save_game()
+
+
+func get_achievement_entries() -> Array:
+	var completed_stories := completed_count()
+	var runs := survival_runs
+	var kills := int(achievements.get("hostiles_defeated", 0))
+	var rescues := int(achievements.get("rescues_completed", 0))
+	var activities := int(achievements.get("world_activities_completed", 0))
+	return [
+		{"name":"First Guardian","description":"Complete your first original story journey.","unlocked":bool(achievements.get("first_journey", false)),"progress":str(completed_stories) + "/" + str(StoryData.count()) + " stories"},
+		{"name":"Careful Guardian","description":"Earn three stars in a story journey.","unlocked":bool(achievements.get("three_star", false)),"progress":"Earn a three-star result"},
+		{"name":"Forest Friend","description":"Complete three original story journeys.","unlocked":bool(achievements.get("halfway_guardian", false)),"progress":str(completed_stories) + "/3 stories"},
+		{"name":"Guardian of the Forest","description":"Complete all original story journeys.","unlocked":bool(achievements.get("all_journeys", false)),"progress":str(completed_stories) + "/" + str(StoryData.count()) + " stories"},
+		{"name":"First Expedition","description":"Complete an Endless Adventure mission.","unlocked":runs >= 1,"progress":str(runs) + "/1 missions"},
+		{"name":"Seasoned Explorer","description":"Complete five Endless Adventure missions.","unlocked":runs >= 5,"progress":str(runs) + "/5 missions"},
+		{"name":"Veteran Explorer","description":"Complete twenty-five Endless Adventure missions.","unlocked":runs >= 25,"progress":str(runs) + "/25 missions"},
+		{"name":"First Rescue","description":"Complete a rescue operation.","unlocked":rescues >= 1,"progress":str(rescues) + "/1 rescues"},
+		{"name":"Rescue Specialist","description":"Complete five rescue operations.","unlocked":rescues >= 5,"progress":str(rescues) + "/5 rescues"},
+		{"name":"Defender","description":"Defeat ten hostile attackers.","unlocked":kills >= 10,"progress":str(kills) + "/10 hostile attackers"},
+		{"name":"World Explorer","description":"Complete five different optional world activities.","unlocked":activities >= 5,"progress":str(activities) + "/5 activities"},
+		{"name":"Compassionate Guardian","description":"Build a strong record of helpful decisions.","unlocked":karma_score >= 500,"progress":str(maxi(0, karma_score)) + "/500 guardian points"}
+	]
 
 
 func is_story_completed(index: int) -> bool:
@@ -561,7 +582,6 @@ func reset_progress() -> void:
 	survival_score = 0
 	survival_runs = 0
 	journey_checkpoint.clear()
-	field_discoveries.clear()
 	total_play_seconds = 0.0
 	current_story_index = 0
 	save_game()
@@ -586,7 +606,6 @@ func save_game() -> bool:
 		"story_results": story_results,
 		"journey_checkpoint": journey_checkpoint,
 		"achievements": achievements,
-		"field_discoveries": field_discoveries,
 		"survival_score": survival_score,
 		"survival_runs": survival_runs,
 		"karma_score": karma_score,
@@ -637,9 +656,11 @@ func load_game() -> bool:
 	var saved_achievements: Variant = d.get("achievements", {})
 	if typeof(saved_achievements) == TYPE_DICTIONARY:
 		achievements = saved_achievements
-	var saved_discoveries: Variant = d.get("field_discoveries", {})
-	if typeof(saved_discoveries) == TYPE_DICTIONARY:
-		field_discoveries = saved_discoveries
+	var legacy_discoveries: Variant = d.get("field_discoveries", {})
+	if typeof(legacy_discoveries) == TYPE_DICTIONARY:
+		var legacy_count := (legacy_discoveries as Dictionary).size()
+		achievements["world_activities_completed"] = maxi(int(achievements.get("world_activities_completed", 0)), legacy_count)
+		achievements.erase("field_discoveries")
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
 	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
