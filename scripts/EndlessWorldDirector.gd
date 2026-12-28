@@ -45,6 +45,26 @@ const LANDMARKS := ["City Rescue Station","Metro Overpass","Riverside Emergency 
 const SPECIES := ["Chital deer","Sambar deer","Barking deer","Indian bison","Gaur","Sloth bear","Leopard","Bengal tiger","Asian elephant","Indian fox","Golden jackal","Indian peafowl","Great hornbill","Rose-ringed parakeet","Pond heron","Kingfisher","Freshwater turtle","Indian bullfrog","Dragonfly","Himalayan tahr","Himalayan musk deer","Snow leopard","Himalayan black bear","Himalayan monal","Red panda","Golden eagle","Wild boar","Nilgai","Blackbuck","Otter","Fishing cat","Painted stork","Grey heron","Porcupine","Mongoose","Indian hare","Tree frog","Butterfly","Firefly","Marsh crocodile","Ancient Marsh Crocodile","Moonfire Fox","Crystal Antler Stag","Mossback Giant Turtle","Skyglider Roc","Hanuman langur","Rhesus macaque","Indian giant squirrel","Three-striped palm squirrel","Small Indian civet","Striped hyena","Asiatic lion","Aurora Snow Leopard","Thunderhorn Bison","Dawnfeather Crane","Mistwing Owl","Riverglass Otter","Sunscale Monitor","Embermane Stag","Barasingha","Nilgiri Tahr","Indian Wolf","Dhole Pack Scout","Indian Pangolin","Malabar Giant Squirrel","Gharial","Smooth-coated Otter","Great Indian Bustard","Sarus Crane","Indian Star Tortoise"]
 const WEATHER := ["clear morning","soft forest mist","light monsoon rain","cool mountain wind","warm golden sunset","quiet moonlit night","passing cloud shadows","fresh post-rain air","distant thunder","gentle riverside breeze","silver dawn haze","steady canopy drizzle","dry-season warmth","cool river fog","highland cloud drift","late afternoon sunbeams","starlit clear sky","brief woodland shower","soft valley snowfall","warm autumn breeze"]
 const MISSION_TYPES := ["wildlife rescue","lost hiker search","forest fire watch","bridge inspection","water source survey","supply delivery","ranger radio repair","bird habitat protection","storm shelter support","mountain trail check","riverbank cleanup","missing equipment search","animal track study","night beacon investigation","visitor safety patrol","forest nursery care","bandit supply ambush","stolen medicine recovery","village defence patrol","illegal poacher interception","ranger convoy defence","forest smuggler interception","hostage hiker rescue","illegal logging camp shutdown","hidden waterfall discovery","forest treasure map puzzle","camp cooking challenge","mountain bridge repair","lost puppy rescue","river crossing challenge","night sky navigation","forest nursery seed collection","birdwatching expedition","community festival supply delivery","cave echo puzzle","rain shelter building","clean spring discovery","flood evacuation","rescue drone recovery","ancient ruin exploration","crystal canyon survey","canopy bridge rescue","hidden cave search","zipline rescue operation","lost climber rescue","night cave beacon search","abandoned outpost investigation","ravine rescue drone recovery","city evacuation support","skyscraper rooftop rescue","urban fire perimeter support","missing child safe-return search","city bridge inspection","metro station emergency assistance","hospital supply airlift","storm-damaged neighbourhood response","rescue helicopter coordination","power-grid protection patrol","riverfront flood evacuation","city wildlife corridor rescue","marsh crocodile habitat survey","giant river fish observation","fantasy creature tracking","wetland predator warning patrol","riverbank safe-crossing operation","ancient wildlife sanctuary discovery","monsoon floodplain mapping","night pollinator observation","canopy biodiversity census","river turtle nesting protection","forest soundscape recording","wildlife corridor camera survey","mountain weather station repair","cave ecosystem mapping","rare plant seed bank recovery","forest school learning expedition","community clean-water project","lost research notebook recovery","storm-damaged footpath restoration","migratory bird count","wetland water-quality sampling","wildlife crossing bridge design","quiet night-sky navigation","remote ranger clinic supply run","forest firebreak inspection","riverbank erosion survey","safe animal observation hide construction","city rooftop garden rescue","heritage trail restoration","eco-camp waste recovery","emergency shelter supply convoy","floodgate safety inspection","community first-aid station setup","wildlife corridor protection patrol","missing ranger beacon recovery","rescue drone guidance exercise","safe evacuation route marking","anti-poaching evidence documentation"]
+const FIELD_SPECIALISTS := [
+	{"id":"aanya","name":"Aanya","role":"Field Medic","specialty":"first aid, triage and safe evacuation","support":"keeps medical supplies ready and helps the team prioritise injured people"},
+	{"id":"dev","name":"Dev","role":"Wildlife Ranger","specialty":"animal tracks and safe habitat routes","support":"reads tracks and helps the team avoid disturbing wildlife"},
+	{"id":"rehan","name":"Rehan","role":"Rescue Pilot","specialty":"air support and difficult-area logistics","support":"coordinates safe landing areas and supply drops"},
+	{"id":"mira","name":"Mira","role":"Wildlife Scientist","specialty":"species records and habitat research","support":"documents rare sightings without baiting or chasing animals"},
+	{"id":"ishaan","name":"Ishaan","role":"Field Engineer","specialty":"bridges, beacons and rescue equipment","support":"checks structures and restores field communication equipment"},
+	{"id":"tara","name":"Tara","role":"Trail Scout","specialty":"navigation and route finding","support":"marks safe paths and identifies weather-related route changes"}
+]
+
+const WORLD_EVENTS := [
+	{"id":"migration_window","name":"Wildlife Migration Window","description":"A seasonal wildlife movement has been reported beyond the observation ridge.","activity":"Record the migration direction from the marked lookout and leave the animals undisturbed.","lesson":"Wildlife needs quiet corridors. Observe from a distance and never block a migration route."},
+	{"id":"supply_cache","name":"Hidden Supply Cache","description":"A ranger supply marker has appeared near an old field shelter.","activity":"Check the cache inventory, take only approved essentials and report the remaining supplies.","lesson":"Shared supplies should be recorded and left ready for the next rescue team."},
+	{"id":"weather_shift","name":"Sudden Weather Shift","description":"The local forecast has changed and a safer return route may be needed.","activity":"Compare the weather marker with the trail map and choose a sheltered route.","lesson":"A good explorer updates the plan when conditions change."},
+	{"id":"lost_field_notes","name":"Lost Field Journal","description":"A weatherproof field journal has been reported near a public trail marker.","activity":"Recover the journal and return it to the ranger station without changing its notes.","lesson":"Accurate records help the next team understand what happened."},
+	{"id":"quiet_sanctuary","name":"Quiet Sanctuary Discovery","description":"A previously unmarked wildlife observation area has been found nearby.","activity":"Mark the public approach and report the sensitive habitat boundary.","lesson":"Discovery comes with responsibility: protect habitats and respect restricted areas."},
+	{"id":"radio_echo","name":"Unknown Radio Echo","description":"A repeating signal is coming from an old relay point.","activity":"Check the signal from the safe access path and log its source for the radio team.","lesson":"Verify unusual information before acting on it."},
+	{"id":"community_camp","name":"Community Camp Gathering","description":"A nearby camp is preparing a shared supply and safety point.","activity":"Help organise clean water, shelter supplies and a clear emergency route.","lesson":"A prepared community is safer when everyone shares responsibility."},
+	{"id":"river_marker","name":"River Marker Change","description":"A river warning marker has moved after recent rainfall.","activity":"Measure the change from firm ground and report the new safe boundary.","lesson":"Never assume a river crossing is safe because it was safe yesterday."}
+]
+
 const MISSION_VARIANTS := [
 	{"name":"Monsoon Shift","condition":"A short monsoon shower changes the safest route.","challenge":"Find the raised trail and keep the field journal dry.","choice":"Take the raised route and protect the field journal","lesson":"Rain changes trail grip and water levels. Recheck a route after rainfall."},
 	{"name":"Quiet Wildlife Window","condition":"Wildlife is unusually active near the water at dawn.","challenge":"Observe without approaching nests, dens or the river edge.","choice":"Record wildlife from the marked observation point","lesson":"Quiet observation protects animals and helps researchers collect better information."},
@@ -77,6 +97,10 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	for i in range(5):
 		species.append(String(species_pool[i]))
 	var weather: String = WEATHER[rng.randi_range(0, WEATHER.size() - 1)]
+	var event: Dictionary = WORLD_EVENTS[rng.randi_range(0, WORLD_EVENTS.size() - 1)].duplicate(true)
+	var specialist_pool: Array = FIELD_SPECIALISTS.duplicate(true)
+	specialist_pool.shuffle()
+	var selected_specialists: Array = specialist_pool.slice(0, 3)
 	var water_depth := rng.randi_range(1, 3)
 	var fish_pool := ["Rohu","Catla","Mrigal","Golden Mahseer","Hill Trout","Freshwater Barb","Silver Carp","Giant Golden Mahseer","River Titan Catfish","Silver Arowana","Crystalfin Giant Carp","Moonfin Koi","Bluewater Mahseer","Crystalback Catfish","Amber River Carp","Mistwater Stingray"]
 	var fish_species: Array[String] = []
@@ -98,7 +122,9 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 		"ground": String(biome["ground"]),
 		"landmark": landmark,
 		"species": species,
-		"weather": weather
+		"weather": weather,
+		"world_event": event,
+		"field_specialists": selected_specialists
 	}
 
 static func create_mission(region: Dictionary, sequence: int, player_name: String = "Ranger") -> Dictionary:
@@ -114,6 +140,12 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var water: String = String(region.get("water_name", "the nearby pond"))
 	var landmark: String = String(region.get("landmark", "the ranger shelter"))
 	var weather: String = String(region.get("weather", "changing weather"))
+	var event: Dictionary = region.get("world_event", WORLD_EVENTS[0]).duplicate(true)
+	var specialists: Array = region.get("field_specialists", FIELD_SPECIALISTS.slice(0, 3))
+	var specialist_names: Array[String] = []
+	for specialist in specialists:
+		specialist_names.append(String(specialist.get("name", "Ranger")) + " (" + String(specialist.get("role", "Field Specialist")) + ")")
+	var specialist_line := ", ".join(specialist_names)
 	var action_a: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
 	var action_b: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
 	while action_b == action_a:
@@ -123,9 +155,9 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		action_c = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
 	var task := "Complete a %s operation in %s." % [mission_type, place]
 	var scenes: Array = [
-		{"id":"s1","set":String(region.get("setting","jungle")),"objective":"Reach the new field marker and check the area.","text":"A fresh signal reaches the team from %s. The area is %s, and %s is the nearest landmark. Niharika checks the route, Kavyanshu coordinates the radio and Daisy listens for movement. %s, what should the team do first?" % [place, weather, landmark, player_name],"female_line":"Niharika says: I will check the map and stay beside you. Daisy is listening ahead.","c":[[action_a,"s2",3],[action_b,"s2",3],["Rush ahead without checking the route","s2",0]],"tip":"Pause, listen, check the route and keep the team together."},
+		{"id":"s1","set":String(region.get("setting","jungle")),"objective":"Reach the new field marker and check the area.","text":"A fresh signal reaches the team from %s. The area is %s, and %s is the nearest landmark. Niharika checks the route, Kavyanshu coordinates the radio and Daisy listens for movement. Field specialists on this operation: %s. %s, what should the team do first?" % [place, weather, landmark, specialist_line, player_name],"female_line":"Niharika says: I will check the map and stay beside you. Daisy is listening ahead.","c":[[action_a,"s2",3],[action_b,"s2",3],["Rush ahead without checking the route","s2",0]],"tip":"Pause, listen, check the route and keep the team together."},
 		{"id":"s2","set":String(region.get("setting","jungle")),"objective":"Investigate the first clue without disturbing wildlife.","text":"Daisy gives a short alert. Fresh signs of a %s have been found near %s. Niharika and Kavyanshu point out a safe observation position. The team can investigate without chasing or touching the animal." % [animal, water],"female_line":"Niharika says: We can learn a lot by observing quietly from a safe distance.","c":[["Record the tracks and observe from the marked path","s3",3],["Ask the wildlife team to verify the signs","s3",3],["Chase the animal for a closer look","s3",0]],"tip":"Observe wildlife calmly. Never feed, chase, touch or corner a wild animal."},
-		{"id":"s3","set":String(region.get("setting","jungle")),"objective":"Complete the main field task at the landmark.","text":"The team reaches %s. The main operation is %s. Niharika checks the supplies, Kavyanshu tests the radio and Daisy stays alert near the path. The area around %s must remain safe for visitors and wildlife." % [landmark, mission_type, water],"female_line":"Niharika says: I have checked the first-aid kit and radio. We are ready to help safely.","c":[[action_a,"s4",3],[action_c,"s4",3],["Ignore the safety markers and enter the restricted area","s4",0]],"tip":"Use the marked access route and coordinate before taking action."},
+		{"id":"s3","set":String(region.get("setting","jungle")),"objective":"Complete the main field task at the landmark.","text":"The team reaches %s. The main operation is %s. Niharika checks the supplies, Kavyanshu tests the radio and Daisy stays alert near the path. %s supports the operation. The area around %s must remain safe for visitors and wildlife." % [landmark, mission_type, specialist_line, water],"female_line":"Niharika says: I have checked the first-aid kit and radio. We are ready to help safely.","c":[[action_a,"s4",3],[action_c,"s4",3],["Ignore the safety markers and enter the restricted area","s4",0]],"tip":"Use the marked access route and coordinate before taking action."},
 		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Help the team and secure the return route.","text":"A second report arrives from %s. The weather is still %s. The team needs to finish the task and make sure everyone can return to the ranger station." % [water, weather],"female_line":"Niharika says: I will count the team while you check the return path. Kavyanshu will keep the radio open, and Daisy will alert us if anything changes.","c":[[action_b,"s5",3],["Ask the trained ranger team to take the specialist task","s5",3],["Leave the team behind and take an unknown shortcut","s5",0]],"tip":"Keep the group together and use known paths, especially near water or steep ground."},
 		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Record the result and share the safety lesson.","text":"The field operation is nearly complete. The %s is secure, the wildlife team has received the report, and Niharika and Kavyanshu confirm that everyone is accounted for. Daisy gives a calm bark as the next beacon appears beyond %s." % [mission_type, place],"c":[["Save the field notes and prepare for the next beacon","END",3],["Thank the team and restock the ranger supplies","END",3]],"tip":"Every careful report helps the next ranger team protect people and wildlife."}
 	]
@@ -193,6 +225,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		"fact":"Protect people and wildlife through careful observation, safe routes and teamwork.",
 		"scenes":scenes,
 		"region":region.duplicate(true),
+		"world_event":event,
+		"field_specialists":specialists.duplicate(true),
 		"sequence":sequence
 	}
 	return decorate_mission(generated_mission, region, sequence, rng)
@@ -214,15 +248,26 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		if String(scene.get("id", "")) == "s5" or String(scene.get("id", "")) == "s7":
 			scene["tip"] = String(scene.get("tip", "")) + " Field lesson: " + String(variant.get("lesson", ""))
 		scenes[scene_index] = scene
+	var event_data: Dictionary = mission.get("world_event", WORLD_EVENTS[0]).duplicate(true)
 	var optional_scene := {
 		"id": "s2_bonus",
 		"set": String(region.get("setting", "jungle")),
 		"objective": "Optional field challenge: " + String(variant.get("challenge", "")),
 		"text": "You have chosen an optional field challenge. " + String(variant.get("condition", "")) + " " + String(variant.get("challenge", "")) + " You can complete this small learning activity or skip it. Your main mission progress is safe either way.",
-		"c": [["Complete the field check and record your findings", "s3", 3], ["Skip the optional challenge and continue", "s3", 3]],
+		"c": [["Complete the field check and record your findings", "s3", 3], ["Explore a separate world activity", "s_world_event", 3], ["Skip the optional challenge and continue", "s3", 3]],
 		"tip": String(variant.get("lesson", "Every careful observation can help the next ranger."))
 	}
 	scenes.append(optional_scene)
+	var world_event_scene := {
+		"id": "s_world_event",
+		"set": String(region.get("setting", "jungle")),
+		"objective": "Optional world activity: " + String(event_data.get("name", "Field Discovery")),
+		"text": String(event_data.get("description", "A separate field activity is available nearby.")) + " " + String(event_data.get("activity", "Record the finding and return to the marked route.")) + " This activity is separate from the main mission and can be skipped without losing progress.",
+		"c": [["Complete the world activity and add the discovery to your field journal", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
+		"tip": String(event_data.get("lesson", "Observe carefully, record what you know and leave the area safe for others."))
+	}
+	scenes.append(world_event_scene)
+	mission["world_event"] = event_data.duplicate(true)
 	mission["scenes"] = scenes
 	mission["title"] = String(mission.get("title", "Field Mission")) + " — " + String(variant.get("name", "Field Variation"))
 	mission["summary"] = String(mission.get("summary", "")) + " " + String(variant.get("condition", "")) + " Optional challenge: " + String(variant.get("challenge", ""))
