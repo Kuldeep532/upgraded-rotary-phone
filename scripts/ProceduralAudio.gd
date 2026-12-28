@@ -321,6 +321,25 @@ func play_cue(cue_name: String) -> void:
 			_voice(440.0, 0.34, 0.13, 0.08, 5)
 			_voice(660.0, 0.28, 0.10, 0.13, 5)
 			_voice(880.0, 0.22, 0.07, 0.18, 5)
+		"flight_launch":
+			# A recorded game jump transient layered with a restrained airy rise.
+			_play_natural("res://assets/sounds/mixkit-player-jumping-in-a-video-game-2043.wav", 0.38)
+			_voice(180.0, 0.22, 0.11, 0.0, 3)
+			_voice(360.0, 0.28, 0.08, 0.05, 4)
+		"soft_landing":
+			# A soft double-contact landing, designed to remain clear without a sharp thud.
+			_voice(92.0, 0.11, 0.16, 0.0, 2)
+			_voice(196.0, 0.09, 0.10, 0.055, 3)
+			_notes([[523.0, 0.07], [659.0, 0.11]], 0.12)
+		"teleport_arrive":
+			# A gentle arrival signature distinct from the rising portal-opening sound.
+			_notes([[392.0, 0.08], [587.0, 0.10], [784.0, 0.18]], 0.2)
+			_voice(130.0, 0.12, 0.09, 0.0, 2)
+		"fire_ignite":
+			# Controlled campfire ignition: a soft crackle and warm, brief resonance.
+			_voice(125.0, 0.13, 0.12, 0.0, 7)
+			_voice(185.0, 0.10, 0.10, 0.035, 7)
+			_voice(440.0, 0.18, 0.07, 0.07, 5)
 		"rescue_beacon":
 			# Three evenly spaced locator tones are easy to distinguish from warnings.
 			_voice(660.0, 0.12, 0.16, 0.0, 5)
