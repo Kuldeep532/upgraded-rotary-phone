@@ -19,11 +19,19 @@ The following are the target feature set. Existing inventory, weapon, equipment,
 3. **Field abilities:** flight, teleport, shields and other advanced powers need clear cooldowns, stamina or energy costs, mission eligibility and landing/arrival checks. No ability should bypass a story choice, a team objective or a lesson the mission is teaching.
 4. **Objective-based rewards:** award progress for rescuing people, protecting a convoy, finding supplies, documenting poaching, repairing infrastructure and completing a mission safely. Do not make kills the only path to progression.
 5. **Skill progression:** unlock equipment familiarity, navigation, rescue, wildlife knowledge and defensive techniques through use and challenge completion. A level-up must expand options, not make the player invincible.
-6. **Practice and briefing:** provide a safe training area to learn movement, camera, action controls, equipment, flight landing and marked teleport rules before high-risk missions.
+6. **Mission briefing:** explain the objective, route, equipment, hazards and team roles at the start of each operation. Teach controls through contextual prompts during ordinary play; do not add a separate Training Zone or training mode.
 7. **Readable combat flow:** telegraph danger, identify the source and direction, announce cover and escape options, and keep attack, defend, interact and movement controls separated. Never hide a required action behind an unexplained gesture.
 8. **Fair difficulty:** vary animal behaviour, weather, visibility, resources, terrain and enemy tactics. Strong wildlife should force observation, distance, environmental awareness and planning. Powers may create an opportunity; the player must still use it wisely.
 9. **Consequences with recovery:** mistakes can cost time, supplies, health, trust or mission rating. Critical failure should be clear and recoverable through a restart/checkpoint. Do not create random unavoidable death or an endless punishment loop.
 10. **Mobile performance:** prefer procedural effects and reuse existing meshes/audio. Stream nearby world regions, cap active actors and effects, and avoid growing the install size for cosmetic variety.
+
+## Professional field team
+
+The procedural world can assign a small specialist crew to each operation: Aanya (Field Medic), Dev (Wildlife Ranger), Rehan (Rescue Pilot), Mira (Wildlife Scientist), Ishaan (Field Engineer) and Tara (Trail Scout). Their expertise should support the objective without replacing the player's decisions or changing the established roles of Kuldeep, Niharika, Kavyanshu, Kavya or Sahadiya.
+
+## Beyond missions
+
+Regions may host optional world activities such as wildlife migration observations, hidden supply caches, weather changes, lost field journals, quiet sanctuary discoveries, radio echoes, community camp support and river-marker updates. These are separate from the main mission, can be skipped, and add permanent entries to the local Field Journal when completed. Discoveries reward exploration, not combat. Progress remains saved offline.
 
 ## Character rules
 
