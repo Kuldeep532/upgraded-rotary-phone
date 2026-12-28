@@ -1828,6 +1828,19 @@ func _configure_mission_site() -> void:
 		_mission_site_position = Vector3(0.0, 0.0, 0.0)
 	else:
 		_mission_site_position = _trail_points[mini(1, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -5.0)
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	if mission_text.contains("high canopy flight rescue"):
+		_mission_site_position.y = 6.0
+		var landing_deck := BoxMesh.new()
+		landing_deck.size = Vector3(7.0, 0.42, 7.0)
+		_mi(landing_deck, Color(0.32, 0.25, 0.14), _mission_site_position + Vector3(0.0, -0.25, 0.0))
+		for deck_side in [-1.0, 1.0]:
+			var rail_post := CylinderMesh.new()
+			rail_post.top_radius = 0.09
+			rail_post.bottom_radius = 0.11
+			rail_post.height = 1.35
+			_mi(rail_post, Color(0.48, 0.39, 0.24), _mission_site_position + Vector3(deck_side * 3.0, 0.55, -3.0))
+			_mi(rail_post, Color(0.48, 0.39, 0.24), _mission_site_position + Vector3(deck_side * 3.0, 0.55, 3.0))
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.85
 	ring.outer_radius = 1.08
@@ -2485,6 +2498,16 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "The path is not ready."
 	if _climb_in_progress:
 		return "The climb is already in progress."
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var special_crossing := mission_text.contains("broken bridge teleport rescue") or mission_text.contains("high canopy flight rescue")
+	if special_crossing and not _special_crossing_open and (_endless_roaming or _trail_points.size() <= 1 or bool(_cfg.get("river", false))):
+		var intended_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+		var before_distance := Vector2(_mission_site_position.x - _player_position.x, _mission_site_position.z - _player_position.z).length()
+		var after_position := _player_position + intended_move
+		var after_distance := Vector2(_mission_site_position.x - after_position.x, _mission_site_position.z - after_position.z).length()
+		if before_distance <= 13.0 and after_distance < before_distance:
+			var required_power := "TELEPORT" if mission_text.contains("broken bridge teleport rescue") else "FLY OVER"
+			return "The direct route is closed at this special crossing. Use the " + required_power + " button to reach the marked safe landing point. You can still turn around and retrace your route."
 	if _endless_roaming:
 		var endless_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 		_player_position += endless_move
