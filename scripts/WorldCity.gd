@@ -1122,7 +1122,7 @@ func _guardian_teleport() -> String:
 	# Both story and endless missions use the mission's safe landing marker.
 	# Never guess a destination from the camera angle; that can send a player
 	# away from the objective or beyond the generated world.
-	var destination := _mission_site_position + Vector3(0.0, 0.0, 1.5)
+	var destination := _mission_site_position + Vector3(0.0, 0.0, 5.0)
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
