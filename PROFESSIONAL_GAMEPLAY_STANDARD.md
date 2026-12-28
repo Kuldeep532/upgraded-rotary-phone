@@ -31,7 +31,7 @@ The procedural world can assign a small specialist crew to each operation: Aanya
 
 ## Beyond missions
 
-Regions may host optional world activities such as wildlife migration observations, hidden supply caches, weather changes, lost field journals, quiet sanctuary discoveries, radio echoes, community camp support and river-marker updates. These are separate from the main mission, can be skipped, and add permanent entries to the local Field Journal when completed. Discoveries reward exploration, not combat. Progress remains saved offline.
+Regions may host optional world activities such as wildlife migration observations, hidden supply caches, weather changes, lost achievement progresss, quiet sanctuary discoveries, radio echoes, community camp support and river-marker updates. These are separate from the main mission, can be skipped, and add permanent entries to the local Achievements when completed. Discoveries reward exploration, not combat. Progress remains saved offline.
 
 ## Character rules
 
