@@ -14,7 +14,7 @@ Jungle Survivor borrows broad, player-friendly ideas from major action games wit
 
 - **Guardian Teleport:** available for marked crossings. It moves the player to the safe mission landing point and saves the exact origin; a separate **Teleport Back** control returns to that origin without losing progress. The Safe Route Return action also returns a lost player to the mission beacon without taking supplies or health.
 - **Guardian Flight:** appears only for a marked elevated rescue or canopy route. It lands at the designated safe platform; Kavya uses a gentler landing. Flight is not an instant win.
-- **Guardian Firecraft:** Kuldeep and Niharika can kindle a short-lived signal fire on dry, sheltered ground. It supports camp and rescue signalling and cannot damage people or wildlife.
+- **Guardian Firecraft:** the authorised Kuldeep, Kavyanshu and Kavya profiles can kindle a short-lived signal fire on dry, sheltered ground. Niharika can assist Kuldeep as his protector. It supports camp and rescue signalling and cannot damage people or wildlife.
 - **Difficulty:** powers have cooldowns and mission restrictions. Dangerous wildlife can outmatch the player, so observation, preparation, cover, route choice and restraint remain essential.
 - **Character roles:** Niharika remains Kuldeep's exclusive protector. Kavya remains a non-Spider support adventurer; Kavyanshu keeps his own specialist hero role; Sahadiya remains a no-superpower survival specialist.
 - **Player-facing language:** menus and gameplay feedback should explain what happened and what the player can do next. Internal implementation notes, debug labels and developer instructions do not belong in the player experience.
