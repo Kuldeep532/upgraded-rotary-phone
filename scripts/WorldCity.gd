@@ -4277,6 +4277,7 @@ func get_contextual_actions() -> Dictionary:
 	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
+	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var flight_context := false
 	for keyword in ["roof", "high-rise", "tower", "airlift", "aircraft", "city", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]:
@@ -4288,10 +4289,10 @@ func get_contextual_actions() -> Dictionary:
 		if mission_text.contains(keyword):
 			fire_context = true
 			break
-	actions["flight"] = special_profile and flight_context and not _team_mission_active
-	actions["teleport"] = special_profile and _teleport_block_reason().is_empty() and not _teleport_return_available
-	actions["teleport_return"] = special_profile and _teleport_return_available
-	actions["firecraft"] = special_profile and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
+	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
+	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
+	actions["teleport_return"] = special_profile and special_account and _teleport_return_available
+	actions["firecraft"] = special_profile and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
