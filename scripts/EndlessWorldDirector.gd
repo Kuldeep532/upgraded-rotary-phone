@@ -134,6 +134,17 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(seed_text.hash())
 	var mission_type: String = MISSION_TYPES[rng.randi_range(0, MISSION_TYPES.size() - 1)]
+	# A predictable special-operation rotation ensures these abilities are used,
+	# not merely left as decorative buttons in a large random mission pool.
+	match posmod(sequence, 9):
+		2:
+			mission_type = "broken bridge teleport rescue"
+		5:
+			mission_type = "high canopy flight rescue"
+		8:
+			mission_type = "signal fire rescue coordination"
+	if mission_type.contains("signal fire"):
+		region["setting"] = "jungle"
 	if mission_type.contains("bandit") or mission_type.contains("stolen") or mission_type.contains("village defence") or mission_type.contains("poacher") or mission_type.contains("convoy defence") or mission_type.contains("smuggler") or mission_type.contains("hostage") or mission_type.contains("logging camp"):
 		var bandit_mission := _create_bandit_mission(region, sequence, player_name, mission_type, rng)
 		return decorate_mission(bandit_mission, region, sequence, rng)
