@@ -711,6 +711,9 @@ func _on_attack_requested() -> void:
 	var result := world.attack_nearby_bandit()
 	_show_world_action_result(result, "combat_swing")
 	if bool(result.get("success", false)):
+		await get_tree().create_timer(0.09).timeout
+		if mission == null or not mission.active:
+			return
 		if bool(result.get("defeated", false)):
 			if bool(result.get("hostile_person", false)):
 				GameManager.record_hostile_defeat()
@@ -787,6 +790,9 @@ func _on_fire_requested() -> void:
 	var result := world.fire_at_bandit()
 	_show_world_action_result(result, String(result.get("sound", "gunshot_realistic")))
 	if bool(result.get("success", false)):
+		await get_tree().create_timer(0.07).timeout
+		if mission == null or not mission.active:
+			return
 		if bool(result.get("defeated", false)):
 			if bool(result.get("hostile_person", false)):
 				GameManager.record_hostile_defeat()
