@@ -16,7 +16,7 @@ const SAVE_VERSION := 5
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
-	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with a deep-blue field outfit."},
+	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with controlled flight, marked-route teleportation and shared signal-fire abilities, guided by Niharika as his protector."},
 	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
 	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Squad Specialist", "description": "A confident trail adventurer with a warm amber outfit."},
 	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A Spider-inspired hero with web skills, flight and rescue teleportation."},
