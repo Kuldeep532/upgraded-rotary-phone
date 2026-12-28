@@ -802,6 +802,11 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		hud.announce_action(account_message)
 		return
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
+	if avatar_id == "kavya" and power_id in ["skybreak_flight", "guardian_teleport", "embercraft"]:
+		var support_message := "Kavya's role is rescue support. Use Field Recovery, Team Cover, Rescue Focus or Quick Escape when the situation calls for it."
+		hud.show_feedback(support_message, false, 5.0)
+		hud.announce_action(support_message)
+		return
 	if power_id == "skybreak_flight":
 		audio.play_cue("flight_launch")
 	elif power_id == "guardian_teleport":
