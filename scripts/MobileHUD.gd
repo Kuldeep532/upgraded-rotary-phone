@@ -1244,7 +1244,11 @@ func show_menu(in_story: bool) -> void:
 		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
 		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
 	var survival_info := _label(24, Color(0.82, 0.94, 0.86))
-	survival_info.text = "Survival Level %d | Score %d | Missions completed %d | %d missions to next level" % [GameManager.get_survival_level(), GameManager.survival_score, GameManager.survival_runs, GameManager.get_survival_score_to_next_level()]
+	survival_info.text = "Guardian Rank: %s | Score %d | Successful missions %d" % [GameManager.get_survival_rank_name(), GameManager.survival_score, GameManager.survival_runs]
+	if GameManager.get_survival_level() == 12:
+		survival_info.text += "\n" + GameManager.get_diamond_progress_report()
+	elif GameManager.get_survival_level() == 13:
+		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
 	box.add_child(info)
 	box.add_child(survival_info)
 	box.add_child(_button("Explore World", show_start_game_screen, 30, 100.0))
