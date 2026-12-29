@@ -1498,11 +1498,6 @@ func show_profile() -> void:
 	box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 	box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
 	box.add_child(_button("About Us", _show_about, 26, 84.0))
-	var creative_credit := _label(22, GOOD)
-	creative_credit.text = "Creative direction, planning and game design: Niharika"
-	creative_credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(HSeparator.new())
-	box.add_child(creative_credit)
 	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
