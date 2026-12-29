@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.kuldeep.kittentts"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 23
