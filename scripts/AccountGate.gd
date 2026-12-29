@@ -368,14 +368,6 @@ func _on_guest_button_pressed() -> void:
 		_continue_offline()
 
 
-func open_password_change() -> void:
-	if _access_token.is_empty():
-		return
-	_mode = "change_password"
-	_render_mode()
-	_password.text = ""
-	_password.placeholder_text = "New password (at least 8 characters)"
-	show()
 
 
 func open_profile_completion(profile: Dictionary) -> void:
