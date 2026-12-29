@@ -78,6 +78,31 @@ jobs:
           parts = expected_package.split(".")
           if len(parts) < 2 or any(not part or not part[0].isalpha() or not part.replace("_", "").isalnum() for part in parts):
               raise SystemExit("Android package name is not a valid reverse-domain identifier")
+
+          # Catch duplicate GDScript declarations before Godot import.
+          import re
+          duplicate_functions = []
+          for script in Path("scripts").rglob("*.gd"):
+              declarations = {}
+              for line_number, line in enumerate(script.read_text(encoding="utf-8").splitlines(), 1):
+                  match = re.match(r"^func\\s+([A-Za-z0-9_]+)\\s*\\(", line)
+                  if match:
+                      declarations.setdefault(match.group(1), []).append(line_number)
+              for function_name, line_numbers in declarations.items():
+                  if len(line_numbers) > 1:
+                      duplicate_functions.append(f"{script}:{function_name}:{line_numbers}")
+          if duplicate_functions:
+              raise SystemExit("Duplicate GDScript functions: " + "; ".join(duplicate_functions))
+
+          hud = Path("scripts/MobileHUD.gd").read_text(encoding="utf-8")
+          if "Creative direction, planning and game design: Niharika" in hud:
+              raise SystemExit("A private personal credit is still present in the public profile UI")
+          manager = Path("autoload/GameManager.gd").read_text(encoding="utf-8")
+          if "func has_niharika_guardian_access()" not in manager:
+              raise SystemExit("The private companion access check is missing")
+          print("PASS: No duplicate GDScript functions")
+          print("PASS: Private personal credit is not shown in the public profile UI")
+          print("PASS: Private companion access check is present")
           PY
 
       - name: Set up Java 17
