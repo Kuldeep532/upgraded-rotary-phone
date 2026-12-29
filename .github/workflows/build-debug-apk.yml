@@ -85,7 +85,7 @@ jobs:
           for script in Path("scripts").rglob("*.gd"):
               declarations = {}
               for line_number, line in enumerate(script.read_text(encoding="utf-8").splitlines(), 1):
-                  match = re.match(r"^func\\s+([A-Za-z0-9_]+)\\s*\\(", line)
+                  match = re.match(r"^func\s+([A-Za-z0-9_]+)\s*\(", line)
                   if match:
                       declarations.setdefault(match.group(1), []).append(line_number)
               for function_name, line_numbers in declarations.items():
