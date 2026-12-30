@@ -1,6 +1,6 @@
-# Niharika Earth — World Map Design
+# The Wildlands — World Map Design
 
-The generated concept image is the visual direction reference for the Niharika Earth map.
+The generated concept image is the visual direction reference for The Wildlands map.
 
 ## World map structure
 - Seven continent regions: Asia, Europe, Africa, North America, South America, Oceania and Antarctica.
