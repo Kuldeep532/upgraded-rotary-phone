@@ -266,11 +266,19 @@ func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) ->
 
 
 func get_power_entitlement_ids() -> Array:
-	# Advanced powers are never restored from editable local save data.
-	# A current online session must re-verify grants with the account service.
-	if String(settings.get("account_mode", "guest")).to_lower() != "online":
-		return []
-	return settings.get("power_entitlements", [])
+	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
+	var active_username := String(settings.get("account_username", "")).to_lower()
+	if account_mode == "online":
+		var online_grants: Array = settings.get("power_entitlements", [])
+		if not online_grants.is_empty():
+			return online_grants.duplicate()
+	# A profile that has already signed in on this device keeps its last
+	# downloaded power list for offline play. The cache is isolated by username.
+	var cached_username := String(settings.get("offline_power_username", "")).to_lower()
+	var cached_profile := String(settings.get("offline_profile_username", "")).to_lower()
+	if not active_username.is_empty() and active_username == cached_username and active_username == cached_profile:
+		return settings.get("offline_power_entitlements", []).duplicate()
+	return []
 
 
 func has_power(power_id: String) -> bool:
