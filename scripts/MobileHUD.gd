@@ -2569,7 +2569,7 @@ func finish_team_mission(completed: bool) -> void:
 	if _team_access_token.is_empty():
 		return
 	_leave_team_after_failure = not completed
-	_team_request("finish", {"completed": completed})
+	_team_request("finish", {"completed": completed, "mission_seed": _team_last_seed})
 
 
 func _poll_team_status() -> void:
