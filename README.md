@@ -177,13 +177,13 @@ The game extracts the bundled tree pack to its private app storage on first use,
 
 ### Mission-based survival adventure
 
-This is not a battle-royale game. There are no mass player drops, shrinking battle circles or last-player-standing matches. Players enter the world through the eight-chapter story, Solo Operations, Team Operations or saved Endless Adventure exploration. Each mission has its own briefing, location, objectives, equipment, hazards and return route.
+This is not a battle-royale game. There are no mass player drops, shrinking battle circles or last-player-standing matches. Players enter the world through the ten-part story (eight original chapters plus two extended journeys), Solo Operations, Team Operations or saved Endless Adventure exploration. Each mission has its own briefing, location, objectives, equipment, hazards and return route.
 
 Action remains a major part of the experience: sprinting, jumping, climbing, swimming, evasive movement, safe landings, web traversal, controlled flight, marked-route teleportation, driving, racing, rescue craft, scanning, tactical equipment, non-lethal restraints and coordinated team actions. These actions are used to follow mission instructions, protect people, solve obstacles and complete objectives. Civilians, teammates and peaceful wildlife are never valid targets. Hostile encounters are handled through non-lethal restraint, deterrence, protective abilities and rescue-first outcomes. Aircraft activities remain optional travel or racing features, not a battle-royale insertion system.
 
 ## The Wildlands world map and optional Hindu wedding
 
-The The Wildlands coordinate atlas remains the global location foundation. The current map poster is a visual direction reference; the interactive in-game map with detailed coastlines, country borders, city markers and region selection is still a separate implementation task.
+The Wildlands coordinate atlas remains the global location foundation. The current map poster is a visual direction reference; the interactive in-game map with detailed coastlines, country borders, city markers and region selection is still a separate implementation task.
 
 The optional Hindu wedding feature is available from Profile and Settings for signed-in players. It supports mutual proposals, a seven-stage ceremony, invitations to players with active online presence, ceremony viewing and blessings. It is a family-friendly in-game celebration, not a legal marriage or a real-world commitment. Solo and guest play remain available without taking part.
 
