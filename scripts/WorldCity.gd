@@ -118,6 +118,8 @@ var _mission_teleport_completed: bool = false
 var _mission_airlift_completed: bool = false
 const MAX_TRAVEL_HISTORY_POINTS := 240
 const SURVIVAL_MAX_HEALTH := 100
+const VEHICLE_WORKSHOP_POSITION := Vector3(34.0, 0.0, 0.0)
+const VEHICLE_MAX_CONDITION := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
@@ -2172,6 +2174,16 @@ func _check_world_impact() -> void:
 	if not collided:
 		return
 	_impact_cooldown = 1.1
+	if is_instance_valid(_boarded_vehicle):
+		for index in range(_vehicle_roots.size()):
+			var vehicle_entry: Dictionary = _vehicle_roots[index]
+			if vehicle_entry.get("node") != _boarded_vehicle:
+				continue
+			var condition := maxi(0, int(vehicle_entry.get("condition", VEHICLE_MAX_CONDITION)) - 20)
+			vehicle_entry["condition"] = condition
+			_vehicle_roots[index] = vehicle_entry
+			combat_event.emit("The " + String(vehicle_entry.get("name", "vehicle")) + " was damaged in the collision. Vehicle condition: " + str(condition) + " percent. Visit the Vehicle Workshop for repairs.", "combat_hit")
+			return
 	_survival_health = maxi(0, _survival_health - 4)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	# The combat event plays the existing recorded impact sound exactly once.
@@ -2826,12 +2838,17 @@ func _record_travel_position() -> void:
 
 
 func _boarded_vehicle_speed_multiplier() -> float:
+	var base_multiplier := 1.0
 	match _boarded_vehicle_kind:
-		"bike", "atv", "snowmobile": return 2.8
-		"jeep", "suv", "buggy", "amphibious": return 2.5
-		"boat": return 2.2
-		"truck", "van", "bus", "tractor", "crawler": return 2.0
-		_: return 1.0
+		"bike", "atv", "snowmobile": base_multiplier = 2.8
+		"jeep", "suv", "buggy", "amphibious": base_multiplier = 2.5
+		"boat": base_multiplier = 2.2
+		"truck", "van", "bus", "tractor", "crawler": base_multiplier = 2.0
+	for entry in _vehicle_roots:
+		if entry.get("node") == _boarded_vehicle:
+			var condition := float(entry.get("condition", VEHICLE_MAX_CONDITION))
+			return base_multiplier * maxf(0.4, condition / float(VEHICLE_MAX_CONDITION))
+	return base_multiplier
 
 
 func has_travelled_route_to_retrace() -> bool:
@@ -3766,6 +3783,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 				var window_color := Color(0.92, 0.72, 0.32) if rng.randf() > 0.35 else Color(0.16, 0.28, 0.38)
 				_mi(windows, window_color, Vector3(building_position.x, 1.5 + float(floor_index) * 2.5, building_position.z + depth * 0.51))
 	_build_ranger_station()
+	_build_vehicle_workshop()
 	for lamp_z in range(-32, 40, 16):
 		var pole := CylinderMesh.new()
 		pole.top_radius = 0.07
@@ -3783,6 +3801,27 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
+
+
+func _build_vehicle_workshop() -> void:
+	# An open service bay beside the city vehicle yard.
+	var pad := BoxMesh.new()
+	pad.size = Vector3(13.0, 0.22, 10.0)
+	_mi(pad, Color(0.28, 0.3, 0.29), VEHICLE_WORKSHOP_POSITION + Vector3(0.0, 0.11, 0.0))
+	var canopy := BoxMesh.new()
+	canopy.size = Vector3(12.0, 0.35, 8.5)
+	_mi(canopy, Color(0.16, 0.25, 0.3), VEHICLE_WORKSHOP_POSITION + Vector3(0.0, 4.1, 0.0))
+	for x_side in [-1.0, 1.0]:
+		for z_side in [-1.0, 1.0]:
+			var post := BoxMesh.new()
+			post.size = Vector3(0.32, 4.0, 0.32)
+			_mi(post, Color(0.2, 0.23, 0.24), VEHICLE_WORKSHOP_POSITION + Vector3(x_side * 5.5, 2.0, z_side * 3.8))
+	var sign := BoxMesh.new()
+	sign.size = Vector3(5.0, 0.9, 0.18)
+	_mi(sign, Color(0.12, 0.32, 0.24), VEHICLE_WORKSHOP_POSITION + Vector3(0.0, 3.2, -4.25))
+	var tool_cabinet := BoxMesh.new()
+	tool_cabinet.size = Vector3(1.6, 1.7, 0.75)
+	_mi(tool_cabinet, Color(0.42, 0.24, 0.12), VEHICLE_WORKSHOP_POSITION + Vector3(-4.2, 0.85, 2.5))
 
 
 func _build_ranger_station() -> void:
@@ -4023,7 +4062,7 @@ func _build_vehicle_fleet() -> void:
 		root.position = item.position
 		_stage.add_child(root)
 		_make_vehicle_model(root, String(item.kind), item.colour)
-		_vehicle_roots.append({"node":root,"name":String(item.name),"kind":String(item.kind)})
+		_vehicle_roots.append({"node":root,"name":String(item.name),"kind":String(item.kind),"condition":VEHICLE_MAX_CONDITION,"home_position":item.position})
 	# An aircraft makes periodic passes above the canopy; it is not a static prop.
 	_aircraft_root = Node3D.new()
 	_aircraft_root.name = "Ranger_Rescue_Aircraft"
@@ -5013,7 +5052,7 @@ func _update_bandits(delta: float) -> void:
 
 func get_contextual_actions() -> Dictionary:
 	var boarded_vehicle := is_instance_valid(_boarded_vehicle)
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"building_enter":false,"building_exit":false}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"vehicle_workshop":false,"building_enter":false,"building_exit":false}
 	if _inside_building:
 		actions["building_exit"] = true
 		var service_id := _nearest_station_service()
@@ -5048,12 +5087,16 @@ func get_contextual_actions() -> Dictionary:
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
 	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
+	if current == "city" and not boarded_vehicle and not is_free_vehicle_mode_active():
+		actions["vehicle_workshop"] = Vector2(_player_position.x - VEHICLE_WORKSHOP_POSITION.x, _player_position.z - VEHICLE_WORKSHOP_POSITION.z).length() <= 6.5
 	if not boarded_vehicle:
 		for vehicle_entry in _vehicle_roots:
 			var nearby_vehicle := vehicle_entry.get("node") as Node3D
 			if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
 				actions["vehicle"] = true
 				break
+	if bool(actions.get("vehicle_workshop", false)):
+		actions["vehicle"] = false
 	var nearest_pickup := 999.0
 	for index in range(_pickup_nodes.size() - 1, -1, -1):
 		var entry: Dictionary = _pickup_nodes[index]
@@ -5097,6 +5140,37 @@ func get_contextual_actions() -> Dictionary:
 	actions["fire"] = hostile_target_in_range and not is_in_safe_lobby() and not _selected_weapon.is_empty() and _weapon_ammo > 0
 	actions["weapons"] = not is_in_safe_lobby() and not _owned_weapons.is_empty() and hostile_target_in_range
 	return actions
+
+
+func service_nearby_vehicle() -> Dictionary:
+	if current != "city" or Vector2(_player_position.x - VEHICLE_WORKSHOP_POSITION.x, _player_position.z - VEHICLE_WORKSHOP_POSITION.z).length() > 6.5:
+		return {"success":false,"message":"Move to the marked Vehicle Workshop in the city to service a vehicle."}
+	if is_instance_valid(_boarded_vehicle):
+		return {"success":false,"message":"Step out of the vehicle before requesting workshop repairs."}
+	var nearest_index := -1
+	var nearest_distance := 12.0
+	for index in range(_vehicle_roots.size()):
+		var entry: Dictionary = _vehicle_roots[index]
+		var vehicle := entry.get("node") as Node3D
+		if not is_instance_valid(vehicle):
+			continue
+		var distance := Vector2(_player_position.x - vehicle.position.x, _player_position.z - vehicle.position.z).length()
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_index = index
+	if nearest_index < 0:
+		return {"success":false,"message":"Bring a ranger vehicle into the workshop bay before requesting repairs."}
+	var selected: Dictionary = _vehicle_roots[nearest_index]
+	var current_condition := int(selected.get("condition", VEHICLE_MAX_CONDITION))
+	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
+	if current_condition >= VEHICLE_MAX_CONDITION:
+		return {"success":true,"message":vehicle_name + " is already in good condition. No repair parts were used."}
+	if _recovered_supply_count <= 0:
+		return {"success":false,"message":"Vehicle repairs need one recovered supply crate. Collect a parts crate during a field operation and return here."}
+	_recovered_supply_count -= 1
+	selected["condition"] = VEHICLE_MAX_CONDITION
+	_vehicle_roots[nearest_index] = selected
+	return {"success":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. One parts crate was used. Remaining crates: " + str(_recovered_supply_count) + "."}
 
 
 func use_nearby_vehicle() -> Dictionary:
