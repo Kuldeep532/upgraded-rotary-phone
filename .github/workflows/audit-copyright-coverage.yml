@@ -1,0 +1,101 @@
+name: Audit Copyright Coverage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copyright-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the current main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check project notices and identify separately licensed materials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s COPYRIGHT.md
+          test -s AUTHORS.md
+          test -s .copyright/FILE_MANIFEST.csv
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import csv
+          import hashlib
+          import subprocess
+
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z"], text=True
+          ).split("\\0")
+          manifest_path = Path(".copyright/FILE_MANIFEST.csv")
+          with manifest_path.open(encoding="utf-8", newline="") as handle:
+              rows = list(csv.DictReader(handle))
+
+          current = {p for p in tracked if p and Path(p).is_file()}
+          recorded = {row["repository_path"]: row["sha256"] for row in rows}
+          missing = sorted(current - set(recorded))
+          changed = []
+          for name in sorted(current & set(recorded)):
+              digest = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              if digest != recorded[name]:
+                  changed.append(name)
+
+          if missing or changed:
+              print("The file register needs to be refreshed.")
+              if missing:
+                  print("Not yet recorded:", *missing, sep="\\n- ")
+              if changed:
+                  print("Changed since the last record:", *changed, sep="\\n- ")
+              raise SystemExit(1)
+
+          licence_files = []
+          for root in (Path("assets"), Path("addons"), Path("android_plugin")):
+              if root.exists():
+                  for path in root.rglob("*"):
+                      if path.is_file() and (
+                          "license" in path.name.lower()
+                          or "licence" in path.name.lower()
+                          or path.suffix.lower() in {".license", ".licence"}
+                      ):
+                          licence_files.append(str(path))
+
+          report = [
+              "# Copyright coverage audit",
+              "",
+              "The repository-level copyright notice and author record are present.",
+              f"Tracked files covered by the current SHA-256 register: {len(current)}.",
+              "",
+              "## Separately licensed materials to preserve",
+              ""
+          ]
+          report += [f"- {name}" for name in sorted(licence_files)] or [
+              "- No separate licence-named files were detected by this filename scan."
+          ]
+          report += [
+              "",
+              "This audit does not prove ownership of every file and does not replace review of third-party asset licences.",
+              "It does not modify game source files and cannot prevent copying while the repository remains public."
+          ]
+          Path("copyright-audit-report.md").write_text(
+              "\\n".join(report) + "\\n", encoding="utf-8"
+          )
+          print(f"Audit passed for {len(current)} tracked files.")
+          PY
+
+      - name: Save the audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: copyright-coverage-audit
+          path: copyright-audit-report.md
+          if-no-files-found: error
+          retention-days: 90
