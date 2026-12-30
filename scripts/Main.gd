@@ -65,7 +65,10 @@ func _process(delta: float) -> void:
 			var active_vehicle: Dictionary = world.get_free_vehicle_status()
 			audio.set_vehicle_engine(String(active_vehicle.get("kind", "")), _mobile_move_axis.length())
 		elif world.is_boarded_vehicle_active():
-			audio.set_vehicle_engine(world.get_boarded_vehicle_audio_mode(), _mobile_move_axis.length())
+			var boarded_vehicle: Dictionary = world.get_boarded_vehicle_status()
+			var vehicle_kind := String(boarded_vehicle.get("kind", ""))
+			var engine_mode := "truck" if vehicle_kind in ["truck", "van", "bus", "tractor", "crawler"] else ("bike" if vehicle_kind in ["bike", "atv", "snowmobile"] else "car")
+			audio.set_vehicle_engine(engine_mode, _mobile_move_axis.length())
 		else:
 			audio.stop_vehicle_engine()
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
