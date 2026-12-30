@@ -10,7 +10,7 @@ signal story_failed(result: Dictionary)
 signal survival_clock_updated(status: String)
 
 const PRAISE := ["Good thinking.", "Safe and kind.", "A ranger would do the same."]
-const SURVIVAL_RUN_LIMIT_SECONDS := 0.0
+const SURVIVAL_RUN_LIMIT_SECONDS := 900.0
 const SURVIVAL_MISSIONS_PER_LEVEL := 5
 const DEFAULT_TIP := "A safer, calmer option was available. No harm done. Every guardian keeps learning."
 const REPLAY_SCENE_DETAILS := {
@@ -66,6 +66,8 @@ var _last_choice_orders: Dictionary = {}
 var _survival_status_elapsed: float = 0.0
 var _risk_strikes: int = 0
 var _awaiting_extraction: bool = false
+var _time_limit_seconds: float = 1800.0
+var _required_action_complete: bool = false
 
 
 func _ready() -> void:
@@ -100,6 +102,7 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_risk_strikes = clampi(int(saved.get("risk_strikes", 0)), 0, 4)
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
+	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 1800.0)), 300.0, 3600.0)
 	_current = String(saved.get("current", story.get("start", "")))
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
@@ -160,6 +163,7 @@ func _begin_story_data(data: Dictionary) -> void:
 	_awaiting_extraction = false
 	_scene_count = 0
 	_elapsed = 0.0
+	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 900.0 if _free_adventure else 1800.0)), 300.0, 3600.0)
 	_setting = String(story["setting"])
 	paused = false
 	active = true
@@ -175,6 +179,28 @@ func current_scene_id() -> String:
 	return _current
 
 
+func required_action_for_current_scene() -> String:
+	if _current.is_empty() or not _scenes.has(_current):
+		return ""
+	return String(_scenes[_current].get("required_action", "")).to_lower()
+
+
+func is_required_action_complete() -> bool:
+	return required_action_for_current_scene().is_empty() or _required_action_complete
+
+
+func register_mission_action(action_id: String) -> bool:
+	if not active or paused or required_action_for_current_scene().is_empty():
+		return false
+	var required_action := required_action_for_current_scene()
+	var performed_action := action_id.to_lower()
+	if required_action == "combat" and performed_action in ["attack", "fire"]:
+		_required_action_complete = true
+		feedback.emit("Field action complete. The objective is ready for your mission decision.", true)
+		return true
+	return false
+
+
 func mastery() -> int:
 	if _possible <= 0:
 		return 100
@@ -184,20 +210,19 @@ func mastery() -> int:
 func status_text() -> String:
 	if _free_adventure:
 		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
-		if SURVIVAL_RUN_LIMIT_SECONDS <= 0.0:
-			return "Endless Survival Adventure | 250 mission themes | Level %d | Mission %d of %d | Score %d | World Activities %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, int(GameManager.achievements.get("world_activities_completed", 0)), GameManager.karma_status(), _scene_count, _setting]
-		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
+		var time_left := GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed))
 		return "Endless Survival Adventure | 250 mission themes | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
 	var chapter_count := maxi(1, story.get("chapters", []).size())
 	var current_chapter := 1
 	if _scenes.has(_current):
 		current_chapter = int(_scenes[_current].get("campaign_chapter", 1))
-	return "Main Campaign | Chapter %d of %d | Scene %d | Safety mastery %d%% | %s | Place: %s" % [
-		current_chapter, chapter_count, _scene_count, mastery(), GameManager.karma_status(), _setting]
+	return "Main Campaign | Chapter %d of %d | Scene %d | Safety mastery %d%% | %s | Time left %s | Place: %s" % [
+		current_chapter, chapter_count, _scene_count, mastery(), GameManager.karma_status(), GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed)), _setting]
 
 
 func _show(id: String) -> void:
 	_current = id
+	_required_action_complete = false
 	var s: Dictionary = _scenes[id]
 	if s.has("set"):
 		_setting = String(s["set"])
@@ -228,7 +253,13 @@ func _show(id: String) -> void:
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
+	var required_action := String(s.get("required_action", "")).to_lower()
+	var required_travel_mode := String(s.get("travel_mode", "walk")).to_lower()
+	if required_travel_mode not in ["walk", "vehicle", "teleport", "aircraft"]:
+		required_travel_mode = "walk"
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	if required_action == "combat":
+		objective += " Use the nearby non-lethal rescue restraint or approved rescue tool on a hostile attacker before choosing how to proceed."
 	objective = _without_companion_name(objective)
 	if objective.is_empty():
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
@@ -283,11 +314,15 @@ func _show(id: String) -> void:
 		"header": _without_companion_name(String(story["title"])),
 		"status": _without_companion_name(status_text()),
 		"scene_id": id,
+		"required_travel_mode": required_travel_mode,
+		"required_action": required_action,
+		"required_action_complete": _required_action_complete,
+		"time_limit_seconds": _time_limit_seconds,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
 		"mission_chapter": int(s.get("campaign_chapter", story_index + 1)) if story_index >= 0 else 0,
 		"mission_chapter_title": String(s.get("campaign_chapter_title", "")),
-		"mission_kind": "FIELD OPERATION",
+		"mission_kind": "TACTICAL OPERATION" if required_action == "combat" else "FIELD OPERATION",
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
 		"learning_card": _without_companion_name(String(story.get("learning_card", ""))),
@@ -304,6 +339,9 @@ func choose(index: int) -> void:
 	if not active or paused or _current == "":
 		return
 	var s: Dictionary = _scenes[_current]
+	if not is_required_action_complete():
+		feedback.emit("This objective is not complete yet. Use the action control announced for this mission, then return to the gold marker.", false)
+		return
 	var ch: Array = s["c"]
 	if index < 0 or index >= _presented_choice_indices.size():
 		return
@@ -442,6 +480,29 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> bool:
 	feedback.emit(setback, false)
 	return false
 
+
+func _fail_time_limit() -> void:
+	if not active:
+		return
+	active = false
+	paused = false
+	_current = ""
+	GameManager.set_clock_running(false)
+	GameManager.clear_journey_checkpoint()
+	story_failed.emit({
+		"title": String(story.get("title", "Field operation")),
+		"decision": "The mission time limit expired.",
+		"lesson": "Plan the route, choose the correct transport and keep moving toward the active objective.",
+		"consequence": "The operation window has closed. Your previously completed missions remain saved; you can start this mission again and take a different route.",
+		"failure_kind": "time_limit",
+		"level_number": story_index + 1,
+		"time": _elapsed,
+		"score": mastery(),
+		"tips": _tips,
+		"risk_strikes": _risk_strikes
+	})
+
+
 func fail_survival_run() -> void:
 	if not active or not _free_adventure:
 		return
@@ -500,13 +561,12 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	if active and not paused:
 		_elapsed += delta
-		if _free_adventure:
-			_survival_status_elapsed += delta
-			if _survival_status_elapsed >= 1.0:
-				_survival_status_elapsed = 0.0
-				survival_clock_updated.emit(status_text())
-		if _free_adventure and SURVIVAL_RUN_LIMIT_SECONDS > 0.0 and _elapsed >= SURVIVAL_RUN_LIMIT_SECONDS:
-			_finish()
+		_survival_status_elapsed += delta
+		if _survival_status_elapsed >= 1.0:
+			_survival_status_elapsed = 0.0
+			survival_clock_updated.emit(status_text())
+		if _elapsed >= _time_limit_seconds:
+			_fail_time_limit()
 			return
 		_checkpoint_elapsed += delta
 		if _checkpoint_elapsed >= 15.0:

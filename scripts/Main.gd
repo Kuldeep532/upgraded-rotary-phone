@@ -23,6 +23,7 @@ var _presence_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
+var _action_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
 var account_gate
 var _online_profile: Dictionary = {}
@@ -63,6 +64,11 @@ func _process(delta: float) -> void:
 		if world.is_free_vehicle_mode_active():
 			var active_vehicle: Dictionary = world.get_free_vehicle_status()
 			audio.set_vehicle_engine(String(active_vehicle.get("kind", "")), _mobile_move_axis.length())
+		elif world.is_boarded_vehicle_active():
+			var boarded_vehicle: Dictionary = world.get_boarded_vehicle_status()
+			var vehicle_kind := String(boarded_vehicle.get("kind", ""))
+			var engine_mode := "truck" if vehicle_kind in ["truck", "van", "bus", "tractor", "crawler"] else ("bike" if vehicle_kind in ["bike", "atv", "snowmobile"] else "car")
+			audio.set_vehicle_engine(engine_mode, _mobile_move_axis.length())
 		else:
 			audio.stop_vehicle_engine()
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
@@ -97,7 +103,9 @@ func _process(delta: float) -> void:
 					hud.announce_action("Route guidance. " + world.get_mission_site_guidance())
 				if _recent_blocked_moves >= 3:
 					_recent_blocked_moves = 0
-					call_deferred("_on_teleport_room_requested")
+					var recovery_hint := "This section is blocked. Turn toward the path you used to arrive, or open Quick Actions and choose Retrace Your Route to walk back along your actual route. Your mission will not be skipped."
+					hud.show_feedback(recovery_hint, false, 6.0)
+					hud.announce_action(recovery_hint)
 	else:
 		_mobile_move_elapsed = 0.0
 	_context_action_elapsed += delta
@@ -133,6 +141,15 @@ func _try_auto_open_mission_options() -> void:
 	if scene_id.is_empty() or scene_id == _auto_prompt_scene_id:
 		return
 	if world.is_at_mission_site():
+		if not mission.is_required_action_complete():
+			if _action_prompt_scene_id != scene_id:
+				_action_prompt_scene_id = scene_id
+				var required_action := mission.required_action_for_current_scene()
+				var action_hint := "Use the nearby rescue restraint or approved rescue tool on a hostile attacker. Mission choices will open after the action is complete." if required_action == "combat" else "Complete the required field action before continuing."
+				hud.show_feedback(action_hint, false, 6.0)
+				hud.announce_action(action_hint)
+			return
+		_action_prompt_scene_id = ""
 		_auto_prompt_scene_id = scene_id
 		if scene_id in ["c20", "s_rescue_plan"]:
 			hud.show_feedback("Rescue point reached. Use the RESCUE action from firm ground to help the waiting volunteer.", true, 5.0)
@@ -863,6 +880,8 @@ func _on_attack_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("attack")
 	_show_world_action_result(result, "web_shot")
 
 func _on_vehicle_travel_requested() -> void:
@@ -958,6 +977,8 @@ func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.fire_at_bandit()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("fire")
 	_show_world_action_result(result, String(result.get("sound", "warning_soft")))
 
 func _on_weapon_cycle_requested() -> void:
@@ -1031,11 +1052,14 @@ func _on_mission_guide_requested() -> void:
 func _on_teleport_room_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	hud.announce_action("Safe Route Return. You will return to the mission beacon on firm ground. Your progress, supplies and score will stay unchanged.")
-	var report: String = await world.use_teleport_room(true)
+	if world.is_free_vehicle_mode_active():
+		hud.announce_action("Leave the vehicle challenge before retracing your route.")
+		return
+	hud.announce_action("Retracing your actual travelled route. The game will not skip the mission or move you directly to a safe point.")
+	var report: String = await world.retrace_travelled_route()
 	_recent_blocked_moves = 0
 	if world.last_move_succeeded:
-		audio.play_cue("teleport_arrive")
+		audio.play_movement_step("dirt", "walk")
 	if hud != null:
 		hud.show_feedback(report, world.last_move_succeeded, 6.0)
 		hud.announce_action(report)
@@ -1247,6 +1271,25 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 func _on_choice(index: int) -> void:
 	if _swim_action_busy:
 		return
+	if world == null or mission == null or not world.is_at_mission_site():
+		if world != null:
+			var location_hint := world.get_mission_site_guidance()
+			hud.show_site_hint(location_hint, 3.2)
+			hud.announce_action("Reach the mission location before choosing an option. " + location_hint)
+		return
+	var required_travel := String(_current_scene_info.get("required_travel_mode", "walk"))
+	if required_travel == "vehicle" and not world.is_boarded_vehicle_active():
+		hud.show_feedback("This mission requires a vehicle. Board a nearby ranger vehicle and drive to the gold marker.", false, 5.0)
+		hud.announce_action("Vehicle required. Board a nearby ranger vehicle and drive to the gold mission marker.")
+		return
+	if required_travel == "teleport" and not world.has_completed_scene_teleport():
+		hud.show_feedback("This mission requires the authorised Guardian teleport. Use it to reach the marked landing point.", false, 5.0)
+		hud.announce_action("Teleport required. Use your authorised Guardian teleport to reach the marked landing point.")
+		return
+	if required_travel == "aircraft" and not world.has_completed_mission_airlift():
+		hud.show_feedback("This mission requires the rescue aircraft. Wait for it and use the vehicle action when it reaches the landing route.", false, 5.0)
+		hud.announce_action("Aircraft required. Wait for the rescue aircraft and use the vehicle action to take the airlift to the marked landing point.")
+		return
 	var scene_id := mission.current_scene_id()
 	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0
 	if is_water_jump:
@@ -1267,6 +1310,7 @@ func _on_scene(info: Dictionary) -> void:
 	if audio != null:
 		audio.set_fire_active(false)
 	_auto_prompt_scene_id = ""
+	_action_prompt_scene_id = ""
 	var scene_id := String(info.get("scene_id", ""))
 	var field_challenge := String(info.get("field_challenge", ""))
 	var learning_card := String(info.get("learning_card", ""))
