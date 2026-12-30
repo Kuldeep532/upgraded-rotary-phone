@@ -1,9 +1,9 @@
 class_name WorldAtlas
 extends RefCounted
-## Lightweight global coordinate atlas for Niharika Earth.
+## Lightweight global coordinate atlas for The Wildlands.
 ## It maps procedural world chunks to a global latitude/longitude grid without storing map tiles.
 
-const WORLD_NAME := "Niharika Earth"
+const WORLD_NAME := "The Wildlands"
 const EARTH_CHUNKS_WIDE := 156543
 const EARTH_CHUNKS_HIGH := 78272
 const DEGREES_PER_CHUNK := 360.0 / float(EARTH_CHUNKS_WIDE)
