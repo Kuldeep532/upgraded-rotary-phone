@@ -4250,8 +4250,9 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 		_active_building_service_position = _interior_root.position + exit_local
 		var rescued_person := _interior_root.get_node_or_null("WaitingForRescue") as Node3D
 		if is_instance_valid(rescued_person):
-			rescued_person.position = exit_local
 			rescued_person.name = "PersonReadyForSafeHandoff"
+			var escort_tween := create_tween()
+			escort_tween.tween_property(rescued_person, "position", exit_local, 1.0)
 		if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
 			var rescue_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
 			rescue_building["mission"] = mission_data.duplicate(true)
