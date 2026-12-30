@@ -706,6 +706,58 @@ func reset_progress() -> void:
 	save_game()
 
 
+# ---------------------------------------------------------------- world discovery
+
+func record_discovered_region(region: Dictionary) -> bool:
+	var chunk_x := int(region.get("chunk_x", 0))
+	var chunk_z := int(region.get("chunk_z", 0))
+	var region_id := "%d:%d" % [chunk_x, chunk_z]
+	var discovered: Array = achievements.get("discovered_world_regions", [])
+	for entry in discovered:
+		if typeof(entry) == TYPE_DICTIONARY and String(entry.get("id", "")) == region_id:
+			achievements["current_world_region_id"] = region_id
+			return false
+	var record := {
+		"id": region_id,
+		"region_name": String(region.get("region_name", "Discovered region")),
+		"biome_name": String(region.get("biome_name", "Wildlands")),
+		"setting": String(region.get("setting", "jungle")),
+		"continent": String(region.get("continent", "Unknown region")),
+		"latitude": float(region.get("latitude", 0.0)),
+		"longitude": float(region.get("longitude", 0.0)),
+		"landmark": String(region.get("landmark", "Ranger landmark")),
+		"chunk_x": chunk_x,
+		"chunk_z": chunk_z,
+		"discovered_unix": int(Time.get_unix_time_from_system())
+	}
+	discovered.append(record)
+	while discovered.size() > 300:
+		discovered.pop_front()
+	achievements["discovered_world_regions"] = discovered
+	achievements["current_world_region_id"] = region_id
+	achievements["world_regions_discovered"] = discovered.size()
+	save_game()
+	return true
+
+
+func get_discovered_world_regions() -> Array:
+	var stored: Variant = achievements.get("discovered_world_regions", [])
+	if typeof(stored) != TYPE_ARRAY:
+		return []
+	return stored.duplicate(true)
+
+
+func get_current_discovered_world_region() -> Dictionary:
+	var current_id := String(achievements.get("current_world_region_id", ""))
+	for entry in get_discovered_world_regions():
+		if typeof(entry) == TYPE_DICTIONARY and String(entry.get("id", "")) == current_id:
+			return entry
+	var discovered := get_discovered_world_regions()
+	if not discovered.is_empty() and typeof(discovered.back()) == TYPE_DICTIONARY:
+		return discovered.back()
+	return {}
+
+
 # ---------------------------------------------------------------- local save
 
 func save_game() -> bool:
