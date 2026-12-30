@@ -213,7 +213,6 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(seed_text.hash())
 	var mission_index := posmod(sequence - 1, MISSION_TYPES.size())
-	var variant_index := posmod(int((sequence - 1) / MISSION_TYPES.size()), MISSION_VARIANTS.size())
 	var mission_type: String = MISSION_TYPES[mission_index]
 	# Every catalogue entry keeps its own category; special operations are
 	# part of the 125-category catalogue rather than replacing other entries.
@@ -364,6 +363,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 
 
 static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: int, rng: RandomNumberGenerator) -> Dictionary:
+	var variant_index := posmod(int((sequence - 1) / MISSION_TYPES.size()), MISSION_VARIANTS.size())
 	var variant: Dictionary = MISSION_VARIANTS[variant_index]
 	var scenes: Array = mission.get("scenes", [])
 	var challenge_added := false
