@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Online accounts are optional; the Jungle Survival adventure and progress remain on this phone.
+## Online accounts are optional; your NIGHTRIFT adventure and progress remain on this phone.
 
 signal authenticated(profile: Dictionary)
 signal play_offline_requested
@@ -553,7 +553,7 @@ func _show_add_email_prompt() -> void:
 	_switch_button.visible = false
 	_reset_button.visible = false
 	_guest_button.visible = false
-	_title.text = "Welcome to Jungle Survival"
+	_title.text = "Welcome to NIGHTRIFT"
 	_description.text = "Your account is ready."
 
 	_email_dialog = ConfirmationDialog.new()
