@@ -449,10 +449,7 @@ static func _build_main_campaign() -> Dictionary:
 				var next_id := String(choice[1])
 				if next_id == "END":
 					if chapter_index + 1 < _legacy_count():
-						var next_chapter := _get_legacy_story(chapter_index + 1)
-						var next_scenes: Array = next_chapter.get("scenes", [])
-						if not next_scenes.is_empty():
-							choice[1] = "chapter_%02d_%s" % [chapter_index + 2, String(next_chapter.get("start", next_scenes[0].get("id", "")))]
+						choice[1] = "campaign_transition_%02d" % [chapter_index + 1]
 					else:
 						choice[1] = "END"
 				elif id_map.has(next_id):
@@ -464,6 +461,23 @@ static func _build_main_campaign() -> Dictionary:
 		if campaign["start"].is_empty():
 			campaign["start"] = String(id_map.get(chapter_start, chapter_scenes[0].get("id", "")))
 		campaign["scenes"].append_array(chapter_scenes)
+		if chapter_index + 1 < _legacy_count():
+			var next_chapter := _get_legacy_story(chapter_index + 1)
+			var next_scenes: Array = next_chapter.get("scenes", [])
+			if not next_scenes.is_empty():
+				var next_start := String(next_chapter.get("start", next_scenes[0].get("id", "")))
+				var transition_id := "campaign_transition_%02d" % [chapter_index + 1]
+				campaign["scenes"].append({
+					"id": transition_id,
+					"campaign_chapter": chapter_index + 2,
+					"campaign_chapter_title": String(next_chapter.get("title", "Next Operation")),
+					"set": String(next_chapter.get("setting", "jungle")),
+					"objective": "Respond to the next field report and continue following the signal trail.",
+					"text": "The operation is complete, but the wider emergency is not over. The field radio crackles with a new report: " + String(next_chapter.get("summary", "A new situation needs the team's help.")) + " The same unexplained signal has appeared near this location. Your team prepares for the next operation.",
+					"female_line": "नई सूचना मिल गई है। पहले टीम की तैयारी जाँचते हैं, फिर अगले स्थान पर चलेंगे।",
+					"male_line": "यह संकेत अलग-अलग जगहों पर दिखाई दे रहा है। हमें लोगों की मदद करते हुए इसकी सच्चाई पता करनी होगी।",
+					"c": [["Accept the next operation", "chapter_%02d_%s" % [chapter_index + 2, next_start], 3]]
+				})
 		chapters.append({
 			"title": String(chapter.get("title", "Field Operation")),
 			"scene_count": chapter_scenes.size()
