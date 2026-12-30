@@ -8,7 +8,7 @@ Current source catalogue:
 - 177 mission operation categories, including 25 newly added city and urban operations.
 - 80 learning-focused variation templates.
 - 14,160 distinct base category-and-template pairings (177 × 80).
-- The category index changes every mission; the variation index advances after each complete pass through all 125 categories. This covers the full Cartesian product before a catalogue cycle repeats.
+- The category index changes every mission; the variation index advances after each complete pass through all 177 categories. This covers the full Cartesian product before a catalogue cycle repeats.
 - Three distinct action prompts rotate through the action library for each new mission.
 - Every endless expedition uses this catalogue; it no longer randomly switches to a smaller alternate mission builder.
 - Existing region, biome, wildlife, weather, landmark and specialist data are combined at runtime. Nearby world chunks are generated as needed and distant chunks are released.
