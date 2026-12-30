@@ -1437,14 +1437,18 @@ func show_profile() -> void:
 	animal_label.text = "Animal companion (optional)"
 	box.add_child(animal_label)
 	var animal_choice := OptionButton.new()
-	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony", "wolf", "red_panda", "deer", "falcon"]
-	var animal_labels := ["No animal companion", "Arrow — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout"]
+	var animal_ids := ["", "aira", "kavyanshu_german_shepherd", "labrador", "golden_retriever", "red_fox", "owl", "pony", "wolf", "red_panda", "deer", "falcon", "camel"]
+	var animal_labels := ["No animal companion", "Arrow — Cat", "German Shepherd", "Labrador Retriever", "Golden Retriever", "Red Fox Scout", "Owl Scout", "Pony", "Wolf Scout", "Red Panda Scout", "Deer Companion", "Falcon Scout", "Camel — owner not assigned yet"]
 	for animal_index in range(animal_ids.size()):
 		animal_choice.add_item(animal_labels[animal_index], animal_index)
 	animal_choice.custom_minimum_size = Vector2(0, 76)
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
-	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon."
+	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon. The camel is visible in the companion store but cannot be assigned until its owner is decided."
+	animal_choice.set_item_disabled(animal_ids.find("camel"), true)
+	for animal_index in range(1, animal_ids.size()):
+		if animal_ids[animal_index] == "camel":
+			animal_choice.set_item_disabled(animal_index, true)
 	var current_animal := String(GameManager.settings.get("animal_companion", ""))
 	var current_animal_index := animal_ids.find(current_animal)
 	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
