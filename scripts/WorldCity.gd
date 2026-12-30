@@ -946,6 +946,14 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 	var hero_id := avatar_id.strip_edges().to_lower()
 	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
 		return {"success":false,"message":"This profile does not have these special movement or fire abilities."}
+	if hero_id == "kavya":
+		match power_id:
+			"kavya_flight":
+				power_id = "skybreak_flight"
+			"kavya_teleport":
+				power_id = "guardian_teleport"
+			"kavya_flame_burst":
+				return _activate_kavya_flame_burst()
 	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
 		return {"success":false,"message":"That special action is not available to this profile."}
 	if _guardian_power_cooldown > 0.0:
