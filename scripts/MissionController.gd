@@ -97,6 +97,13 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_scenes.clear()
 	for item in story.get("scenes", []):
 		_scenes[String(item.get("id", ""))] = item
+	var saved_runtime_scenes: Variant = saved.get("runtime_scenes", [])
+	if typeof(saved_runtime_scenes) == TYPE_ARRAY:
+		for runtime_item in saved_runtime_scenes:
+			if typeof(runtime_item) == TYPE_DICTIONARY:
+				var runtime_id := String(runtime_item.get("id", ""))
+				if not runtime_id.is_empty():
+					_scenes[runtime_id] = runtime_item
 	_earned = int(saved.get("earned", 0))
 	_possible = int(saved.get("possible", 0))
 	_tips = int(saved.get("tips", 0))
@@ -136,6 +143,7 @@ func _save_checkpoint() -> void:
 		"story_index": story_index,
 		"mission_run_id": _mission_run_id,
 		"story": story.duplicate(true),
+		"runtime_scenes": _scenes.values(),
 		"current": _current,
 		"setting": _setting,
 		"earned": _earned,
