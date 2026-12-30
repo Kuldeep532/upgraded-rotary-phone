@@ -55,7 +55,8 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	_add_box(parent, Vector3(width * 0.56, 0.72, 0.16), sign_colour, origin + Vector3(0.0, actual_height - 1.35, -half_d - 0.18))
 	# Room dressing and stock are generated from the building purpose.
 	var furniture_kind := String(data.get("furniture", "office"))
-	_build_interior(parent, rng, origin, width, depth, actual_height, furniture_kind)
+	# Detailed furniture is created only when the player enters this building.
+	# Distant buildings keep compact inventory and mission data to protect mobile memory.
 	var generated_inventory := generate_inventory(rng, furniture_kind, floors)
 	var building_mission := mission_for_type(String(data.get("id", "home")), generated_inventory, rng)
 	# Exterior details: wall lights, planters and a small public seating area.
