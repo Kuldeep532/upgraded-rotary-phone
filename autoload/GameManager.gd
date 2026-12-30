@@ -16,7 +16,7 @@ const SAVE_VERSION := 8
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
-	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with controlled flight, marked-route teleportation and a safe signal-fire ability, guided by Niharika as his protector."},
+	"kuldeep": {"id": "kuldeep", "name": "Kuldeep", "gender": "male", "role": "Family Guardian", "description": "A thoughtful family guardian with controlled flight, marked-route teleportation and a safe signal-fire ability, accompanied by a permanent guardian protector."},
 	"vedansh": {"id": "vedansh", "name": "Vedansh", "gender": "male", "role": "Young Explorer", "description": "A curious young explorer with a bright teal outfit."},
 	"shreyansh": {"id": "shreyansh", "name": "Shreyansh", "gender": "male", "role": "Squad Specialist", "description": "A confident trail adventurer with a warm amber outfit."},
 	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A specialist guardian with web skills, controlled flight, marked-route teleportation and a controlled signal-fire ability."},
@@ -157,6 +157,8 @@ func get_avatar_data(value: String = "") -> Dictionary:
 func get_avatar_options(gender: String) -> Array:
 	var options: Array = []
 	for avatar_id in AVATAR_CATALOG:
+		if avatar_id == "niharika":
+			continue
 		var item: Dictionary = AVATAR_CATALOG[avatar_id]
 		if String(item.get("gender", "")) == gender:
 			options.append(item.duplicate(true))
