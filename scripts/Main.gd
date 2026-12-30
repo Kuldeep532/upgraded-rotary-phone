@@ -19,6 +19,7 @@ var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _free_vehicle_finish_announced: bool = false
 var _last_vehicle_checkpoint: int = 0
+var _presence_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
@@ -50,6 +51,13 @@ func _process(delta: float) -> void:
 			_system_screen_reader_active = detected_reader
 			if hud != null and mission != null and mission.active:
 				hud.speak("Phone screen reader detected. Movement speed has been reduced." if detected_reader else "Phone screen reader is no longer active. Normal movement speed restored.", true)
+	if String(GameManager.settings.get("account_mode", "guest")) == "online" and hud != null:
+		_presence_elapsed += delta
+		if _presence_elapsed >= 30.0:
+			_presence_elapsed = 0.0
+			hud.send_presence_ping()
+	else:
+		_presence_elapsed = 0.0
 	if world != null and audio != null:
 		if world.is_free_vehicle_mode_active():
 			var active_vehicle: Dictionary = world.get_free_vehicle_status()
@@ -524,6 +532,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_power_entitlements([], false)
 	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
+	hud.send_presence_ping()
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
 	var profile_character := String(profile.get("character_id", "arjun"))
