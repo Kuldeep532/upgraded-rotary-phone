@@ -9,8 +9,8 @@ const admin = createClient(URL, SERVICE_KEY, { auth: { autoRefreshToken: false, 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const DAY_MS = 86400000;
-const CAMPAIGN_DAYS = 730;
-const TOTAL_MISSIONS = 10000;
+const CAMPAIGN_DAYS = 1825;
+const TOTAL_MISSIONS = 100000;
 
 async function handle(req: Request, body: Record<string, unknown>) {
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
