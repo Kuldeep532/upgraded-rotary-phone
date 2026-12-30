@@ -253,13 +253,15 @@ func _ready() -> void:
 	hud.power_admin_list_requested.connect(_on_power_admin_list_requested)
 	hud.power_assignment_requested.connect(_on_power_assignment_requested)
 	hud.power_review_requested.connect(_on_power_review_requested)
+	# Establish the guest fallback before AccountGate attempts saved-session restore.
+	# A cached signed-in profile can then safely replace the guest fallback.
+	_on_play_offline_requested()
 	add_child(account_gate)
 	_campaign_http = HTTPRequest.new()
 	_campaign_http.name = "CampaignProgressRequest"
 	_campaign_http.request_completed.connect(_on_campaign_request_completed)
 	add_child(_campaign_http)
 	_setup_location_plugin()
-	_on_play_offline_requested()
 
 
 func _setup_location_plugin() -> void:
