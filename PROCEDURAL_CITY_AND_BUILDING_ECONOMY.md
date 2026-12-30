@@ -51,3 +51,16 @@ No imported sketch assets or image-based world objects were introduced. The worl
 Generated inventory entries now include a stable `visual_id` alongside the item name and quantity. The prop helper can create a small display for a building that is currently being visited. It is deliberately capped at six displayed entries per call. Do not instantiate stock props for every building in the city: thousands of buildings should retain compact inventory data, while only the active interior creates visible props. This avoids turning the inventory system into thousands of extra mesh nodes on low-memory phones.
 
 The prop helper is a reusable building block; it is not yet connected to a general enter-any-building interaction or a pickup/shop system. The existing Ranger Station interaction remains separate.
+
+
+## Shared procedural world-object generation
+
+`scripts/ProceduralWorldObjectGenerator.gd` now builds repeated forest and terrain details from a seeded region profile. It can create tree trunks and crowns, bushes, rocks, fallen logs and mushrooms with varied sizes and placements. The biome profile changes the mix for jungle, bamboo grove, autumn forest, night forest, riverside, lakeside, mountain and meadow regions.
+
+Repeated objects are grouped into a small number of `MultiMeshInstance3D` batches instead of creating one scene node for every tree, rock or plant. `WorldCity._build_endless_chunk()` now uses this generator for its common trees and rocks. Existing special scenery such as palms, bamboo, flowers, ruins, crystals, fish and forest food remains in its existing region-specific code.
+
+The building side continues to generate its own purpose-based stock records through `ProceduralBuildingSystem.generate_inventory()`. These records can describe thousands of building contents without requiring every item to exist as a 3D node. The two systems therefore use the same rule: generate compact data for the whole world, and render only repeated scenery in batches or selected interactive objects when needed.
+
+This is a first integration step, not a claim that every inventory item is already visible or collectible. General building entry, stock pickup/shop interaction, and additional underwater animal behaviour remain separate work. No third-party model pack was copied into the project.
+
+Godot's MultiMesh approach is intended for large numbers of repeated meshes and reduces per-object draw overhead. It does not provide individual per-instance frustum culling, so batches should remain local to a streamed region rather than span the entire endless world. See the [Godot MultiMesh performance guide](https://docs.godotengine.org/en/stable/tutorials/performance/using_multimesh.html).
