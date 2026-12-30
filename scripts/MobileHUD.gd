@@ -1445,10 +1445,9 @@ func show_profile() -> void:
 	animal_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	animal_choice.accessibility_name = "Choose animal companion"
 	animal_choice.accessibility_description = "Animal companions are optional. Choose no animal, Arrow the cat, a German Shepherd, a Labrador, a Golden Retriever, a fox, an owl, a pony, a wolf, a red panda, a deer, or a falcon. The camel is visible in the companion store but cannot be assigned until its owner is decided."
-	animal_choice.set_item_disabled(animal_ids.find("camel"), true)
-	for animal_index in range(1, animal_ids.size()):
-		if animal_ids[animal_index] == "camel":
-			animal_choice.set_item_disabled(animal_index, true)
+	var camel_index := animal_ids.find("camel")
+	if camel_index >= 0:
+		animal_choice.set_item_disabled(camel_index, true)
 	var current_animal := String(GameManager.settings.get("animal_companion", ""))
 	var current_animal_index := animal_ids.find(current_animal)
 	animal_choice.select(current_animal_index if current_animal_index >= 0 else 0)
