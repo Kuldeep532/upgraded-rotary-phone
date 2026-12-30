@@ -239,7 +239,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var rescue_mission := (
 		mission_type.contains("rescue") or mission_type.contains("evacuation")
 		or mission_type.contains("lost hiker") or mission_type.contains("missing child")
-		or mission_type.contains("search") or mission_type.contains("stranded")
+		or mission_type.contains("search") or mission_type.contains("stranded") or mission_type.contains("reunion")
 	)
 	var water_mission := mission_type in water_mission_types
 	var rescue_scene_id := "s_rescue_plan" if rescue_mission else "s3"
