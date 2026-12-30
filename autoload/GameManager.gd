@@ -22,7 +22,7 @@ const AVATAR_CATALOG := {
 	"kavyanshu": {"id": "kavyanshu", "name": "Kavyanshu", "gender": "male", "role": "Teleporting Web Guardian", "description": "A specialist guardian with web skills, controlled flight, marked-route teleportation and a controlled signal-fire ability."},
 	"sahadiya": {"id": "sahadiya", "name": "Sahadiya", "gender": "female", "role": "Solo Adventure Survivor", "description": "A skilled solo survivor who relies on equipment, vehicles, strategy and rescue training rather than superpowers."},
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
-	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Rescue Support Adventurer", "description": "Kavya supports the team with field recovery, protective cover, rescue focus, route awareness and a quick escape. She has no web, flight, teleportation or combat-superpower abilities."},
+	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Skyfire Guardian", "description": "Kavya can fly over marked obstacles, teleport to approved rescue crossings and launch a controlled fantasy flame burst at hostile attackers only."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."},
 	"niharika": {"id": "niharika", "name": "Guardian Companion", "gender": "female", "role": "Guardian Protector", "description": "Kuldeep's trusted protector. Her Guardian Aegis shields the team and supports safe rescues."},
 	"aanya": {"id": "aanya", "name": "Aanya", "gender": "female", "role": "Field Medic", "description": "A calm rescue medic who organises first aid, triage and safe evacuation."},
@@ -43,7 +43,10 @@ const POWER_CATALOG := {
 	"rescue_beacon": {"name": "Rescue Beacon", "description": "Highlights the mission rescue point and marks the safest route.", "mission": "Evacuation"},
 	"nexus_surge": {"name": "Nexus Surge", "description": "You and your guardian companion combine your energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"},
 	"guardian_teleport": {"name": "Guardian Teleport", "description": "Kuldeep crosses a marked rescue gap or blocked route. It cannot skip ordinary challenges or team objectives.", "mission": "Marked Rescue Crossing"},
-	"embercraft": {"name": "Guardian Firecraft", "description": "You and your guardian companion kindle a brief, controlled signal fire at a safe dry location to guide rescuers and warm the camp.", "mission": "Camp and Rescue Signal"}
+	"embercraft": {"name": "Guardian Firecraft", "description": "You and your guardian companion kindle a brief, controlled signal fire at a safe dry location to guide rescuers and warm the camp.", "mission": "Camp and Rescue Signal"},
+	"kavya_teleport": {"name": "Kavya Rescue Teleport", "description": "Kavya teleports only to a marked rescue crossing or approved mission point.", "mission": "Marked Rescue Crossing"},
+	"kavya_flight": {"name": "Kavya Sky Flight", "description": "Kavya glides over marked obstacles and reaches elevated rescue points.", "mission": "High-Rise Rescue"},
+	"kavya_flame_burst": {"name": "Kavya Flame Burst", "description": "A controlled fantasy flame burst can stop a hostile attacker without targeting civilians or wildlife.", "mission": "Hostile Threat Response"}
 }
 
 const TOTAL_TARGET_SECONDS := 72000.0
