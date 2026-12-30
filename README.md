@@ -58,7 +58,7 @@ The Profile page includes Screen Reader Mode, optional one-time location lookup,
 
 Location access is optional. When a player presses **Get my current location** in Profile, Android asks for location permission and the game requests one device location reading. Where Android's address lookup is available, the game also displays the nearby locality, city, district or state, and country. The coordinates and reported accuracy are shown on the phone only; they are not saved to the player profile or sent to online teams. Players can deny permission and continue playing normally.
 
-Animal companions are optional. In Settings, players can choose no animal, Aira the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout or Pony. The selected companion appears in the live world and story scenes. The choice can be changed later from Settings. Kuldeep's the protector protector remains a separate, permanent personal companion and is not replaced by an animal choice.
+Animal companions are optional. In Settings, players can choose no animal, Arrow the cat, a German Shepherd, Labrador Retriever, Golden Retriever, Red Fox Scout, Owl Scout, Pony, Wolf Scout, Red Panda Scout, Deer Companion or Falcon Scout. A Camel companion is also visible in the store but remains unavailable for assignment until its owner is decided. The selected companion appears in the live world and story scenes. Kuldeep's private protector remains a separate, permanent companion and is not replaced by an animal choice.
 
 ## Healthy play-time limit
 
