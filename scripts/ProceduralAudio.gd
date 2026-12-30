@@ -43,6 +43,8 @@ var _vehicle_engine_throttle: float = 0.0
 var _vehicle_engine_gain: float = 0.0
 var _vehicle_engine_phase: float = 0.0
 var _vehicle_engine_noise: float = 0.0
+var _fire_crackle_active: bool = false
+var _fire_crackle_timer: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -76,6 +78,11 @@ func _ready() -> void:
 		effect_player.name = "NaturalEffect%d" % i
 		add_child(effect_player)
 		_effect_players.append(effect_player)
+
+
+func set_fire_active(value: bool) -> void:
+	_fire_crackle_active = value
+	_fire_crackle_timer = 0.0
 
 
 func set_vehicle_engine(mode: String, throttle: float = 0.0) -> void:
@@ -682,6 +689,14 @@ func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if enabled and _fire_crackle_active:
+		_fire_crackle_timer -= delta
+		if _fire_crackle_timer <= 0.0:
+			_fire_crackle_timer = _rng.randf_range(0.18, 0.62)
+			var pop_frequency := _rng.randf_range(420.0, 1480.0)
+			_voice(pop_frequency, _rng.randf_range(0.018, 0.055), _rng.randf_range(0.025, 0.065), 0.0, 7)
+			if _rng.randf() < 0.34:
+				_voice(_rng.randf_range(95.0, 210.0), _rng.randf_range(0.045, 0.09), 0.045, 0.025, 2)
 	if _music_player != null:
 		var music_gain := volume * _music_target_gain
 		_music_player.volume_db = -80.0 if music_gain <= 0.001 else linear_to_db(music_gain)
