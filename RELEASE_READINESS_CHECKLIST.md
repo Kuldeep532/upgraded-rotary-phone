@@ -10,6 +10,13 @@
 - Temple inventory items now have distinct low-cost 3D props.
 - Building detail remains limited to the active interior rather than instantiating every interior at once.
 
+## Source-level stability work completed
+
+- Local saves now keep a previous known-good backup and attempt recovery from it when the primary save is unreadable.
+- Completed mission run identifiers are saved locally so a restored checkpoint cannot award the same story or survival completion twice.
+- Mission checkpoints now preserve generated extraction scenes and the extraction/action state, avoiding a restart loop or a lost required action after restoring a saved journey.
+- These protections have been reviewed in source only. They still require manual Android interruption, resume, save-recovery and reward checks.
+
 ## Release gates still requiring device verification
 
 These items must not be described as complete until verified in the actual Android game:
