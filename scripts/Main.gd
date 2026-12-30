@@ -118,7 +118,7 @@ func _update_map_terminal_proximity() -> void:
 	_map_terminal_open = should_open
 	if should_open:
 		hud.set_world_map_open(true, world.get_map_terminal_summary())
-		hud.announce_action("World map opened automatically. Walk away from the terminal to close it.")
+		hud.announce_action(world.get_map_terminal_summary() + " Map opened automatically. Walk away from the terminal to close it.")
 	else:
 		hud.set_world_map_open(false, "")
 		hud.announce_action("World map closed. You have moved away from the terminal.")
