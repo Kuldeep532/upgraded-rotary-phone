@@ -124,19 +124,12 @@ The healthy-play reminder appears after 15 minutes, the session limit is 25 minu
 
 ### Achievements
 - The Profile screen shows the player's unlocked achievement count and opens a complete list of unlocked and locked achievements with progress.
-- Achievements cover original story journeys, three-star results, Endless Adventure milestones, rescue operations, human hostile attackers defeated, optional world activities and helpful decisions.
+- Achievements cover original story journeys, three-star results, Endless Adventure milestones, rescue operations, hostile attackers safely restrained, optional world activities and helpful decisions.
 - Progress remains on the device; no account or network connection is required.
 
-## Android debug build
+## Manual Android build
 
-A manual-only GitHub Actions workflow builds the Kitten TTS Android add-on and exports a debug APK with Godot 4.3. It does not run on pushes or commits.
-
-1. Open the repository's Actions page.
-2. Select **Build Debug Android APK (manual only)**.
-3. Choose **Run workflow** on the `main` branch.
-4. Wait for the build to finish, then download the **JungleGuardian-debug-APK** artifact from that run.
-
-The APK artifact is kept for seven days. The workflow builds the debug APK only; it does not publish a release or upload anything to an app store.
+Android builds remain manual. No build starts automatically when files are changed or commits are made. Release packaging and device verification are separate manual steps.
 
 
 ## Third-party art credits
