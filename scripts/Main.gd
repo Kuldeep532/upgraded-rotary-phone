@@ -38,6 +38,7 @@ var _campaign_return_index: int = -1
 var _campaign_active_mission_index: int = 0
 var _campaign_pending_team_seed: int = 0
 var _map_terminal_open: bool = false
+var _map_terminal_dismissed: bool = false
 
 
 func _process(delta: float) -> void:
@@ -131,6 +132,7 @@ func _on_world_map_travel_requested(direction: Vector2i) -> void:
 
 func _on_world_map_close_requested() -> void:
 	_map_terminal_open = false
+	_map_terminal_dismissed = true
 	if hud != null:
 		hud.set_world_map_open(false, "")
 
@@ -139,16 +141,19 @@ func _on_world_map_close_requested() -> void:
 func _update_map_terminal_proximity() -> void:
 	if world == null or hud == null or mission == null:
 		return
-	var should_open := mission.active and not mission.paused and not hud._blocked and not hud._decision_active and world.is_near_map_terminal()
+	var near_terminal := world.is_near_map_terminal()
+	if not near_terminal:
+		_map_terminal_dismissed = false
+	var should_open := mission.active and not mission.paused and not hud._blocked and not hud._decision_active and near_terminal and not _map_terminal_dismissed
 	if should_open == _map_terminal_open:
 		return
 	_map_terminal_open = should_open
 	if should_open:
 		hud.set_world_map_open(true, world.get_map_terminal_summary())
-		hud.announce_action(world.get_map_terminal_summary() + " Map opened automatically. Walk away from the terminal to close it.")
+		hud.announce_action(world.get_map_terminal_summary() + " Map opened automatically. Choose a neighbouring region or close the map.")
 	else:
 		hud.set_world_map_open(false, "")
-		hud.announce_action("World map closed. You have moved away from the terminal.")
+		hud.announce_action("World map closed.")
 
 
 func _try_auto_open_mission_options() -> void:
