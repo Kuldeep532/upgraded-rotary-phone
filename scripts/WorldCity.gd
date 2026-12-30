@@ -4007,8 +4007,6 @@ func use_building_door() -> Dictionary:
 		_sync_avatar()
 		_impact_cooldown = 1.0
 		return {"success":true,"inside":false,"message":"You are back outside the building."}
-	if current != "city":
-		return {"success":false,"message":"Buildings can be entered in the city district."}
 	var nearest_index := -1
 	var nearest_distance := 999.0
 	for index in range(_building_collision_obstacles.size()):
@@ -4999,6 +4997,9 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 	for key in stale_keys:
 		var old_chunk: Node = _endless_chunks[key]
 		if is_instance_valid(old_chunk):
+			for obstacle_index in range(_building_collision_obstacles.size() - 1, -1, -1):
+				if String(_building_collision_obstacles[obstacle_index].get("endless_region_key", "")) == old_chunk.name:
+					_building_collision_obstacles.remove_at(obstacle_index)
 			old_chunk.queue_free()
 		_endless_chunks.erase(key)
 	var previous_region_seed := int(_endless_region.get("seed", -1))
@@ -5076,7 +5077,13 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			var bz := rng.randf_range(-104.0, 104.0)
 			var building_position := center + Vector3(bx, 0.0, bz)
 			var building_type := ProceduralBuildingSystem.type_for_index(building_index, int(region.get("seed", 1)))
-			ProceduralBuildingSystem.build(chunk, rng, building_position, building_type, width, depth, height)
+			var building_data: Dictionary = ProceduralBuildingSystem.build(chunk, rng, building_position, building_type, width, depth, height)
+			var building_id := "endless|%d|%d|%d" % [int(region.get("chunk_x", 0)), int(region.get("chunk_z", 0)), building_index]
+			building_data["building_id"] = building_id
+			building_data["endless_region_key"] = chunk.name
+			if _city_completed_buildings.has(building_id):
+				building_data["mission"] = _city_completed_buildings[building_id].duplicate(true)
+			_building_collision_obstacles.append(building_data)
 	elif region_setting == "island":
 		for palm_index in range(9):
 			var palm := CylinderMesh.new()
@@ -5396,17 +5403,16 @@ func get_contextual_actions() -> Dictionary:
 		if not service_id.is_empty():
 			actions["station_service"] = service_id
 		return actions
-	if current == "city":
-		var nearest_building_distance := 8.0
-		for obstacle in _building_collision_obstacles:
-			if not obstacle.has("entrance"):
-				continue
-			var entrance: Vector3 = obstacle["entrance"]
-			var entrance_distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
-			if entrance_distance <= nearest_building_distance:
-				nearest_building_distance = entrance_distance
-				actions["building_enter"] = true
-				actions["building_name"] = String(obstacle.get("name", "Building"))
+	var nearest_building_distance := 8.0
+	for obstacle in _building_collision_obstacles:
+		if not obstacle.has("entrance"):
+			continue
+		var entrance: Vector3 = obstacle["entrance"]
+		var entrance_distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
+		if entrance_distance <= nearest_building_distance:
+			nearest_building_distance = entrance_distance
+			actions["building_enter"] = true
+			actions["building_name"] = String(obstacle.get("name", "Building"))
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
