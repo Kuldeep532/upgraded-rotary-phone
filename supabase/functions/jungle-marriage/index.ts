@@ -42,6 +42,12 @@ async function handle(req: Request, body: Record<string, unknown>) {
     if (error) throw error;
     return reply({ success: true, online_players: count ?? 0 });
   }
+  if (action === "update_bio") {
+    const bio = clean(body.bio, 240);
+    const { error } = await admin.from("game_profiles").update({ bio, updated_at: new Date().toISOString() }).eq("user_id", user.id);
+    if (error) throw error;
+    return reply({success:true,bio});
+  }
   if (action === "follow_player") {
     const username = clean(body.username, 20);
     const relation = clean(body.relationship_type, 24);
@@ -173,7 +179,7 @@ async function handle(req: Request, body: Record<string, unknown>) {
   if (action === "search_players") {
     const query = clean(body.query, 24);
     if (query.length < 2) return reply({ players: [] });
-    const { data, error } = await admin.from("game_profiles").select("username,profile_kind")
+    const { data, error } = await admin.from("game_profiles").select("username,profile_kind,bio")
       .neq("profile_kind", "guest").neq("user_id", user.id).ilike("username", "%" + query + "%").limit(10);
     if (error) throw error;
     return reply({ players: data ?? [] });
