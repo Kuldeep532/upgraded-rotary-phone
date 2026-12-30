@@ -67,6 +67,7 @@ var _survival_status_elapsed: float = 0.0
 var _risk_strikes: int = 0
 var _awaiting_extraction: bool = false
 var _time_limit_seconds: float = 1800.0
+var _required_action_complete: bool = false
 
 
 func _ready() -> void:
@@ -178,6 +179,28 @@ func current_scene_id() -> String:
 	return _current
 
 
+func required_action_for_current_scene() -> String:
+	if _current.is_empty() or not _scenes.has(_current):
+		return ""
+	return String(_scenes[_current].get("required_action", "")).to_lower()
+
+
+func is_required_action_complete() -> bool:
+	return required_action_for_current_scene().is_empty() or _required_action_complete
+
+
+func register_mission_action(action_id: String) -> bool:
+	if not active or paused or required_action_for_current_scene().is_empty():
+		return false
+	var required_action := required_action_for_current_scene()
+	var performed_action := action_id.to_lower()
+	if required_action == "combat" and performed_action in ["attack", "fire"]:
+		_required_action_complete = true
+		feedback.emit("Field action complete. The objective is ready for your mission decision.", true)
+		return true
+	return false
+
+
 func mastery() -> int:
 	if _possible <= 0:
 		return 100
@@ -199,6 +222,7 @@ func status_text() -> String:
 
 func _show(id: String) -> void:
 	_current = id
+	_required_action_complete = false
 	var s: Dictionary = _scenes[id]
 	if s.has("set"):
 		_setting = String(s["set"])
@@ -229,10 +253,13 @@ func _show(id: String) -> void:
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
+	var required_action := String(s.get("required_action", "")).to_lower()
 	var required_travel_mode := String(s.get("travel_mode", "walk")).to_lower()
 	if required_travel_mode not in ["walk", "vehicle", "teleport", "aircraft"]:
 		required_travel_mode = "walk"
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	if required_action == "combat":
+		objective += " Use the nearby non-lethal rescue restraint or approved rescue tool on a hostile attacker before choosing how to proceed."
 	objective = _without_companion_name(objective)
 	if objective.is_empty():
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
@@ -288,6 +315,8 @@ func _show(id: String) -> void:
 		"status": _without_companion_name(status_text()),
 		"scene_id": id,
 		"required_travel_mode": required_travel_mode,
+		"required_action": required_action,
+		"required_action_complete": _required_action_complete,
 		"time_limit_seconds": _time_limit_seconds,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
@@ -310,6 +339,9 @@ func choose(index: int) -> void:
 	if not active or paused or _current == "":
 		return
 	var s: Dictionary = _scenes[_current]
+	if not is_required_action_complete():
+		feedback.emit("This objective is not complete yet. Use the action control announced for this mission, then return to the gold marker.", false)
+		return
 	var ch: Array = s["c"]
 	if index < 0 or index >= _presented_choice_indices.size():
 		return
