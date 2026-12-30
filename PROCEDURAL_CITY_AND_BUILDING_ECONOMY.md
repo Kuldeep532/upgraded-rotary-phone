@@ -64,3 +64,20 @@ The building side continues to generate its own purpose-based stock records thro
 This is a first integration step, not a claim that every inventory item is already visible or collectible. General building entry, stock pickup/shop interaction, and additional underwater animal behaviour remain separate work. No third-party model pack was copied into the project.
 
 Godot's MultiMesh approach is intended for large numbers of repeated meshes and reduces per-object draw overhead. It does not provide individual per-instance frustum culling, so batches should remain local to a streamed region rather than span the entire endless world. See the [Godot MultiMesh performance guide](https://docs.godotengine.org/en/stable/tutorials/performance/using_multimesh.html).
+
+
+## City buildings now have playable purposes
+
+Every generated district building now receives a deterministic side-mission record based on its building type. Homes and apartments can contain a resident to evacuate or an emergency radio to recover; hotels provide guest evacuation or first-aid recovery; shops and markets provide food and water supply pickups; hospitals provide medical supply or patient-transfer tasks; police stations provide dispatch-log or radio recovery; fire stations provide equipment recovery; schools provide student evacuation or first-aid pickup; workshops provide repair-tool recovery; transport buildings provide battery recovery; and community centres provide water distribution.
+
+The city no longer creates the extra row of 17 buildings along the central road because those buildings overlapped the 7 × 7 district catalogue and added no unique mission role. The district catalogue remains at 196 buildings. The Ranger Station and Vehicle Workshop remain because they provide distinct services: mission briefing, rest, first aid, supplies and ammunition preparation at the Ranger Station, plus vehicle repair at the workshop.
+
+Every normal generated building now returns its entrance position, dimensions, inventory and side-mission data. The player can approach the entrance, enter the building, inspect its room-specific furniture and stock props, then complete its marked objective. Rescue missions have two steps: make contact with the waiting person, then escort them back to the front entrance and confirm the safe hand-off. Collect, evidence, medical, recovery and repair tasks are completed at their marked object. Rewards are recorded once per generated building in the current city visit.
+
+## Interior detail and mobile memory
+
+Detailed room furniture is no longer created for all 196 buildings during city generation. Distant buildings keep their exterior and compact inventory/mission records. When the player enters one building, its interior is created with a limited stock display and a small type-specific furniture set. The active interior is freed when the player leaves. Home, apartment and hotel interiors include sofa, bed, cupboard and kitchen counter; hospitals include beds and stretchers; shops include shelves and crates; schools include desks and books; workshops and fire stations include tools and emergency equipment.
+
+The building mission controls are announced by name and have screen-reader descriptions. A building's mission cannot be claimed repeatedly after completion. The central Ranger Station remains a special service hub rather than a generic side-mission building.
+
+These are code-built, low-poly props. No Call of Duty assets, proprietary models, maps or extracted textures have been copied. The design uses familiar tactical-map principles—readable room roles, cover, interior routes, supply points and objectives—without copying protected content.
