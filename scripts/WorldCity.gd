@@ -153,6 +153,7 @@ var _endless_chunks: Dictionary = {}
 var _endless_center_chunk := Vector2i(999999, 999999)
 var _endless_region: Dictionary = {}
 var _endless_region_changed: bool = false
+var _safe_lobby_built: bool = false
 var _bandit_nodes: Array[Dictionary] = []
 var _pickup_nodes: Array[Dictionary] = []
 var _fish_nodes: Array[Dictionary] = []
@@ -346,8 +347,9 @@ func _apply_scene_performance() -> void:
 		actor.apply_scene_action(cast_action)
 
 func show_setting(setting_name: String) -> void:
-	# The story scene's authored set label decides the environment automatically.
-	# No player-facing forest picker is used; aliases keep scene labels flexible.
+	# The active expedition chooses its environment automatically.
+	# No player-facing environment picker is used.
+	_safe_lobby_built = false
 	var scene_key := String(_scene_info.get("scene_id", "opening"))
 	_endless_roaming = scene_key.begins_with("s")
 	_endless_chunks.clear()
@@ -3987,9 +3989,16 @@ func begin_endless_exploration() -> Dictionary:
 	return _endless_region.duplicate(true)
 
 
+func ensure_safe_lobby() -> void:
+	if _safe_lobby_built or _stage == null or not _endless_roaming:
+		return
+	_build_safe_lobby()
+
+
 func _build_safe_lobby() -> void:
 	if _stage == null:
 		return
+	_safe_lobby_built = true
 	var pad := PlaneMesh.new()
 	pad.size = Vector2(26.0, 26.0)
 	_mi(pad, Color(0.22, 0.29, 0.27), SAFE_LOBBY_CENTER + Vector3(0.0, -0.06, 0.0))
