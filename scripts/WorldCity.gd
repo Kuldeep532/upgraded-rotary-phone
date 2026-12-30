@@ -89,6 +89,7 @@ var _daisy_animation_time: float = 0.0
 var _weapon_cooldown: float = 0.0
 var _guardian_power_cooldown: float = 0.0
 var _guardian_shield_timer: float = 0.0
+var _guardian_auto_rescue_cooldown: float = 0.0
 var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
@@ -614,6 +615,15 @@ func _apply_guardian_damage(amount: int) -> void:
 		_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - 0.8)
 		combat_event.emit("Your guardian shield blocked most of the incoming impact.", "combat_block")
 	_survival_health = maxi(0, _survival_health - final_damage)
+	# Kuldeep's companion intervenes automatically when a hit leaves him critically low.
+	# This requires no button and works in both solo and team missions.
+	if _survival_health <= 25 and _guardian_auto_rescue_cooldown <= 0.0 and GameManager.has_niharika_companion() and is_instance_valid(_niharika_rig):
+		_survival_health = maxi(_survival_health, 35)
+		_guardian_shield_timer = maxf(_guardian_shield_timer, 10.0)
+		_guardian_auto_rescue_cooldown = 45.0
+		_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
+		_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.25, 0.75, 1.0))
+		combat_event.emit("Guardian Bond activated automatically. Your companion pulled you clear, restored a small amount of health and raised a ten-second protective shield.", "aegis_link")
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
@@ -2444,6 +2454,7 @@ func _process(delta: float) -> void:
 	_weapon_cooldown = maxf(0.0, _weapon_cooldown - delta)
 	_guardian_power_cooldown = maxf(0.0, _guardian_power_cooldown - delta)
 	_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - delta)
+	_guardian_auto_rescue_cooldown = maxf(0.0, _guardian_auto_rescue_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
 	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
 	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
