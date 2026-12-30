@@ -13,7 +13,10 @@ const FOREST_SETTINGS := {
 	"river": {"trees": 20, "bushes": 12, "rocks": 14, "logs": 4, "mushrooms": 5},
 	"deep_river": {"trees": 14, "bushes": 8, "rocks": 18, "logs": 3, "mushrooms": 3},
 	"mountain": {"trees": 12, "bushes": 8, "rocks": 24, "logs": 2, "mushrooms": 4},
-	"meadow": {"trees": 8, "bushes": 20, "rocks": 8, "logs": 1, "mushrooms": 8}
+	"meadow": {"trees": 8, "bushes": 20, "rocks": 8, "logs": 1, "mushrooms": 8},
+	"bamboo_grove": {"trees": 10, "bushes": 18, "rocks": 12, "logs": 3, "mushrooms": 8},
+	"island": {"trees": 0, "bushes": 8, "rocks": 12, "logs": 2, "mushrooms": 4},
+	"city": {"trees": 0, "bushes": 0, "rocks": 0, "logs": 0, "mushrooms": 0}
 }
 
 static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rng: RandomNumberGenerator) -> Dictionary:
