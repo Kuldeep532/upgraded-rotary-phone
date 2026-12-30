@@ -9,6 +9,16 @@
 
 The game is a mission-based survival adventure. It is not a Battle Royale.
 
+## Use the World Map terminal
+
+A physical terminal marked **WORLD MAP** is placed in the protected starting lobby.
+
+- Walk close to the terminal. The nearby-region map panel opens automatically; there is no map button to press.
+- The panel describes the current region, environment, nearby landmark and weather.
+- Walk away from the terminal and the panel closes automatically.
+- The built-in Game Screen Reader and Android TalkBack announce when the panel opens and closes.
+- This is a nearby-region information panel, not yet a full named-city travel picker. To reach another environment, leave the lobby and explore.
+
 ## Leave the starting lobby
 
 - Use the movement pad to walk away from the safe landing area.
@@ -31,7 +41,7 @@ To reach another environment today, leave the lobby and keep exploring. A new re
 - **Teleport Back** returns to the saved safe starting point when that return is available.
 - **Fly** is available only to authorised profiles and where the current mission allows it. Land on safe, open ground.
 - Never try to teleport into water, inside a building or directly into a hostile encounter.
-- The full destination-card World Map is a separate travel feature and must not be confused with the rescue-crossing teleport.
+- The nearby-region terminal panel is not a destination-card city travel system and must not be confused with the rescue-crossing teleport.
 
 ## Mission generation
 
@@ -59,4 +69,4 @@ The game supports Android TalkBack and its built-in spoken guidance. Use clearly
 
 ## What still needs device verification
 
-The expanded campaign settings and Celebration Hall visual work are source changes, not proof that every feature has passed an Android build or on-device test. The full named-city World Map travel flow, large-scale wildlife performance, team synchronisation and long-session mission uniqueness must be verified on a real device before being described as finished.
+The expanded campaign settings and Celebration Hall visual work are source changes, not proof that every feature has passed an Android build or on-device test. The named-city destination picker, large-scale wildlife performance, team synchronisation and long-session mission uniqueness must be verified on a real device before being described as finished. The new terminal proximity and spoken open/close behaviour also need Android device verification.
