@@ -4066,6 +4066,12 @@ func is_inside_building() -> bool:
 func _nearest_station_service() -> String:
 	if not _inside_building or not is_instance_valid(_interior_root):
 		return ""
+	if not _active_building_data.is_empty():
+		var mission_data: Dictionary = _active_building_data.get("mission", {})
+		if bool(mission_data.get("completed", false)):
+			return ""
+		var objective_distance := Vector2(_player_position.x - _active_building_service_position.x, _player_position.z - _active_building_service_position.z).length()
+		return "building_task" if objective_distance <= 4.2 else ""
 	var services := [
 		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
 		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
@@ -4086,7 +4092,9 @@ func _nearest_station_service() -> String:
 
 func perform_station_service(service_id: String) -> Dictionary:
 	if not _inside_building:
-		return {"success":false,"message":"Enter the Ranger Station before using its services."}
+		return {"success":false,"message":"Enter the building before using its services."}
+	if not _active_building_data.is_empty() and service_id == "building_task":
+		return _complete_active_building_mission()
 	if _nearest_station_service() != service_id:
 		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
 	match service_id:
@@ -4121,6 +4129,45 @@ func perform_station_service(service_id: String) -> Dictionary:
 			_weapon_ammo += 12
 			return {"success":true,"message":"You used one recovered supply crate at the workbench to prepare 12 rounds for " + _selected_weapon + ". Ammunition now available: " + str(_weapon_ammo) + ". Recovered supply crates remaining: " + str(_recovered_supply_count) + "."}
 	return {"success":false,"message":"That station service is not available."}
+
+
+func _complete_active_building_mission() -> Dictionary:
+	if _active_building_data.is_empty():
+		return {"success":false,"message":"There is no active building mission here."}
+	var mission_data: Dictionary = _active_building_data.get("mission", {})
+	if bool(mission_data.get("completed", false)):
+		return {"success":false,"message":"This building mission has already been completed."}
+	if _nearest_station_service() != "building_task":
+		return {"success":false,"message":"Move closer to the marked person or mission object inside the building."}
+	var mission_kind := String(mission_data.get("kind", "collect"))
+	var mission_title := String(mission_data.get("title", "Building side mission"))
+	var building_name := String(_active_building_data.get("name", "Building"))
+	match mission_kind:
+		"rescue":
+			_recovered_supply_count += 1
+			GameManager.add_karma(12, "Completed a city building rescue")
+		"medical":
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			GameManager.add_karma(12, "Recovered emergency medical supplies")
+		"collect":
+			_food_count += 1
+			_water_count += 1
+			_recovered_supply_count += 1
+			GameManager.add_karma(12, "Recovered city emergency supplies")
+		"evidence", "recover", "repair":
+			_recovered_supply_count += 1
+			GameManager.add_karma(12, "Completed a city recovery task")
+		_:
+			_recovered_supply_count += 1
+			GameManager.add_karma(8, "Completed a city building task")
+	mission_data["completed"] = true
+	_active_building_data["mission"] = mission_data
+	if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
+		var updated_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
+		updated_building["mission"] = mission_data.duplicate(true)
+		_building_collision_obstacles[_active_building_obstacle_index] = updated_building
+	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. One supply crate was added to your recovered supplies. Return outside when ready."}
 
 
 func _build_vehicle_fleet() -> void:
