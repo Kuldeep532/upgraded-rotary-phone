@@ -54,7 +54,7 @@ static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rn
 	for index in range(int(profile.get("logs", 3))):
 		var length := rng.randf_range(2.0, 4.8)
 		var pos := center + Vector3(rng.randf_range(-radius, radius), 0.22, rng.randf_range(-radius, radius))
-		log_transforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)) * Basis(Vector3.FORWARD, PI * 0.5), pos).scaled(Vector3(length, 0.28, 0.32)))
+		log_transforms.append(_transform(pos, Vector3(length, 0.28, 0.32), rng.randf_range(-PI, PI)))
 
 	for index in range(int(profile.get("mushrooms", 6))):
 		var size_value := rng.randf_range(0.22, 0.42)
@@ -73,7 +73,7 @@ static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rn
 	_add_batch(parent, _sphere(1.0), leaf_colour, crown_transforms)
 	_add_batch(parent, _sphere(1.0), Color(0.18, 0.32, 0.13), bush_transforms)
 	_add_batch(parent, _sphere(1.0), Color(0.35, 0.37, 0.34), rock_transforms)
-	_add_batch(parent, _cylinder(0.5, 0.5, 1.0), Color(0.31, 0.2, 0.12), log_transforms)
+	_add_batch(parent, _box(Vector3.ONE), Color(0.31, 0.2, 0.12), log_transforms)
 	_add_batch(parent, _sphere(1.0), Color(0.72, 0.38, 0.58), mushroom_transforms)
 
 	return {
@@ -123,4 +123,9 @@ static func _sphere(radius: float) -> SphereMesh:
 	mesh.height = radius * 1.55
 	mesh.radial_segments = 7
 	mesh.rings = 4
+	return mesh
+
+static func _box(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
 	return mesh
