@@ -125,6 +125,10 @@ var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _building_collision_obstacles: Array[Dictionary] = []
+var _city_district_root: Node3D
+var _city_district_seed: int = 0
+var _city_district_center := Vector2i(999999, 999999)
+var _city_completed_buildings: Dictionary = {}
 var _inside_building: bool = false
 var _building_return_position: Vector3 = Vector3.ZERO
 var _interior_root: Node3D
@@ -433,6 +437,10 @@ func show_setting(setting_name: String) -> void:
 	rng.seed = scene_seed
 	_tree_positions.clear()
 	_building_collision_obstacles.clear()
+	_city_district_root = null
+	_city_district_seed = 0
+	_city_district_center = Vector2i(999999, 999999)
+	_city_completed_buildings.clear()
 	_sway_nodes.clear()
 	_clouds.clear()
 	_water_materials.clear()
@@ -2057,6 +2065,8 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 	var step_distance := clampf(delta, 0.0, 0.06) * speed * vehicle_multiplier
 	var previous_position := _player_position
 	var report := move_player(direction.normalized(), step_distance)
+	if last_move_succeeded and current == "city" and not _inside_building:
+		_ensure_city_district()
 	if last_move_succeeded and is_free_vehicle_mode_active():
 		_free_vehicle_distance += step_distance
 		_update_free_vehicle_route(previous_position)
@@ -3787,12 +3797,41 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		lamp.height = 0.28
 		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
-	# The wider district uses the same kits, palettes and furnishing rules.
-	var district_obstacles: Array[Dictionary] = ProceduralCityDistrict.build(_stage, rng.randi(), 3)
-	_building_collision_obstacles.append_array(district_obstacles)
+	# Only the nearby 3 x 3 city blocks are rendered. The district shifts as
+	# the player travels, while every building keeps a coordinate-stable mission.
+	_city_district_seed = rng.randi()
+	_city_district_center = Vector2i(999999, 999999)
+	_ensure_city_district(true)
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
+
+
+func _ensure_city_district(force: bool = false) -> void:
+	if current != "city" or _stage == null or _inside_building:
+		return
+	var center_block := Vector2i(
+		floori(_player_position.x / ProceduralCityDistrict.BLOCK_SPACING),
+		floori(_player_position.z / ProceduralCityDistrict.BLOCK_SPACING)
+	)
+	if not force and center_block == _city_district_center:
+		return
+	if is_instance_valid(_city_district_root):
+		_city_district_root.queue_free()
+	_city_district_root = Node3D.new()
+	_city_district_root.name = "ActiveCityDistrict"
+	_stage.add_child(_city_district_root)
+	for index in range(_building_collision_obstacles.size() - 1, -1, -1):
+		if bool(_building_collision_obstacles[index].get("district", false)):
+			_building_collision_obstacles.remove_at(index)
+	var district_entries := ProceduralCityDistrict.build(_city_district_root, _city_district_seed, 1, center_block.x, center_block.y)
+	for entry in district_entries:
+		var building: Dictionary = entry
+		var building_id := String(building.get("building_id", ""))
+		if _city_completed_buildings.has(building_id):
+			building["mission"] = _city_completed_buildings[building_id].duplicate(true)
+		_building_collision_obstacles.append(building)
+	_city_district_center = center_block
 
 
 func _build_vehicle_workshop() -> void:
