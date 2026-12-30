@@ -5,6 +5,7 @@ static func build(parent: Node3D, seed_value: int, radius: int = 3) -> Array[Dic
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var collision_entries: Array[Dictionary] = []
+	var building_index := 0
 	var road_material := _material(Color(0.075, 0.085, 0.1))
 	for block_x in range(-radius, radius + 1):
 		for block_z in range(-radius, radius + 1):
@@ -21,7 +22,9 @@ static func build(parent: Node3D, seed_value: int, radius: int = 3) -> Array[Dic
 					var depth := rng.randf_range(9.0, 13.0)
 					var height := rng.randf_range(8.0, 30.0)
 					var pos := center + Vector3(side_x * rng.randf_range(12.0, 16.0), 0.0, side_z * rng.randf_range(12.0, 16.0))
-					collision_entries.append(ProceduralBuildingSystem.build(parent, rng, pos, "", width, depth, height))
+					var building_type := ProceduralBuildingSystem.type_for_index(building_index, seed_value)
+					collision_entries.append(ProceduralBuildingSystem.build(parent, rng, pos, building_type, width, depth, height))
+					building_index += 1
 	return collision_entries
 
 static func _material(colour: Color) -> StandardMaterial3D:
