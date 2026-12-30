@@ -3700,7 +3700,8 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
 	# Expand the city into a deterministic, walkable district. Only this city scene builds it.
-	ProceduralCityDistrict.build(_stage, rng.randi(), 3)
+	var district_obstacles: Array[Dictionary] = ProceduralCityDistrict.build(_stage, rng.randi(), 3)
+	_building_collision_obstacles.append_array(district_obstacles)
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
