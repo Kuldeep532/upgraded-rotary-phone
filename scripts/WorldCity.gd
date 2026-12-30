@@ -4593,7 +4593,16 @@ func _spawn_stolen_supplies(drop_position: Vector3) -> void:
 
 
 
+func _hostile_action_is_authorized() -> bool:
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	for keyword in ["hostile", "raider", "gang", "attacker", "outpost", "interception", "stolen supplies", "hostile camp", "threatening", "under hostile fire", "perimeter defence"]:
+		if mission_text.contains(keyword):
+			return true
+	return false
+
 func attack_nearby_bandit() -> Dictionary:
+	if not _hostile_action_is_authorized():
+		return {"success":false,"message":"This mission does not call for a restraint action. Follow the Mission Guide and use actions only when the objective requires them."}
 	if _combat_cooldown > 0.0:
 		return {"success":false,"message":"Wait for the action to finish."}
 	var best_index := -1
@@ -4631,6 +4640,8 @@ func fire_at_bandit() -> Dictionary:
 	if _wildlife_threat_state in ["stalking", "charging", "attack"]:
 		var deterrent_result := activate_wildlife_deterrent()
 		return {"success":bool(deterrent_result.get("success", false)),"sound":"warning_soft","message":"A safe sound-and-light deterrent guides the animal away. Wildlife is not injured. " + String(deterrent_result.get("message", ""))}
+	if not _hostile_action_is_authorized():
+		return {"success":false,"sound":"warning_soft","message":"This mission does not call for a rescue restraint. Follow the Mission Guide and use tools only when the objective requires them."}
 	var best_index := -1
 	var best_distance := 24.0
 	for index in range(_bandit_nodes.size()):
@@ -4653,7 +4664,7 @@ func fire_at_bandit() -> Dictionary:
 	if is_instance_valid(actor):
 		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.86, 0.96))
 	_bandit_nodes[best_index] = entry
-	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
+	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","restrained":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
 
 func rest_at_safe_camp() -> Dictionary:
 	if current in ["deep_river", "storm"]:
