@@ -1,44 +1,62 @@
 # NIGHTRIFT — How to Play
 
-## Start playing
+## Start a game
 
-The main menu has exactly three choices:
+1. Open NIGHTRIFT.
+2. Choose **Start Game** for the solo adventure. The game opens at its protected starting lobby.
+3. Choose **Play with Team** only when you want an online shared expedition.
+4. Profile and Settings are available separately.
 
-1. **Start Game** — starts the Endless Survival Adventure immediately.
-2. **Play with Team** — opens the online team room.
-3. **Profile & Settings** — opens your player profile and game settings.
+The game is a mission-based survival adventure. It is not a Battle Royale.
 
-When you press Start Game, you land at the same protected starting lobby. There is no campaign picker, no world-map menu and no extra mode-selection screen. You can start playing right away.
+## Leave the starting lobby
 
-## Move and explore
+- Use the movement pad to walk away from the safe landing area.
+- Hold or use the faster movement gesture to run.
+- The lobby is protected. Hostile encounters are kept away from its safe perimeter.
+- Follow the gold mission marker and read or listen to the objective before choosing an action.
+- When the objective is complete, follow the next marker or the extraction guidance.
 
-- Hold the movement pad or joystick to walk and run.
-- Leave the landing lobby in any direction. You do not need to press Interact to travel to another area.
-- The world generates nearby forests, city districts, islands, roads, rivers and other regions as you explore. It currently has 39 environment templates across 18 setting families. City areas use a 1,000-name generated city catalogue, with a larger seven-by-seven walkable block layout for each city scene.
-- Follow the glowing gold marker for the current mission. The objective panel tells you exactly what to do; when you reach the marker, the mission choices open. Complete the task, then follow the next marker to the extraction point when one appears.
-- The current library has 250 mission themes and 120 changing field variations, giving 30,000 generated mission-theme combinations, plus 55 rotating action prompts. Missions can include river rapids, deep-water surveys, waterfall rescues, mountain storms, caves, city emergencies, crocodile warnings, dinosaur research, repairs, supplies, aircraft support and hostile encounters.
-- You can explore between objectives. The game keeps generating nearby regions as you travel.
-- Actions such as collecting, rescuing, fighting or using equipment appear only when they are relevant nearby.
+## Explore forests, rivers, mountains and cities
 
-## Travel powers and aircraft
+The nearby world is generated as you move into new areas. It includes forest, river, waterfall, mountain, cave, island and city environment families. Weather, landmarks, wildlife and field specialists are combined with the mission catalogue.
 
-- **Fly** carries an authorised character forward and lands on safe ground. During Endless Adventure it can be used as a travel ability, not only for a special story scene.
-- **Teleport** moves an authorised character forward in the direction the camera is facing during Endless Adventure. Turn the camera toward the area you want to reach, then activate Teleport. It advances 42 world units and streams the new area. A **Teleport Back** action returns to the exact starting position when available.
-- A nearby aircraft can be boarded through its contextual **Board Aircraft** action. You do not need to open a separate aircraft or racing menu.
-- Some powers remain unavailable during team missions so the team can stay together.
+To reach another environment today, leave the lobby and keep exploring. A new region is generated as you cross into it. Some dangerous encounters and advanced city operations are gated by mission progress.
 
-## Safe landing lobby
+**Important travel limitation:** the current game does not yet provide a finished destination-selection map where you can tap Korba, Raipur, Mumbai or another named city and travel directly there. City districts can appear through procedural exploration, but a complete named-city destination picker and safe landing flow still need to be connected.
 
-The landing lobby is a fixed starting place with a visible safe perimeter. Hostile encounters are suppressed inside this area. Leave the perimeter to enter the open world and encounter missions and survival challenges.
+## Teleport and flight
+
+- **Teleport** is currently a short-range movement ability. Face the direction you want to travel, then activate it. It moves forward through the explored world; it is not yet a city-selection travel menu.
+- **Teleport Back** returns to the saved safe starting point when that return is available.
+- **Fly** is available only to authorised profiles and where the current mission allows it. Land on safe, open ground.
+- Never try to teleport into water, inside a building or directly into a hostile encounter.
+- The full destination-card World Map is a separate travel feature and must not be confused with the rescue-crossing teleport.
+
+## Mission generation
+
+The online Endless campaign is configured for 100,000 sequential mission instances over five years. Missions are assembled from operation categories and changing region, biome, landmark, weather, wildlife, specialist and action data. The same completed mission number is not issued again to the same online account.
+
+This is not 100,000 separately authored cinematic levels. The game reuses its procedural world systems and assets to keep the download practical. Offline solo exploration can continue generating local expeditions without waiting for the online release schedule. Long-term variety and device performance still need real-device play testing.
+
+## Wildlife and dangerous areas
+
+Wildlife is generated from the region's habitat catalogue. Observe animals from a safe distance and use defensive actions only when an encounter becomes dangerous. Dinosaur species are part of the fictional discovery catalogue; they are game creatures, not real-world wildlife. The game should stream nearby animals rather than create thousands of fully animated animals at once, which would overwhelm a mobile device.
+
+## Celebration Hall and wedding
+
+The wedding mandap is part of the shared **Celebration Hall**. It is not a separate marriage building. Birthday and general celebration decorations, food, seating and refreshments remain in the same hall; the wedding layout uses its own mandap, flowers, lamps and ceremonial fire instead of birthday balloons and cake.
+
+The in-game wedding is optional and requires both signed-in players to consent. It is a fictional game celebration, not a legal marriage.
 
 ## Team play
 
-Solo play is available offline as a guest; you do not need to log in to start the adventure. Log in only when you want online team features. A debug APK should still allow guest play, provided the app opens normally. Open **Play with Team** from the main menu to invite players and start a shared mission.
+Solo play is available offline as a guest. Online team play requires an account and an internet connection. Invite up to three other players through the team flow. Team missions are shared operations; the team should remain together while an operation is active.
 
 ## Accessibility and sound
 
-The game supports Android TalkBack and its built-in Game Screen Reader. Controls have spoken names and contextual descriptions. The movement pad and action controls remain separate so movement gestures do not accidentally activate an action. Recorded environmental and action sounds are retained; volume, speech and vibration can be adjusted in Profile & Settings.
+The game supports Android TalkBack and its built-in spoken guidance. Use clearly labelled controls and the movement pad separately from action buttons. Recorded environmental and action sounds are retained. Speech, sound and vibration can be adjusted in Profile and Settings.
 
-## Important
+## What still needs device verification
 
-NIGHTRIFT is a mission-based survival adventure, not a Battle Royale and not a chapter-based story game. The same Endless Survival Adventure is the only solo game mode.
+The expanded campaign settings and Celebration Hall visual work are source changes, not proof that every feature has passed an Android build or on-device test. The full named-city World Map travel flow, large-scale wildlife performance, team synchronisation and long-session mission uniqueness must be verified on a real device before being described as finished.
