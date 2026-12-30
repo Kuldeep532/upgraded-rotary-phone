@@ -66,6 +66,30 @@ Source collection: [The Free Firearm Sound Library](https://opengameart.org/cont
 Recordists: Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney.
 Licence: CC0 1.0 Universal. The source mirror's credits record redistribution permission for these three files.
 
+
+## Compact adaptive sound system
+
+The gameplay sound layer prioritises procedural variation over adding more recordings. Existing recordings remain in place; the audio work on the current branch adds no new audio files.
+
+The generator can build these reusable sound families from the existing audio engine and short source textures:
+
+1. Forest and canopy ambience.
+2. Wind and weather movement.
+3. River, waterfall and shoreline water.
+4. Footsteps and surface movement.
+5. Wildlife calls with varied pitch and timing.
+6. Non-verbal crowd murmur with random overlapping voices (no repeated spoken sentence).
+7. City traffic pass-bys and distant horns.
+8. Airport turbine wash and occasional terminal chime.
+9. Rail and metro movement.
+10. Light vehicle engine for cars and jeeps.
+11. Low diesel engine for trucks, buses and heavy vehicles.
+12. Motorcycle, boat and aircraft engine textures.
+
+Vehicle speed is supplied by gameplay movement and changes the generated engine frequency continuously. Engine type chooses a different base register and harmonic balance, so a truck does not need a separate recording for every speed. Crowd and airport details are generated with changing timing and pitch rather than looping a recognisable word or announcement. These are ambience textures, not intelligible crowd dialogue or real airport public-address speech.
+
+The 12 families are logical sound profiles, not 12 additional audio files. Keep the existing master sound and volume controls in charge of all layers.
+
 ## Asset licensing
 
 Keep each original source's licence, subscription proof, attribution requirements and permitted distribution scope with the project records. This file records which assets the game references; it is not a substitute for the original licence terms.
