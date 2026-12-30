@@ -757,6 +757,8 @@ static func _create_bandit_mission(region: Dictionary, sequence: int, player_nam
 	# valid approach. Their story and setting remain original to Jungle Survivor.
 	var is_hostage_operation := mission_type.contains("hostage")
 	var is_convoy_operation := mission_type.contains("convoy") or mission_type.contains("interception")
+	var is_rescue_operation := mission_type.contains("rescue") and not is_hostage_operation and not is_convoy_operation
+	var is_checkpoint_operation := mission_type.contains("checkpoint")
 	var is_outpost_operation := mission_type.contains("outpost") or mission_type.contains("infiltration") or mission_type.contains("radio")
 	var is_blockade_operation := mission_type.contains("blockade") or mission_type.contains("bridge")
 	var operation_target := "the stolen " + cargo
@@ -776,6 +778,18 @@ static func _create_bandit_mission(region: Dictionary, sequence: int, player_nam
 		operation_success = "The emergency convoy is secure and its route is open for the next delivery."
 		operation_threat = "The hostile group is blocking the emergency convoy"
 		operation_brief = "An emergency supply convoy has been intercepted on the forest route."
+	elif is_rescue_operation:
+		operation_target = "the stranded residents and rescue team"
+		operation_goal = "Reach the blocked rescue access, protect the residents and escort the response team to safe extraction."
+		operation_success = "The residents and rescue team have reached the safe hand-off point."
+		operation_threat = "The hostile group is blocking the rescue access"
+		operation_brief = "A rescue team is trapped behind a hostile roadblock and residents need a safe route out."
+	elif is_checkpoint_operation:
+		operation_target = "the hostile checkpoint and its blocked route"
+		operation_goal = "Secure the checkpoint, confirm the route is safe and reopen passage for the ranger team."
+		operation_success = "The checkpoint is secure and the ranger route is open again."
+		operation_threat = "The hostile group is controlling the checkpoint"
+		operation_brief = "A hostile checkpoint is preventing emergency teams from reaching the forest route."
 	elif is_outpost_operation:
 		operation_target = "the stolen ranger records and radio equipment"
 		operation_goal = "Reach the outpost, stop the hostile patrol and recover the ranger records and radio equipment."
