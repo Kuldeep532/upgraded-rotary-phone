@@ -4114,7 +4114,8 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	var mission_kind := String(mission_data.get("kind", "collect"))
 	var rescue_stage := int(mission_data.get("rescue_stage", 0))
 	var objective_local := Vector3(0.0, 0.0, depth * 0.25)
-	if mission_kind == "rescue" and rescue_stage == 1:
+	var handoff_stage := int(mission_data.get("stage", 0)) == 1 or (mission_kind == "rescue" and rescue_stage == 1)
+	if handoff_stage:
 		objective_local = Vector3(0.0, 0.0, -depth * 0.5 + 1.6)
 	_active_building_service_position = _interior_root.position + objective_local
 	if not bool(mission_data.get("completed", false)):
@@ -4172,7 +4173,7 @@ func _nearest_station_service() -> String:
 			return ""
 		if String(mission_data.get("kind", "")) == "rescue":
 			return "building_handoff" if int(mission_data.get("rescue_stage", 0)) == 1 else "building_rescue"
-		return "building_task"
+		return "building_delivery" if int(mission_data.get("stage", 0)) == 1 else "building_task"
 	var services := [
 		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
 		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
@@ -4194,7 +4195,7 @@ func _nearest_station_service() -> String:
 func perform_station_service(service_id: String) -> Dictionary:
 	if not _inside_building:
 		return {"success":false,"message":"Enter the building before using its services."}
-	if not _active_building_data.is_empty() and service_id in ["building_task", "building_rescue", "building_handoff"]:
+	if not _active_building_data.is_empty() and service_id in ["building_task", "building_rescue", "building_handoff", "building_delivery"]:
 		return _complete_active_building_mission(service_id)
 	if _nearest_station_service() != service_id:
 		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
