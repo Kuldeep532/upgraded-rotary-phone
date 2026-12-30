@@ -1,4 +1,4 @@
-# Playing Jungle Survivor: Solo, Squad and Offline Guardian
+# Playing NIGHT DRIFT: Solo, Squad and Offline Guardian
 
 ## Your Guardian stays attached to your profile
 
