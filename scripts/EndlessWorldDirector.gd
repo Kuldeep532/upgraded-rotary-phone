@@ -299,7 +299,7 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	for fish_index in range(water_depth + 1):
 		fish_species.append(fish_pool[fish_index])
 	return {
-		"world_name": String(global_location.get("world_name", "Niharika Earth")),
+		"world_name": String(global_location.get("world_name", "The Wildlands")),
 		"continent": String(global_location.get("continent", "Open Ocean")),
 		"latitude": float(global_location.get("latitude", 0.0)),
 		"longitude": float(global_location.get("longitude", 0.0)),
@@ -609,7 +609,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	mission["learning_card"] = String(variant.get("lesson", ""))
 	mission["variant_id"] = String(variant.get("name", "field_variation")).to_snake_case()
 	mission["catalog_index"] = posmod(sequence - 1, MISSION_TYPES.size() * MISSION_VARIANTS.size()) + 1
-	mission["world_name"] = "Niharika Earth"
+	mission["world_name"] = "The Wildlands"
 	mission["mission_seed"] = abs(("%d:%d:%s" % [int(region.get("seed", 0)), sequence, String(variant.get("name", ""))]).hash())
 	mission["estimated_minutes"] = 12
 	mission["completion_prompt"] = "You have completed this expedition. You can stop here; the next expedition will be ready whenever you return."
