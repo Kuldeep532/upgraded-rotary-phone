@@ -2,10 +2,11 @@
 
 ## First launch
 
-1. Open NIGHTRIFT. The account welcome screen appears first.
-2. Choose **Play Offline** to begin without an internet connection, or sign in with an invited account for online features.
-3. Complete the first-time player and accessibility setup, then choose your character.
-4. From the main menu, choose **Start Game** for the opening story. The adventure begins in the forest; it does not drop the player directly into the city.
+1. Open NIGHTRIFT. Your saved player profile is restored automatically when it is available.
+2. If this is your first launch, choose **Play Offline** for solo play or sign in with an invited account for team features. You do not need an online account to play the basic solo story or Endless Adventure.
+3. Complete the player and accessibility setup once, then choose your character. Your choice is saved for later launches.
+4. The main menu keeps the three main choices simple: **Start Game**, **Play with Teams**, and **Settings**.
+5. Choose **Start Game**, then **Start Solo Mission** to continue your saved story or begin a fresh journey. Choose **Endless Adventure** for free exploration, or **Drive and Fly** for vehicle activities.
 
 ## How to move
 
@@ -26,8 +27,9 @@ The opening story starts in the forest. Complete the current objective and follo
 - Follow the mission beacon after a region is generated. City and island operations can be completed as solo missions while offline when the mission is part of your local adventure.
 - There is not yet a world-map travel screen for choosing any named city or island on demand. Use the streamed world and mission beacon for now.
 
-## Teleportation and safe recovery
+## Flight, teleportation and safe recovery
 
+- **Guardian Flight** lets an authorised invited profile fly over a marked obstacle or reach a safe rescue landing point when the mission allows it. It is a real gameplay ability, not just an aircraft-racing activity.
 - **Guardian Teleport** is a special ability for an authorised invited profile. It is intended for a marked rescue crossing or a mission that explicitly requires teleportation; it is not unrestricted travel.
 - When a teleport succeeds, **Teleport Back** returns you to the exact starting position.
 - **Safe Route Return** takes you back to the known mission beacon on firm ground. It preserves mission progress, supplies and score.
