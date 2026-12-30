@@ -19,7 +19,7 @@ Jungle Survivor borrows broad, player-friendly ideas from major action games wit
 - **Character roles:** Niharika remains Kuldeep's exclusive protector. Kavya remains a non-Spider support adventurer; Kavyanshu keeps his own specialist hero role; Sahadiya remains a no-superpower survival specialist.
 - **Player-facing language:** menus and gameplay feedback should explain what happened and what the player can do next. Internal implementation notes, debug labels and developer instructions do not belong in the player experience.
 
-See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard.
+See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
 
 # Jungle Survival
 
