@@ -1346,7 +1346,7 @@ func show_start_game_screen() -> void:
 	var box := _open_modal("operation_select")
 	box.add_child(_head("CHOOSE YOUR ADVENTURE", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Start Game follows the main story and its action missions. Explore the World opens the larger living world: travel between forests, rivers, mountains and the city, discover places, and take on optional rescue, supply and safety missions to earn progress."
+	intro.text = "Start Game follows the main story and its action missions. Explore the World opens the larger living world: travel between forests, rivers, mountains and the city, discover places, and receive rescue, supply and safety assignments. You may explore first and return to the mission beacon whenever you are ready."
 	box.add_child(intro)
 	var story_button := _button("START GAME — STORY CAMPAIGN", _continue_campaign, 29, 108.0)
 	story_button.accessibility_name = "Start Game, Story Campaign"
@@ -1357,7 +1357,7 @@ func show_start_game_screen() -> void:
 		story_chosen.emit(-3)
 	, 30, 108.0)
 	explore_button.accessibility_name = "Explore the World"
-	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Optional world missions provide objectives, rewards and progress when you choose to accept them."
+	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
 	var survival_button := _button("ENDLESS SURVIVAL CHALLENGE", func():
 		close_modal()
