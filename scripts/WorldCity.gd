@@ -2812,8 +2812,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if current == "city" and not _endless_roaming:
 		var city_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 		var next_city_position := _player_position + city_move
-		next_city_position.x = clampf(next_city_position.x, -150.0, 150.0)
-		next_city_position.z = clampf(next_city_position.z, -150.0, 150.0)
+		next_city_position.x = clampf(next_city_position.x, -120.0, 120.0)
+		next_city_position.z = clampf(next_city_position.z, -120.0, 120.0)
 		if next_city_position.distance_to(_player_position) < 0.05:
 			return "You have reached the city district boundary. Turn toward the open streets."
 		for obstacle in _building_collision_obstacles:
