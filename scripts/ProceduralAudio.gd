@@ -1,7 +1,7 @@
 class_name ProceduralAudio
 extends Node
 ## Combines natural recordings with AudioStreamGenerator effects and ambience.
-## Procedural bird calls, filtered water and rain, soft cues and crowd/clap layers remain active.
+## Procedural bird calls, filtered water and rain, traffic pass-bys, rail movement, airport turbine beds and crowd layers remain active.
 ## Every important sound is also shown as a written caption by the HUD.
 
 const MIX_RATE := 44100.0
