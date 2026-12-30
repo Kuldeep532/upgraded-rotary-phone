@@ -33,6 +33,7 @@ This is a one-pass release verification plan for the Android build. GitHub Actio
 ## Gameplay, accessibility and audio
 
 1. Complete one opening story mission, one rescue mission, one water/swimming mission and one hostile encounter. In a hostile mission, confirm the lookout, armoured guard and outpost captain can each be safely restrained, and the mission decision unlocks only after all three are secured.
+2. In a city mission, approach the Ranger Station and confirm the entry control appears without blocking the doorway. Enter the room, walk around the desk, bed and storage furniture, then use Leave Ranger Station and confirm the exact outdoor entry position is restored.
 2. Verify movement, jump, contextual actions, rescue, inventory, vehicles, flight and marked-route teleport where available.
 3. Confirm teleport return restores the saved origin and does not skip mission objectives.
 4. Test normal touch mode and built-in Screen Reader mode separately. Both modes must use the same single joystick; no separate directional movement buttons may appear in Screen Reader mode. Holding and sliding one finger must move and steer continuously; releasing must stop the player. Confirm joystick movement works while the built-in reader is enabled and one-finger swipes do not move the player. Check action focus, double-tap activation, two-finger navigation, four-finger shortcuts and that focus is not moved unexpectedly.
