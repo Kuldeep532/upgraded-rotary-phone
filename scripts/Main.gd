@@ -95,6 +95,8 @@ func _try_auto_open_mission_options() -> void:
 		hud.open_action_prompt()
 
 func _ready() -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	audio = ProceduralAudio.new()
 	audio.name = "ProceduralAudio"
 	add_child(audio)
@@ -1055,6 +1057,9 @@ func _begin_story(index: int) -> void:
 
 
 func _launch_story(index: int) -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		var reader_active := bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if reader_active else DisplayServer.SCREEN_LANDSCAPE)
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
@@ -1349,6 +1354,8 @@ func _on_replay() -> void:
 
 
 func _on_story_failed(result: Dictionary) -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	if _team_mission_active:
 		hud.finish_team_mission(false)
 		_team_mission_active = false
@@ -1367,6 +1374,8 @@ func _on_story_failed(result: Dictionary) -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	if _campaign_active_mission_index > 0:
 		_send_campaign_request("complete", _campaign_active_mission_index)
 	if _team_mission_active:
