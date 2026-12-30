@@ -491,7 +491,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
-	_title.text = "NIGHT DRIFT"
+	_title.text = "NIGHTRIFT"
 	top.add_child(_title)
 	var menu_btn := _button("GAME MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
@@ -1312,7 +1312,7 @@ func show_menu(in_story: bool) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("NIGHT DRIFT", 48, ACCENT))
+	box.add_child(_head("NIGHTRIFT", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
 	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
