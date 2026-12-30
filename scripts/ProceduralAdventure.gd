@@ -20,3 +20,9 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 	var mission_sequence := GameManager.server_campaign_mission_index if GameManager.server_campaign_mission_index > 0 else GameManager.survival_runs + 1
 	var generated: Dictionary = EndlessWorldDirector.create_mission(region, mission_sequence, GameManager.get_player_name())
 	return _make_solo_variant(generated) if solo_mode else generated
+
+
+static func append_to_story(story: Dictionary) -> Dictionary:
+	# Keep the authored campaign intact. Procedural operations remain available
+	# through the separate endless-adventure entry point, not mixed into the main plot.
+	return story.duplicate(true)
