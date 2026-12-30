@@ -3083,7 +3083,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Dawnfeather Crane": [Color(0.78, 0.62, 0.34), 0.98, "bird", "wetland"],
 		"Mistwing Owl": [Color(0.48, 0.56, 0.68), 0.62, "owl", "forest_night"],
 		"Riverglass Otter": [Color(0.28, 0.62, 0.58), 0.72, "canid", "wetland"],
-		"Embermane Stag": [Color(0.72, 0.34, 0.16), 1.24, "deer", "dry_forest"]
+		"Embermane Stag": [Color(0.72, 0.34, 0.16), 1.24, "deer", "dry_forest"],
 		"Asian elephant": [Color(0.43, 0.44, 0.42), 1.45, "elephant", "woodland"],
 		"Gaur": [Color(0.22, 0.17, 0.13), 1.22, "bovid", "woodland"],
 		"Indian bison calf": [Color(0.36, 0.28, 0.2), 0.72, "bovid", "woodland"],
