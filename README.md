@@ -1,8 +1,8 @@
-# NIGHTRIFT — Endless Survival Adventure
+Jungle Survivor is a **jungle-first, open-world survival action-adventure** built around one connected expedition. The wildlands—jungle, rivers, waterfalls, mountains, caves, wetlands and islands—are the main campaign. Towns and city districts are support locations within that same world, not a separate game or competing campaign.
 
-NIGHTRIFT is one continuous, mission-based open-world survival action game. It is not a story campaign and it is not a Battle Royale. Players begin in a protected landing lobby, then walk, run, fly, teleport or board an available aircraft to explore forests, cities, islands and other generated regions.
+The world contains meaningful settlement buildings such as hospitals, rescue centres, police and fire stations, schools, workshops, markets, transport hubs, temples, libraries and power stations. These locations support the wildlands expedition with rescue, supplies, repairs, communications, evacuation and recovery missions.
 
-The world streams nearby regions around the player. The current mission library contains 250 mission themes, 120 field variations and 55 rotating action prompts. Missions cover rescue, survival, exploration, wildlife, supply, city response, travel, repairs and hostile encounters. Together, the 250 themes and 120 field variations provide 30,000 mission-theme combinations. They are generated variations, not 30,000 separately hand-authored levels. Players can leave the safe lobby in any direction. A physical World Map terminal in the lobby opens a nearby-region information panel when approached; it is not a named-city destination picker.
+The mission catalogue contains **262 operation themes** and **144 field variations**, giving 37,728 theoretical theme-and-variation pairings before encounter and scene variations. These are generated combinations, not 37,728 separately authored levels. The scheduler uses a clear **four wildlands operations to one settlement-support operation** rhythm. Players remain free to explore available regions and enter buildings outside the scheduled mission route.
 
 The main menu has exactly three choices: **Start Game**, **Play with Team**, and **Profile & Settings**. Start Game enters the adventure immediately. There is no mode-selection screen, campaign picker, racing menu or world-map step between the player and gameplay.
 
@@ -20,7 +20,7 @@ NIGHTRIFT borrows broad, player-friendly ideas from major action games without c
 - **Character roles:** the protector remains Kuldeep's exclusive protector. Kavya has the complete advanced movement and defensive hero framework, including controlled flight and marked-route teleportation; Kavyanshu keeps his specialist hero role; Sahadiya remains a no-superpower survival specialist.
 - **Player-facing language:** menus and gameplay feedback should explain what happened and what the player can do next. Internal implementation notes, debug labels and developer instructions do not belong in the player experience.
 
-See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
+See [JUNGLE_SURVIVOR_GAME_DIRECTION.md](JUNGLE_SURVIVOR_GAME_DIRECTION.md) for the definitive jungle-first campaign direction. See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
 
 ## One continuous survival adventure
 
