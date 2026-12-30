@@ -4109,6 +4109,7 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 		var room_partition := BoxMesh.new()
 		room_partition.size = Vector3(width * 0.28, 2.65, 0.18)
 		_add_endless_mesh(_interior_root, room_partition, wall.darkened(0.08), Vector3(side * width * 0.36, 1.32, 0.0))
+		_active_building_cover_obstacles.append({"position":_interior_root.position + Vector3(side * width * 0.36, 0.0, 0.0),"radius":width * 0.14})
 	var room_header := BoxMesh.new()
 	room_header.size = Vector3(width * 0.28, 0.18, 0.22)
 	_add_endless_mesh(_interior_root, room_header, wall.darkened(0.12), Vector3(0.0, 2.72, 0.0))
