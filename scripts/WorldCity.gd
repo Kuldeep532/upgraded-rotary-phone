@@ -104,6 +104,10 @@ var _aircraft_pass_timer: float = 24.0
 var _aircraft_pass_active: bool = false
 var _vehicle_audio_cooldown: float = 0.0
 var _last_vehicle_nearby_name: String = ""
+var _boarded_vehicle: Node3D
+var _boarded_vehicle_kind: String = ""
+var _travel_history: Array[Vector3] = []
+const MAX_TRAVEL_HISTORY_POINTS := 240
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
@@ -2506,6 +2510,8 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 		var vehicle_multiplier := 1.0
 		if is_free_vehicle_mode_active():
 			vehicle_multiplier = 5.0 if _free_vehicle_mode == "aircraft" else (4.2 if _free_vehicle_mode == "car" else 3.5)
+		elif is_instance_valid(_boarded_vehicle):
+			vehicle_multiplier = _boarded_vehicle_speed_multiplier()
 		var travel_distance := clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.3) * vehicle_multiplier
 		var previous_position := _player_position
 		var travel_result := move_player(direction, travel_distance)
@@ -2518,6 +2524,9 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				if _free_vehicle_mode == "aircraft":
 					_free_vehicle_root.rotation.z = clampf(-direction.x * 0.22, -0.28, 0.28)
 					_free_vehicle_root.rotation.x = clampf(direction.y * 0.08, -0.12, 0.12)
+		elif last_move_succeeded and is_instance_valid(_boarded_vehicle):
+			_boarded_vehicle.position = _player_position
+			_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
 		return travel_result
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
@@ -2527,10 +2536,9 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				_player_position.z = river_z + 5.0
 				_sync_avatar()
 				last_move_succeeded = true
+				_record_travel_position()
 				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
 		else:
-			# The river runs along the Z axis. Cross it from either firm bank
-			# and land beyond the actual water width (deep rivers are wider).
 			var river_half_width := 6.0 if current == "deep_river" else 2.25
 			var landing_offset := river_half_width + 2.5
 			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
@@ -2540,12 +2548,20 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				_player_position.x = -landing_offset if _player_position.x >= 0.0 else landing_offset
 				_sync_avatar()
 				last_move_succeeded = true
+				_record_travel_position()
 				return "You crossed the river and landed on the firm far bank."
 			if absf(_player_position.z - river_z) <= 24.0 and absf(_player_position.x) <= river_half_width + 4.5:
 				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Stay on the bank and swipe toward the water to cross at this marked route."
 	if bool(_cfg.get("fall", false)) and _trail_points.size() <= 1 and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
-	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.3))
+	var walk_distance := clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.3)
+	if is_instance_valid(_boarded_vehicle):
+		walk_distance *= _boarded_vehicle_speed_multiplier()
+	var walk_result := move_player(direction, walk_distance)
+	if last_move_succeeded and is_instance_valid(_boarded_vehicle):
+		_boarded_vehicle.position = _player_position
+		_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
+	return walk_result
 
 
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
@@ -2569,6 +2585,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		_player_position += endless_move
 		last_move_succeeded = true
 		_sync_avatar()
+		_record_travel_position()
 		_ensure_endless_chunks()
 		return "You continue exploring."
 	if _trail_points.size() > 1 and not bool(_cfg.get("river", false)):
@@ -2594,6 +2611,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	_player_position = next
 	last_move_succeeded = true
 	_sync_avatar()
+	_record_travel_position()
 	return describe_priority_surroundings()
 
 
@@ -2604,6 +2622,64 @@ func _sync_avatar() -> void:
 		_avatar_move_tween = create_tween()
 		_avatar_move_tween.tween_property(_avatar_rig, "position", _player_position, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		_avatar_moving_timer = 0.46
+
+
+func _record_travel_position() -> void:
+	if _travel_history.is_empty():
+		_travel_history.append(_player_position)
+		return
+	if _travel_history[_travel_history.size() - 1].distance_to(_player_position) < 1.0:
+		return
+	_travel_history.append(_player_position)
+	while _travel_history.size() > MAX_TRAVEL_HISTORY_POINTS:
+		_travel_history.pop_front()
+
+
+func _boarded_vehicle_speed_multiplier() -> float:
+	match _boarded_vehicle_kind:
+		"bike", "atv", "snowmobile": return 2.8
+		"jeep", "suv", "buggy", "amphibious": return 2.5
+		"boat": return 2.2
+		"truck", "van", "bus", "tractor", "crawler": return 2.0
+		_: return 1.0
+
+
+func has_travelled_route_to_retrace() -> bool:
+	return _travel_history.size() > 1 and not _team_mission_active and not is_free_vehicle_mode_active()
+
+
+func retrace_travelled_route() -> String:
+	last_move_succeeded = false
+	if _team_mission_active:
+		return "Stay with your team during a shared mission. Ask the team to regroup before retracing your route."
+	if is_free_vehicle_mode_active():
+		return "Finish or leave the current vehicle challenge before retracing your route."
+	if not has_travelled_route_to_retrace():
+		return "There is no earlier travelled route to retrace yet. Turn toward another open path and continue exploring."
+	if _climb_in_progress or not is_instance_valid(_avatar_rig):
+		return "Route return is waiting for your current movement to finish."
+	if is_instance_valid(_boarded_vehicle):
+		_boarded_vehicle = null
+		_boarded_vehicle_kind = ""
+		_avatar_rig.visible = true
+	var route: Array[Vector3] = _travel_history.duplicate()
+	_climb_in_progress = true
+	for index in range(route.size() - 2, -1, -1):
+		var target: Vector3 = route[index]
+		if not is_instance_valid(_avatar_rig):
+			_climb_in_progress = false
+			return "The return path was interrupted. You can continue from your current position."
+		var tween := create_tween()
+		tween.tween_property(_avatar_rig, "position", target, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await tween.finished
+		_player_position = target
+		if _endless_roaming:
+			_ensure_endless_chunks()
+	_travel_history.clear()
+	_travel_history.append(_player_position)
+	_climb_in_progress = false
+	last_move_succeeded = true
+	return "You have retraced the path you actually travelled and returned to your earlier position. Your mission progress and supplies are unchanged."
 
 
 func _climb_cliff(destination: Vector3) -> String:
@@ -3500,6 +3576,8 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 func _build_vehicle_fleet() -> void:
 	if _stage == null:
 		return
+	_boarded_vehicle = null
+	_boarded_vehicle_kind = ""
 	_vehicle_roots.clear()
 	_aircraft_pass_active = false
 	_vehicle_audio_cooldown = 0.0
@@ -3987,7 +4065,9 @@ func begin_endless_exploration() -> Dictionary:
 	# Every new session begins at the same calm landing hub. The player can
 	# leave in any direction; no destination selection or mission setup is needed.
 	_endless_roaming = true
+	_travel_history.clear()
 	_player_position = SAFE_LOBBY_CENTER
+	_record_travel_position()
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.position = SAFE_LOBBY_CENTER
 	_build_safe_lobby()
@@ -4488,7 +4568,8 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active(),"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active()}
+	var boarded_vehicle := is_instance_valid(_boarded_vehicle)
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle}
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
@@ -4509,11 +4590,12 @@ func get_contextual_actions() -> Dictionary:
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
 	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
-	for vehicle_entry in _vehicle_roots:
-		var nearby_vehicle := vehicle_entry.get("node") as Node3D
-		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
-			actions["vehicle"] = true
-			break
+	if not boarded_vehicle:
+		for vehicle_entry in _vehicle_roots:
+			var nearby_vehicle := vehicle_entry.get("node") as Node3D
+			if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
+				actions["vehicle"] = true
+				break
 	var nearest_pickup := 999.0
 	for index in range(_pickup_nodes.size() - 1, -1, -1):
 		var entry: Dictionary = _pickup_nodes[index]
@@ -4566,6 +4648,14 @@ func use_nearby_vehicle() -> Dictionary:
 		end_free_vehicle_mode()
 		var end_label := "Car race" if ended_kind == "car" else ("Bike race" if ended_kind == "bike" else "Airplane flight")
 		return {"success":true,"message":end_label + " ended. Distance travelled: %d metres. Time: %d seconds." % [int(final_status.get("distance",0.0)), int(final_status.get("elapsed",0.0))]}
+	if is_instance_valid(_boarded_vehicle):
+		_boarded_vehicle.position = _player_position
+		_boarded_vehicle = null
+		_boarded_vehicle_kind = ""
+		if is_instance_valid(_avatar_rig):
+			_avatar_rig.visible = true
+			_sync_avatar()
+		return {"success":true,"message":"You stepped out of the vehicle. It is parked beside you and ready to use again."}
 	var best_index := -1
 	var best_distance := 8.0
 	for index in range(_vehicle_roots.size()):
@@ -4580,29 +4670,22 @@ func use_nearby_vehicle() -> Dictionary:
 	if best_index < 0 and _aircraft_pass_active:
 		_player_position += Vector3(0.0, 0.0, -72.0)
 		_sync_avatar()
+		_record_travel_position()
 		_ensure_endless_chunks()
 		vehicle_sound_requested.emit("vehicle_aircraft")
-		return {"success":true,"message":"The rescue aircraft lifts you above the canopy and carries you to the next marked landing zone."}
+		return {"success":true,"message":"The rescue aircraft carries you to its next marked landing zone. You can continue travelling from there."}
 	if best_index < 0:
-		return {"success":false,"message":"Move closer to a marked ranger vehicle, or wait for the rescue aircraft, to use fast travel."}
+		return {"success":false,"message":"Move closer to a marked ranger vehicle, or wait for the rescue aircraft, to travel."}
 	var selected: Dictionary = _vehicle_roots[best_index]
-	var vehicle_node := selected.get("node") as Node3D
-	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
-	var destination := vehicle_node.position + Vector3(0.0, 0.0, -34.0)
-	if _endless_roaming:
-		_player_position = destination + Vector3(0.0, 0.0, 2.5)
-		vehicle_node.position = destination
-		_sync_avatar()
-		_ensure_endless_chunks()
-	else:
-		destination.x = clampf(destination.x, -22.0, 22.0)
-		destination.z = clampf(destination.z, -22.0, 22.0)
-		_player_position = destination + Vector3(0.0, 0.0, 2.5)
-		vehicle_node.position = destination
-		_sync_avatar()
-	vehicle_sound_requested.emit("vehicle_engine")
+	_boarded_vehicle = selected.get("node") as Node3D
+	_boarded_vehicle_kind = String(selected.get("kind", "jeep"))
+	_boarded_vehicle.position = _player_position
+	_boarded_vehicle.rotation.y = _angle
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.visible = false
 	_last_vehicle_nearby_name = ""
-	return {"success":true,"message":"You travelled safely with the " + vehicle_name + " and reached the next marked route. The vehicle is ready nearby."}
+	vehicle_sound_requested.emit("vehicle_engine")
+	return {"success":true,"message":"You boarded the " + String(selected.get("name", "ranger vehicle")) + ". Use the normal movement controls to drive it along the route. Choose Exit Vehicle when you want to get out."}
 
 
 func collect_nearby_item() -> Dictionary:
