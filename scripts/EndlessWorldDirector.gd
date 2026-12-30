@@ -336,7 +336,18 @@ const SPECIAL_MISSION_ACTIONS := {
 	"lightning storm shelter evacuation": ["Guide visitors from the exposed lookout to the designated shelter route.", "Check the visitor list and coordinate the shelter roll call.", "Locate the separated guide through the ranger check-in system."],
 	"jungle night predator route diversion": ["Activate the camp perimeter alert and guide visitors to the staffed shelter.", "Coordinate with the wildlife ranger and keep the animal corridor empty.", "Find the missing supply runner using the safe checkpoint radio network."],
 	"wildlife stampede visitor evacuation": ["Close the crossing with the ranger and keep visitors behind the marked barrier.", "Guide visitors to the alternate trail and confirm everyone is accounted for.", "Locate the separated ranger through the radio check-in point without entering the herd's path."],
-	"broken suspension bridge team evacuation": ["Close the damaged bridge and activate the approved rescue platform.", "Coordinate the ground rescue crew and prepare the far-side landing area.", "Use an authorised character ability only at the marked rescue point to reach the stranded ranger."]
+	"broken suspension bridge team evacuation": ["Close the damaged bridge and activate the approved rescue platform.", "Coordinate the ground rescue crew and prepare the far-side landing area.", "Use an authorised character ability only at the marked rescue point to reach the stranded ranger."],
+	"jungle canopy supply recovery": ["Follow the marked canopy route and recover the sealed supply case from the ranger platform.", "Secure the rope bridge and lower the supplies to the staffed forest checkpoint.", "Leave the marked route and climb an uninspected branch."],
+	"forest ranger tower beacon repair": ["Reach the tower by its inspected access path and replace the beacon power unit.", "Test the signal from the marked platform and report the result to the ranger station.", "Climb the closed outer frame without checking its condition."],
+	"monsoon jungle shelter evacuation": ["Guide visitors along the raised trail to the staffed high-ground shelter.", "Complete the roll call and deliver the sealed emergency supply pack.", "Take the group through the flooded low trail."],
+	"wildlife corridor restoration": ["Clear the public-side approach and place the approved corridor warning markers.", "Coordinate with the wildlife ranger and keep the animal passage open.", "Enter the corridor while wildlife is moving through it."],
+	"river cave rescue team extraction": ["Stay at the marked cave entrance and relay the rescue team's last confirmed signal.", "Guide the responders to the external handover platform and account for the team.", "Enter the closed cave passage without the rescue coordinator."],
+	"ancient forest temple restoration": ["Meet the caretaker and inspect the marked restoration area.", "Recover the protected record and deliver the restoration kit to the caretaker.", "Move protected objects without permission or enter the closed heritage area."],
+	"jungle research camp equipment recovery": ["Locate the marked research case and check its seal before moving it.", "Restore radio contact and escort the scientist to the staffed camp entrance.", "Open unknown research equipment without the field team's approval."],
+	"mountain ridge rescue convoy": ["Check the ridge warning markers and guide the convoy along the approved route.", "Protect the supply vehicle and coordinate the rescue-team handover.", "Drive onto the closed unstable slope."],
+	"waterfall trail bridge restoration": ["Close the damaged crossing and guide visitors to the signed alternate trail.", "Deliver the repair kit to the ranger engineer and reopen only after inspection.", "Cross the damaged bridge before it is cleared."],
+	"night forest missing ranger search": ["Check the last confirmed beacon and keep the radio channel open.", "Follow the reflective markers and guide the missing ranger to the staffed shelter.", "Split from the search team and enter an unmarked trail alone."],
+	"jungle village emergency supply escort": ["Load the sealed emergency supplies and confirm the village handover list.", "Escort the supply vehicle along the marked forest road and report its arrival.", "Leave the supplies unattended beside the road."]
 }
 
 
@@ -472,7 +483,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		city_unlock_requirement = 12
 		mission_type = "city market supply delivery"
 	# Every catalogue entry keeps its own category; special operations are
-	# part of the 250 mission themes with 120 field variations rather than replacing other entries.
+	# part of the 262 operation themes with 144 field variations rather than replacing other entries.
 	if mission_type.contains("signal fire"):
 		region["setting"] = "jungle"
 	if mission_type.contains("island") or mission_type.contains("lagoon") or mission_type.contains("reef") or mission_type.contains("coastal village"):
