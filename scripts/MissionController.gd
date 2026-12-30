@@ -322,7 +322,7 @@ func _show(id: String) -> void:
 		"mission_stage": _scene_count,
 		"mission_chapter": int(s.get("campaign_chapter", story_index + 1)) if story_index >= 0 else 0,
 		"mission_chapter_title": String(s.get("campaign_chapter_title", "")),
-		"mission_kind": "FIELD OPERATION",
+		"mission_kind": "TACTICAL OPERATION" if required_action == "combat" else "FIELD OPERATION",
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
 		"learning_card": _without_companion_name(String(story.get("learning_card", ""))),
