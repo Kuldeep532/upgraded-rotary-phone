@@ -21,7 +21,7 @@ Jungle Survivor borrows broad, player-friendly ideas from major action games wit
 
 See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
 
-# Jungle Survival
+# NIGHTRIFT
 
 A story-led 3D forest superhero adventure with a full-screen third-person jungle world, original guardian powers, accessible story choices, built-in spoken guidance, local progress and audio.
 
