@@ -172,6 +172,7 @@ var _mission_site_light: OmniLight3D
 var _endless_roaming: bool = false
 var _endless_seed: int = 20261226
 var _endless_chunks: Dictionary = {}
+var _endless_pending_chunks: Array[Dictionary] = []
 var _endless_center_chunk := Vector2i(999999, 999999)
 var _endless_region: Dictionary = {}
 var _endless_region_changed: bool = false
@@ -387,6 +388,7 @@ func show_setting(setting_name: String) -> void:
 	var scene_key := String(_scene_info.get("scene_id", "opening"))
 	_endless_roaming = scene_key.begins_with("s")
 	_endless_chunks.clear()
+	_endless_pending_chunks.clear()
 	_endless_center_chunk = Vector2i(999999, 999999)
 	var label_profiles := {
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
@@ -2597,6 +2599,7 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree():
 		return
 	_world_time += delta
+	_process_endless_chunk_queue()
 	if is_free_vehicle_mode_active():
 		_free_vehicle_elapsed += delta
 		_free_vehicle_audio_cooldown = maxf(0.0, _free_vehicle_audio_cooldown - delta)
@@ -4650,9 +4653,9 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 	for x in range(center.x - EndlessWorldDirector.ACTIVE_RADIUS, center.x + EndlessWorldDirector.ACTIVE_RADIUS + 1):
 		for z in range(center.y - EndlessWorldDirector.ACTIVE_RADIUS, center.y + EndlessWorldDirector.ACTIVE_RADIUS + 1):
 			var key := "%d:%d" % [x, z]
-			if not _endless_chunks.has(key):
+			if not _endless_chunks.has(key) and not _endless_chunk_is_pending(key):
 				var region := EndlessWorldDirector.region_for(_endless_seed, x, z)
-				_endless_chunks[key] = _build_endless_chunk(region)
+				_endless_pending_chunks.append({"key":key, "region":region})
 	var stale_keys: Array = []
 	for key in _endless_chunks.keys():
 		var parts := String(key).split(":")
@@ -4682,6 +4685,30 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 	if int(_endless_region.get("seed", -1)) != previous_region_seed:
 		_endless_region_changed = true
 		endless_region_discovered.emit(_endless_region.duplicate(true))
+
+
+func _endless_chunk_is_pending(chunk_key: String) -> bool:
+	for request in _endless_pending_chunks:
+		if String(request.get("key", "")) == chunk_key:
+			return true
+	return false
+
+
+func _process_endless_chunk_queue() -> void:
+	# Build at most one world region per frame. This spreads procedural mesh
+	# creation across frames instead of causing a large pause at a region edge.
+	if _endless_pending_chunks.is_empty() or not _endless_roaming or _stage == null or _inside_building:
+		return
+	var request: Dictionary = _endless_pending_chunks.pop_front()
+	var chunk_key := String(request.get("key", ""))
+	var region: Dictionary = request.get("region", {})
+	if chunk_key.is_empty() or region.is_empty() or _endless_chunks.has(chunk_key):
+		return
+	var chunk_x := int(region.get("chunk_x", 0))
+	var chunk_z := int(region.get("chunk_z", 0))
+	if abs(chunk_x - _endless_center_chunk.x) > EndlessWorldDirector.ACTIVE_RADIUS or abs(chunk_z - _endless_center_chunk.y) > EndlessWorldDirector.ACTIVE_RADIUS:
+		return
+	_endless_chunks[chunk_key] = _build_endless_chunk(region)
 
 
 func _build_endless_chunk(region: Dictionary) -> Node3D:
