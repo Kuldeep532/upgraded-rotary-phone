@@ -422,12 +422,16 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"firecraft":"Signal Fire",
 		"building_enter":"Enter Ranger Station",
 		"building_exit":"Leave Ranger Station",
-		"station_service":"Ranger Station service",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
 		if bool(actions.get(action_id, false)) and not bool(_last_contextual_actions.get(action_id, false)):
 			newly_available.append(String(action_names[action_id]))
+	var service_id := String(actions.get("station_service", ""))
+	var previous_service_id := String(_last_contextual_actions.get("station_service", ""))
+	if not service_id.is_empty() and service_id != previous_service_id:
+		var service_names := {"mission_board":"mission board","rest":"resting bed","first_aid":"first-aid cabinet","supplies":"supply locker"}
+		newly_available.append("Ranger Station " + String(service_names.get(service_id, "service")))
 	if not newly_available.is_empty():
 		var announcement := ", ".join(PackedStringArray(newly_available)) + " now available for this mission."
 		announce_action(announcement)
