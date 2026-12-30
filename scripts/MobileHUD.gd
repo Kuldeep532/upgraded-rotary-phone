@@ -2577,6 +2577,8 @@ func show_marriage_screen(access_token: String = "") -> void:
 	target.custom_minimum_size = Vector2(0, 72)
 	target.add_theme_font_size_override("font_size", 25)
 	box.add_child(target)
+	box.add_child(_button("FIRST STORY WEDDING WITH NIHARIKA", func(): _marriage_request("story_marriage_status"), 24, 84.0))
+	box.add_child(_button("CREATE OUR STORY WEDDING", func(): _marriage_request("story_marriage_start"), 23, 78.0))
 	box.add_child(_button("SEND WEDDING PROPOSAL", func():
 		var name := target.text.strip_edges()
 		if name.length() < 3:
@@ -2637,6 +2639,48 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 	match _marriage_action:
 		"presence":
 			return
+		"story_marriage_start":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "Your fictional story wedding has been created. This partner is a game character, not a real player."
+			_marriage_request("story_marriage_status")
+		"story_marriage_status":
+			if is_instance_valid(_marriage_status_label):
+				var story_marriage: Dictionary = data.get("marriage", {})
+				_marriage_status_label.text = "Niharika is a fictional story character, not a real player. Wedding status: " + String(story_marriage.get("status", "not started")) + ". Ritual stages: " + str(int(story_marriage.get("ceremony_step", 0))) + " of 7."
+			if not data.get("marriage", {}).is_empty():
+				var story_id := String(data.get("marriage", {}).get("id", ""))
+				var story_state := String(data.get("marriage", {}).get("status", ""))
+				if story_state == "scheduled": _marriage_request("story_marriage_begin", {"marriage_id": story_id})
+				elif story_state == "live":
+					var story_step := int(data.get("marriage", {}).get("ceremony_step", 0))
+					if story_step < 7: _marriage_request("story_marriage_advance", {"marriage_id": story_id})
+					else: _marriage_request("story_marriage_complete", {"marriage_id": story_id})
+		"story_marriage_begin":
+			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "The first story wedding has begun. Continue the seven Hindu wedding stages."
+			_marriage_request("story_marriage_status")
+		"story_marriage_advance":
+			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "The next Hindu wedding ritual has been completed."
+			_marriage_request("story_marriage_status")
+		"story_marriage_complete":
+			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "Your in-game story wedding with Niharika is complete."
+			_marriage_request("story_marriage_status")
+		"follow_player":
+			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "You are now following that player with the selected relationship label."
+			_marriage_request("connections")
+		"connections":
+			if is_instance_valid(_marriage_results):
+				for child in _marriage_results.get_children(): child.queue_free()
+				var connection_heading := _label(23, ACCENT)
+				connection_heading.text = "YOUR CONNECTIONS"
+				_marriage_results.add_child(connection_heading)
+				for connection in data.get("connections", []):
+					var connection_label := _label(21, Color.WHITE)
+					connection_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Friend")) + ". " + ("You follow them." if bool(connection.get("following", false)) else "They follow you.")
+					_marriage_results.add_child(connection_label)
+				if data.get("connections", []).is_empty():
+					var empty_connections := _label(20, Color(0.8, 0.85, 0.9))
+					empty_connections.text = "No player connections yet."
+					_marriage_results.add_child(empty_connections)
 		"propose":
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "Your proposal has been sent. The other player must accept it before a wedding can be scheduled."
