@@ -87,7 +87,7 @@ Optional discoveries, wildlife observations, caches and building side missions r
 ## Current implementation facts
 
 - The building catalogue contains 20 archetypes.
-- The mission catalogue contains 262 operation themes: 178 wildlands themes and 84 settlement/city themes.
+- The mission catalogue contains 262 operation themes: 171 wildlands themes and 91 settlement/city themes.
 - The catalogue has 144 field variations, giving 37,728 theoretical theme-and-variation pairings before tactical encounter and scene variations. These are generated combinations, not 37,728 separately authored levels.
 - The mission scheduler now selects four wildlands operations for each settlement-support operation.
 - Twelve additional wildlands themes have been added to the catalogue.
