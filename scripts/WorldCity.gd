@@ -2802,6 +2802,18 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		if before_distance <= 13.0 and after_distance < before_distance:
 			var required_power := "TELEPORT" if mission_text.contains("broken bridge teleport rescue") else "FLY OVER"
 			return "The direct route is closed at this special crossing. Use the " + required_power + " button to reach the marked safe landing point. You can still turn around and retrace your route."
+	if current == "city" and not _endless_roaming:
+		var city_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+		var next_city_position := _player_position + city_move
+		next_city_position.x = clampf(next_city_position.x, -150.0, 150.0)
+		next_city_position.z = clampf(next_city_position.z, -150.0, 150.0)
+		if next_city_position.distance_to(_player_position) < 0.05:
+			return "You have reached the city district boundary. Turn toward the open streets."
+		_player_position = next_city_position
+		last_move_succeeded = true
+		_sync_avatar()
+		_record_travel_position()
+		return "You are exploring the city streets."
 	if _endless_roaming:
 		var endless_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 		_player_position += endless_move
@@ -3782,7 +3794,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		var lane := BoxMesh.new()
 		lane.size = Vector3(0.12, 0.1, 100000.0 if _endless_roaming else 84.0)
 		_mi(lane, Color(0.92, 0.76, 0.34), Vector3(lane_x, 0.07, 0.0))
-	# The 7 x 7 streamed-style district below is the city building catalogue.
+	# The streamed district below is the city building catalogue.
 	# A second row of buildings here used to overlap it and added no new mission value.
 	_build_ranger_station()
 	_build_vehicle_workshop()
