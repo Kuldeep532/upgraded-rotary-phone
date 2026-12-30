@@ -1392,7 +1392,7 @@ func _on_endless_region_discovered(region: Dictionary) -> void:
 	var fish_text := ", ".join(PackedStringArray(fish_species))
 	var depth := int(region.get("water_depth", 1))
 	var water_depth_text := "shallow" if depth == 1 else ("medium-depth" if depth == 2 else "deep")
-	var message := "Niharika Earth — new global region: %s, %s. Approximate coordinates: latitude %.3f degrees, longitude %.3f degrees. Habitat: %s. Waterbody: %s, %s water. Freshwater fish include %s. Landmark: %s. Weather: %s. Wildlife signs: %s. Your guardian companion is checking the map. Kavyanshu is coordinating the radio. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [String(region.get("continent", "Open Ocean")), region_name, float(region.get("latitude", 0.0)), float(region.get("longitude", 0.0)), biome, water, water_depth_text, fish_text, landmark, weather, wildlife]
+	var message := "The Wildlands — new global region: %s, %s. Approximate coordinates: latitude %.3f degrees, longitude %.3f degrees. Habitat: %s. Waterbody: %s, %s water. Freshwater fish include %s. Landmark: %s. Weather: %s. Wildlife signs: %s. Your guardian companion is checking the map. Kavyanshu is coordinating the radio. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [String(region.get("continent", "Open Ocean")), region_name, float(region.get("latitude", 0.0)), float(region.get("longitude", 0.0)), biome, water, water_depth_text, fish_text, landmark, weather, wildlife]
 	if world != null:
 		audio.set_ambience(world.current, String(_current_scene_info.get("text", "")))
 	hud.show_feedback(message, true, 6.0)
