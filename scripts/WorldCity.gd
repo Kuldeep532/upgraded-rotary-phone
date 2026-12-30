@@ -4103,6 +4103,7 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	var ceiling := BoxMesh.new()
 	ceiling.size = Vector3(width, 0.2, depth)
 	_add_endless_mesh(_interior_root, ceiling, Color(0.28, 0.3, 0.29), Vector3(0.0, 3.45, 0.0))
+	_active_building_cover_obstacles.clear()
 	# A split interior wall creates a front service room and a rear mission room,
 	# with a wide central doorway so the route remains easy to navigate.
 	for side in [-1.0, 1.0]:
@@ -4114,7 +4115,6 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	room_header.size = Vector3(width * 0.28, 0.18, 0.22)
 	_add_endless_mesh(_interior_root, room_header, wall.darkened(0.12), Vector3(0.0, 2.72, 0.0))
 	var inventory: Dictionary = building_data.get("inventory", {})
-	_active_building_cover_obstacles.clear()
 	var stock_props := ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 6)
 	for stock_prop in stock_props:
 		_active_building_cover_obstacles.append({"position":_interior_root.position + stock_prop.position,"radius":0.42})
