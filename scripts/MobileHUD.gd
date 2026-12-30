@@ -1456,7 +1456,7 @@ func show_profile() -> void:
 	partner_heading.text = "MAIN STORY CHARACTER"
 	box.add_child(partner_heading)
 	var partner_info := _label(21, Color.WHITE)
-	partner_info.text = "Niharika\nFictional Game Character — not a real player.\nNo username or password.\nFollows you: Yes. You follow her: Yes.\nLevel: %d — %s (mirrors your level)." % [int(story_partner.get("level", 1)), String(story_partner.get("rank", "Trail Scout"))]
+	partner_info.text = "Niharika\nFictional Game Character — not a real player.\nNo username or password.\nFollows you: Yes. You follow her: Yes.\nLevel: %d — %s (mirrors your level).\n\n%s" % [int(story_partner.get("level", 1)), String(story_partner.get("rank", "Trail Scout")), String(story_partner.get("bio", ""))]
 	box.add_child(partner_info)
 	if GameManager.has_niharika_companion():
 		_add_guardian_profile_preview(box)
@@ -2734,7 +2734,7 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "Your in-game story wedding with Niharika is complete."
 			_marriage_request("story_marriage_status")
 		"follow_player":
-			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "You are now following that player with the selected relationship label."
+			if is_instance_valid(_connection_status_label): _connection_status_label.text = "Connection added. You can now invite this player to shared activities."
 			_marriage_request("connections")
 		"search_players":
 			if is_instance_valid(_connection_name_picker):
