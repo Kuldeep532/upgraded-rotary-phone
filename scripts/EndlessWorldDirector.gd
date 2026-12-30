@@ -156,6 +156,7 @@ const ACTIONS := ["listen for the distress call","scan the trail for fresh track
 
 static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionary:
 	var key := "%d:%d:%d" % [world_seed, chunk_x, chunk_z]
+	var global_location := WorldAtlas.location_for_chunk(chunk_x, chunk_z)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(key.hash())
 	var biome: Dictionary = BIOMES[rng.randi_range(0, BIOMES.size() - 1)]
@@ -182,6 +183,12 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	for fish_index in range(water_depth + 1):
 		fish_species.append(fish_pool[fish_index])
 	return {
+		"world_name": String(global_location.get("world_name", "Niharika Earth")),
+		"continent": String(global_location.get("continent", "Open Ocean")),
+		"latitude": float(global_location.get("latitude", 0.0)),
+		"longitude": float(global_location.get("longitude", 0.0)),
+		"map_x": int(global_location.get("map_x", 0)),
+		"map_y": int(global_location.get("map_y", 0)),
 		"seed": abs(key.hash()),
 		"chunk_x": chunk_x,
 		"chunk_z": chunk_z,
