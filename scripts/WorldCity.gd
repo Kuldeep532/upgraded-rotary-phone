@@ -3606,6 +3606,9 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		lamp.height = 0.28
 		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
+	# Expand the city into a deterministic, walkable district. Only this city scene builds it.
+	ProceduralCityDistrict.build(_stage, rng.randi(), 2)
+
 
 func _build_vehicle_fleet() -> void:
 	if _stage == null:
