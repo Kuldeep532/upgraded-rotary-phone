@@ -201,13 +201,12 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	for specialist in specialists:
 		specialist_names.append(String(specialist.get("name", "Ranger")) + " (" + String(specialist.get("role", "Field Specialist")) + ")")
 	var specialist_line := ", ".join(PackedStringArray(specialist_names))
-	var action_a: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
-	var action_b: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
-	while action_b == action_a:
-		action_b = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
-	var action_c: String = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
-	while action_c == action_a or action_c == action_b:
-		action_c = ACTIONS[rng.randi_range(0, ACTIONS.size() - 1)]
+	# Rotate three distinct action prompts per mission. This avoids repeating
+	# the same option set on adjacent missions and cycles through the full library.
+	var action_offset := posmod((sequence - 1) * 3, ACTIONS.size())
+	var action_a: String = ACTIONS[action_offset]
+	var action_b: String = ACTIONS[posmod(action_offset + 1, ACTIONS.size())]
+	var action_c: String = ACTIONS[posmod(action_offset + 2, ACTIONS.size())]
 	# Purpose-built operations make every special movement ability genuinely useful.
 	if mission_type.contains("teleport"):
 		action_a = "Use Guardian Teleport to cross the broken bridge and reach the stranded ranger."
