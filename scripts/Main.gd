@@ -1058,7 +1058,7 @@ func _begin_story(index: int) -> void:
 
 func _launch_story(index: int) -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
-		var reader_active := bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+		var reader_active := bool(GameManager.settings.get("accessibility_enabled", false))
 		var keep_portrait := reader_active or bool(GameManager.settings.get("gameplay_portrait_mode", false))
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if keep_portrait else DisplayServer.SCREEN_LANDSCAPE)
 	if GameManager.get_safety_remaining() > 0:
