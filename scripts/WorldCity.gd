@@ -2094,8 +2094,9 @@ func _check_world_impact() -> void:
 	if _impact_cooldown > 0.0 or _fall_in_progress or _climb_in_progress:
 		return
 	var collided := false
+	var impact_label := "tree"
 	for tree_position in _tree_positions:
-		if Vector2(_player_position.x - tree_position.x, _player_position.z - tree_position.z).length() <= 0.72:
+		if Vector2(_player_position.x - tree_position.x, _player_position.z - tree_position.z).length() <= 0.9:
 			collided = true
 			break
 	if not collided:
@@ -2104,6 +2105,7 @@ func _check_world_impact() -> void:
 			var obstacle_radius := float(obstacle.get("radius", 2.0))
 			if Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length() <= obstacle_radius:
 				collided = true
+				impact_label = "building"
 				break
 	if not collided:
 		return
@@ -2111,7 +2113,7 @@ func _check_world_impact() -> void:
 	_survival_health = maxi(0, _survival_health - 4)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	impact_sound_requested.emit("fight_impact")
-	combat_event.emit("You bumped into a tree. The collision cost 4 health points. Keep steering to move around it.", "combat_hit")
+	combat_event.emit("You collided with a " + impact_label + ". The impact cost 4 health points. Keep steering to move around it.", "combat_hit")
 
 
 func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
