@@ -4093,7 +4093,7 @@ func begin_free_vehicle_mode(kind: String) -> Dictionary:
 	if selected == "aircraft":
 		_make_aircraft_model(_free_vehicle_root, false)
 	else:
-		_make_vehicle_model(_free_vehicle_root, "jeep" if selected == "car" else "bike", Color(0.88,0.42,0.12) if selected == "car" else Color(0.18,0.48,0.82))
+		_make_vehicle_model(_free_vehicle_root, "car" if selected == "car" else "bike", Color(0.88,0.42,0.12) if selected == "car" else Color(0.18,0.48,0.82))
 	_free_vehicle_root.position = _player_position
 	_build_free_vehicle_route()
 	if is_instance_valid(_avatar_rig):
