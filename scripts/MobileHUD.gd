@@ -238,6 +238,8 @@ var _marriage_results: VBoxContainer
 var _connection_name_picker: OptionButton
 var _connection_search_input: LineEdit
 var _connection_status_label: Label
+var _connections_data: Dictionary = {}
+var _connections_tab: String = "followers"
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Profile and Settings. Android TalkBack remains available and is never switched off by the game. For gameplay, use either Android TalkBack with the standard accessible controls or the game's built-in reader; running both gesture systems together can cause touch gestures to compete. In the built-in reader, menus use swipe navigation and double tap to activate."},
@@ -1841,6 +1843,8 @@ func show_settings() -> void:
 	var intro := _label(24, Color(0.82, 0.94, 0.9))
 	intro.text = "Choose a settings area. Each area has its own screen and a clear way back."
 	box.add_child(intro)
+	if String(GameManager.settings.get("account_mode", "guest")) != "online":
+		box.add_child(_button("Login to an invited account", func(): login_requested.emit(), 27, 88.0))
 	box.add_child(_button("Accessibility", show_accessibility_settings, 27, 88.0))
 	box.add_child(_button("Gameplay Controls", show_gameplay_controls_settings, 27, 88.0))
 	box.add_child(_button("Audio and Comfort", show_audio_settings, 27, 88.0))
@@ -2556,9 +2560,8 @@ func set_team_access_token(token: String) -> void:
 
 
 func show_connections_screen_for_tab(tab_name: String) -> void:
-	show_connections_screen()
-	if is_instance_valid(_connection_status_label):
-		_connection_status_label.text = "Showing " + ("your followers" if tab_name == "followers" else "players you follow") + ". Use the matching list below."
+	_connections_tab = "following" if tab_name == "following" else "followers"
+	_render_connections_tab()
 
 
 func show_connections_screen() -> void:
@@ -2608,7 +2611,13 @@ func show_connections_screen() -> void:
 		var selected_name := _connection_name_picker.get_item_text(_connection_name_picker.selected)
 		_marriage_request("follow_player", {"username": selected_name, "relationship_type": relation.get_item_text(relation.selected)})
 	, 25, 88.0))
-	box.add_child(_button("REFRESH FOLLOWERS AND FOLLOWING", func(): _marriage_request("connections"), 23, 78.0))
+	var tabs := HBoxContainer.new()
+	var followers_tab := _button("FOLLOWERS", func(): _connections_tab = "followers"; _render_connections_tab(), 22, 76.0)
+	var following_tab := _button("FOLLOWING", func(): _connections_tab = "following"; _render_connections_tab(), 22, 76.0)
+	tabs.add_child(followers_tab)
+	tabs.add_child(following_tab)
+	box.add_child(tabs)
+	box.add_child(_button("REFRESH LIST", func(): _marriage_request("connections"), 23, 78.0))
 	_marriage_results = VBoxContainer.new()
 	_marriage_results.add_theme_constant_override("separation", 10)
 	box.add_child(_marriage_results)
@@ -2618,6 +2627,29 @@ func show_connections_screen() -> void:
 	else:
 		_marriage_request("connections")
 	call_deferred("_announce_screen_content")
+
+
+func _render_connections_tab() -> void:
+	if not is_instance_valid(_marriage_results):
+		return
+	for child in _marriage_results.get_children():
+		child.queue_free()
+	var is_following_tab := _connections_tab == "following"
+	var heading := _label(24, ACCENT)
+	heading.text = "FOLLOWING" if is_following_tab else "FOLLOWERS"
+	_marriage_results.add_child(heading)
+	var count := 0
+	for connection in _connections_data.get("connections", []):
+		var visible := bool(connection.get("following", false)) if is_following_tab else bool(connection.get("followed_by", false))
+		if visible:
+			count += 1
+			var item := _label(22, Color.WHITE)
+			item.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Connection"))
+			_marriage_results.add_child(item)
+	if count == 0:
+		var empty := _label(21, Color(0.8, 0.85, 0.9))
+		empty.text = "You are not following anyone yet." if is_following_tab else "You do not have followers yet."
+		_marriage_results.add_child(empty)
 
 
 func show_marriage_screen(access_token: String = "") -> void:
@@ -2778,37 +2810,8 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			if is_instance_valid(_connection_status_label):
 				_connection_status_label.text = "Your introduction has been saved."
 		"connections":
-			if is_instance_valid(_marriage_results):
-				for child in _marriage_results.get_children(): child.queue_free()
-				var following_heading := _label(23, ACCENT)
-				following_heading.text = "YOU ARE FOLLOWING"
-				_marriage_results.add_child(following_heading)
-				var following_count := 0
-				var follower_count := 0
-				for connection in data.get("connections", []):
-					if bool(connection.get("following", false)): following_count += 1
-					if bool(connection.get("followed_by", false)): follower_count += 1
-				for connection in data.get("connections", []):
-					if bool(connection.get("following", false)):
-						var following_label := _label(21, Color.WHITE)
-						following_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Friend"))
-						_marriage_results.add_child(following_label)
-				if following_count == 0:
-					var none_following := _label(20, Color(0.8, 0.85, 0.9))
-					none_following.text = "You are not following anyone yet."
-					_marriage_results.add_child(none_following)
-				var followers_heading := _label(23, ACCENT)
-				followers_heading.text = "FOLLOWERS"
-				_marriage_results.add_child(followers_heading)
-				for connection in data.get("connections", []):
-					if bool(connection.get("followed_by", false)):
-						var follower_label := _label(21, Color.WHITE)
-						follower_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Connection"))
-						_marriage_results.add_child(follower_label)
-				if follower_count == 0:
-					var no_followers := _label(20, Color(0.8, 0.85, 0.9))
-					no_followers.text = "You do not have followers yet."
-					_marriage_results.add_child(no_followers)
+			_connections_data = data.duplicate(true)
+			_render_connections_tab()
 		"propose":
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "Your proposal has been sent. The other player must accept it before a wedding can be scheduled."
