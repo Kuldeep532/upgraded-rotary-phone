@@ -65,6 +65,16 @@ Each operation should have a consistent player-facing flow:
 
 Optional discoveries, wildlife observations, caches and building side missions remain optional. They must never obscure the primary objective.
 
+### Tactical operation set-pieces
+
+- One of every four wildlands operations is a tactical set-piece; the four-to-one wildlands/settlement schedule remains unchanged.
+- Tactical operations use a clear briefing, a preparation and approach phase, a real hostile encounter, an objective-security phase and a safe extraction.
+- Mission goals vary by operation: rescue detained volunteers, stop an intercepted supply convoy, secure a silent ranger outpost, clear a blocked rescue crossing, or recover essential stolen supplies.
+- The player can choose a quiet coordinated approach or a direct ranger response where the mission supports both. The required objective stays fixed; the route and approach are the player's choice.
+- The real combat gate is completed through the existing in-world ranger encounter. A dialogue choice alone cannot mark the encounter complete.
+- Combat remains non-graphic and defensive: hostile attackers may be restrained, while civilians, companions and wildlife are never targets. A mission is not complete until the safe hand-off/extraction is confirmed.
+- These are original Guardian operations, not copied Call of Duty or Free Fire missions, maps, characters, dialogue or interface elements.
+
 ## Keep, connect and avoid
 
 **Keep:** all existing jungle biomes, water areas, animals, companions, vehicles, abilities, city districts, building types, interiors, authored story content, team play and accessibility features.
