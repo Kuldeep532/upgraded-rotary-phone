@@ -2112,7 +2112,7 @@ func _check_world_impact() -> void:
 	_impact_cooldown = 1.1
 	_survival_health = maxi(0, _survival_health - 4)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-	impact_sound_requested.emit("fight_impact")
+	# The combat event plays the existing recorded impact sound exactly once.
 	combat_event.emit("You collided with a " + impact_label + ". The impact cost 4 health points. Keep steering to move around it.", "combat_hit")
 
 
