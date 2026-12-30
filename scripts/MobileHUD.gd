@@ -702,7 +702,7 @@ func _build() -> void:
 	_firecraft_button = _context_button("LIGHT SIGNAL FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
 	_firecraft_button.accessibility_name = "Light signal fire"
 	_action_column.add_child(_firecraft_button)
-	_vehicle_button = _context_button("USE VEHICLE", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
+	_vehicle_button = _context_button("USE VEHICLE", "Board the nearby vehicle and drive with the normal movement controls. Exit the vehicle to leave it parked beside you.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
