@@ -392,8 +392,8 @@ func is_in_swipe_area(screen_position: Vector2) -> bool:
 
 
 func _context_button(label: String, description: String, callback: Callable) -> Button:
-	var button := _button(label, callback, 18, 68.0)
-	button.custom_minimum_size = Vector2(132.0, 68.0)
+	var button := _button(label, callback, 17, 58.0)
+	button.custom_minimum_size = Vector2(136.0, 58.0)
 	_style_gameplay_button(button)
 	button.accessibility_name = label.capitalize()
 	button.accessibility_description = description
@@ -433,6 +433,14 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _teleport_button != null: _teleport_button.visible = bool(actions.get("teleport", false))
 	if _teleport_back_button != null: _teleport_back_button.visible = bool(actions.get("teleport_return", false))
 	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false)) and String(GameManager.settings.get("avatar", "kuldeep")).to_lower() != "kavya"
+	# Keep the live action area calm: during a hostile encounter show only the
+	# two relevant restraint controls. Travel and supply actions stay in Quick Actions.
+	var combat_active := bool(actions.get("attack", false)) or bool(actions.get("fire", false))
+	if combat_active:
+		if _flight_button != null: _flight_button.visible = false
+		if _teleport_button != null: _teleport_button.visible = false
+		if _teleport_back_button != null: _teleport_back_button.visible = false
+		if _firecraft_button != null: _firecraft_button.visible = false
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
@@ -627,7 +635,7 @@ func _build() -> void:
 	_movement_controls.add_child(action_spacer)
 	_action_column = GridContainer.new()
 	_action_column.name = "ActionButtons"
-	_action_column.columns = 2
+	_action_column.columns = 1
 	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
 	_action_column.add_theme_constant_override("h_separation", 8)
@@ -849,7 +857,7 @@ func apply_style() -> void:
 	if _more_button != null:
 		_more_button.visible = _in_story and not _decision_active
 	if _mission_guide_button != null:
-		_mission_guide_button.visible = _in_story and not _decision_active
+		_mission_guide_button.visible = false
 	if _team_voice_button != null:
 		_team_voice_button.visible = _team_voice_available and _in_story and not _decision_active
 	if _movement_controls != null:
@@ -863,7 +871,7 @@ func apply_style() -> void:
 			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 		if _camera_button != null:
-			_camera_button.visible = _in_story and not _screen_reader_active()
+			_camera_button.visible = false
 	if _choices != null and _decision_active:
 		_choices.modulate = Color.WHITE
 		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
@@ -900,7 +908,7 @@ func set_in_story(value: bool) -> void:
 			move_button.visible = _screen_reader_active()
 		_action_column.visible = true
 		if _camera_button != null:
-			_camera_button.visible = value and not _screen_reader_active()
+			_camera_button.visible = false
 	if _scroll != null:
 		_scroll.visible = not value
 		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
@@ -923,7 +931,7 @@ func set_in_story(value: bool) -> void:
 	if _more_button != null:
 		_more_button.visible = value and not _decision_active
 	if _mission_guide_button != null:
-		_mission_guide_button.visible = value and not _decision_active
+		_mission_guide_button.visible = false
 	if _reader_toggle_button != null:
 		# Screen reader controls are available only in Settings.
 		_reader_toggle_button.visible = false
