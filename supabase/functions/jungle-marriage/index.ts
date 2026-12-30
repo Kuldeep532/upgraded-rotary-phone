@@ -152,10 +152,13 @@ async function handle(req: Request, body: Record<string, unknown>) {
     if (error) throw error;
     if (!invite) return reply({ error: "WEDDING_INVITATION_REQUIRED" }, 403);
     await admin.from("game_marriage_invitations").update({ status: "viewed" }).eq("id", invite.id);
-    const { data: marriage, error: marriageError } = await admin.from("game_marriages").select("id,status,ceremony_started_at")
+    const { data: marriage, error: marriageError } = await admin.from("game_marriages").select("id,status,ceremony_started_at,ceremony_step")
       .eq("id", marriageId).maybeSingle();
     if (marriageError) throw marriageError;
-    return reply({ success: true, marriage });
+    const { count, error: blessingError } = await admin.from("game_marriage_blessings")
+      .select("id", { count: "exact", head: true }).eq("marriage_id", marriageId);
+    if (blessingError) throw blessingError;
+    return reply({ success: true, marriage, blessings: count ?? 0 });
   }
   if (action === "bless") {
     const marriageId = clean(body.marriage_id, 64);
