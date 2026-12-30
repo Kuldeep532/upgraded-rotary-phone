@@ -135,6 +135,7 @@ var _interior_root: Node3D
 var _active_building_data: Dictionary = {}
 var _active_building_obstacle_index: int = -1
 var _active_building_service_position: Vector3 = Vector3.ZERO
+var _active_building_cover_obstacles: Array[Dictionary] = []
 var _station_medkit_used: bool = false
 var _station_supplies_claimed: bool = false
 var _interior_exit_position: Vector3 = Vector3.ZERO
@@ -391,6 +392,7 @@ func show_setting(setting_name: String) -> void:
 	_active_building_data.clear()
 	_active_building_obstacle_index = -1
 	_active_building_service_position = Vector3.ZERO
+	_active_building_cover_obstacles.clear()
 	_building_return_position = Vector3.ZERO
 	_travel_history.clear()
 	_boarded_vehicle = null
@@ -4038,6 +4040,7 @@ func use_building_door() -> Dictionary:
 		_active_building_data.clear()
 		_active_building_obstacle_index = -1
 		_active_building_service_position = Vector3.ZERO
+		_active_building_cover_obstacles.clear()
 		_build_ranger_station_interior()
 		_player_position = _interior_root.position + Vector3(0.0, 0.0, 3.8)
 		_inside_building = true
@@ -4101,7 +4104,10 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	room_header.size = Vector3(width * 0.28, 0.18, 0.22)
 	_add_endless_mesh(_interior_root, room_header, wall.darkened(0.12), Vector3(0.0, 2.72, 0.0))
 	var inventory: Dictionary = building_data.get("inventory", {})
-	ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 6)
+	_active_building_cover_obstacles.clear()
+	var stock_props := ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 6)
+	for stock_prop in stock_props:
+		_active_building_cover_obstacles.append({"position":_interior_root.position + stock_prop.position,"radius":0.42})
 	var building_type := String(building_data.get("building_type", "home"))
 	var furniture_set: Array = []
 	match building_type:
@@ -4156,6 +4162,10 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	for furniture in furniture_set:
 		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
 		_interior_root.add_child(furniture_prop)
+		var furniture_radius := 0.72
+		if String(furniture.get("item", "")) in ["sofa", "bed", "stretcher", "kitchen counter"]:
+			furniture_radius = 0.95
+		_active_building_cover_obstacles.append({"position":_interior_root.position + furniture_prop.position,"radius":furniture_radius})
 	var mission_data: Dictionary = building_data.get("mission", {})
 	var mission_kind := String(mission_data.get("kind", "collect"))
 	var rescue_stage := int(mission_data.get("rescue_stage", 0))
