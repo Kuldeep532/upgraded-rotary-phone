@@ -783,9 +783,9 @@ func _build() -> void:
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
 	quick_actions.add_child(guide_button)
-	var teleport_room_button := _button("RETURN TO SAFE ROUTE", func(): teleport_room_requested.emit(), 17, 58.0)
-	teleport_room_button.accessibility_name = "Return to Safe Route"
-	teleport_room_button.accessibility_description = "Return to the known mission beacon on safe ground at any time. Your mission progress, supplies and score are preserved."
+	var teleport_room_button := _button("RETRACE YOUR ROUTE", func(): teleport_room_requested.emit(), 17, 58.0)
+	teleport_room_button.accessibility_name = "Retrace Your Route"
+	teleport_room_button.accessibility_description = "Walk back along the route you actually travelled. The game does not skip the mission or teleport you to a safe point."
 	quick_actions.add_child(teleport_room_button)
 	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
 	camera_button.accessibility_name = "Look Around"
