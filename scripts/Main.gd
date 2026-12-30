@@ -917,8 +917,13 @@ func _on_attack_requested() -> void:
 func _on_vehicle_travel_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
 		return
-	var result := world.use_nearby_vehicle()
-	_show_world_action_result(result, "vehicle_engine")
+	var actions := world.get_contextual_actions()
+	var result: Dictionary
+	if bool(actions.get("vehicle_workshop", false)):
+		result = world.service_nearby_vehicle()
+	else:
+		result = world.use_nearby_vehicle()
+	_show_world_action_result(result, "choice" if bool(result.get("success", false)) else "warning")
 
 
 func _on_building_requested() -> void:
