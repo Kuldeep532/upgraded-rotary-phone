@@ -32,6 +32,19 @@ static func create_item_prop(item_name: String, position: Vector3 = Vector3.ZERO
 		"water_bottle", "clean_water":
 			_add_cylinder(root, 0.16, 0.16, 0.62, Color(0.18, 0.55, 0.72), Vector3(0.0, 0.31, 0.0), size)
 			_add_box(root, Vector3(0.18, 0.08, 0.18), Color(0.12, 0.28, 0.38), Vector3(0.0, 0.66, 0.0), size)
+		"brass_bell":
+			_add_cylinder(root, 0.12, 0.25, 0.42, Color(0.78, 0.58, 0.2), Vector3(0.0, 0.22, 0.0), size)
+			_add_sphere(root, 0.07, Color(0.42, 0.28, 0.12), Vector3(0.0, 0.48, 0.0), size)
+		"oil_lamp":
+			_add_cylinder(root, 0.2, 0.24, 0.16, Color(0.72, 0.48, 0.16), Vector3(0.0, 0.08, 0.0), size)
+			_add_sphere(root, 0.12, Color(0.98, 0.62, 0.18), Vector3(0.0, 0.26, 0.0), size)
+		"flower_offering":
+			_add_sphere(root, 0.2, Color(0.9, 0.58, 0.18), Vector3(-0.12, 0.12, 0.0), size)
+			_add_sphere(root, 0.2, Color(0.82, 0.22, 0.34), Vector3(0.12, 0.12, 0.0), size)
+		"water_pot":
+			_add_sphere(root, 0.28, Color(0.56, 0.42, 0.28), Vector3(0.0, 0.28, 0.0), size)
+		"prayer_mat", "cleaning_cloth":
+			_add_box(root, Vector3(0.82, 0.08, 0.58), Color(0.48, 0.22, 0.18), Vector3(0.0, 0.04, 0.0), size)
 		"food_crate", "fruit_basket", "food_packet", "cooking_oil", "grain_sack":
 			_add_box(root, Vector3(0.72, 0.48, 0.62), wood if key == "food_crate" else green, Vector3(0.0, 0.24, 0.0), size)
 			_add_box(root, Vector3(0.76, 0.07, 0.66), cloth, Vector3(0.0, 0.49, 0.0), size)
