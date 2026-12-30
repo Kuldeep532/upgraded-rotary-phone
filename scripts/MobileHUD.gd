@@ -2375,6 +2375,16 @@ func show_summary(r: Dictionary) -> void:
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
 	fact.text = "Nature note: " + String(r.get("fact", ""))
 	box.add_child(fact)
+	var learning_card := String(r.get("learning_card", "")).strip_edges()
+	if not learning_card.is_empty():
+		var lesson := _label(30, GOOD)
+		lesson.text = "What you learned: " + learning_card
+		box.add_child(lesson)
+	var completion_prompt := String(r.get("completion_prompt", "")).strip_edges()
+	if not completion_prompt.is_empty():
+		var next_step := _label(27, Color(0.8, 0.95, 1.0))
+		next_step.text = completion_prompt
+		box.add_child(next_step)
 	var unlocked: Array = r.get("new_achievements", [])
 	if not unlocked.is_empty():
 		var award := _label(28, GOOD)
