@@ -1395,6 +1395,10 @@ func show_start_game_screen() -> void:
 	explore_button.accessibility_name = "World Exploration"
 	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
+	var map_button := _button("WORLD MAP AND DESTINATIONS", show_world_map_screen, 25, 86.0)
+	map_button.accessibility_name = "World Map and Destinations"
+	map_button.accessibility_description = "Open nearby, national, international and world map levels with screen-reader-friendly navigation."
+	box.add_child(map_button)
 	var free_adventure := _button("VEHICLES AND FLIGHT", show_free_adventure_screen, 28, 96.0)
 	free_adventure.accessibility_name = "Free Adventure and Racing"
 	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
@@ -1408,6 +1412,73 @@ func show_start_game_screen() -> void:
 	box.add_child(survival_button)
 	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
+
+
+func show_world_map_screen() -> void:
+	var current_location := {
+		"region_name": "Current discovered region",
+		"country": "India",
+		"biome": "Wildlands"
+	}
+	var box := _open_modal("world_map")
+	box.add_child(_head("WORLD ATLAS", 44, ACCENT))
+	var intro := _label(22, Color.WHITE)
+	intro.text = "Choose a map level. Only discovered destinations can be selected. Locked locations show their mission requirement. This atlas is a navigation and discovery screen, not an instant teleport."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var current := _label(21, Color(0.78, 0.9, 0.84))
+	current.text = "CURRENT POSITION — " + String(current_location["region_name"]) + ", " + String(current_location["country"])
+	current.accessibility_name = "Current map position"
+	box.add_child(current)
+	for scope in WorldAtlas.map_scope_options(current_location):
+		var scope_id := String(scope.get("id", "local"))
+		var scope_title := String(scope.get("label", "Map"))
+		var scope_description := String(scope.get("description", "View discovered destinations."))
+		var action := _button(scope_title, func(): _show_world_map_scope(scope_id, current_location), 23, 82.0)
+		action.accessibility_name = scope_title
+		action.accessibility_description = scope_description
+		box.add_child(action)
+	var safety_note := _label(19, Color(0.85, 0.85, 0.78))
+	safety_note.text = "Travel is confirmed separately after reviewing the destination and route. Map selection never activates Guardian Teleport."
+	box.add_child(safety_note)
+	box.add_child(_button("BACK TO START GAME", show_start_game_screen, 22, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func _show_world_map_scope(scope_id: String, current_location: Dictionary) -> void:
+	var box := _open_modal("world_map_scope")
+	var scope_title := WorldAtlas.map_scope_title(scope_id, current_location)
+	box.add_child(_head(scope_title, 40, ACCENT))
+	var description := _label(22, Color.WHITE)
+	description.text = "This view currently provides the map hierarchy and accessible destination navigation. Real geographic map artwork, discovered-location records and live route data are not yet connected."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(description)
+	if scope_id in ["international", "world"]:
+		box.add_child(_head("CHOOSE A CONTINENT", 24, ACCENT))
+		for continent in WorldAtlas.CONTINENTS:
+			var region_name := String(continent)
+			var region_button := _button(region_name, func(): _show_world_map_continent(scope_id, region_name), 22, 72.0)
+			region_button.accessibility_name = region_name
+			region_button.accessibility_description = "Open the " + region_name + " destination list. Destinations remain unavailable until discovered."
+			box.add_child(region_button)
+	else:
+		var empty := _label(21, Color(0.82, 0.9, 0.86))
+		empty.text = "No verified discovered destinations are available in this map view yet. Continue exploring and complete missions to reveal locations."
+		box.add_child(empty)
+	box.add_child(_button("BACK TO WORLD ATLAS", show_world_map_screen, 22, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func _show_world_map_continent(scope_id: String, continent: String) -> void:
+	var box := _open_modal("world_map_continent")
+	box.add_child(_head(continent + " — DISCOVERED LOCATIONS", 38, ACCENT))
+	var note := _label(22, Color.WHITE)
+	note.text = "No verified discovered destination records are connected to this continent yet. The map will not invent locations or offer unsafe travel destinations."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	box.add_child(_button("BACK TO " + ("INTERNATIONAL MAP" if scope_id == "international" else "WORLD MAP"), func(): _show_world_map_scope(scope_id, {"region_name":"Current discovered region","country":"India"}), 21, 76.0))
+	call_deferred("_announce_screen_content")
+
 
 func show_solo_journey_options() -> void:
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
