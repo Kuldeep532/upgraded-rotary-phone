@@ -77,6 +77,7 @@ var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
+var server_campaign_mission_index: int = 0
 var karma_score: int = 0
 var settings: Dictionary = {}
 var clock_running: bool = false
