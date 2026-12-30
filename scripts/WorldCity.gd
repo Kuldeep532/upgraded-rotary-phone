@@ -2568,10 +2568,11 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 		if is_free_vehicle_mode_active():
 			vehicle_multiplier = 5.0 if _free_vehicle_mode == "aircraft" else (4.2 if _free_vehicle_mode == "car" else 3.5)
 		var travel_distance := clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.3) * vehicle_multiplier
+		var previous_position := _player_position
 		var travel_result := move_player(direction, travel_distance)
 		if last_move_succeeded and is_free_vehicle_mode_active():
 			_free_vehicle_distance += travel_distance
-			_update_free_vehicle_route()
+			_update_free_vehicle_route(previous_position)
 			if is_instance_valid(_free_vehicle_root):
 				_free_vehicle_root.position = _player_position
 				_free_vehicle_root.rotation.y = atan2(direction.x, direction.y)
@@ -4044,12 +4045,19 @@ func _build_free_vehicle_route() -> void:
 		_free_vehicle_checkpoint_nodes.append(gate)
 
 
-func _update_free_vehicle_route() -> void:
+func _update_free_vehicle_route(previous_position: Vector3) -> void:
 	if _free_vehicle_race_finished or _free_vehicle_checkpoint_index >= _free_vehicle_checkpoints.size():
 		return
 	var target: Vector3 = _free_vehicle_checkpoints[_free_vehicle_checkpoint_index]
-	var flat_distance := Vector2(target.x - _player_position.x, target.z - _player_position.z).length()
-	if flat_distance > 13.0 or absf(target.y - _player_position.y) > 8.0:
+	if absf(target.y - _player_position.y) > 8.0:
+		return
+	var segment_start := Vector2(previous_position.x, previous_position.z)
+	var segment_end := Vector2(_player_position.x, _player_position.z)
+	var segment := segment_end - segment_start
+	var segment_length_sq := maxf(segment.length_squared(), 0.001)
+	var along := clampf((Vector2(target.x, target.z) - segment_start).dot(segment) / segment_length_sq, 0.0, 1.0)
+	var closest_point := segment_start + segment * along
+	if closest_point.distance_to(Vector2(target.x, target.z)) > 13.0:
 		return
 	_free_vehicle_checkpoint_nodes[_free_vehicle_checkpoint_index].visible = false
 	_free_vehicle_checkpoint_index += 1
