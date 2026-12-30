@@ -1042,7 +1042,7 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 		if mission_text.contains(keyword):
 			matched = true
 			break
-	if not matched:
+	if not matched and not (_endless_roaming and power_id in ["skybreak_flight", "guardian_teleport", "verdant_rift"]):
 		return {"success":false,"message":"This power is linked to its own mission type. Complete a matching " + String(GameManager.POWER_CATALOG[power_id].get("mission", "guardian")) + " mission to use it."}
 	_guardian_power_cooldown = 4.0
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
@@ -1129,6 +1129,8 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 func _teleport_block_reason() -> String:
 	if _team_mission_active:
 		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
+	if _endless_roaming:
+		return ""
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]:
 		if mission_text.contains(required_context):
@@ -4455,7 +4457,9 @@ func get_contextual_actions() -> Dictionary:
 		if mission_text.contains(keyword):
 			fire_context = true
 			break
-	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
+	# In the single Endless Adventure, the player's assigned flight and
+	# teleport powers are travel controls, not mission-menu rewards.
+	actions["flight"] = special_profile and special_account and (_endless_roaming or flight_context) and not _team_mission_active
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
 	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
