@@ -178,3 +178,12 @@ The game extracts the bundled tree pack to its private app storage on first use,
 - Players may apply for a power, but the server checks for at least one team mission completed by the applicant and another signed-in team member. The server records each member's own completion; one player's result alone does not qualify the whole team. Failed runs do not qualify. Eligible applications still require Kuldeep's approval, and even a direct assignment is blocked until the team check passes. Guest Mode cannot apply for or use online-assigned powers. This check is based on authenticated team membership and a finished team mission, not on a locally saved name. The team system uses player search and invitations; it is not automatic random matchmaking.
 - Endless exploration includes a procedural Forest City Edge biome, compact generated skyline, evacuation support, rooftop rescue, bridge inspection, hospital supply airlift and rescue-aircraft coordination. The original journey still begins in the jungle.
 - The world contains a procedural fleet and periodic rescue-aircraft flyovers. A contextual, screen-reader-labelled Travel action moves the player with a nearby ranger vehicle; during an active aircraft pass it can request a fast airlift to the next landing zone. These are original game assets, not copied movie recordings.
+
+
+## Niharika Earth world map and optional Hindu wedding
+
+The Niharika Earth coordinate atlas remains the global location foundation. The current map poster is a visual direction reference; the interactive in-game map with detailed coastlines, country borders, city markers and region selection is still a separate implementation task.
+
+The optional Hindu wedding feature is available from Profile and Settings for signed-in players. It supports mutual proposals, a seven-stage ceremony, invitations to players with active online presence, ceremony viewing and blessings. It is a family-friendly in-game celebration, not a legal marriage or a real-world commitment. Solo and guest play remain available without taking part.
+
+See [Marriage and Wedding System](MARRIAGE_AND_WEDDING_SYSTEM.md) and [Niharika Earth World Map Design](NIHARIKA_EARTH_WORLD_MAP_DESIGN.md) for implementation boundaries and remaining presentation work.
