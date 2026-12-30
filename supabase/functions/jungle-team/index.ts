@@ -93,9 +93,9 @@ async function handle(req: Request, body: Record<string, unknown>) {
   if (profile.profile_kind === "guest") return reply({ error: "ONLINE_ACCOUNT_REQUIRED" }, 403);
 
   if (action === "presence_ping") {
-    const { error } = await admin.from("game_player_presence").upsert({
+    const { error } = await admin.from("game_online_presence").upsert({
       user_id: user.id,
-      last_seen: new Date().toISOString(),
+      last_seen_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (error) throw error;
     return reply({ success: true });
@@ -107,8 +107,8 @@ async function handle(req: Request, body: Record<string, unknown>) {
     const followedIds = [...new Set((links ?? []).map((row: { followed_id: string }) => row.followed_id))];
     if (!followedIds.length) return reply({ players: [] });
     const cutoff = new Date(Date.now() - 90_000).toISOString();
-    const { data: presence, error: presenceError } = await admin.from("game_player_presence")
-      .select("user_id").in("user_id", followedIds).gt("last_seen", cutoff).limit(100);
+    const { data: presence, error: presenceError } = await admin.from("game_online_presence")
+      .select("user_id").in("user_id", followedIds).gte("last_seen_at", cutoff).limit(100);
     if (presenceError) throw presenceError;
     const onlineIds = [...new Set((presence ?? []).map((row: { user_id: string }) => row.user_id))];
     if (!onlineIds.length) return reply({ players: [] });
