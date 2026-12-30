@@ -370,6 +370,8 @@ func show_setting(setting_name: String) -> void:
 	# The active expedition chooses its environment automatically.
 	# No player-facing environment picker is used.
 	_safe_lobby_built = false
+	if _inside_building:
+		_player_position = _building_return_position
 	_inside_building = false
 	_interior_root = null
 	_building_return_position = Vector3.ZERO
@@ -2143,7 +2145,7 @@ func _check_world_impact() -> void:
 			var obstacle_position: Vector3 = obstacle.get("position", Vector3.ZERO)
 			var obstacle_radius := float(obstacle.get("radius", 2.0))
 			var entrance_position: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
-			if _player_position.distance_to(entrance_position) <= 3.5:
+			if _player_position.distance_to(entrance_position) <= 8.0:
 				continue
 			if Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length() <= obstacle_radius:
 				collided = true
@@ -3926,7 +3928,7 @@ func _build_vehicle_fleet() -> void:
 		{"name":"Ranger 4x4 Jeep","kind":"jeep","colour":Color(0.18,0.34,0.22),"position":Vector3(-16.0,0.0,8.0)},
 		{"name":"Forest Patrol SUV","kind":"suv","colour":Color(0.18,0.24,0.32),"position":Vector3(16.0,0.0,8.0)},
 		{"name":"Wildlife Rescue Ambulance","kind":"van","colour":Color(0.82,0.84,0.78),"position":Vector3(-18.0,0.0,-8.0)},
-		{"name":"Supply Pickup Truck","kind":"pickup","colour":Color(0.56,0.34,0.16),"position":Vector3(18.0,0.0,-8.0)},
+		{"name":"Supply Pickup Truck","kind":"pickup","colour":Color(0.56,0.34,0.16),"position":Vector3(28.0,0.0,-8.0)},
 		{"name":"Fire Response Truck","kind":"truck","colour":Color(0.68,0.12,0.08),"position":Vector3(-21.0,0.0,15.0)},
 		{"name":"Mobile Command Van","kind":"van","colour":Color(0.16,0.3,0.46),"position":Vector3(21.0,0.0,15.0)},
 		{"name":"All-terrain Quad Bike","kind":"atv","colour":Color(0.76,0.48,0.12),"position":Vector3(-22.0,0.0,-16.0)},
