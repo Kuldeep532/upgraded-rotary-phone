@@ -711,8 +711,10 @@ func reset_progress() -> void:
 func record_discovered_region(region: Dictionary) -> bool:
 	var chunk_x := int(region.get("chunk_x", 0))
 	var chunk_z := int(region.get("chunk_z", 0))
-	var region_id := "%d:%d" % [chunk_x, chunk_z]
-	var discovered: Array = achievements.get("discovered_world_regions", [])
+	var region_seed := int(region.get("seed", 0))
+	var region_id := "%d:%d:%d" % [region_seed, chunk_x, chunk_z]
+	var stored: Variant = achievements.get("discovered_world_regions", [])
+	var discovered: Array = stored if typeof(stored) == TYPE_ARRAY else []
 	for entry in discovered:
 		if typeof(entry) == TYPE_DICTIONARY and String(entry.get("id", "")) == region_id:
 			achievements["current_world_region_id"] = region_id
