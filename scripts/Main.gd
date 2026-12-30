@@ -247,6 +247,7 @@ func _ready() -> void:
 	hud.teleport_back_requested.connect(_on_teleport_back_requested)
 	hud.firecraft_requested.connect(func(): _on_contextual_profile_power_requested("embercraft"))
 	hud.vehicle_travel_requested.connect(_on_vehicle_travel_requested)
+	hud.building_requested.connect(_on_building_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
@@ -917,6 +918,13 @@ func _on_vehicle_travel_requested() -> void:
 		return
 	var result := world.use_nearby_vehicle()
 	_show_world_action_result(result, "vehicle_engine")
+
+
+func _on_building_requested() -> void:
+	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
+		return
+	var result := world.use_building_door()
+	_show_world_action_result(result, "discovery")
 
 
 func _on_guardian_power_requested() -> void:
