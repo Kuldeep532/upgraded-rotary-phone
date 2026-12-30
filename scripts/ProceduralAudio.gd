@@ -503,6 +503,22 @@ func play_cue(cue_name: String) -> void:
 			_notes([[523.0, 0.1], [659.0, 0.1], [784.0, 0.18]])
 		"tip":
 			_notes([[330.0, 0.14], [294.0, 0.2]], 0.4)
+		"city_market":
+			# Six quiet synthetic layers suggest a lively market without recorded crowd loops.
+			_voice(118.0, 0.42, 0.035, 0.0, 7)
+			_voice(176.0, 0.36, 0.028, 0.07, 7)
+			_voice(264.0, 0.30, 0.025, 0.14, 6)
+			_voice(352.0, 0.24, 0.022, 0.21, 6)
+			_voice(528.0, 0.18, 0.018, 0.28, 5)
+			_voice(704.0, 0.14, 0.014, 0.35, 5)
+		"city_engine":
+			_voice(62.0, 0.48, 0.12, 0.0, 3)
+			_voice(94.0, 0.36, 0.09, 0.04, 3)
+			_voice(148.0, 0.24, 0.06, 0.09, 4)
+		"city_horn":
+			_notes([[392.0, 0.16], [349.0, 0.20]], 0.12)
+		"shop_purchase":
+			_notes([[659.0, 0.05], [784.0, 0.07], [988.0, 0.10]], 0.18)
 		"calm":
 			_voice(220.0, 3.0, 0.22, 0.0, 1)
 			_voice(277.0, 3.0, 0.16, 0.2, 1)
