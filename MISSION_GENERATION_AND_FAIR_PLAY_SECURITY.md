@@ -11,6 +11,7 @@ Current source catalogue:
 - The category index changes every mission; the variation index advances after each complete pass through all 202 categories. This covers the full Cartesian product before a catalogue cycle repeats.
 - Three distinct action prompts rotate through the action library for each new mission.
 - The tactical encounter rotation now contains 17 operation scenarios, including hostage rescue, night-market robbery response, mountain blockade, river-ferry interception, high-rise rescue under hostile fire, island outpost defence and emergency convoy protection. These scenarios use the existing non-graphic, rescue-first encounter system rather than introducing a separate battle mode.
+- Hostile field encounters now have three opponents with different restraint requirements: a lookout, an armoured guard and an outpost captain. Close-range restraint and the non-lethal rescue net reduce restraint progress; the mission's combat objective unlocks only after all three are secured. Wildlife deterrence cannot falsely complete a human-hostile objective.
 - Every endless expedition uses this catalogue; it no longer randomly switches to a smaller alternate mission builder.
 - Existing region, biome, wildlife, weather, landmark and specialist data are combined at runtime. Nearby world chunks are generated as needed and distant chunks are released.
 
