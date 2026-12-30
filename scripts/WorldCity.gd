@@ -1220,36 +1220,8 @@ func return_from_teleport() -> String:
 
 
 func use_teleport_room(_confirmed_stuck: bool = true) -> String:
-	last_move_succeeded = false
-	if _team_mission_active:
-		return "Safe Route Return is unavailable during a team mission. Stay with your teammates and follow the shared route."
-	if not active or not is_instance_valid(_avatar_rig):
-		return "Safe Route Return is available only during an active adventure."
-	if _climb_in_progress:
-		return "Safe Route Return is waiting for your current movement to finish."
-	var origin := _player_position
-	var destination := _mission_site_position
-	# The mission beacon is placed on the safe bank or a marked trail point.
-	# This same recovery works in story and endless operations.
-	_climb_in_progress = true
-	_spawn_combat_flash(origin + Vector3.UP, Color(0.25, 0.82, 0.58))
-	var fade := create_tween()
-	fade.tween_property(_avatar_rig, "scale", Vector3(0.08, 0.08, 0.08), 0.18)
-	fade.tween_callback(func():
-		if is_instance_valid(_avatar_rig):
-			_avatar_rig.position = destination
-			_spawn_combat_flash(destination + Vector3.UP, Color(0.25, 0.82, 0.58))
-	)
-	fade.tween_property(_avatar_rig, "scale", Vector3.ONE, 0.2)
-	await fade.finished
-	_player_position = destination
-	_teleport_return_available = false
-	_sync_avatar()
-	_climb_in_progress = false
-	last_move_succeeded = true
-	if _endless_roaming:
-		_ensure_endless_chunks()
-	return "Safe Route Return complete. You are back on firm ground at a known route point. Your mission progress, supplies and score are unchanged."
+	# Keep older callers on the same real-route recovery behaviour.
+	return await retrace_travelled_route()
 
 
 
@@ -2656,6 +2628,10 @@ func is_boarded_vehicle_active() -> bool:
 
 func get_boarded_vehicle_status() -> Dictionary:
 	return {"active":is_boarded_vehicle_active(),"kind":_boarded_vehicle_kind}
+
+
+func get_boarded_vehicle_audio_mode() -> String:
+	return "bike" if _boarded_vehicle_kind in ["bike", "atv", "snowmobile"] else "car"
 
 
 func retrace_travelled_route() -> String:
@@ -4666,6 +4642,10 @@ func use_nearby_vehicle() -> Dictionary:
 		_boarded_vehicle.position = _player_position
 		_boarded_vehicle = null
 		_boarded_vehicle_kind = ""
+		_player_position += Vector3(0.0, 0.0, 2.8)
+		if _endless_roaming:
+			_ensure_endless_chunks()
+		_record_travel_position()
 		if is_instance_valid(_avatar_rig):
 			_avatar_rig.visible = true
 			_sync_avatar()
