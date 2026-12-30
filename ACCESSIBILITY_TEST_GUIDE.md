@@ -15,14 +15,17 @@ This is a manual Android phone test. It does not start an automatic build.
 ## Game Screen Reader Mode
 
 1. Enable the game's built-in Screen Reader Mode before starting a level. Android TalkBack is a separate service and is not controlled by the game.
-2. Use the same single joystick on the left as normal mode. Keep one finger on it, move from the centre toward the direction you want to travel, and release to stop.
-3. There are no separate forward, back, left or right movement buttons. One-finger swipes do not move the player; movement is through the joystick only.
+2. Use the same single joystick on the left as normal mode. Keep one finger on it and hold while moving from the centre toward the direction you want to travel. Without lifting that finger, slide it to steer left, right, forward or back. Release to stop.
+3. There are no separate forward, back, left or right movement buttons. One-finger swipes outside the joystick do not move the player; movement and steering are through the held joystick only.
 4. The built-in reader handles touch exploration and action selection outside the joystick area. Touch an action once to hear its name, then double tap the same action within 1.8 seconds to activate it.
 5. During a mission decision, swipe to browse the choices and double tap the selected choice. The world remains paused while choices are open.
 6. Two-finger swipes browse or repeat spoken guidance. Four-finger shortcuts remain available: left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads Mission Guide.
 7. Use one screen-reader gesture system at a time during gameplay: Android TalkBack with standard accessible controls, or the game's built-in Game Screen Reader. Their touch gestures can compete if both are active together. The game never enables or disables Android TalkBack.
 8. Movement should be about 20 percent slower than normal mode, while remaining responsive.
-9. Ordinary movement, narration finishing and scene ambience must not steal focus or cause repeated announcements.
+9. Hold the joystick continuously for smooth movement. Slide the same finger to change direction without lifting it; release to stop. Confirm the avatar does not lag behind the joystick.
+10. Test walking off the mountain trail at height: the player should fall to lower ground, hear the fall effect and lose health. Test entering and leaving water: the player should swim and the companion should announce water entry/exit.
+11. Test contact with trees and city buildings: collision should play an impact sound and reduce health without an invisible wall preventing all movement.
+12. Ordinary movement, narration finishing and scene ambience must not steal focus or cause repeated announcements.
 10. In swimming scenes, confirm that the splash is followed by several swimming strokes and a clear exit onto the far bank.
 
 ## Physical Mission Locations
