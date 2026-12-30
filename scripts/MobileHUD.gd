@@ -563,21 +563,54 @@ func _build() -> void:
 
 	_world_map_panel = PanelContainer.new()
 	_world_map_panel.name = "NearbyWorldMap"
-	_world_map_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_map_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_world_map_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.045, 0.055, 0.94), Color(0.3, 0.82, 0.76, 0.96), 2, 12, 12))
 	_world_map_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_world_map_panel.offset_left = -390.0
 	_world_map_panel.offset_right = -18.0
 	_world_map_panel.offset_top = 132.0
-	_world_map_panel.offset_bottom = 292.0
+	_world_map_panel.offset_bottom = 470.0
 	_world_map_panel.visible = false
 	_world_map_panel.accessibility_name = "World map terminal information"
 	_world_map_panel.accessibility_description = "The map opens when you approach the physical terminal and closes when you walk away."
 	add_child(_world_map_panel)
-	_world_map_label = _label(22, Color(0.88, 1.0, 0.96))
+	var world_map_content := VBoxContainer.new()
+	world_map_content.add_theme_constant_override("separation", 6)
+	_world_map_panel.add_child(world_map_content)
+	_world_map_label = _label(18, Color(0.88, 1.0, 0.96))
 	_world_map_label.name = "WorldMapDetails"
 	_world_map_label.focus_mode = Control.FOCUS_ALL
-	_world_map_panel.add_child(_world_map_label)
+	world_map_content.add_child(_world_map_label)
+	var map_travel_title := _label(15, Color(0.76, 0.9, 0.86))
+	map_travel_title.text = "Travel to a nearby region"
+	world_map_content.add_child(map_travel_title)
+	var travel_rows := [
+		[{"label":"North","direction":Vector2i(0, -1)}, {"label":"South","direction":Vector2i(0, 1)}],
+		[{"label":"East","direction":Vector2i(1, 0)}, {"label":"West","direction":Vector2i(-1, 0)}]
+	]
+	for travel_row in travel_rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		world_map_content.add_child(row)
+		for item in travel_row:
+			var travel_button := Button.new()
+			var travel_label := String(item["label"])
+			var travel_direction: Vector2i = item["direction"]
+			travel_button.text = travel_label
+			travel_button.accessibility_name = "Travel " + travel_label + " to the next region"
+			travel_button.accessibility_description = "Travel to the neighbouring generated region in this direction."
+			travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			travel_button.pressed.connect(func(): world_map_travel_requested.emit(travel_direction))
+			row.add_child(travel_button)
+			_world_map_travel_buttons.append(travel_button)
+	var return_button := Button.new()
+	return_button.text = "Return to Base Camp"
+	return_button.accessibility_name = "Return to base camp"
+	return_button.accessibility_description = "Travel back to the safe starting hub."
+	return_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return_button.pressed.connect(func(): world_map_travel_requested.emit(Vector2i(99, 99)))
+	world_map_content.add_child(return_button)
+	_world_map_travel_buttons.append(return_button)
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
