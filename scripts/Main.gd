@@ -1085,7 +1085,7 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if index == -3:
+	if index in [-3, -7]:
 		_launch_story(index)
 		return
 	if index < 0:
@@ -1107,7 +1107,7 @@ func _launch_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if index < 0 and index not in [-3, -4, -5, -6] and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+	if index < 0 and index not in [-3, -4, -5, -6, -7] and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
 		hud.show_feedback("Advanced Adventure requires a private invited player account. Open Profile and sign in to continue. Your basic Guest Mode story remains available.", false, 7.0)
 		hud.show_profile()
 		return
@@ -1126,6 +1126,8 @@ func _launch_story(index: int) -> void:
 			seed_value = Time.get_date_string_from_system().hash()
 		elif index == -3:
 			seed_value = int(Time.get_unix_time_from_system()) ^ 0x51A7
+		elif index == -7:
+			seed_value = int(Time.get_unix_time_from_system()) ^ 0x5A17
 		world.begin_endless_exploration()
 		if index in [-4, -5, -6]:
 			_free_vehicle_finish_announced = false
