@@ -101,6 +101,7 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_risk_strikes = clampi(int(saved.get("risk_strikes", 0)), 0, 4)
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
+	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 1800.0)), 300.0, 3600.0)
 	_current = String(saved.get("current", story.get("start", "")))
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
