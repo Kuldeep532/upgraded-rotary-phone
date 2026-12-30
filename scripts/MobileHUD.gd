@@ -1357,60 +1357,48 @@ func show_menu(in_story: bool) -> void:
 
 
 func show_start_game_screen() -> void:
+	# Keep the first playable choice obvious. Optional destinations stay below it,
+	# while team invitations are handled in the dedicated squad room.
 	_start_selected_players.clear()
 	var box := _open_modal("operation_select")
-	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
-	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose Play Alone to continue your own story, or Play with People to invite other players. You can also explore, drive, fly or try a survival challenge."
+	box.add_child(_head("READY FOR YOUR NEXT MISSION?", 40, ACCENT))
+	var intro := _label(23, Color.WHITE)
+	intro.text = "Choose one option and jump straight into the action. Your saved progress stays safe."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
-	var online_heading := _label(23, ACCENT)
-	online_heading.text = "PEOPLE YOU FOLLOW — ONLINE NOW"
-	box.add_child(online_heading)
-	_start_online_players = VBoxContainer.new()
-	_start_online_players.add_theme_constant_override("separation", 8)
-	box.add_child(_start_online_players)
-	box.add_child(_button("CONTINUE WITH SELECTED PEOPLE", _continue_with_selected_online_players, 24, 82.0))
-	if _team_access_token.is_empty():
-		var sign_in_note := _label(20, Color(0.82, 0.9, 0.86))
-		sign_in_note.text = "Sign in to see which people you follow are online."
-		_start_online_players.add_child(sign_in_note)
-	else:
-		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
-		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("PLAY SOLO — MAIN CAMPAIGN", show_solo_journey_options, 29, 100.0)
-	story_button.accessibility_name = "Play Solo — Main Campaign"
-	story_button.accessibility_description = "Play the one continuous main story alone. Your Guardian stays beside your profile, and saved progress can be resumed."
-	box.add_child(story_button)
-	var others_button := _button("PLAY WITH SQUAD", func():
-		close_modal()
-		team_requested.emit()
-	, 28, 96.0)
-	others_button.accessibility_name = "Play with Squad"
-	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
-	box.add_child(others_button)
-	var explore_button := _button("WORLD EXPLORATION", func():
+
+	var solo := _button("START SOLO MISSION", show_solo_journey_options, 30, 104.0)
+	solo.accessibility_name = "Start Solo Mission"
+	solo.accessibility_description = "Continue your saved story or start a fresh journey. No team setup is required."
+	box.add_child(solo)
+
+	var endless := _button("ENDLESS ADVENTURE", func():
 		close_modal()
 		story_chosen.emit(-3)
-	, 30, 108.0)
-	explore_button.accessibility_name = "World Exploration"
-	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
-	box.add_child(explore_button)
-	var map_button := _button("WORLD MAP AND DESTINATIONS", show_world_map_screen, 25, 86.0)
-	map_button.accessibility_name = "World Map and Destinations"
-	map_button.accessibility_description = "Open nearby, national, international and world map levels with screen-reader-friendly navigation."
-	box.add_child(map_button)
-	var free_adventure := _button("VEHICLES AND FLIGHT", show_free_adventure_screen, 28, 96.0)
-	free_adventure.accessibility_name = "Free Adventure and Racing"
-	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
-	box.add_child(free_adventure)
-	var survival_button := _button("SURVIVAL CHALLENGE", func():
+	, 28, 96.0)
+	endless.accessibility_name = "Endless Adventure"
+	endless.accessibility_description = "Enter the open world, explore freely and complete missions whenever you are ready. Available offline."
+	box.add_child(endless)
+
+	var squad := _button("PLAY WITH TEAMS", func():
 		close_modal()
-		story_chosen.emit(-1)
-	, 27, 100.0)
-	survival_button.accessibility_name = "Endless Survival Challenge"
-	survival_button.accessibility_description = "Enter the continuing survival mode where a generated survival mission is active from the beginning."
-	box.add_child(survival_button)
-	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
+		team_requested.emit()
+	, 27, 92.0)
+	squad.accessibility_name = "Play with Teams"
+	squad.accessibility_description = "Open your squad room to invite players and start a shared mission. Team play requires an online account and internet connection."
+	box.add_child(squad)
+
+	var vehicles := _button("DRIVE AND FLY", show_free_adventure_screen, 27, 92.0)
+	vehicles.accessibility_name = "Drive and Fly"
+	vehicles.accessibility_description = "Start a car race, bike ride or airplane flight without entering a story mission."
+	box.add_child(vehicles)
+
+	var map_button := _button("WORLD MAP", show_world_map_screen, 24, 82.0)
+	map_button.accessibility_name = "World Map"
+	map_button.accessibility_description = "Browse the world atlas and accessible destination information. Map browsing does not trigger teleportation."
+	box.add_child(map_button)
+
+	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 22, 76.0))
 	call_deferred("_announce_screen_content")
 
 
