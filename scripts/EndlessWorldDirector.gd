@@ -361,7 +361,7 @@ static func generated_city_name(chunk_x: int, chunk_z: int) -> String:
 	return prefix + suffix
 
 static func _is_city_mission_type(mission_type: String) -> bool:
-	for keyword in ["city", "market", "shop", "urban", "marriage hall", "celebration hall", "festival", "bus depot", "railway", "airport", "aircraft", "public park", "community kitchen", "repair shop", "hospital", "police station", "fire station", "school", "community", "clinic", "apartment", "library", "museum", "power station", "rescue centre", "rail station", "hotel", "settlement"]:
+	for keyword in ["city", "market", "shop", "urban", "marriage hall", "celebration hall", "festival", "bus depot", "railway", "airport", "aircraft", "public park", "community kitchen", "repair shop", "hospital", "police station", "fire station", "school evacuation", "community clean-water", "community first-aid", "community water purification", "clinic", "apartment", "library", "museum", "power station", "rescue centre", "rail station", "hotel", "settlement"]:
 		if mission_type.contains(keyword):
 			return true
 	return false
