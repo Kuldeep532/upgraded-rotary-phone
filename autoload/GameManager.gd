@@ -38,7 +38,7 @@ const POWER_CATALOG := {
 	"guardian_pulse": {"name": "Guardian Pulse", "description": "A wide protective pulse briefly pushes danger away from nearby survivors.", "mission": "Crowd Protection"},
 	"chrono_veil": {"name": "Chrono Veil", "description": "A short slow-motion veil creates time to escape a dangerous encounter.", "mission": "Timed Escape"},
 	"nature_bind": {"name": "Nature Bind", "description": "Living vines hold a hostile target in place without harming wildlife.", "mission": "Safe Capture"},
-	"aegis_link": {"name": "Niharika Aegis Link", "description": "Niharika links her Guardian Aegis with Kuldeep, sharing a protective shield.", "mission": "Companion Rescue"},
+	"aegis_link": {"name": "Guardian Aegis Link", "description": "Your guardian companion links her protective shield with Kuldeep.", "mission": "Companion Rescue"},
 	"skybreak_flight": {"name": "Skybreak Flight", "description": "A controlled flight burst reaches elevated rescue platforms and rooftops.", "mission": "High-Rise Rescue"},
 	"rescue_beacon": {"name": "Rescue Beacon", "description": "Highlights the mission rescue point and marks the safest route.", "mission": "Evacuation"},
 	"nexus_surge": {"name": "Nexus Surge", "description": "Kuldeep and Niharika combine their guardian energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"},
@@ -257,7 +257,7 @@ func select_power(power_id: String) -> bool:
 
 func get_player_role() -> String:
 	if has_niharika_guardian_access():
-		return "Niharika's Guardian"
+		return "Field Guardian"
 	return "Field Guardian"
 
 
