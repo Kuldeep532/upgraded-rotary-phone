@@ -190,3 +190,8 @@ The Wildlands coordinate system supports the generated open world and automatic 
 ## Player connections and accessible orientation
 
 Players can use Profile → Add Connections to find a player by game name, choose a relationship and add them. Profile also shows Followers and Following, and each player can save a short introduction. Online team invitations and player-to-player wedding proposals require an existing connection. Basic solo play remains available without one. Menus use portrait; gameplay uses landscape by default and remains portrait when Accessibility is enabled. Open public text chat is not enabled; team push-to-talk voice remains available. See [Player Connections and Accessibility Guide](PLAYER_CONNECTIONS_AND_ACCESSIBILITY_GUIDE.md).
+
+
+## Living world generation
+
+See [WORLD_GENERATION_ARCHITECTURE.md](WORLD_GENERATION_ARCHITECTURE.md) for the reusable city and building catalogue, real-time building entry, temple missions, deterministic identities, streaming limits and mobile performance rules.
