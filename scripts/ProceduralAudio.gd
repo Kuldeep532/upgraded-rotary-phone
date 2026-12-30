@@ -160,8 +160,11 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 		"waterfall":
 			layers = [["res://assets/sounds/loswin23-flowing-river-623417.mp3", 0.72], ["res://assets/sounds/freesound_community-flowing-water-67421.mp3", 0.34], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.12]]
 		"forest_city", "city", "city_edge", "urban":
-			# A forest-edge settlement: distant people, soft wind and a light nature bed.
-			layers = [["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.24], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.16], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.10]]
+			# City voices and traffic are generated dynamically below; avoid a recognisable looping crowd recording.
+			layers = [["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.13], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.06]]
+		"airport":
+			# Airport crowd, terminal announcements and distant turbine wash are synthesised dynamically.
+			layers = [["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.05]]
 		"storm":
 			layers = [["res://assets/sounds/ribhavagrawal-heavy-rain-233883.mp3", 0.62], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.30], ["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.08]]
 		"hut":
@@ -170,8 +173,9 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 			layers = [["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.40], ["res://assets/sounds/loswin23-gently-flowing-river-643094.mp3", 0.16], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.10]]
 		_:
 			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.24]]
-	if text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team"):
-		layers.append(["res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.18])
+	if (text_key.contains("crowd") or text_key.contains("applaud") or text_key.contains("rescue team")) and kind not in ["city", "urban", "forest_city", "city_edge", "airport"]:
+		# Contextual crowd texture is synthesised later; no repeated recorded voices.
+		_noise_target = maxf(_noise_target, 0.035)
 	# Fade old layers out while new layers fade in; six channels allow a short overlap.
 	for i in _ambient_targets.size():
 		_ambient_targets[i] = 0.0
@@ -761,9 +765,12 @@ func _process(delta: float) -> void:
 			_airport_t -= delta
 			if _airport_t <= 0.0:
 				_airport_t = _rng.randf_range(13.0, 21.0)
-				_voice(56.0, 3.1, 0.052, 0.0, 6)
-				_voice(118.0, 2.5, 0.022, 0.15, 2)
-				_voice(880.0, 0.10, 0.012, 0.0, 9)
+				_voice(_rng.randf_range(42.0, 64.0), _rng.randf_range(2.4, 3.8), 0.052, 0.0, 6)
+				_voice(_rng.randf_range(92.0, 142.0), _rng.randf_range(1.8, 2.8), 0.026, 0.15, 2)
+				# Short, varied terminal chime; it is deliberately not speech or a repeated word.
+				var chime := _rng.randf_range(720.0, 1040.0)
+				_voice(chime, 0.10, 0.012, 0.0, 9)
+				_voice(chime * _rng.randf_range(1.12, 1.28), 0.12, 0.010, 0.16, 9)
 	var dt := 1.0 / MIX_RATE
 	var buf := PackedFloat32Array()
 	buf.resize(frames)
