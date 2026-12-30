@@ -2599,7 +2599,10 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			"TEAM_LEADER_REQUIRED": "Only the team leader can start the mission after everyone is ready.",
 			"ONLINE_ACCOUNT_REQUIRED": "Only signed-in player accounts can join online teams.",
 			"TEAM_MEMBERSHIP_REQUIRED": "Join or accept the team before inviting another player.",
-			"SIGN_IN_REQUIRED": "Your online session has expired. Please log in again."
+			"SIGN_IN_REQUIRED": "Your online session has expired. Please log in again.",
+			"MISSION_SESSION_MISMATCH": "This mission session could not be verified. Return to the team lobby and start a new mission.",
+			"MISSION_COMPLETION_TOO_EARLY": "The mission result is not ready to submit yet. Continue the mission and try again after a little more play.",
+			"MISSION_ALREADY_RECORDED": "Your result for this team mission has already been recorded."
 		}
 		if is_instance_valid(_team_status_label):
 			_team_status_label.text = String(friendly.get(error_key, "The team action could not be completed. Please try again."))
@@ -2612,6 +2615,8 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 				_team_status_label.text = "Your team has been updated."
 			_team_request("status")
 		"finish":
+			if bool(data.get("awaiting_teammates", false)) and is_instance_valid(_team_status_label):
+				_team_status_label.text = "Your result has been recorded. Waiting for the other team members to finish."
 			if _leave_team_after_failure:
 				_leave_team_after_failure = false
 				_team_request("leave_team")
