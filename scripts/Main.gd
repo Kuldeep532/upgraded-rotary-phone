@@ -45,11 +45,16 @@ func _process(delta: float) -> void:
 		_mobile_move_elapsed += delta
 		if _mobile_move_elapsed >= (0.62 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 0.38):
 			_mobile_move_elapsed = 0.0
-			world.move_with_direction(_mobile_move_axis)
+			var reader_mode := _system_screen_reader_active or (hud != null and hud._screen_reader_active())
+			var movement_pace := "walk"
+			if not reader_mode and _mobile_move_axis.length() >= 0.92:
+				movement_pace = "run"
+			var movement_speed := 0.85 if reader_mode else (1.25 if movement_pace == "run" else 1.0)
+			world.move_with_direction(_mobile_move_axis, movement_speed)
 			world.consume_endless_region_change()
 			if world.last_move_succeeded:
 				_recent_blocked_moves = 0
-				audio.play_footstep(world.get_footstep_surface())
+				audio.play_movement_step(world.get_footstep_surface(), movement_pace)
 			else:
 				_recent_blocked_moves += 1
 				if _recent_blocked_moves == 2 and hud != null:
@@ -980,7 +985,7 @@ func _on_movement_requested(direction: Vector2) -> void:
 		if report.to_lower().contains("jumped") or report.to_lower().contains("crossed the river"):
 			audio.play_cue("splash")
 		else:
-			audio.play_footstep(world.get_footstep_surface())
+			audio.play_movement_step(world.get_footstep_surface(), "walk")
 	hud.show_feedback(report, world.last_move_succeeded, 1.5)
 	if not region_changed and not reader_mode:
 		hud.announce_action(report)
