@@ -217,6 +217,7 @@ var _leave_team_after_failure: bool = false
 var _team_status_label: Label
 var _team_results: VBoxContainer
 var _team_following: VBoxContainer
+var _start_online_players: VBoxContainer
 var _team_selected_members: Dictionary = {}
 var _team_following_loaded: bool = false
 var _team_invite_queue: Array[String] = []
@@ -1355,6 +1356,19 @@ func show_start_game_screen() -> void:
 	var intro := _label(25, Color.WHITE)
 	intro.text = "Choose Play Alone to continue your own story, or Play with People to invite other players. You can also explore, drive, fly or try a survival challenge."
 	box.add_child(intro)
+	var online_heading := _label(23, ACCENT)
+	online_heading.text = "PEOPLE YOU FOLLOW — ONLINE NOW"
+	box.add_child(online_heading)
+	_start_online_players = VBoxContainer.new()
+	_start_online_players.add_theme_constant_override("separation", 8)
+	box.add_child(_start_online_players)
+	if _team_access_token.is_empty():
+		var sign_in_note := _label(20, Color(0.82, 0.9, 0.86))
+		sign_in_note.text = "Sign in to see which people you follow are online."
+		_start_online_players.add_child(sign_in_note)
+	else:
+		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
+		call_deferred("_team_request", "following_online_players")
 	var story_button := _button("PLAY ALONE", _continue_campaign, 29, 100.0)
 	story_button.accessibility_name = "Play Alone"
 	story_button.accessibility_description = "Start or resume your own story missions. No other player will join this game."
@@ -3153,6 +3167,8 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			_render_team_search(data.get("players", []))
 		"following_players":
 			_render_following_players(data.get("players", []))
+		"following_online_players":
+			_render_start_online_players(data.get("players", []))
 		"create_team", "respond_invite", "ready", "leave_team":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
@@ -3180,6 +3196,28 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			if _modal_kind == "team" and not _team_following_loaded:
 				_team_following_loaded = true
 				call_deferred("_team_request", "following_players")
+
+
+func send_presence_ping() -> void:
+	if not _team_access_token.is_empty():
+		_team_request("presence_ping")
+
+
+func _render_start_online_players(players: Array) -> void:
+	if not is_instance_valid(_start_online_players):
+		return
+	for child in _start_online_players.get_children():
+		child.queue_free()
+	if players.is_empty():
+		var empty := _label(20, Color(0.82, 0.9, 0.86))
+		empty.text = "No one you follow is online right now. You can still play alone or invite someone from the player room."
+		_start_online_players.add_child(empty)
+		return
+	for player in players:
+		var online_name := String(player.get("username", "Player"))
+		var online_label := _label(22, GOOD)
+		online_label.text = online_name + " — Online"
+		_start_online_players.add_child(online_label)
 
 
 func _render_following_players(players: Array) -> void:
