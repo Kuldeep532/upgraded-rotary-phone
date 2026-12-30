@@ -491,9 +491,9 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
-	_title.text = "NIGHTRIFT"
+	_title.text = "NIGHT DRIFT"
 	top.add_child(_title)
-	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
+	var menu_btn := _button("GAME MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
 	top.add_child(menu_btn)
 
@@ -642,45 +642,45 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
-	_weapon_button = _button("DETER", func(): weapon_requested.emit(), 16, 58.0)
+	_weapon_button = _button("WILDLIFE DETERRENT", func(): weapon_requested.emit(), 16, 58.0)
 	_weapon_button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(_weapon_button)
 	_weapon_button.accessibility_name = "Activate wildlife deterrent"
 	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
 	_weapon_button.visible = false
 	_action_column.add_child(_weapon_button)
-	_pickup_button = _context_button("PICK UP", "Pick up nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
+	_pickup_button = _context_button("COLLECT SUPPLIES", "Collect nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
 	_action_column.add_child(_pickup_button)
-	_equip_button = _context_button("EQUIP", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
+	_equip_button = _context_button("COLLECT EQUIPMENT", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
 	_action_column.add_child(_equip_button)
 	_attack_button = _context_button("RESTRAIN", "Use a safe close-range restraint to hold a hostile attacker without injury.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
 	_fire_button = _context_button("RESCUE NET", "Launch a non-lethal restraint net at a hostile attacker. Use the sound-and-light deterrent to guide dangerous wildlife away. Never target civilians or animals.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
-	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
+	_teleport_button = _context_button("GUARDIAN TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
 	_teleport_button.accessibility_name = "Teleport"
 	_action_column.add_child(_teleport_button)
 	_teleport_back_button = _context_button("TELEPORT BACK", "Return to the exact place where your last teleport began. Mission progress is preserved.", func(): teleport_back_requested.emit())
 	_teleport_back_button.accessibility_name = "Teleport Back"
 	_action_column.add_child(_teleport_back_button)
-	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
+	_flight_button = _context_button("GUARDIAN FLIGHT", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
 	_flight_button.accessibility_name = "Fly over"
 	_action_column.add_child(_flight_button)
-	_firecraft_button = _context_button("FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button = _context_button("LIGHT SIGNAL FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
 	_firecraft_button.accessibility_name = "Light signal fire"
 	_action_column.add_child(_firecraft_button)
-	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
+	_vehicle_button = _context_button("USE VEHICLE", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
 	_action_column.add_child(_power_button)
 	_weapon_cycle_button = _context_button("RESCUE TOOLS", "Choose between the non-lethal rescue tools you have collected.", func(): weapon_cycle_requested.emit())
 	_action_column.add_child(_weapon_cycle_button)
-	_eat_button = _context_button("EAT", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
+	_eat_button = _context_button("EAT FOOD", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
 	_action_column.add_child(_eat_button)
-	_drink_button = _context_button("DRINK", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
+	_drink_button = _context_button("DRINK WATER", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
 	_action_column.add_child(_drink_button)
-	_rest_button = _context_button("REST", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
+	_rest_button = _context_button("REST AT SAFE CAMP", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
 	_action_column.add_child(_rest_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
@@ -1312,7 +1312,7 @@ func show_menu(in_story: bool) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("JUNGLE SURVIVOR", 48, ACCENT))
+	box.add_child(_head("NIGHT DRIFT", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
 	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
