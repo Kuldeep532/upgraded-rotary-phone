@@ -8,6 +8,8 @@ signal thunder
 signal wildlife_call_requested(species: String, kind: String, distance: float)
 signal daisy_alert_requested(message: String)
 signal survival_health_changed(current_health: int, maximum_health: int)
+signal impact_sound_requested(sound_name: String)
+signal water_state_changed(is_in_water: bool)
 signal wildlife_threat_state_changed(state: String, species: String, distance: float)
 signal vehicle_sound_requested(sound_kind: String)
 signal vehicle_nearby_changed(vehicle_name: String, distance: float)
@@ -95,6 +97,9 @@ var _guardian_auto_intercept_cooldown: float = 0.0
 var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
+var _fall_in_progress: bool = false
+var _impact_cooldown: float = 0.0
+var _was_in_water: bool = false
 var _wildlife_attack_cooldown: float = 0.0
 var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
@@ -1984,15 +1989,118 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	var next_nearest := _nearest_trail_point(proposed)
 	# Keep the marked route easy to follow without making it a narrow invisible
 	# corridor. Players may step aside to explore nearby clear ground and rejoin.
-	if float(next_nearest["distance"]) > maxf(_trail_width * 0.5 + 0.65, 4.8):
-		return "The open ground ends here. Turn gently toward the marked trail to continue exploring."
+	var off_trail_distance := float(next_nearest["distance"])
+	var trail_limit := maxf(_trail_width * 0.5 + 0.65, 4.8)
 	if proposed.x < -24.0 or proposed.x > 24.0 or proposed.z < -30.0 or proposed.z > 24.0:
-		return "The marked trail ends here. Turn back toward the mountain route."
-	proposed.y = float(next_nearest["point"].y)
+		return "The open area ends here. Turn back toward the trail or choose another direction."
+	if off_trail_distance > trail_limit:
+		if _player_position.y > 1.0:
+			return _fall_from_mountain_edge(proposed)
+		# Ground-level exploration is free; leaving the trail is not an invisible wall.
+		proposed.y = 0.0
+	else:
+		proposed.y = float(next_nearest["point"].y)
 	_player_position = proposed
 	last_move_succeeded = true
 	_sync_avatar()
+	_check_world_impact()
+	_update_water_state()
 	return describe_priority_surroundings()
+
+
+func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> String:
+	# Continuous, frame-scaled movement: holding and steering the joystick feels
+	# like walking rather than taking a new fixed step every few tenths of a second.
+	last_move_succeeded = false
+	if direction.length() < 0.08:
+		return "Stopped."
+	if _climb_in_progress or _fall_in_progress:
+		return "Movement is settling."
+	var speed := 3.4 if pace < 1.1 else 5.2
+	var vehicle_multiplier := 1.0
+	if is_free_vehicle_mode_active():
+		vehicle_multiplier = 5.0 if _free_vehicle_mode == "aircraft" else (4.2 if _free_vehicle_mode == "car" else 3.5)
+	elif is_instance_valid(_boarded_vehicle):
+		vehicle_multiplier = _boarded_vehicle_speed_multiplier()
+	var step_distance := clampf(delta, 0.0, 0.06) * speed * vehicle_multiplier
+	var previous_position := _player_position
+	var report := move_player(direction.normalized(), step_distance)
+	if last_move_succeeded and is_free_vehicle_mode_active():
+		_free_vehicle_distance += step_distance
+		_update_free_vehicle_route(previous_position)
+		if is_instance_valid(_free_vehicle_root):
+			_free_vehicle_root.position = _player_position
+			_free_vehicle_root.rotation.y = atan2(direction.x, direction.y)
+	elif last_move_succeeded and is_instance_valid(_boarded_vehicle):
+		_boarded_vehicle.position = _player_position
+		_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
+	_update_water_state()
+	_check_world_impact()
+	return report
+
+
+func is_player_in_water() -> bool:
+	if not bool(_cfg.get("river", false)):
+		return false
+	var river_z := 14.0 if bool(_cfg.get("fall", false)) else (14.0 if current == "waterfall" else 0.0)
+	var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else 2.25)
+	return absf(_player_position.x) <= half_width and absf(_player_position.z - river_z) <= (7.0 if current == "lakeside" else 24.0)
+
+
+func _update_water_state() -> void:
+	var in_water := is_player_in_water()
+	if in_water != _was_in_water:
+		_was_in_water = in_water
+		water_state_changed.emit(in_water)
+		if in_water:
+			impact_sound_requested.emit("splash")
+		else:
+			impact_sound_requested.emit("soft_landing")
+
+
+func _fall_from_mountain_edge(destination: Vector3) -> String:
+	if _fall_in_progress:
+		return "You are already falling."
+	_fall_in_progress = true
+	_climb_in_progress = true
+	var landing := destination
+	landing.y = 0.0
+	_survival_health = maxi(0, _survival_health - 18)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	impact_sound_requested.emit("body_fall")
+	_player_position = landing
+	_avatar_moving_timer = 0.7
+	if is_instance_valid(_avatar_rig):
+		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
+			_avatar_move_tween.kill()
+		_avatar_move_tween = create_tween()
+		_avatar_move_tween.tween_property(_avatar_rig, "position", landing, 0.62).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_avatar_move_tween.tween_callback(func():
+			_fall_in_progress = false
+			_climb_in_progress = false
+			_sync_avatar()
+		)
+	else:
+		_fall_in_progress = false
+		_climb_in_progress = false
+	return "You stepped off the mountain edge and fell to the lower ground. The impact cost 18 health points. Health remaining: %d." % _survival_health
+
+
+func _check_world_impact() -> void:
+	if _impact_cooldown > 0.0 or _fall_in_progress or _climb_in_progress:
+		return
+	var collided := false
+	for tree_position in _tree_positions:
+		if Vector2(_player_position.x - tree_position.x, _player_position.z - tree_position.z).length() <= 0.72:
+			collided = true
+			break
+	if not collided:
+		return
+	_impact_cooldown = 1.1
+	_survival_health = maxi(0, _survival_health - 4)
+	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	impact_sound_requested.emit("fight_impact")
+	combat_event.emit("You bumped into a tree. The collision cost 4 health points. Keep steering to move around it.", "combat_hit")
 
 
 func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
@@ -2423,6 +2531,7 @@ func _process(delta: float) -> void:
 	_guardian_auto_rescue_cooldown = maxf(0.0, _guardian_auto_rescue_cooldown - delta)
 	_guardian_auto_intercept_cooldown = maxf(0.0, _guardian_auto_intercept_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
+	_impact_cooldown = maxf(0.0, _impact_cooldown - delta)
 	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
 	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
 	_fish_animation_time += delta
@@ -2456,6 +2565,7 @@ func _process(delta: float) -> void:
 		_update_wildlife_calls(delta)
 	if is_instance_valid(_avatar_rig):
 		var in_danger := current == "storm" or current == "deep_river" or current == "hut"
+		_avatar_rig.set_water_pose(is_player_in_water())
 		_avatar_rig.animate(delta, _avatar_moving_timer > 0.0 and not reduce_motion, in_danger)
 	if is_instance_valid(_niharika_rig):
 		var companion_target := _player_position + Vector3(-1.45, 0.0, 0.9)
@@ -2545,8 +2655,6 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				last_move_succeeded = true
 				_record_travel_position()
 				return "You crossed the river and landed on the firm far bank."
-			if absf(_player_position.z - river_z) <= 24.0 and absf(_player_position.x) <= river_half_width + 4.5:
-				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Stay on the bank and swipe toward the water to cross at this marked route."
 	if bool(_cfg.get("fall", false)) and _trail_points.size() <= 1 and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
 	var walk_distance := clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.3)
@@ -2594,8 +2702,6 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if next.distance_to(_player_position) < 0.05:
 		return "You have reached the edge of this area. Choose another direction."
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
-	if bool(_cfg.get("river", false)) and _boarded_vehicle_kind not in ["boat", "amphibious"] and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
-		return "River ahead. Stop and choose a safe route."
 	if bool(_cfg.get("fall", false)) and _player_position.z < -2.0 and _player_position.z > -8.0 and absf(direction.x) > 0.1 and absf(next.x) >= 5.8 and absf(next.x) <= 9.0:
 		_player_position = next
 		return _climb_cliff(next)
