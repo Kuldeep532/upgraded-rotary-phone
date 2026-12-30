@@ -2558,6 +2558,8 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 	if is_instance_valid(_boarded_vehicle):
 		walk_distance *= _boarded_vehicle_speed_multiplier()
 	var walk_result := move_player(direction, walk_distance)
+	if last_move_succeeded:
+		_record_travel_position()
 	if last_move_succeeded and is_instance_valid(_boarded_vehicle):
 		_boarded_vehicle.position = _player_position
 		_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
@@ -2646,6 +2648,14 @@ func _boarded_vehicle_speed_multiplier() -> float:
 
 func has_travelled_route_to_retrace() -> bool:
 	return _travel_history.size() > 1 and not _team_mission_active and not is_free_vehicle_mode_active()
+
+
+func is_boarded_vehicle_active() -> bool:
+	return is_instance_valid(_boarded_vehicle)
+
+
+func get_boarded_vehicle_status() -> Dictionary:
+	return {"active":is_boarded_vehicle_active(),"kind":_boarded_vehicle_kind}
 
 
 func retrace_travelled_route() -> String:
@@ -4066,6 +4076,10 @@ func begin_endless_exploration() -> Dictionary:
 	# leave in any direction; no destination selection or mission setup is needed.
 	_endless_roaming = true
 	_travel_history.clear()
+	_boarded_vehicle = null
+	_boarded_vehicle_kind = ""
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.visible = true
 	_player_position = SAFE_LOBBY_CENTER
 	_record_travel_position()
 	if is_instance_valid(_avatar_rig):
