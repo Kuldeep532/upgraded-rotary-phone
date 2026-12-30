@@ -7,10 +7,12 @@ const WORLD_NAME := "Niharika Earth"
 const EARTH_CHUNKS_WIDE := 156543
 const EARTH_CHUNKS_HIGH := 78272
 const DEGREES_PER_CHUNK := 360.0 / float(EARTH_CHUNKS_WIDE)
+const ORIGIN_CHUNK_X := 114000 # Begin in the India region.
+const ORIGIN_CHUNK_Z := -9784
 
 static func location_for_chunk(chunk_x: int, chunk_z: int) -> Dictionary:
-	var x := posmod(chunk_x, EARTH_CHUNKS_WIDE)
-	var z := clampi(chunk_z + int(EARTH_CHUNKS_HIGH / 2), 0, EARTH_CHUNKS_HIGH - 1)
+	var x := posmod(chunk_x + ORIGIN_CHUNK_X, EARTH_CHUNKS_WIDE)
+	var z := clampi(chunk_z + ORIGIN_CHUNK_Z + int(EARTH_CHUNKS_HIGH / 2), 0, EARTH_CHUNKS_HIGH - 1)
 	var longitude := (float(x) + 0.5) * DEGREES_PER_CHUNK - 180.0
 	var latitude := 90.0 - (float(z) + 0.5) * 180.0 / float(EARTH_CHUNKS_HIGH)
 	return {
