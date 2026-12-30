@@ -416,19 +416,46 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	var variant_index := posmod(int((sequence - 1) / MISSION_TYPES.size()), MISSION_VARIANTS.size())
 	var variant: Dictionary = MISSION_VARIANTS[variant_index]
 	var scenes: Array = mission.get("scenes", [])
+	var mission_setting := String(mission.get("setting", region.get("setting", "jungle")))
+	var is_city_mission := mission_setting in ["city", "urban", "forest_city", "city_edge"]
+	var pressure_pool: Array = CITY_PRESSURE_EVENTS if is_city_mission else FIELD_PRESSURE_EVENTS
+	var pressure_event: Dictionary = pressure_pool[posmod(sequence - 1, pressure_pool.size())].duplicate(true)
+	var pressure_next_scene := "s3"
+	var pressure_insert_index := 2
 	var challenge_added := false
 	for scene_index in range(scenes.size()):
 		var scene: Dictionary = scenes[scene_index].duplicate(true)
-		if String(scene.get("id", "")) == "s2" and not challenge_added:
+		if String(scene.get("id", "")) == "s2":
+			pressure_insert_index = scene_index + 1
 			var choices: Array = scene.get("c", [])
-			choices.append(["Try an optional field challenge", "s2_bonus", 3])
+			if not choices.is_empty():
+				pressure_next_scene = String(choices[0][1])
+				for choice_index in range(choices.size()):
+					if String(choices[choice_index][0]) != "Try an optional field challenge":
+						choices[choice_index][1] = "s_pressure"
+			if not challenge_added:
+				choices.append(["Try an optional field challenge", "s2_bonus", 3])
+				challenge_added = true
 			scene["c"] = choices
-			challenge_added = true
 		if String(scene.get("id", "")) == "s3":
 			scene["text"] = String(scene.get("text", "")) + " Field condition: " + String(variant.get("condition", ""))
 		if String(scene.get("id", "")) == "s5" or String(scene.get("id", "")) == "s7":
 			scene["tip"] = String(scene.get("tip", "")) + " Field lesson: " + String(variant.get("lesson", ""))
 		scenes[scene_index] = scene
+	var pressure_scene := {
+		"id": "s_pressure",
+		"set": mission_setting,
+		"objective": "Critical incident: " + String(pressure_event.get("challenge", "Resolve the emergency and protect the route.")),
+		"available_actions": ["interact", "rescue"],
+		"text": "EMERGENCY ALERT — " + String(pressure_event.get("name", "Critical Incident")) + ". " + String(pressure_event.get("condition", "")) + " " + String(pressure_event.get("challenge", "")) + " The situation is changing. Your decisions affect the route, the people who need help and the mission score.",
+		"c": [
+			[String(pressure_event.get("choice_fast", "Use the marked emergency route and reach the next checkpoint.")), pressure_next_scene, 3],
+			[String(pressure_event.get("choice_team", "Coordinate with the response team and secure the route.")), pressure_next_scene, 3],
+			[String(pressure_event.get("choice_rescue", "Help the person waiting at the staffed rescue point.")), pressure_next_scene, 3]
+		],
+		"tip": "Keep civilians and wildlife clear of danger zones. Follow marked routes and coordinate with trained responders."
+	}
+	scenes.insert(clampi(pressure_insert_index, 0, scenes.size()), pressure_scene)
 	var event_data: Dictionary = mission.get("world_event", region.get("world_event", WORLD_EVENTS[0])).duplicate(true)
 	var optional_scene := {
 		"id": "s2_bonus",
@@ -451,8 +478,10 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	mission["world_event"] = event_data.duplicate(true)
 	mission["field_specialists"] = region.get("field_specialists", FIELD_SPECIALISTS.slice(0, 3)).duplicate(true)
 	mission["scenes"] = scenes
-	mission["title"] = String(mission.get("title", "Field Mission")) + " — " + String(variant.get("name", "Field Variation"))
-	mission["summary"] = String(mission.get("summary", "")) + " " + String(variant.get("condition", "")) + " Optional challenge: " + String(variant.get("challenge", ""))
+	mission["title"] = String(mission.get("title", "Field Mission")) + " — " + String(pressure_event.get("name", "Critical Incident"))
+	mission["summary"] = String(mission.get("summary", "")) + " Critical incident: " + String(pressure_event.get("condition", "")) + " " + String(variant.get("condition", "")) + " Optional challenge: " + String(variant.get("challenge", ""))
+	mission["pressure_event"] = pressure_event.duplicate(true)
+	mission["mission_style"] = "high_pressure_city" if is_city_mission else "high_pressure_wilderness"
 	mission["field_challenge"] = String(variant.get("challenge", ""))
 	mission["learning_card"] = String(variant.get("lesson", ""))
 	mission["variant_id"] = String(variant.get("name", "field_variation")).to_snake_case()
