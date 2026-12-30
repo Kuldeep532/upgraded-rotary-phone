@@ -191,6 +191,10 @@ async function handle(req: Request, body: Record<string, unknown>) {
       .ilike("username", username).maybeSingle();
     if (error) throw error;
     if (!target || target.profile_kind === "guest" || target.user_id === user.id) return reply({ error: "PLAYER_NOT_FOUND" }, 404);
+    const { data: link, error: linkError } = await admin.from("game_player_connections").select("id")
+      .or("and(follower_id.eq." + user.id + ",followed_id.eq." + target.user_id + "),and(follower_id.eq." + target.user_id + ",followed_id.eq." + user.id + ")").limit(1);
+    if (linkError) throw linkError;
+    if (!(link ?? []).length) return reply({ error: "CONNECTION_REQUIRED" }, 403);
     const { data: active, error: activeError } = await admin.from("game_marriages").select("id")
       .in("status", ["scheduled", "live", "completed"])
       .or("partner_one_id.eq." + user.id + ",partner_two_id.eq." + user.id + ",partner_one_id.eq." + target.user_id + ",partner_two_id.eq." + target.user_id).limit(1);
