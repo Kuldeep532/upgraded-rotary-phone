@@ -29,7 +29,7 @@ Combat is part of the survival adventure, but the game does not use shrinking ba
 
 ## Story and replay structure
 
-The authored campaign is the main narrative path. Procedural world activities and optional missions can provide additional play between story operations without splitting the main narrative into unrelated stories. Main story progression should preserve checkpoints and unlock later chapters in order.
+The authored campaign is the main narrative path. Procedural endless adventures remain a separate optional mode and do not interrupt or replace the main story. Main story progression should preserve checkpoints and unlock later chapters in order.
 
 ## Originality
 
