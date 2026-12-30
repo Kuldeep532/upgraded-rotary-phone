@@ -928,6 +928,7 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 			audio.play_cue("teleport_arrive")
 		elif power_id == "embercraft":
 			audio.play_cue("kavya_flame" if avatar_id == "kavya" else "fire_ignite")
+			audio.set_fire_active(true)
 	else:
 		audio.play_cue("warning")
 	var message := String(result.get("message", "That action is not available here."))
@@ -1246,6 +1247,8 @@ func _on_choice(index: int) -> void:
 
 
 func _on_scene(info: Dictionary) -> void:
+	if audio != null:
+		audio.set_fire_active(false)
 	_auto_prompt_scene_id = ""
 	var scene_id := String(info.get("scene_id", ""))
 	var field_challenge := String(info.get("field_challenge", ""))
