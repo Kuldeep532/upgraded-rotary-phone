@@ -2,17 +2,38 @@
 
 ## Procedural mission generation
 
-The endless-world generator creates content from compact templates and deterministic seeds. It does not store millions of mission files or duplicate map assets.
+The endless-world campaign uses compact procedural data rather than storing 10,000 separate scene files.
 
 Current source catalogue:
 - 125 mission operation categories.
-- 50 learning-focused mission variation templates.
-- 6,250 base category-and-template pairings before region, biome, weather, wildlife, landmark, specialist, scene and choice variation.
-- Mission category and variation template are selected by run sequence, so the same category or template is not selected on the immediately following run in a continuing sequence.
-- Three distinct action prompts rotate through the action library for each new mission, reducing back-to-back option repetition.
-- World regions are generated from coordinates and a seed; only nearby world chunks are intended to stay active.
+- 80 learning-focused variation templates.
+- 10,000 distinct base category-and-template pairings (125 × 80).
+- The category index changes every mission; the variation index advances after each complete pass through all 125 categories. This covers the full Cartesian product before a catalogue cycle repeats.
+- Three distinct action prompts rotate through the action library for each new mission.
+- Every endless expedition uses this catalogue; it no longer randomly switches to a smaller alternate mission builder.
+- Existing region, biome, wildlife, weather, landmark and specialist data are combined at runtime. Nearby world chunks are generated as needed and distant chunks are released.
 
-The combination count describes possible base pairings, not a promise that every combination has unique art, a fully authored bespoke story, or a separate saved mission file. Generated missions reuse existing scenes, text patterns and world assets to keep the mobile download small.
+The 10,000 count means 10,000 distinct base mission recipes, not 10,000 separately authored cinematic stories or unique art sets. Existing scenes, text patterns and assets are reused to keep the mobile download small.
+
+## Niharika Earth global atlas
+
+The procedural world now carries the world name **Niharika Earth**. `WorldAtlas.gd` maps the streaming world grid to global latitude and longitude, wraps longitude around the globe, and classifies broad continental regions. The initial atlas origin is in the India region. Region discovery announces the continent and approximate coordinates.
+
+This is the global coordinate and region-data foundation, not yet a detailed cartographic world-map screen. Coastlines, country borders, cities, roads and a fully rendered globe/map interface still need a dedicated visual atlas layer. The current continent classification uses broad geographic bounds and is intentionally approximate.
+
+## Two-year campaign release schedule
+
+The server-backed `jungle-campaign` service and `game_campaign_progress` table control the 10,000-expedition campaign for invited online accounts:
+- The campaign starts on the account's first authenticated campaign request.
+- One first mission is available immediately.
+- The server releases the remaining catalogue progressively across 730 days, with roughly 13–14 new missions becoming available per day.
+- The player can play for as many hours as they want, but cannot begin missions that the server has not released yet.
+- Mission starts must follow the server's next-mission order. The server records one active mission per account and requires at least 90 seconds before accepting a completion record.
+- If the app closes during a mission, the active mission can be resumed rather than skipping ahead.
+- Guest Mode's original eight-story campaign remains separate. The two-year release schedule applies to the invited online Endless/Advanced Adventure campaign.
+
+This makes the campaign take at least 730 days to unlock all 10,000 missions, even if someone plays for many hours on a day. It does not force someone to play every day; missed missions remain available later, so taking breaks can make completion take longer. The server currently verifies mission order, release date, active session and minimum elapsed time, but it does not yet verify every in-world objective or action. A modified client could still falsely report a completed active mission after the minimum wait; full objective validation remains a separate anti-cheat task.
+
 
 ## Online team completion protections now active
 
