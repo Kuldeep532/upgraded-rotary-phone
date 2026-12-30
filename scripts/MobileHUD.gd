@@ -452,8 +452,6 @@ func set_world_map_open(is_open: bool, summary: String = "") -> void:
 	if is_open:
 		_world_map_label.text = summary
 		_world_map_label.accessibility_description = summary
-		if _screen_reader_active():
-			speak(summary, true)
 	else:
 		_world_map_label.text = ""
 
