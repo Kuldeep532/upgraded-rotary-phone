@@ -29,7 +29,7 @@ static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rn
 
 	var tree_count := int(profile.get("trees", 20))
 	if biome == "island":
-		tree_count = 9
+		tree_count = 0
 	elif biome == "city":
 		tree_count = 0
 	for index in range(tree_count):
@@ -54,7 +54,7 @@ static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rn
 	for index in range(int(profile.get("logs", 3))):
 		var length := rng.randf_range(2.0, 4.8)
 		var pos := center + Vector3(rng.randf_range(-radius, radius), 0.22, rng.randf_range(-radius, radius))
-		log_transforms.append(_transform(pos, Vector3(length, 0.28, 0.32), rng.randf_range(-PI, PI)))
+		log_transforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)) * Basis(Vector3.FORWARD, PI * 0.5), pos).scaled(Vector3(length, 0.28, 0.32)))
 
 	for index in range(int(profile.get("mushrooms", 6))):
 		var size_value := rng.randf_range(0.22, 0.42)
