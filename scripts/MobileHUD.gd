@@ -235,6 +235,9 @@ var _marriage_busy: bool = false
 var _marriage_action: String = ""
 var _marriage_status_label: Label
 var _marriage_results: VBoxContainer
+var _connection_name_picker: OptionButton
+var _connection_search_input: LineEdit
+var _connection_status_label: Label
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Profile and Settings. Android TalkBack remains available and is never switched off by the game. For gameplay, use either Android TalkBack with the standard accessible controls or the game's built-in reader; running both gesture systems together can cause touch gestures to compete. In the built-in reader, menus use swipe navigation and double tap to activate."},
@@ -1428,11 +1431,26 @@ func show_profile() -> void:
 	var bio_heading := _label(23, ACCENT)
 	bio_heading.text = "ABOUT ME"
 	box.add_child(bio_heading)
-	var bio := _label(21, Color.WHITE)
-	bio.text = GameManager.get_profile_bio()
-	bio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(bio)
-	box.add_child(_button("CONNECTIONS AND RELATIONSHIPS", func(): show_connections_screen(), 24, 82.0))
+	var bio_editor_label := _label(22, Color.WHITE)
+	bio_editor_label.text = "Your introduction"
+	box.add_child(bio_editor_label)
+	var bio_editor := TextEdit.new()
+	bio_editor.text = GameManager.get_profile_bio()
+	bio_editor.placeholder_text = "Write a few lines about yourself"
+	bio_editor.accessibility_name = "Your profile introduction"
+	bio_editor.custom_minimum_size = Vector2(0, 150)
+	bio_editor.add_theme_font_size_override("font_size", 23)
+	box.add_child(bio_editor)
+	box.add_child(_button("SAVE MY INTRODUCTION", func():
+		var value := bio_editor.text.strip_edges().substr(0, 240)
+		GameManager.set_profile_bio(value)
+		if not _marriage_token.is_empty():
+			_marriage_request("update_bio", {"bio": value})
+		show_feedback("Your introduction has been saved.", true, 3.0)
+		show_profile()
+	, 24, 78.0))
+	box.add_child(_button("ADD CONNECTIONS", func(): show_connections_screen(), 26, 90.0))
+	box.add_child(_button("FOLLOWERS AND FOLLOWING", func(): show_connections_screen(), 24, 82.0))
 	var story_partner: Dictionary = GameManager.get_story_partner_profile()
 	var partner_heading := _label(24, ACCENT)
 	partner_heading.text = "MAIN STORY CHARACTER"
@@ -2517,41 +2535,62 @@ func set_team_access_token(token: String) -> void:
 
 func show_connections_screen() -> void:
 	var box := _open_modal("connections")
-	box.add_child(_head("CONNECTIONS AND RELATIONSHIPS", 38, ACCENT))
+	box.add_child(_head("ADD CONNECTIONS", 38, ACCENT))
 	var note := _label(21, Color.WHITE)
-	note.text = "Follow another invited player and choose how you are connected. Both players can follow each other independently. Relationship labels describe the connection; they do not grant account access or special powers."
+	note.text = "Choose a player, choose how you know each other, then tap Add Connection. You can follow back separately. Basic solo play stays open to everyone."
 	box.add_child(note)
-	var username := LineEdit.new()
-	username.placeholder_text = "Player username"
-	username.accessibility_name = "Player username"
-	username.custom_minimum_size = Vector2(0, 72)
-	username.add_theme_font_size_override("font_size", 25)
-	box.add_child(username)
+	_connection_status_label = _label(20, GOOD)
+	_connection_status_label.text = "Search for a player's game name."
+	box.add_child(_connection_status_label)
+	_connection_search_input = LineEdit.new()
+	_connection_search_input.placeholder_text = "Type a player's game name"
+	_connection_search_input.accessibility_name = "Search for a player by game name"
+	_connection_search_input.custom_minimum_size = Vector2(0, 76)
+	_connection_search_input.add_theme_font_size_override("font_size", 24)
+	box.add_child(_connection_search_input)
+	box.add_child(_button("FIND PLAYER", func():
+		var query := _connection_search_input.text.strip_edges()
+		if query.length() < 2:
+			_connection_status_label.text = "Type at least two letters of the player's game name."
+			return
+		_marriage_request("search_players", {"query": query})
+	, 24, 78.0))
+	var choose_label := _label(21, Color.WHITE)
+	choose_label.text = "Choose the player"
+	box.add_child(choose_label)
+	_connection_name_picker = OptionButton.new()
+	_connection_name_picker.custom_minimum_size = Vector2(0, 76)
+	_connection_name_picker.accessibility_name = "Choose a player"
+	_connection_name_picker.add_item("Search for a player first")
+	box.add_child(_connection_name_picker)
+	var relation_label := _label(21, Color.WHITE)
+	relation_label.text = "Choose your relationship"
+	box.add_child(relation_label)
 	var relation := OptionButton.new()
 	var relation_names := ["Friend", "Brother", "Sister", "Father", "Mother", "Son", "Daughter", "Parent", "Child", "Spouse", "Grandfather", "Grandmother", "Grandchild", "Other"]
 	for item in relation_names:
 		relation.add_item(item)
-	relation.custom_minimum_size = Vector2(0, 72)
+	relation.custom_minimum_size = Vector2(0, 76)
 	relation.accessibility_name = "Choose your relationship"
 	box.add_child(relation)
-	box.add_child(_button("FOLLOW PLAYER AND SAVE RELATIONSHIP", func():
-		if username.text.strip_edges().length() < 3:
-			show_feedback("Enter the player username first.", false, 4.0)
+	box.add_child(_button("ADD CONNECTION", func():
+		if _connection_name_picker.item_count == 0 or _connection_name_picker.selected < 0 or _connection_name_picker.get_item_text(_connection_name_picker.selected) == "Search for a player first" or _connection_name_picker.get_item_text(_connection_name_picker.selected) == "No players found":
+			_connection_status_label.text = "Find and choose a player first."
 			return
-		_marriage_request("follow_player", {"username": username.text.strip_edges(), "relationship_type": relation.get_item_text(relation.selected)})
-	, 23, 84.0))
-	box.add_child(_button("REFRESH MY CONNECTIONS", func(): _marriage_request("connections"), 23, 78.0))
+		var selected_name := _connection_name_picker.get_item_text(_connection_name_picker.selected)
+		_marriage_request("follow_player", {"username": selected_name, "relationship_type": relation.get_item_text(relation.selected)})
+	, 25, 88.0))
+	box.add_child(_button("REFRESH FOLLOWERS AND FOLLOWING", func(): _marriage_request("connections"), 23, 78.0))
 	_marriage_results = VBoxContainer.new()
 	_marriage_results.add_theme_constant_override("separation", 10)
 	box.add_child(_marriage_results)
-	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
+	box.add_child(_button("BACK TO PROFILE", show_profile, 24, 78.0))
 	if _marriage_token.is_empty():
-		var offline := _label(20, Color(0.8, 0.85, 0.9))
-		offline.text = "Sign in to an invited online account to follow other online players. The fictional Niharika story character is available in your local profile without an account."
-		box.add_child(offline)
+		_connection_status_label.text = "Sign in to find and add online players. Guest play remains available."
 	else:
 		_marriage_request("connections")
 	call_deferred("_announce_screen_content")
+
 
 func show_marriage_screen(access_token: String = "") -> void:
 	_marriage_token = access_token
@@ -2697,20 +2736,50 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 		"follow_player":
 			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "You are now following that player with the selected relationship label."
 			_marriage_request("connections")
+		"search_players":
+			if is_instance_valid(_connection_name_picker):
+				_connection_name_picker.clear()
+				for player in data.get("players", []):
+					_connection_name_picker.add_item(String(player.get("username", "")))
+				if _connection_name_picker.item_count == 0:
+					_connection_name_picker.add_item("No players found")
+				if is_instance_valid(_connection_status_label):
+					_connection_status_label.text = "Choose a name from the list, then choose your relationship."
+		"update_bio":
+			if is_instance_valid(_connection_status_label):
+				_connection_status_label.text = "Your introduction has been saved."
 		"connections":
 			if is_instance_valid(_marriage_results):
 				for child in _marriage_results.get_children(): child.queue_free()
-				var connection_heading := _label(23, ACCENT)
-				connection_heading.text = "YOUR CONNECTIONS"
-				_marriage_results.add_child(connection_heading)
+				var following_heading := _label(23, ACCENT)
+				following_heading.text = "YOU ARE FOLLOWING"
+				_marriage_results.add_child(following_heading)
+				var following_count := 0
+				var follower_count := 0
 				for connection in data.get("connections", []):
-					var connection_label := _label(21, Color.WHITE)
-					connection_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Friend")) + ". " + ("You follow them." if bool(connection.get("following", false)) else "They follow you.")
-					_marriage_results.add_child(connection_label)
-				if data.get("connections", []).is_empty():
-					var empty_connections := _label(20, Color(0.8, 0.85, 0.9))
-					empty_connections.text = "No player connections yet."
-					_marriage_results.add_child(empty_connections)
+					if bool(connection.get("following", false)): following_count += 1
+					if bool(connection.get("followed_by", false)): follower_count += 1
+				for connection in data.get("connections", []):
+					if bool(connection.get("following", false)):
+						var following_label := _label(21, Color.WHITE)
+						following_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Friend"))
+						_marriage_results.add_child(following_label)
+				if following_count == 0:
+					var none_following := _label(20, Color(0.8, 0.85, 0.9))
+					none_following.text = "You are not following anyone yet."
+					_marriage_results.add_child(none_following)
+				var followers_heading := _label(23, ACCENT)
+				followers_heading.text = "FOLLOWERS"
+				_marriage_results.add_child(followers_heading)
+				for connection in data.get("connections", []):
+					if bool(connection.get("followed_by", false)):
+						var follower_label := _label(21, Color.WHITE)
+						follower_label.text = String(connection.get("username", "Player")) + " — " + String(connection.get("relationship_type", "Connection"))
+						_marriage_results.add_child(follower_label)
+				if follower_count == 0:
+					var no_followers := _label(20, Color(0.8, 0.85, 0.9))
+					no_followers.text = "You do not have followers yet."
+					_marriage_results.add_child(no_followers)
 		"propose":
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "Your proposal has been sent. The other player must accept it before a wedding can be scheduled."
