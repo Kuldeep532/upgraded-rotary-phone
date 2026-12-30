@@ -2,6 +2,15 @@
 
 This document defines the player-facing quality bar for Jungle Survivor. It is an original family adventure, not a Call of Duty clone. It may borrow general action-game patterns such as readable loadouts, tactical equipment, cooldown abilities, role specialisation, objective rewards and configurable controls, but it must retain its own forest setting, characters, story and purpose.
 
+## Battle deployment and player safety
+
+- Survival operations use a deliberate **Deployment** phase before the active match. The player chooses a marked landing zone from the available regions, hears its risk and objective summary, and confirms the insertion method.
+- There is no conventional aircraft drop. The default insertion choices are **Rift Arrival** (a controlled teleport to a verified landing beacon) and **Skyfall Glide** (a fictional, controlled flight/glide sequence). Both end at a checked safe landing point; neither can place a player inside a building, hazard, enemy spawn, water volume or restricted mission area.
+- The deployment route is shown on the world map and announced in accessible text/audio. Team members vote or choose a shared landing zone; the team deploys together and cannot be split by an individual’s private selection.
+- A match begins only after the deployment sequence finishes. A player can return to the deployment screen before confirmation without losing progress. Once deployed, normal mission objectives, world exploration and the original story remain separate.
+- Combat and competition must not encourage real-world harm. No player-versus-player damage, harassment rewards, civilian targeting or harm to peaceful wildlife. Hostile encounters use non-lethal restraint, deterrence, shields and rescue-first outcomes. Team actions require clear consent and fair-play checks.
+- Safety rules are permanent game rules, not a temporary event toggle: safe landing validation, no-harm targets, consent checks, report/block controls, and accessible warnings remain active in every mode.
+
 ## Non-negotiable story and purpose
 
 - Preserve the existing eight-chapter Canopy Guardian story and the Endless Adventure mode.
@@ -37,10 +46,10 @@ Regions may host optional world activities such as wildlife migration observatio
 
 - **Kuldeep:** receives controlled Guardian Flight, marked-route Guardian Teleport and Guardian Firecraft. His abilities are advanced tools, not automatic wins.
 - **Kavyanshu:** receives the same mission-gated Flight, Teleport and safe Firecraft set, with Daisy remaining his companion.
-- **Kavya:** remains a support-focused adventurer with Field Recovery, Team Cover, Rescue Focus, Quick Escape and Arrow’s route guidance. She receives no web, flight, teleportation or signal-fire powers.
+- **Kavya:** receives the complete advanced hero movement and defensive ability framework, including controlled flight, marked-route teleportation, web movement, awareness, shields and rescue abilities. Her flight and teleport are available in eligible missions. She does not receive Guardian Firecraft, Kuldeep’s private Guardian Aegis bond or Kuldeep’s signature Nexus bond. Arrow remains her companion.
 - **Niharika:** remains Kuldeep's exclusive protector and field partner. Her Guardian Aegis is her signature defensive ability. Guardian Firecraft is a shared camp/rescue signal ability for the authorised Kuldeep and Kavyanshu profiles; Niharika may assist Kuldeep as his protector. It is not an attack.
 - **Kavyanshu:** retains his distinct specialist hero abilities and Rescue Teleport. Daisy remains his companion and early-warning partner.
-- **Kavya:** remains a non-Spider, non-powered support adventurer. She keeps recovery, cover, route awareness and escape. Do not give her web abilities, flight, teleportation, signal-fire powers or an overpowered combat role.
+- **Kavya:** is an advanced rescue hero with the full movement and defensive framework, including flight and teleportation. Keep her powers balanced by the same stamina, cooldown, safe-landing and mission rules as the other heroes. Do not grant her Guardian Firecraft or Kuldeep-exclusive companion bonds.
 - **Sahadiya:** remains a no-superpower solo survivor who relies on preparation, equipment, vehicles, cover and sound decisions.
 - **Arrow:** remains Kavya's companion and gives safe-route guidance. Do not transfer ownership or companion identity.
 
@@ -49,7 +58,7 @@ Regions may host optional world activities such as wildlife migration observatio
 - Flight is controlled traversal: it must respect ceiling clearance, weather, stamina/energy, destination safety and landing space. It cannot carry the player through every obstacle.
 - Teleport appears only for an approved rescue crossing or blocked route. It targets the safe mission landing point and saves the exact origin. A separate Teleport Back action returns to the saved origin. Safe Route Return is available as a recovery path and never removes health, supplies or score.
 - Flight appears only for an elevated mission route and lands at the marked safe platform. Never teleport through a locked story gate, into a hazard, or away from a shared team objective.
-- The endless mission cycle must regularly include broken-bridge teleport rescue, high-canopy flight rescue and signal-fire rescue coordination for eligible profiles, while Kavya’s support abilities remain available through rescue and team objectives.
+- The endless mission cycle must regularly include broken-bridge teleport rescue, high-canopy flight rescue and signal-fire rescue coordination for eligible profiles, while Kavya can use her advanced movement and rescue abilities under the same safe-route rules.
 - Guardian Firecraft is a short-lived visual signal fire for a dry, sheltered camp/rescue context. It must not damage people, animals, trees or structures and must be unavailable in dangerous wet/storm locations.
 - Powers have meaningful cooldowns. Repeated use should require timing and judgement, not button mashing.
 - Strong animals may resist deterrents, change direction, guard territory or force a retreat. Players should win through observation and planning, not by pressing the strongest power repeatedly.
