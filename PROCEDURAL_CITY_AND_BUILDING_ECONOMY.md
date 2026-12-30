@@ -76,7 +76,7 @@ Every normal generated building now returns its entrance position, dimensions, i
 
 ## Interior detail and mobile memory
 
-Detailed room furniture is no longer created for all 196 buildings during city generation. Distant buildings keep their exterior and compact inventory/mission records. When the player enters one building, its interior is created with a limited stock display and a small type-specific furniture set. The active interior is freed when the player leaves. Home, apartment and hotel interiors include sofa, bed, cupboard and kitchen counter; hospitals include beds and stretchers; shops include shelves and crates; schools include desks and books; workshops and fire stations include tools and emergency equipment.
+Detailed room furniture is no longer created for all 196 buildings during city generation. Distant buildings keep their exterior and compact inventory/mission records. When the player enters one building, its interior is created with a limited stock display and a small type-specific furniture set. The active interior is freed when the player leaves. Home, apartment and hotel interiors include sofa, bed, cupboard and kitchen counter; hospitals include beds and stretchers; shops include shelves and crates; schools include desks and books; workshops and fire stations include tools and emergency equipment. Active interiors have a front service area and a rear mission room joined by a wide central doorway.
 
 The building mission controls are announced by name and have screen-reader descriptions. A building's mission cannot be claimed repeatedly after completion. The central Ranger Station remains a special service hub rather than a generic side-mission building.
 
