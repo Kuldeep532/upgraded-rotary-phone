@@ -4018,6 +4018,22 @@ func _build_safe_lobby() -> void:
 	beacon.bottom_radius = 0.48
 	beacon.height = 2.4
 	_mi(beacon, Color(0.28, 0.68, 0.52), SAFE_LOBBY_CENTER + Vector3(0.0, 1.2, -8.5))
+	# Physical world-map terminal: players walk up to it instead of opening a map button.
+	var terminal_base := BoxMesh.new()
+	terminal_base.size = Vector3(2.0, 1.25, 0.8)
+	_mi(terminal_base, Color(0.16, 0.22, 0.24), SAFE_LOBBY_CENTER + Vector3(7.0, 0.65, -3.0))
+	var terminal_screen := BoxMesh.new()
+	terminal_screen.size = Vector3(1.65, 1.05, 0.12)
+	var terminal_screen_node := _mi(terminal_screen, Color(0.12, 0.52, 0.58), SAFE_LOBBY_CENTER + Vector3(7.0, 1.8, -3.0))
+	terminal_screen_node.rotation.y = -0.35
+	var terminal_label := Label3D.new()
+	terminal_label.text = "WORLD MAP"
+	terminal_label.font_size = 44
+	terminal_label.pixel_size = 0.006
+	terminal_label.modulate = Color(0.82, 1.0, 0.92)
+	terminal_label.position = SAFE_LOBBY_CENTER + Vector3(7.0, 2.65, -3.0)
+	terminal_label.rotation.y = -0.35
+	_stage.add_child(terminal_label)
 	for side in [-1.0, 1.0]:
 		for forward in [-1.0, 1.0]:
 			var post := CylinderMesh.new()
@@ -4032,6 +4048,21 @@ func is_in_safe_lobby() -> bool:
 		return false
 	var offset := Vector2(_player_position.x - SAFE_LOBBY_CENTER.x, _player_position.z - SAFE_LOBBY_CENTER.z)
 	return offset.length() <= SAFE_LOBBY_RADIUS
+
+
+func is_near_map_terminal() -> bool:
+	if not _endless_roaming or not _safe_lobby_built:
+		return false
+	var terminal_position := SAFE_LOBBY_CENTER + Vector3(7.0, 0.0, -3.0)
+	return Vector2(_player_position.x - terminal_position.x, _player_position.z - terminal_position.z).length() <= 5.0
+
+
+func get_map_terminal_summary() -> String:
+	var region_name := String(_endless_region.get("region_name", "Starting Region"))
+	var biome_name := String(_endless_region.get("biome_name", current.replace("_", " ").capitalize()))
+	var landmark := String(_endless_region.get("landmark", "Safe landing lobby"))
+	var weather := String(_endless_region.get("weather", "Changing conditions"))
+	return "World map terminal. Current region: %s. Environment: %s. Nearby landmark: %s. Weather: %s. Walk away from the terminal to close this map." % [region_name, biome_name, landmark, weather]
 
 
 func get_current_endless_region() -> Dictionary:
