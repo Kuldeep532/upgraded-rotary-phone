@@ -1,50 +1,42 @@
 # NIGHTRIFT — How to Play
 
-## First launch
+## Start playing
 
-1. Open NIGHTRIFT. Your saved player profile is restored automatically when it is available.
-2. If this is your first launch, choose **Play Offline** for solo play or sign in with an invited account for team features. You do not need an online account to play the basic solo story or Endless Adventure.
-3. Complete the player and accessibility setup once, then choose your character. Your choice is saved for later launches.
-4. The main menu keeps the three main choices simple: **Start Game**, **Play with Teams**, and **Settings**.
-5. Choose **Start Game**, then **Start Solo Mission** to continue your saved story or begin a fresh journey. Choose **Endless Adventure** for free exploration, or **Drive and Fly** for vehicle activities.
+The main menu has exactly three choices:
 
-## How to move
+1. **Start Game** — starts the Endless Survival Adventure immediately.
+2. **Play with Team** — opens the online team room.
+3. **Profile & Settings** — opens your player profile and game settings.
 
-- Use the on-screen direction pad or virtual joystick to move.
-- Move toward the glowing gold mission marker. The mission guide can tell you its direction and approximate distance.
-- When you reach the marked mission location, the mission interaction opens. Read or listen to the situation, choose an action, and confirm it.
-- Use the jump or contextual action when the route specifically calls for it.
-- To retrace a route, turn around and move back. On a river mission, stay on the bank and use the marked crossing rather than entering unsafe water.
-- The mission guide explains the current objective and nearby route.
+When you press Start Game, you land at the same protected starting lobby. There is no campaign picker, no world-map menu and no extra mode-selection screen. You can start playing right away.
 
-## How to reach another region
+## Move and explore
 
-The opening story starts in the forest. Complete the current objective and follow the next gold marker. Some missions lead through a narrow passage, cave, river crossing, bridge or mountain route. These are deliberate traversal challenges: follow the announced route and use the action requested by that mission. Completing the required mission progression reveals further regions, including forest-edge and city operations. Endless exploration streams nearby regions as you travel. New procedural region types now include urban city districts and tropical/reef islands, with city and coastal mission categories. These locations appear as the world streams; a free-selection world map that lets you pick any city or island directly is not yet available.
+- Hold the movement pad or joystick to walk and run.
+- Leave the landing lobby in any direction. You do not need to press Interact to travel to another area.
+- The world generates nearby forests, city districts, islands, roads, rivers and other regions as you explore.
+- Mission markers and guidance help you find optional rescue, supply, survival and action objectives. You can explore between objectives.
+- Actions such as collecting, rescuing, fighting or using equipment appear only when they are relevant nearby.
 
-## City and island exploration
+## Travel powers and aircraft
 
-- In Endless Exploration, continue travelling to discover streamed regions. City districts have an urban skyline and city mission categories; island regions have sandy ground, ocean water, palm scenery and coastal missions.
-- Follow the mission beacon after a region is generated. City and island operations can be completed as solo missions while offline when the mission is part of your local adventure.
-- The World Atlas now saves visited region names, biomes, landmarks and approximate in-game map coordinates on this device. It lists only regions you have actually discovered.
-- The atlas is currently a discovery record, not a live route planner or instant-travel system. Use the streamed world, mission beacon and available powers to move in the active world.
+- **Fly** carries an authorised character forward and lands on safe ground. During Endless Adventure it can be used as a travel ability, not only for a special story scene.
+- **Teleport** moves an authorised character to the active safe mission destination. A **Teleport Back** action returns to the exact starting position when available.
+- A nearby aircraft can be boarded through its contextual **Board Aircraft** action. You do not need to open a separate aircraft or racing menu.
+- Some powers remain unavailable during team missions so the team can stay together.
 
-## Flight, teleportation and safe recovery
+## Safe landing lobby
 
-- **Guardian Flight** lets an authorised invited profile fly over a marked obstacle or reach a safe rescue landing point when the mission allows it. It is a real gameplay ability, not just an aircraft-racing activity.
-- **Guardian Teleport** is a special ability for an authorised invited profile. It is intended for a marked rescue crossing or a mission that explicitly requires teleportation; it is not unrestricted travel.
-- When a teleport succeeds, **Teleport Back** returns you to the exact starting position.
-- **Safe Route Return** takes you back to the known mission beacon on firm ground. It preserves mission progress, supplies and score.
-- Teleportation is unavailable during team missions so teammates stay together.
-- If movement repeatedly fails, stop pushing in the same direction. Listen to the route guidance and use Safe Route Return when it is offered. A narrow cave or passage is meant to be crossed by following its opening, not by forcing through its walls.
+The landing lobby is a fixed starting place with a visible safe perimeter. Hostile encounters are suppressed inside this area. Leave the perimeter to enter the open world and encounter missions and survival challenges.
 
-## Mission actions
+## Team play
 
-Missions combine a concrete objective, a location to reach, and action choices. Depending on the situation, available actions can include exploring, inspecting, rescuing, helping an injured person, collecting supplies, observing wildlife, crossing water, using a vehicle, or responding to a threat. The exact actions depend on the mission; do not assume every button is available in every scene.
+Solo play is available offline. Team play requires an invited online account and an internet connection. Open **Play with Team** from the main menu to invite players and start a shared mission.
 
-## Sound
+## Accessibility and sound
 
-Keep game sound enabled to hear the recorded forest footsteps, river and water ambience, rain, wind, city crowd ambience and other sound cues. The game also uses original generated cues for special powers and accessibility feedback. Volume and vibration can be adjusted in Settings.
+The game supports Android TalkBack and its built-in Game Screen Reader. Controls have spoken names and contextual descriptions. The movement pad and action controls remain separate so movement gestures do not accidentally activate an action. Recorded environmental and action sounds are retained; volume, speech and vibration can be adjusted in Profile & Settings.
 
 ## Important
 
-Guest Mode supports the basic solo story and local progress offline. Invited online accounts are required for team missions and advanced account powers. The game has not been device-tested by this guide's publication; controls and route recovery should be verified on a phone before calling the release production-ready.
+NIGHTRIFT is a mission-based survival adventure, not a Battle Royale and not a chapter-based story game. The same Endless Survival Adventure is the only solo game mode.
