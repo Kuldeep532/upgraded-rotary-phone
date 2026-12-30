@@ -68,6 +68,7 @@ var _risk_strikes: int = 0
 var _awaiting_extraction: bool = false
 var _time_limit_seconds: float = 1800.0
 var _required_action_complete: bool = false
+var _mission_run_id: String = ""
 
 
 func _ready() -> void:
@@ -103,6 +104,9 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
 	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 1800.0)), 300.0, 3600.0)
+	_mission_run_id = String(saved.get("mission_run_id", ""))
+	if _mission_run_id.is_empty():
+		_mission_run_id = _create_mission_run_id()
 	_current = String(saved.get("current", story.get("start", "")))
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
@@ -111,6 +115,10 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	GameManager.set_clock_running(true)
 	_show(_current)
 	feedback.emit("Your saved journey has been restored. Continue from where you stopped.", true)
+
+
+func _create_mission_run_id() -> String:
+	return str(Time.get_unix_time_from_system()) + "-" + str(Time.get_ticks_usec())
 
 
 func _without_companion_name(value: String) -> String:
@@ -124,6 +132,7 @@ func _save_checkpoint() -> void:
 		return
 	GameManager.save_journey_checkpoint({
 		"story_index": story_index,
+		"mission_run_id": _mission_run_id,
 		"story": story.duplicate(true),
 		"current": _current,
 		"setting": _setting,
@@ -163,6 +172,7 @@ func _begin_story_data(data: Dictionary) -> void:
 	_awaiting_extraction = false
 	_scene_count = 0
 	_elapsed = 0.0
+	_mission_run_id = _create_mission_run_id()
 	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 900.0 if _free_adventure else 1800.0)), 300.0, 3600.0)
 	_setting = String(story["setting"])
 	paused = false
@@ -529,10 +539,10 @@ func _finish() -> void:
 	_current = ""
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
-	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes}
+	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes, "mission_run_id": _mission_run_id}
 	var unlocked: Array = []
 	if _free_adventure:
-		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count)
+		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count, _mission_run_id)
 		result["survival_progress"] = survival_progress
 		if bool(survival_progress.get("level_up", false)):
 			unlocked.append("Survival Level %d unlocked." % int(survival_progress.get("level", 1)))
