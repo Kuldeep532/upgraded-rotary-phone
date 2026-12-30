@@ -1,17 +1,19 @@
+# Jungle Survivor — Open-World Action Adventure
+
 Jungle Survivor is a **jungle-first, open-world survival action-adventure** built around one connected expedition. The wildlands—jungle, rivers, waterfalls, mountains, caves, wetlands and islands—are the main campaign. Towns and city districts are support locations within that same world, not a separate game or competing campaign.
 
 The world contains meaningful settlement buildings such as hospitals, rescue centres, police and fire stations, schools, workshops, markets, transport hubs, temples, libraries and power stations. These locations support the wildlands expedition with rescue, supplies, repairs, communications, evacuation and recovery missions.
 
 The mission catalogue contains **262 operation themes** and **144 field variations**, giving 37,728 theoretical theme-and-variation pairings before encounter and scene variations. These are generated combinations, not 37,728 separately authored levels. The scheduler uses a clear **four wildlands operations to one settlement-support operation** rhythm. Players remain free to explore available regions and enter buildings outside the scheduled mission route.
 
-The main menu has exactly three choices: **Start Game**, **Play with Team**, and **Profile & Settings**. Start Game enters the adventure immediately. There is no mode-selection screen, campaign picker, racing menu or world-map step between the player and gameplay.
+The main menu has exactly three choices: **Start Game**, **Play with Team**, and **Profile & Settings**. Start Game enters the available solo journey. There is no jungle-versus-city mode-selection screen or extra campaign picker.
 
 Solo play works offline. Team play is a separate online option. Progress and discoveries are saved locally on the device. The game uses original locations, characters, environments, sounds and interface design; it takes broad inspiration from modern action-game ease of use without copying another game's interface or assets.
 
 
 ## Professional adventure systems
 
-NIGHTRIFT borrows broad, player-friendly ideas from major action games without copying their maps, characters, names, weapons or story. The design direction is objective-led solo and family co-op play: adaptable equipment choices, meaningful cooldowns, clear mission roles, earned progression, readable action controls and accessible settings. Hostile operations now rotate through 17 tactical scenarios and include lookouts, armoured outpost guards and a tougher outpost captain. Combat controls appear only when a hostile encounter is active; successful defeats reward survival points and achievement progress. Combat remains stylised and non-graphic, and peaceful wildlife is not treated as an enemy. No separate Training Zone or training mode is added; control guidance appears naturally during gameplay.
+Jungle Survivor borrows broad, player-friendly ideas from major action games without copying their maps, characters, names, weapons or story. The design direction is objective-led solo and family co-op play: adaptable equipment choices, meaningful cooldowns, clear mission roles, earned progression, readable action controls and accessible settings. Hostile operations now rotate through 17 tactical scenarios and include lookouts, armoured outpost guards and a tougher outpost captain. Combat controls appear only when a hostile encounter is active; successful defeats reward survival points and achievement progress. Combat remains stylised and non-graphic, and peaceful wildlife is not treated as an enemy. No separate Training Zone or training mode is added; control guidance appears naturally during gameplay.
 
 - **Guardian Teleport:** available for marked crossings. It moves the player to the safe mission landing point and saves the exact origin; a separate **Teleport Back** control returns to that origin without losing progress. The Safe Route Return action also returns a lost player to the mission beacon without taking supplies or health.
 - **Guardian Flight:** appears for an authorised profile as a travel action during Endless Adventure and can carry the player forward to safe ground. It also supports elevated rescue routes; flight is not an instant win.
@@ -22,9 +24,9 @@ NIGHTRIFT borrows broad, player-friendly ideas from major action games without c
 
 See [JUNGLE_SURVIVOR_GAME_DIRECTION.md](JUNGLE_SURVIVOR_GAME_DIRECTION.md) for the definitive jungle-first campaign direction. See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
 
-## One continuous survival adventure
+## One connected Jungle Survivor experience
 
-The old chapter-based campaign is not the player-facing game mode. Start Game opens the same Endless Survival Adventure every time. The generated mission system supplies the next objective while the player remains free to explore and choose how to travel. There is no separate story campaign, no Solo-versus-Endless choice and no extra map screen.
+The player-facing identity is always Jungle Survivor: a jungle-first expedition with settlement-support operations. Start Game enters the available solo journey; Play with Team opens the shared online operation flow. Existing authored story chapters, Endless Adventure and invited-account progression remain available as existing progression paths within the same world identity. There is no separate city campaign or jungle-versus-city mode picker.
 
 The protected starting lobby is fixed and repeatable. It gives players a calm place to orient themselves before leaving for the open world. The procedural world currently has 39 environment templates across 18 visual setting families. City identities are generated from a 1,000-name city catalogue, and each city scene expands into a seven-by-seven walkable block district. Nearby blocks stream in as you travel; the whole world is not loaded at once. Region names and nearby chunks are generated as the player explores. Hostile encounters are suppressed inside the lobby perimeter. Once outside, the player can explore freely and use available contextual actions.
 
@@ -45,7 +47,7 @@ Guardian Flight and Guardian Teleport remain part of the game. In Endless Advent
 
 The main menu has only three buttons:
 
-1. **Start Game** — immediately enters the protected landing lobby in Endless Survival Adventure. No extra choice or setup screen is required.
+1. **Start Game** — enters the available solo journey and restores the saved progress where available. No jungle-versus-city choice is required.
 2. **Play with Team** — opens the online squad room for players who want to invite others and start a shared mission.
 3. **Profile & Settings** — contains player details, accessibility, audio, privacy, terms and game information.
 
@@ -63,7 +65,7 @@ The current survival expedition and player progress are saved locally so the pla
 
 ## Mission-based gameplay
 
-NIGHTRIFT is a continuous survival adventure, not a chapter-driven story game. Each generated mission has a practical objective, a location, hazards and a result. Completing it advances survival progress and leads into the next operation while the player remains free to explore.
+Jungle Survivor is a continuous survival adventure, not a chapter-driven story game. Each generated mission has a practical objective, a location, hazards and a result. Completing it advances survival progress and leads into the next operation while the player remains free to explore.
 
 The player can walk, run, jump, climb, swim, use defensive equipment, drive, fly, teleport and board available aircraft. Movement is not gated behind an Interact button or a world-map selection. Teleport and Flight are available to authorised profiles during Endless Adventure; team missions may restrict powers when keeping the squad together is essential.
 
@@ -108,7 +110,7 @@ Progress and preferences are saved locally on the device.
 
 ## Gameplay continuity update
 
-NIGHTRIFT now presents one continuous Endless Survival Adventure. Start Game opens the fixed protected landing lobby and does not ask the player to choose a campaign or mode. The player can walk out in any direction and explore generated regions. The safe lobby perimeter suppresses hostile encounters.
+Jungle Survivor now presents one continuous Endless Survival Adventure. Start Game opens the fixed protected landing lobby and does not ask the player to choose a campaign or mode. The player can walk out in any direction and explore generated regions. The safe lobby perimeter suppresses hostile encounters.
 
 The survival system tracks score, rank, mission completions and achievements. Completing a generated operation leads into the next operation while the player remains free to explore. New regions announce their habitat, waterbody, landmark and weather. Mission Guide provides the next objective's direction and approximate distance. Two blocked moves trigger route guidance; repeated blocked movement can return the player safely to a known route point.
 
