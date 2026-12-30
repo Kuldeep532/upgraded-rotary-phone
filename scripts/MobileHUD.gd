@@ -419,7 +419,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		accessibility_sound_requested.emit("action_ready")
 	_last_contextual_actions = actions.duplicate(true)
 	if _firecraft_button != null:
-		_firecraft_button.text = "FIRE"
+		_firecraft_button.text = "LIGHT SIGNAL FIRE"
 		_firecraft_button.tooltip_text = "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
 		_firecraft_button.accessibility_name = "Light signal fire"
 	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
@@ -3152,24 +3152,24 @@ func show_team_screen(access_token: String = "") -> void:
 		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
-	_team_create_button = _button("CREATE A TEAM", func(): _team_request("create_team"), 26, 84.0)
+	_team_create_button = _button("CREATE NEW TEAM", func(): _team_request("create_team"), 26, 84.0)
 	box.add_child(_team_create_button)
 	var following_heading := _label(24, ACCENT)
 	following_heading.text = "PEOPLE YOU FOLLOW"
 	box.add_child(following_heading)
-	box.add_child(_button("SHOW PEOPLE I FOLLOW", func(): _team_request("following_players"), 23, 76.0))
+	box.add_child(_button("VIEW FOLLOWING PLAYERS", func(): _team_request("following_players"), 23, 76.0))
 	_team_following = VBoxContainer.new()
 	_team_following.add_theme_constant_override("separation", 8)
 	box.add_child(_team_following)
 	var search_label := _label(22, Color.WHITE)
-	search_label.text = "Or search for a player by username"
+	search_label.text = "FIND A PLAYER BY USERNAME"
 	box.add_child(search_label)
 	_team_search_input = LineEdit.new()
 	_team_search_input.placeholder_text = "Enter at least 2 characters"
 	_team_search_input.accessibility_name = "Search player username"
 	_team_search_input.custom_minimum_size = Vector2(0, 72)
 	box.add_child(_team_search_input)
-	box.add_child(_button("Search Players", func():
+	box.add_child(_button("FIND PLAYERS", func():
 		var query := _team_search_input.text.strip_edges()
 		if query.length() < 2:
 			_team_status_label.text = "Enter at least 2 characters to search."
@@ -3180,28 +3180,28 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_results.add_theme_constant_override("separation", 8)
 	box.add_child(_team_results)
 	var invite_heading := _label(24, ACCENT)
-	invite_heading.text = "Pending Invitations"
+	invite_heading.text = "TEAM INVITATIONS"
 	box.add_child(invite_heading)
 	_team_invites = VBoxContainer.new()
 	_team_invites.add_theme_constant_override("separation", 8)
 	box.add_child(_team_invites)
 	var member_heading := _label(24, ACCENT)
-	member_heading.text = "Your Team"
+	member_heading.text = "CURRENT SQUAD"
 	box.add_child(member_heading)
 	_team_members = VBoxContainer.new()
 	_team_members.add_theme_constant_override("separation", 8)
 	box.add_child(_team_members)
-	_team_ready_button = _button("I AM READY", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
+	_team_ready_button = _button("MARK ME READY", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
 	_team_ready_button.visible = false
 	box.add_child(_team_ready_button)
-	_team_play_button = _button("START TEAM GAME", func(): _team_request("start"), 28, 96.0)
+	_team_play_button = _button("START SQUAD MISSION", func(): _team_request("start"), 28, 96.0)
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
-	_team_leave_button = _button("LEAVE TEAM", func(): _team_request("leave_team"), 24, 78.0)
+	_team_leave_button = _button("LEAVE CURRENT TEAM", func(): _team_request("leave_team"), 24, 78.0)
 	_team_leave_button.visible = false
 	box.add_child(_team_leave_button)
-	box.add_child(_button("Back to Menu", func():
+	box.add_child(_button("BACK TO MAIN MENU", func():
 		_team_poll_timer.start()
 		show_menu(_in_story)
 	, 26, 84.0))
@@ -3436,7 +3436,7 @@ func _render_team_search(players: Array) -> void:
 		var name_label := _label(22, Color.WHITE)
 		name_label.text = username
 		line.add_child(name_label)
-		var invite_button := _button("Invite", func(): _team_request("invite", {"username": username}), 22, 68.0)
+		var invite_button := _button("SEND TEAM INVITE", func(): _team_request("invite", {"username": username}), 22, 68.0)
 		line.add_child(invite_button)
 		_team_results.add_child(line)
 
