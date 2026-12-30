@@ -5,17 +5,17 @@
 The endless-world campaign uses compact procedural data rather than storing 10,000 separate scene files.
 
 Current source catalogue:
-- 125 mission operation categories.
+- 177 mission operation categories, including 25 newly added city and urban operations.
 - 80 learning-focused variation templates.
-- 10,000 distinct base category-and-template pairings (125 × 80).
+- 14,160 distinct base category-and-template pairings (177 × 80).
 - The category index changes every mission; the variation index advances after each complete pass through all 125 categories. This covers the full Cartesian product before a catalogue cycle repeats.
 - Three distinct action prompts rotate through the action library for each new mission.
 - Every endless expedition uses this catalogue; it no longer randomly switches to a smaller alternate mission builder.
 - Existing region, biome, wildlife, weather, landmark and specialist data are combined at runtime. Nearby world chunks are generated as needed and distant chunks are released.
 
-The 10,000 count means 10,000 distinct base mission recipes, not 10,000 separately authored cinematic stories or unique art sets. Existing scenes, text patterns and assets are reused to keep the mobile download small.
+The 14,160 count means distinct base category-and-template recipes, not separately authored cinematic stories or unique art sets. The invited online campaign currently releases 10,000 missions over 730 days; the larger catalogue provides more combinations for future expansion. Existing scenes, text patterns and assets are reused to keep the mobile download small.
 
-## Niharika Earth global atlas
+## City and urban mission expansion\n\nThe mission catalogue now includes 25 additional city operations, including hospital transport coordination, apartment evacuation support, metro reunions, school shelter supplies, night-market assistance, transit accessibility, airport supply checks, wildlife rescue near traffic, power-outage welfare checks, ambulance-route clearance, animal-shelter deliveries and public-event crowd guidance. These operations select the city setting in the existing procedural world. They add mission variety without requiring a separate scene file for every mission.\n\n## Niharika Earth global atlas
 
 The procedural world now carries the world name **Niharika Earth**. `WorldAtlas.gd` maps the streaming world grid to global latitude and longitude, wraps longitude around the globe, and classifies broad continental regions. The initial atlas origin is in the India region. Region discovery announces the continent and approximate coordinates.
 
