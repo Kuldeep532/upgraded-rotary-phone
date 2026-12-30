@@ -120,11 +120,19 @@ func _on_world_map_travel_requested(direction: Vector2i) -> void:
 	if world == null or hud == null:
 		return
 	var report := world.travel_to_adjacent_region(direction)
+	# Keep the map available after a trip so the player can continue travelling
+	# or return to base camp without having to find another physical terminal.
 	_map_terminal_open = false
-	hud.set_world_map_open(false, "")
+	hud.set_world_map_open(true, report)
 	audio.play_cue("discovery")
 	hud.show_feedback(report, true, 6.0)
 	hud.announce_action(report)
+
+
+func _on_world_map_close_requested() -> void:
+	_map_terminal_open = false
+	if hud != null:
+		hud.set_world_map_open(false, "")
 
 
 
@@ -218,6 +226,7 @@ func _ready() -> void:
 	hud.movement_requested.connect(_on_movement_requested)
 	hud.movement_axis_changed.connect(_on_movement_axis_changed)
 	hud.world_map_travel_requested.connect(_on_world_map_travel_requested)
+	hud.world_map_close_requested.connect(_on_world_map_close_requested)
 	hud.action_prompt_changed.connect(_on_action_prompt_changed)
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
