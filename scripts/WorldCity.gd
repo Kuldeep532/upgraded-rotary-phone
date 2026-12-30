@@ -4158,11 +4158,49 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 				{"item":"chair","position":Vector3(-width * 0.22, 0.0, -depth * 0.02)},
 				{"item":"books","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
 			]
-		"transport":
+		"transport", "rail_station":
 			furniture_set = [
 				{"item":"locker","position":Vector3(-width * 0.28, 0.0, depth * 0.2)},
 				{"item":"radio battery","position":Vector3(0.0, 0.0, depth * 0.2)},
 				{"item":"chair","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
+			]
+		"temple", "heritage_temple":
+			furniture_set = [
+				{"item":"prayer mat","position":Vector3(-width * 0.28, 0.0, depth * 0.22)},
+				{"item":"oil lamp","position":Vector3(width * 0.28, 0.0, depth * 0.22)},
+				{"item":"brass bell","position":Vector3(0.0, 0.0, -depth * 0.24)},
+				{"item":"flower offering","position":Vector3(0.0, 0.0, depth * 0.36)},
+				{"item":"water pot","position":Vector3(-width * 0.3, 0.0, -depth * 0.22)}
+			]
+		"meditation_hall":
+			furniture_set = [
+				{"item":"prayer mat","position":Vector3(-width * 0.25, 0.0, depth * 0.22)},
+				{"item":"prayer mat","position":Vector3(width * 0.25, 0.0, depth * 0.22)},
+				{"item":"water pot","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"library", "museum":
+			furniture_set = [
+				{"item":"books","position":Vector3(-width * 0.28, 0.0, depth * 0.2)},
+				{"item":"filing cabinet","position":Vector3(width * 0.28, 0.0, depth * 0.2)},
+				{"item":"desk","position":Vector3(0.0, 0.0, -depth * 0.22)}
+			]
+		"power_station":
+			furniture_set = [
+				{"item":"toolbox","position":Vector3(-width * 0.28, 0.0, depth * 0.18)},
+				{"item":"battery","position":Vector3(width * 0.28, 0.0, depth * 0.18)},
+				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.22)}
+			]
+		"rescue_centre":
+			furniture_set = [
+				{"item":"stretcher","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
+				{"item":"first aid kit","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
+				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.22)}
+			]
+		"community":
+			furniture_set = [
+				{"item":"table","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
+				{"item":"chair","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
+				{"item":"water crate","position":Vector3(0.0, 0.0, -depth * 0.22)}
 			]
 		_:
 			furniture_set = [
