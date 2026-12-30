@@ -140,7 +140,7 @@ func start_free_adventure(seed_value: int = 0, region_data: Dictionary = {}, sol
 	story_index = -1
 	var fresh: Dictionary = ProceduralAdventure.create(seed_value, region_data, solo_mode)
 	if seed_value != 0:
-		fresh["title"] = "Today’s Forest Challenge"
+		fresh["title"] = "Endless Survival Adventure"
 	_begin_story_data(fresh)
 
 
