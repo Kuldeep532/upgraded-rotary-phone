@@ -1630,7 +1630,7 @@ func show_ceremony_hall_controls(hall: Node) -> void:
 	box.add_child(_button("Enjoy a Refreshing Drink", func():
 		if is_instance_valid(hall): show_feedback(String(hall.enjoy_drink()), true, 4.0)
 	, 23, 76.0))
-	box.add_child(_button("End Celebration and Leave Hall", func():
+	box.add_child(_button("Leave Hall", func():
 		if is_instance_valid(hall): hall.finish_ceremony()
 	, 24, 82.0))
 	call_deferred("_announce_screen_content")
@@ -2956,7 +2956,7 @@ func _render_marriage_status(data: Dictionary) -> void:
 		var line := _label(21, Color.WHITE)
 		line.text = "You are invited to an online Hindu wedding ceremony. You may watch or send a blessing."
 		row.add_child(line)
-		row.add_child(_button("View Wedding", func(): _marriage_request("view", {"marriage_id": marriage_id}), 22, 72.0))
+		row.add_child(_button("Go to Hall", func(): _marriage_request("view", {"marriage_id": marriage_id}), 22, 72.0))
 		row.add_child(_button("Send Blessing", func(): _marriage_request("bless", {"marriage_id": marriage_id}), 22, 72.0))
 		_marriage_results.add_child(row)
 	if proposals.is_empty() and marriages.is_empty() and invitations.is_empty():
