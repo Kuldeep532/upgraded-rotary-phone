@@ -3376,6 +3376,13 @@ func _update_episode_environment(delta: float) -> void:
 
 
 func _update_wildlife_threat(delta: float) -> void:
+	# The fixed landing hub is a protected no-combat area. Wildlife and hostile
+	# encounters begin only after the player leaves its visible perimeter.
+	if is_in_safe_lobby():
+		if _wildlife_threat_state != "clear":
+			_wildlife_threat_state = "clear"
+			wildlife_threat_state_changed.emit("clear", "", 999.0)
+		return
 	# Threats use behaviour and distance, not an artificial countdown.
 	var closest_distance := 999.0
 	var closest_species := ""
@@ -3962,10 +3969,52 @@ func get_free_vehicle_status() -> Dictionary:
 	var label := "Car race" if _free_vehicle_mode == "car" else ("Bike ride" if _free_vehicle_mode == "bike" else "Airplane route")
 	return {"active":is_free_vehicle_mode_active(),"kind":_free_vehicle_mode,"label":label,"distance":_free_vehicle_distance,"elapsed":_free_vehicle_elapsed,"finished":_free_vehicle_race_finished,"target":FREE_RACE_DISTANCE,"progress":float(_free_vehicle_checkpoint_index) / float(FREE_RACE_CHECKPOINT_COUNT),"checkpoints":_free_vehicle_checkpoint_index,"checkpoint_total":FREE_RACE_CHECKPOINT_COUNT}
 
+const SAFE_LOBBY_CENTER := Vector3(128.0, 0.0, 128.0)
+const SAFE_LOBBY_RADIUS := 30.0
+
+
 func begin_endless_exploration() -> Dictionary:
+	# Every new session begins at the same calm landing hub. The player can
+	# leave in any direction; no destination selection or mission setup is needed.
 	_endless_roaming = true
+	_player_position = SAFE_LOBBY_CENTER
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.position = SAFE_LOBBY_CENTER
+	_build_safe_lobby()
 	_ensure_endless_chunks(true)
 	return _endless_region.duplicate(true)
+
+
+func _build_safe_lobby() -> void:
+	if _stage == null:
+		return
+	var pad := PlaneMesh.new()
+	pad.size = Vector2(26.0, 26.0)
+	_mi(pad, Color(0.22, 0.29, 0.27), SAFE_LOBBY_CENTER + Vector3(0.0, -0.06, 0.0))
+	var ring := TorusMesh.new()
+	ring.inner_radius = 11.0
+	ring.outer_radius = 11.45
+	var ring_node := _mi(ring, Color(0.82, 0.72, 0.36), SAFE_LOBBY_CENTER + Vector3(0.0, 0.16, 0.0))
+	ring_node.rotation_degrees.x = 90.0
+	var beacon := CylinderMesh.new()
+	beacon.top_radius = 0.28
+	beacon.bottom_radius = 0.48
+	beacon.height = 2.4
+	_mi(beacon, Color(0.28, 0.68, 0.52), SAFE_LOBBY_CENTER + Vector3(0.0, 1.2, -8.5))
+	for side in [-1.0, 1.0]:
+		for forward in [-1.0, 1.0]:
+			var post := CylinderMesh.new()
+			post.top_radius = 0.12
+			post.bottom_radius = 0.18
+			post.height = 1.5
+			_mi(post, Color(0.72, 0.76, 0.68), SAFE_LOBBY_CENTER + Vector3(side * 12.5, 0.75, forward * 12.5))
+
+
+func is_in_safe_lobby() -> bool:
+	if not _endless_roaming:
+		return false
+	var offset := Vector2(_player_position.x - SAFE_LOBBY_CENTER.x, _player_position.z - SAFE_LOBBY_CENTER.z)
+	return offset.length() <= SAFE_LOBBY_RADIUS
 
 
 func get_current_endless_region() -> Dictionary:
@@ -4360,6 +4409,12 @@ func _clear_bandits() -> void:
 func _update_bandits(delta: float) -> void:
 	if not active:
 		return
+	if is_in_safe_lobby():
+		for entry in _bandit_nodes:
+			var safe_actor := entry.get("node") as Node3D
+			if is_instance_valid(safe_actor):
+				safe_actor.visible = false
+		return
 	for index in range(_bandit_nodes.size() - 1, -1, -1):
 		var entry: Dictionary = _bandit_nodes[index]
 		var actor := entry.get("node") as Node3D
@@ -4371,6 +4426,7 @@ func _update_bandits(delta: float) -> void:
 			entry["web_trapped_timer"] = maxf(0.0, web_trapped_timer - delta)
 			_bandit_nodes[index] = entry
 			continue
+		actor.visible = true
 		var offset := _player_position - actor.position
 		var distance := offset.length()
 		if distance > 3.8 and distance < 20.0:
@@ -4435,7 +4491,7 @@ func get_contextual_actions() -> Dictionary:
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
 			nearest_dangerous_wildlife = minf(nearest_dangerous_wildlife, _player_position.distance_to(animal.position))
-	actions["attack"] = nearest_bandit <= 4.2
+	actions["attack"] = nearest_bandit <= 4.2 and not is_in_safe_lobby()
 	# Rest is available only in a quiet, safe area, with supplies
 	# and no hostile person or dangerous wildlife close enough to interrupt.
 	var nearest_hostile := nearest_bandit
