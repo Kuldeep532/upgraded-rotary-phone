@@ -703,6 +703,8 @@ func _show_world_action_result(result: Dictionary, sound_name: String = "choice"
 	var success := bool(result.get("success", false))
 	if success:
 		audio.play_cue(sound_name)
+	elif bool(GameManager.settings.get("vibration", true)) and bool(GameManager.settings.get("warning_vibration", true)) and OS.has_feature("mobile"):
+		Input.vibrate_handheld(35)
 	var message := String(result.get("message", "The action is complete."))
 	hud.show_feedback(message, success, 4.0)
 	hud.announce_action(message)
