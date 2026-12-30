@@ -1932,6 +1932,23 @@ func _configure_mission_site() -> void:
 	marker_material.emission_enabled = true
 	marker_material.emission = Color(1.0, 0.62, 0.08)
 	_mission_site_beacon = beacon_node
+	# Show the mission destination as a physical 3D sign in the world, not as
+	# another persistent HUD paragraph. Spoken guidance remains available to
+	# screen-reader players, while everyone can identify the actual destination.
+	var mission_sign := Label3D.new()
+	mission_sign.name = "MissionSiteWorldLabel"
+	mission_sign.text = String(_scene_info.get("header", "MISSION")).strip_edges().to_upper()
+	mission_sign.font_size = 56
+	mission_sign.pixel_size = 0.009
+	mission_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mission_sign.no_depth_test = true
+	mission_sign.outline_size = 10
+	mission_sign.outline_modulate = Color(0.035, 0.055, 0.035, 0.96)
+	mission_sign.modulate = Color(1.0, 0.91, 0.48, 1.0)
+	mission_sign.position = _mission_site_position + Vector3(0.0, 3.15, 0.0)
+	mission_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mission_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stage.add_child(mission_sign)
 	var material := beacon_node.material_override as StandardMaterial3D
 	material.emission_enabled = true
 	material.emission = Color(0.9, 0.58, 0.08)
