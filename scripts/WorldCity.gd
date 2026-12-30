@@ -165,6 +165,13 @@ var _bandit_attack_cooldown: float = 0.0
 var _combat_cooldown: float = 0.0
 var _fish_animation_time: float = 0.0
 var _team_mission_active: bool = false
+var _free_vehicle_mode: String = ""
+var _free_vehicle_root: Node3D
+var _free_vehicle_distance: float = 0.0
+var _free_vehicle_elapsed: float = 0.0
+var _free_vehicle_race_finished: bool = false
+var _free_vehicle_audio_cooldown: float = 0.0
+const FREE_RACE_DISTANCE := 850.0
 
 
 func _ready() -> void:
@@ -2545,7 +2552,20 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 	if _climb_in_progress:
 		return "The climb is already in progress. Please wait."
 	if _endless_roaming:
-		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.3))
+		var vehicle_multiplier := 1.0
+		if is_free_vehicle_mode_active():
+			vehicle_multiplier = 5.0 if _free_vehicle_mode == "aircraft" else (4.2 if _free_vehicle_mode == "car" else 3.5)
+		var travel_distance := clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.3) * vehicle_multiplier
+		var travel_result := move_player(direction, travel_distance)
+		if last_move_succeeded and is_free_vehicle_mode_active():
+			_free_vehicle_distance += travel_distance
+			_free_vehicle_elapsed += 0.38
+			if _free_vehicle_mode != "aircraft" and _free_vehicle_distance >= FREE_RACE_DISTANCE and not _free_vehicle_race_finished:
+				_free_vehicle_race_finished = true
+			if is_instance_valid(_free_vehicle_root):
+				_free_vehicle_root.position = _player_position
+				_free_vehicle_root.rotation.y = atan2(direction.x, direction.y)
+		return travel_result
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
 		if bool(_cfg.get("fall", false)):
@@ -3972,6 +3992,54 @@ func _spawn_water_ripple(world_position: Vector3) -> void:
 	ripple_tween.chain().tween_callback(ring.queue_free)
 
 
+
+func begin_free_vehicle_mode(kind: String) -> Dictionary:
+	var selected := kind.to_lower()
+	if selected not in ["car", "bike", "aircraft"]:
+		return {"success":false,"message":"That vehicle activity is not available."}
+	if _stage == null:
+		return {"success":false,"message":"The world is still being prepared."}
+	end_free_vehicle_mode()
+	_free_vehicle_mode = selected
+	_free_vehicle_distance = 0.0
+	_free_vehicle_elapsed = 0.0
+	_free_vehicle_race_finished = false
+	_free_vehicle_audio_cooldown = 0.0
+	_player_position.y = 19.0 if selected == "aircraft" else 0.0
+	_free_vehicle_root = Node3D.new()
+	_free_vehicle_root.name = "Player_" + selected.capitalize()
+	_stage.add_child(_free_vehicle_root)
+	if selected == "aircraft":
+		_make_aircraft_model(_free_vehicle_root)
+	else:
+		_make_vehicle_model(_free_vehicle_root, "jeep" if selected == "car" else "bike", Color(0.88,0.42,0.12) if selected == "car" else Color(0.18,0.48,0.82))
+	_free_vehicle_root.position = _player_position
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.visible = false
+	return {"success":true,"message":"" + ("Airport flight" if selected == "aircraft" else ("Car race" if selected == "car" else "Bike race")) + " is ready. Use the movement pad to steer. Keep moving to build distance; your race progress and time are tracked."}
+
+func end_free_vehicle_mode() -> void:
+	_free_vehicle_mode = ""
+	if is_instance_valid(_free_vehicle_root):
+		_free_vehicle_root.queue_free()
+	_free_vehicle_root = null
+	_player_position.y = 0.0
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.visible = true
+		_sync_avatar()
+
+func is_free_vehicle_mode_active() -> bool:
+	return not _free_vehicle_mode.is_empty()
+
+func get_free_vehicle_audio_cue() -> String:
+	match _free_vehicle_mode:
+		"bike": return "vehicle_engine_bike"
+		"aircraft": return "vehicle_aircraft"
+		_: return "vehicle_engine"
+
+func get_free_vehicle_status() -> Dictionary:
+	var label := "Car race" if _free_vehicle_mode == "car" else ("Bike race" if _free_vehicle_mode == "bike" else "Airplane flight")
+	return {"active":is_free_vehicle_mode_active(),"kind":_free_vehicle_mode,"label":label,"distance":_free_vehicle_distance,"elapsed":_free_vehicle_elapsed,"finished":_free_vehicle_race_finished,"target":FREE_RACE_DISTANCE,"progress":clampf(_free_vehicle_distance / FREE_RACE_DISTANCE,0.0,1.0)}
 
 func begin_endless_exploration() -> Dictionary:
 	_endless_roaming = true
