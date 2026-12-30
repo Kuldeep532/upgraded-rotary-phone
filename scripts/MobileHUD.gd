@@ -1,3 +1,1347 @@
+class_name MobileHUD
+extends CanvasLayer
+
+class TouchVirtualJoystick extends Control:
+	signal axis_changed(value: Vector2)
+	const RADIUS := 66.0
+	var direction := Vector2.ZERO
+	var _knob_offset := Vector2.ZERO
+	var _touch_index := -1
+	var _mouse_active := false
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(168.0, 168.0)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and _touch_index == -1:
+				_touch_index = event.index
+				_update_from_position(event.position)
+			elif not event.pressed and event.index == _touch_index:
+				_touch_index = -1
+				_set_axis(Vector2.ZERO)
+			accept_event()
+		elif event is InputEventScreenDrag and event.index == _touch_index:
+			_update_from_position(event.position)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			_mouse_active = event.pressed
+			if _mouse_active:
+				_update_from_position(event.position)
+			else:
+				_set_axis(Vector2.ZERO)
+			accept_event()
+		elif event is InputEventMouseMotion and _mouse_active:
+			_update_from_position(event.position)
+			accept_event()
+
+	func _update_from_position(point: Vector2) -> void:
+		var offset := point - size * 0.5
+		if offset.length() > RADIUS:
+			offset = offset.normalized() * RADIUS
+		_knob_offset = offset
+		var next_direction := offset / RADIUS
+		if next_direction.length() < 0.18:
+			next_direction = Vector2.ZERO
+		_set_axis(next_direction)
+
+	func _set_axis(value: Vector2) -> void:
+		direction = value
+		if direction == Vector2.ZERO:
+			_knob_offset = Vector2.ZERO
+		axis_changed.emit(direction)
+		queue_redraw()
+
+	func _draw() -> void:
+		var center := size * 0.5
+		draw_circle(center, RADIUS + 6.0, Color(0.02, 0.06, 0.03, 0.58))
+		draw_arc(center, RADIUS, 0.0, TAU, 64, Color(0.88, 0.96, 0.84, 0.92), 4.0, true)
+		draw_circle(center + _knob_offset, 24.0, Color(0.72, 0.88, 0.68, 0.96))
+
+## Full-screen third-person action HUD with context-sensitive mission choices and swipe accessibility.
+
+signal choice_selected(index: int)
+signal story_chosen(index: int)
+signal next_story_requested
+signal replay_requested
+signal blocking_changed(blocked: bool)
+signal avatar_selected(value: String)
+signal accessibility_sound_requested(sound_name: String)
+signal gameplay_tutorial_start_requested(story_index: int)
+signal safety_extension_requested
+signal movement_requested(direction: Vector2)
+signal movement_axis_changed(direction: Vector2)
+signal action_prompt_changed(paused: bool)
+signal jump_requested
+signal inspect_requested
+signal rescue_requested
+signal weapon_requested
+signal vehicle_travel_requested
+signal guardian_power_requested
+signal flight_requested
+signal teleport_requested
+signal teleport_back_requested
+signal firecraft_requested
+signal pickup_requested
+signal equip_requested
+signal attack_requested
+signal fire_requested
+signal weapon_cycle_requested
+signal eat_requested
+signal drink_requested
+signal rest_requested
+signal camera_view_requested
+signal mission_guide_requested
+signal teleport_room_requested
+signal exit_requested
+signal native_accessibility_setup_requested
+signal login_requested
+signal guest_requested
+signal profile_completion_requested
+signal location_requested
+signal animal_companion_changed
+signal team_requested
+signal marriage_requested
+signal ceremony_hall_requested(kind: String)
+signal team_mission_start_requested(seed: int)
+signal team_voice_pressed
+signal team_voice_released
+signal admin_account_create_requested(username: String, password: String, gender: String, full_name: String)
+signal password_change_requested
+signal admin_account_list_requested
+signal admin_account_status_requested(username: String, disabled: bool)
+signal power_application_requested(power_id: String)
+signal power_admin_list_requested
+signal power_assignment_requested(username: String, power_id: String, enabled: bool)
+signal power_review_requested(application_id: String, username: String, power_id: String, decision: String)
+
+const ACCENT := Color(1.0, 0.86, 0.1)
+const GOOD := Color(0.45, 1.0, 0.65)
+
+# Prepared contextual control families for current and future story scenes.
+const CONTEXT_ACTION_PRESETS := {
+	"explore": ["interact", "jump"], "rescue": ["rescue", "interact"],
+	"decision": ["decide", "interact"], "conversation": ["talk", "listen", "interact"],
+	"observation": ["inspect", "photograph", "interact"], "navigation": ["map", "compass", "interact"],
+	"wildlife": ["observe", "record", "interact"], "first_aid": ["first_aid", "call_help", "interact"],
+	"river": ["jump", "cross", "rescue"], "climb": ["climb", "balance", "interact"],
+	"vehicle": ["enter_vehicle", "exit_vehicle", "interact"], "boat": ["board_boat", "paddle", "leave_boat"],
+	"weather": ["shelter", "check_weather", "interact"], "camp": ["rest", "light", "interact"],
+	"repair": ["repair", "collect", "interact"], "planting": ["plant", "water", "interact"],
+	"cleanup": ["collect", "sort", "dispose"], "tracking": ["track", "follow", "mark"],
+	"photography": ["photograph", "zoom", "review"], "puzzle": ["inspect", "choose", "confirm"],
+	"dialogue": ["talk", "listen", "decide"], "medical": ["first_aid", "reassure", "call_help"],
+	"teamwork": ["signal_team", "guide", "assist"], "finish": ["confirm", "continue", "review"]
+}
+
+var view_container: SubViewportContainer
+var view_vp: SubViewport
+
+var _bg: ColorRect
+var _title: Label
+var _status: Label
+var _scroll: ScrollContainer
+var _text: Label
+var _feedback: Label
+var _choices: VBoxContainer
+var _choices_panel: PanelContainer
+var _dim: ColorRect
+var _modal_box: VBoxContainer
+var _modal_kind: String = ""
+var _blocked: bool = false
+var _in_story: bool = false
+var _choice_count: int = 0
+var _current_text: String = ""
+var _current_options: Array = []
+var _fb_tween: Tween
+var _summary_auto_advance: Tween
+var _erase_armed: bool = false
+var _last_accessibility_announcement: String = ""
+var _tutorial_step: int = 0
+var _tutorial_return_to_setup: bool = false
+var _safety_label: Label
+var _safety_update_elapsed: float = 0.0
+var _movement_controls: HBoxContainer
+var _direction_pad: VBoxContainer
+var _action_column: GridContainer
+var _reader_direction_pad: GridContainer
+var _jump_button: Button
+var _interact_button: Button
+var _reader_toggle_button: Button
+var _rescue_button: Button
+var _weapon_button: Button
+var _pickup_button: Button
+var _equip_button: Button
+var _attack_button: Button
+var _fire_button: Button
+var _vehicle_button: Button
+var _power_button: Button
+var _flight_button: Button
+var _teleport_button: Button
+var _teleport_back_button: Button
+var _firecraft_button: Button
+var _last_contextual_actions: Dictionary = {}
+var _weapon_cycle_button: Button
+var _eat_button: Button
+var _drink_button: Button
+var _rest_button: Button
+var _camera_button: Button
+var _more_button: Button
+var _mission_guide_button: Button
+var _team_voice_button: Button
+var _team_voice_available: bool = false
+var _team_voice_transmitting: bool = false
+var _quick_actions_panel: PanelContainer
+var _quick_actions_open: bool = false
+var _current_scene_id: String = ""
+var _top_bar: HBoxContainer
+var _decision_active: bool = false
+var _scene_action_timer: float = 0.0
+var _touch_joystick: TouchVirtualJoystick
+var _reader_move_buttons: Array[Button] = []
+var _objective_panel: PanelContainer
+var _objective_label: Label
+var _current_objective_display: String = ""
+var _site_hint_tween: Tween
+var _avatar_preview_viewport: SubViewport
+var _avatar_preview_heading: Label
+var _avatar_preview: ProceduralRanger
+var _team_http: HTTPRequest
+var _team_poll_timer: Timer
+var _team_access_token := ""
+var _team_action := ""
+var _team_busy := false
+var _leave_team_after_failure: bool = false
+var _team_status_label: Label
+var _team_results: VBoxContainer
+var _team_invites: VBoxContainer
+var _team_members: VBoxContainer
+var _team_search_input: LineEdit
+var _team_ready_button: Button
+var _team_play_button: Button
+var _team_leave_button: Button
+var _team_create_button: Button
+var _team_current_id := ""
+var _team_is_leader := false
+var _team_is_ready := false
+var _team_last_seed := 0
+var _team_last_signature := ""
+var _team_popup: ConfirmationDialog
+var _marriage_http: HTTPRequest
+var _marriage_timer: Timer
+var _marriage_token: String = ""
+var _marriage_busy: bool = false
+var _marriage_action: String = ""
+var _marriage_status_label: Label
+var _marriage_results: VBoxContainer
+var _connection_name_picker: OptionButton
+var _connection_search_input: LineEdit
+var _connection_status_label: Label
+var _connections_data: Dictionary = {}
+var _connections_tab: String = "followers"
+
+const SCREEN_READER_TUTORIAL := [
+	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Profile and Settings. Android TalkBack remains available and is never switched off by the game. For gameplay, use either Android TalkBack with the standard accessible controls or the game's built-in reader; running both gesture systems together can cause touch gestures to compete. In the built-in reader, menus use swipe navigation and double tap to activate."},
+	{"title": "Move and activate", "body": "In Game Screen Reader Mode, the left side has four movement controls. Single tap Move Forward to step forward, Move Back to step back, Move Left or Move Right to change direction. Repeat single taps for quick consecutive steps. The up and down controls use the vertical Y direction: up is forward and down is backward. The right side has action controls. Tap an action once to hear its name, then double tap that same action to activate it. During a mission decision, swipe up or down to move through choices and double tap the selected choice."},
+	{"title": "Screen reader safety gestures", "body": "Movement swipes work in the open world area and never start on a button. Two-finger swipes browse or repeat spoken guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. The Android hardware Back button opens the game's back or pause confirmation. Touching a button never counts as a movement swipe. Use one screen reader gesture system at a time during gameplay: Android TalkBack or the built-in Game Screen Reader. You can switch between them in Android or the game settings; the game never changes Android TalkBack."},
+	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive. In Game Screen Reader Mode, use single taps on the left-side movement pad and double taps on right-side action controls. In normal mode, hold and move the joystick on the left to travel, and tap action controls once on the right. Movement and action areas are kept separate so a quick movement gesture does not trigger an action. The world pauses while choices are open."},
+	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
+]
+
+
+func _ready() -> void:
+	layer = 10
+	_build()
+	_marriage_http = HTTPRequest.new()
+	_marriage_http.timeout = 20.0
+	add_child(_marriage_http)
+	_marriage_http.request_completed.connect(_on_marriage_request_completed)
+	_marriage_timer = Timer.new()
+	_marriage_timer.wait_time = 30.0
+	_marriage_timer.one_shot = false
+	add_child(_marriage_timer)
+	_marriage_timer.timeout.connect(_send_marriage_presence)
+	_marriage_timer.start()
+	_team_http = HTTPRequest.new()
+	_team_http.timeout = 20.0
+	add_child(_team_http)
+	_team_http.request_completed.connect(_on_team_request_completed)
+	_team_poll_timer = Timer.new()
+	_team_poll_timer.wait_time = 8.0
+	_team_poll_timer.one_shot = false
+	add_child(_team_poll_timer)
+	_team_poll_timer.timeout.connect(_poll_team_status)
+	_team_popup = ConfirmationDialog.new()
+	_team_popup.title = "Team invitation"
+	_team_popup.dialog_text = "A player has invited you to join an online team."
+	_team_popup.confirmed.connect(func(): team_requested.emit())
+	add_child(_team_popup)
+	GameManager.settings_changed.connect(apply_style)
+	apply_style()
+
+
+func _process(delta: float) -> void:
+	if is_instance_valid(_avatar_preview):
+		_avatar_preview.animate(delta, false, false)
+	if _modal_kind != "safety_break" or _safety_label == null:
+		return
+	_safety_update_elapsed += delta
+	if _safety_update_elapsed < 1.0:
+		return
+	_safety_update_elapsed = 0.0
+	var remaining: int = GameManager.get_safety_remaining()
+	if remaining <= 0:
+		close_modal()
+		show_menu(false)
+		return
+	_safety_label.text = "Your play break is still active.\nTime remaining: %d hours, %d minutes and %d seconds.\nThe saved journey will be available when the break ends." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
+
+
+# ------------------------------------------------------------ helpers
+
+func _box(bg: Color, border: Color, bw: int, radius: int, margin: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(bw)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(margin)
+	return sb
+
+
+func _label(size: int, col: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _btn_font() -> int:
+	return clampi(int(GameManager.settings["text_size"]) - 4, 24, 52)
+
+
+func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.tooltip_text = text
+	b.accessibility_name = text
+	b.accessibility_description = text
+	b.focus_mode = Control.FOCUS_ALL
+	b.custom_minimum_size = Vector2(0, height)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override("font_size", size if size > 0 else _btn_font())
+	b.add_theme_stylebox_override("normal", _box(Color(0.08, 0.08, 0.1), Color.WHITE, 3, 14, 12))
+	b.add_theme_stylebox_override("hover", _box(Color(0.2, 0.2, 0.0), ACCENT, 4, 14, 12))
+	b.add_theme_stylebox_override("pressed", _box(ACCENT, Color.WHITE, 4, 14, 12))
+	b.add_theme_stylebox_override("focus", _box(Color(0.2, 0.2, 0.0), ACCENT, 5, 14, 12))
+	b.add_theme_stylebox_override("disabled", _box(Color(0.1, 0.1, 0.1), Color(0.4, 0.4, 0.4), 2, 14, 12))
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", ACCENT)
+	b.add_theme_color_override("font_pressed_color", Color.BLACK)
+	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.5, 0.5))
+	b.pressed.connect(func():
+		if not b.has_focus():
+			announce_action(b.text)
+	)
+	b.pressed.connect(cb)
+	b.pressed.connect(func(): accessibility_sound_requested.emit("click"))
+	return b
+
+
+func _style_gameplay_button(button: Button) -> void:
+	# Compact translucent tactical-forest surfaces with a clear gold focus ring.
+	button.focus_entered.connect(func(): accessibility_sound_requested.emit("focus"))
+	button.add_theme_stylebox_override("normal", _box(Color(0.018, 0.055, 0.042, 0.88), Color(0.72, 0.67, 0.42, 0.96), 2, 12, 6))
+	button.add_theme_stylebox_override("hover", _box(Color(0.10, 0.17, 0.12, 0.97), ACCENT, 3, 12, 6))
+	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.98), Color.WHITE, 3, 12, 6))
+	button.add_theme_stylebox_override("focus", _box(Color(0.10, 0.17, 0.12, 0.98), ACCENT, 4, 12, 6))
+
+
+func _clear(box: Control) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+
+
+func is_in_swipe_area(screen_position: Vector2) -> bool:
+	# Menus use their normal full-screen swipe navigation. During gameplay,
+	# visible buttons always take priority over gestures, wherever they sit.
+	if not _in_story:
+		return true
+	for node in find_children("*", "Control", true, false):
+		var control := node as Control
+		if control == null or not control.is_visible_in_tree() or not (control is BaseButton):
+			continue
+		var local_position := control.get_global_transform_with_canvas().affine_inverse() * screen_position
+		if control.get_rect().has_point(local_position):
+			return false
+	var viewport_size := get_viewport().get_visible_rect().size
+	return screen_position.y >= 0.0 and screen_position.y <= viewport_size.y * 0.62
+
+
+func _context_button(label: String, description: String, callback: Callable) -> Button:
+	var button := _button(label, callback, 18, 68.0)
+	button.custom_minimum_size = Vector2(132.0, 68.0)
+	_style_gameplay_button(button)
+	button.accessibility_name = label.capitalize()
+	button.accessibility_description = description
+	button.visible = false
+	return button
+
+
+func update_contextual_actions(actions: Dictionary) -> void:
+	if not _in_story or _decision_active:
+		return
+	var newly_available: Array[String] = []
+	var action_names := {
+		"teleport":"Teleport",
+		"teleport_return":"Teleport Back",
+		"flight":"Fly Over",
+		"firecraft":"Flame Burst" if String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya" else "Signal Fire",
+		"fire":"Shoot"
+	}
+	for action_id in action_names.keys():
+		if bool(actions.get(action_id, false)) and not bool(_last_contextual_actions.get(action_id, false)):
+			newly_available.append(String(action_names[action_id]))
+	if not newly_available.is_empty():
+		var announcement := ", ".join(PackedStringArray(newly_available)) + " now available for this mission."
+		announce_action(announcement)
+		accessibility_sound_requested.emit("action_ready")
+	_last_contextual_actions = actions.duplicate(true)
+	if _firecraft_button != null:
+		var kavya_fire_action := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
+		_firecraft_button.text = "FLAME BURST" if kavya_fire_action else "FIRE"
+		_firecraft_button.tooltip_text = "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if kavya_fire_action else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
+		_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if kavya_fire_action else "Light signal fire"
+	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
+	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
+	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
+	if _fire_button != null: _fire_button.visible = bool(actions.get("fire", false))
+	if _power_button != null: _power_button.visible = false
+	if _flight_button != null: _flight_button.visible = bool(actions.get("flight", false))
+	if _teleport_button != null: _teleport_button.visible = bool(actions.get("teleport", false))
+	if _teleport_back_button != null: _teleport_back_button.visible = bool(actions.get("teleport_return", false))
+	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false))
+	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
+	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
+	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
+	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
+	if _vehicle_button != null: _vehicle_button.visible = bool(actions.get("vehicle", false))
+
+
+func _screen_reader_active() -> bool:
+	# The game's own reader remains active during gameplay as well as menus.
+	# Android TalkBack remains an independent service controlled by Android.
+	return bool(GameManager.settings.get("accessibility_enabled", false)) and bool(GameManager.settings.get("voice_enabled", false))
+
+
+func _toggle_game_reader() -> void:
+	var turn_on := not _screen_reader_active()
+	GameManager.complete_accessibility_setup(true, turn_on)
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open and _in_story and not _decision_active
+	if _reader_toggle_button != null:
+		_reader_toggle_button.text = "Game Reader: ON" if turn_on else "Game Reader: OFF"
+		_reader_toggle_button.accessibility_name = "Game screen reader " + ("on" if turn_on else "off")
+	if turn_on:
+		speak("Game screen reader on. Android TalkBack remains independent.", true)
+	else:
+		DisplayServer.tts_stop()
+
+
+func _request_move(direction: Vector2) -> void:
+	movement_requested.emit(direction)
+
+
+# ------------------------------------------------------------ build
+
+func _build() -> void:
+	_bg = ColorRect.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 56)
+	margin.add_theme_constant_override("margin_bottom", 40)
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	margin.add_child(vb)
+
+	var top := HBoxContainer.new()
+	_top_bar = top
+	top.add_theme_constant_override("separation", 10)
+	vb.add_child(top)
+	_title = _label(32, ACCENT)
+	_title.text = "Jungle Survival"
+	top.add_child(_title)
+	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
+	menu_btn.custom_minimum_size = Vector2(150, 72)
+	top.add_child(menu_btn)
+
+	_status = _label(22, Color(0.8, 0.95, 1.0))
+	vb.add_child(_status)
+
+	view_container = SubViewportContainer.new()
+	view_container.stretch = true
+	view_container.custom_minimum_size = Vector2.ZERO
+	view_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	view_container.visible = false
+	view_vp = SubViewport.new()
+	view_vp.own_world_3d = true
+	view_vp.transparent_bg = false
+	view_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	view_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	view_vp.size = Vector2i(1920, 1080)
+	view_container.add_child(view_vp)
+	add_child(view_container)
+	view_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	move_child(view_container, 1)
+
+	_objective_panel = PanelContainer.new()
+	_objective_panel.name = "MissionObjective"
+	_objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_panel.add_theme_stylebox_override("panel", _box(Color(0.015, 0.055, 0.035, 0.84), Color(0.82, 0.72, 0.28, 0.9), 2, 12, 10))
+	_objective_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_objective_panel.offset_left = 20.0
+	_objective_panel.offset_right = -20.0
+	_objective_panel.offset_top = 18.0
+	_objective_panel.offset_bottom = 112.0
+	_objective_panel.visible = false
+	add_child(_objective_panel)
+	_objective_label = _label(24, Color(1.0, 0.96, 0.78))
+	_objective_label.name = "MissionObjectiveText"
+	_objective_label.max_lines_visible = 2
+	_objective_panel.add_child(_objective_label)
+
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_theme_stylebox_override("panel", _box(Color(0.025, 0.075, 0.035, 0.78), Color(0.28, 0.48, 0.24, 0.78), 2, 12, 14))
+	vb.add_child(_scroll)
+	_text = _label(36, Color.WHITE)
+	_text.text = "Your campaign begins in the forest. Follow each scene, make important decisions and help the people and wildlife around you."
+	_scroll.add_child(_text)
+
+	_feedback = _label(28, Color.WHITE)
+	_feedback.add_theme_stylebox_override("normal", _box(Color(0.025, 0.075, 0.035, 0.9), ACCENT, 3, 14, 14))
+	_feedback.visible = false
+	vb.add_child(_feedback)
+
+	_choices_panel = PanelContainer.new()
+	_choices_panel.name = "MissionChoiceCard"
+	_choices_panel.visible = false
+	_choices_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_choices_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.035, 0.028, 0.97), Color(0.92, 0.78, 0.30, 0.98), 3, 18, 16))
+	_choices_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_choices_panel.offset_left = 96.0
+	_choices_panel.offset_right = -96.0
+	_choices_panel.offset_top = -420.0
+	_choices_panel.offset_bottom = -104.0
+	add_child(_choices_panel)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 10)
+	_choices.visible = true
+	_choices_panel.add_child(_choices)
+
+	_movement_controls = HBoxContainer.new()
+	_movement_controls.name = "ActionHUD"
+	_movement_controls.add_theme_constant_override("separation", 8)
+	_movement_controls.visible = false
+	_movement_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_movement_controls)
+	_movement_controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_movement_controls.offset_left = 16.0
+	_movement_controls.offset_right = -16.0
+	_movement_controls.offset_top = -252.0
+	_movement_controls.offset_bottom = -12.0
+	_touch_joystick = TouchVirtualJoystick.new()
+	_touch_joystick.name = "MovementJoystick"
+	_touch_joystick.accessibility_name = "Joystick"
+	_touch_joystick.accessibility_description = "Use this joystick to walk around the game world. Move your finger from the centre toward the direction you want to travel, then release to stop."
+	_touch_joystick.focus_mode = Control.FOCUS_ALL
+	_touch_joystick.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
+	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
+	_movement_controls.add_child(_touch_joystick)
+	_reader_direction_pad = GridContainer.new()
+	_reader_direction_pad.name = "SingleTapMovement"
+	_reader_direction_pad.columns = 3
+	_reader_direction_pad.add_theme_constant_override("h_separation", 8)
+	_reader_direction_pad.add_theme_constant_override("v_separation", 8)
+	_reader_direction_pad.visible = false
+	_movement_controls.add_child(_reader_direction_pad)
+	var action_spacer := Control.new()
+	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_movement_controls.add_child(action_spacer)
+	_action_column = GridContainer.new()
+	_action_column.name = "ActionButtons"
+	_action_column.columns = 2
+	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
+	_action_column.add_theme_constant_override("h_separation", 8)
+	_action_column.add_theme_constant_override("v_separation", 8)
+	_movement_controls.add_child(_action_column)
+	var move_layout := [
+		null, {"label": "MOVE FORWARD", "direction": Vector2.UP}, null,
+		{"label": "MOVE LEFT", "direction": Vector2.LEFT}, null, {"label": "MOVE RIGHT", "direction": Vector2.RIGHT},
+		null, {"label": "MOVE BACK", "direction": Vector2.DOWN}, null
+	]
+	for move_data in move_layout:
+		if move_data == null:
+			var pad_space := Control.new()
+			pad_space.custom_minimum_size = Vector2(62.0, 58.0)
+			pad_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_reader_direction_pad.add_child(pad_space)
+			continue
+		var short_label := String(move_data["label"]).replace("MOVE ", "")
+		var move_button := _button(short_label, func(): movement_requested.emit(move_data["direction"]), 18, 60.0)
+		move_button.custom_minimum_size = Vector2(62.0, 60.0)
+		_style_gameplay_button(move_button)
+		move_button.accessibility_name = "Move " + short_label.to_lower() + " — single tap"
+		move_button.accessibility_description = "Tap once to move " + short_label.to_lower() + ". Repeat taps for quick steps. Movement is on the left; actions are on the right."
+		move_button.visible = false
+		_reader_move_buttons.append(move_button)
+		_reader_direction_pad.add_child(move_button)
+	# Keep the mission action first in the focus order. Contextual actions
+	# appear only when their scene needs them.
+	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 18, 68.0)
+	_interact_button.custom_minimum_size = Vector2(152.0, 72.0)
+	_style_gameplay_button(_interact_button)
+	_interact_button.add_theme_stylebox_override("normal", _box(Color(0.22, 0.16, 0.035, 0.96), Color(1.0, 0.82, 0.25), 3, 18, 10))
+	_interact_button.add_theme_stylebox_override("focus", _box(Color(0.30, 0.22, 0.04, 0.99), Color(1.0, 0.92, 0.42), 5, 18, 10))
+	_interact_button.accessibility_description = "Walk to the glowing gold mission marker. Mission choices open automatically when you arrive."
+	_action_column.add_child(_interact_button)
+	_interact_button.visible = false
+	_jump_button = _button("JUMP", func(): jump_requested.emit(), 18, 58.0)
+	_jump_button.custom_minimum_size = Vector2(132.0, 68.0)
+	_style_gameplay_button(_jump_button)
+	_jump_button.accessibility_description = "Jump over a safe obstacle or perform the available jump action."
+	_action_column.add_child(_jump_button)
+	_rescue_button = _button("RESCUE", func(): rescue_requested.emit(), 16, 58.0)
+	_rescue_button.custom_minimum_size = Vector2(132.0, 68.0)
+	_style_gameplay_button(_rescue_button)
+	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
+	_rescue_button.visible = false
+	_action_column.add_child(_rescue_button)
+	_weapon_button = _button("DETER", func(): weapon_requested.emit(), 16, 58.0)
+	_weapon_button.custom_minimum_size = Vector2(132.0, 68.0)
+	_style_gameplay_button(_weapon_button)
+	_weapon_button.accessibility_name = "Activate wildlife deterrent"
+	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
+	_weapon_button.visible = false
+	_action_column.add_child(_weapon_button)
+	_pickup_button = _context_button("PICK UP", "Pick up nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
+	_action_column.add_child(_pickup_button)
+	_equip_button = _context_button("EQUIP", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
+	_action_column.add_child(_equip_button)
+	_attack_button = _context_button("ATTACK", "Defend yourself against a nearby hostile bandit.", func(): attack_requested.emit())
+	_action_column.add_child(_attack_button)
+	_fire_button = _context_button("SHOOT", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
+	_action_column.add_child(_fire_button)
+	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
+	_teleport_button.accessibility_name = "Teleport"
+	_action_column.add_child(_teleport_button)
+	_teleport_back_button = _context_button("TELEPORT BACK", "Return to the exact place where your last teleport began. Mission progress is preserved.", func(): teleport_back_requested.emit())
+	_teleport_back_button.accessibility_name = "Teleport Back"
+	_action_column.add_child(_teleport_back_button)
+	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
+	_flight_button.accessibility_name = "Fly over"
+	_action_column.add_child(_flight_button)
+	var is_kavya_profile := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
+	_firecraft_button = _context_button("FLAME BURST" if is_kavya_profile else "FIRE", "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if is_kavya_profile else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if is_kavya_profile else "Light signal fire"
+	_action_column.add_child(_firecraft_button)
+	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
+	_action_column.add_child(_vehicle_button)
+	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
+	_power_button.visible = false
+	_action_column.add_child(_power_button)
+	_weapon_cycle_button = _context_button("WEAPONS", "Change between the ranger weapons you have collected.", func(): weapon_cycle_requested.emit())
+	_action_column.add_child(_weapon_cycle_button)
+	_eat_button = _context_button("EAT", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
+	_action_column.add_child(_eat_button)
+	_drink_button = _context_button("DRINK", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
+	_action_column.add_child(_drink_button)
+	_rest_button = _context_button("REST", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
+	_action_column.add_child(_rest_button)
+	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
+	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
+	_camera_button.accessibility_name = "Look Around"
+	_camera_button.accessibility_description = "Change the camera view around the ranger."
+	_style_gameplay_button(_camera_button)
+	_action_column.add_child(_camera_button)
+	_more_button = _button("MORE", toggle_quick_actions, 18, 64.0)
+	_more_button.name = "MoreActionsButton"
+	_more_button.custom_minimum_size = Vector2(128.0, 64.0)
+	_more_button.add_theme_stylebox_override("normal", _box(Color(0.035, 0.075, 0.12, 0.96), Color(0.48, 0.76, 0.92), 2, 18, 10))
+	_more_button.add_theme_stylebox_override("focus", _box(Color(0.06, 0.14, 0.21, 0.99), Color(0.72, 0.9, 1.0), 4, 18, 10))
+	_more_button.accessibility_name = "More actions"
+	_more_button.accessibility_description = "Open the mission guide, camera and settings."
+	_style_gameplay_button(_more_button)
+	_action_column.add_child(_more_button)
+	_mission_guide_button = _button("MISSION GUIDE", _quick_mission_guide, 16, 58.0)
+	_mission_guide_button.name = "MissionGuideButton"
+	_mission_guide_button.custom_minimum_size = Vector2(148.0, 58.0)
+	_mission_guide_button.accessibility_name = "Mission Guide"
+	_mission_guide_button.accessibility_description = "Hear your current objective, the direction of the next marker, nearby hazards and the next action to take."
+	_style_gameplay_button(_mission_guide_button)
+	_action_column.add_child(_mission_guide_button)
+	_team_voice_button = _button("HOLD TO TALK", func():
+		if _screen_reader_active():
+			if _team_voice_transmitting:
+				team_voice_released.emit()
+			else:
+				team_voice_pressed.emit()
+	, 16, 58.0)
+	_team_voice_button.name = "TeamVoiceMicrophone"
+	_team_voice_button.custom_minimum_size = Vector2(148.0, 58.0)
+	_team_voice_button.accessibility_name = "Team microphone, muted"
+	_team_voice_button.accessibility_description = "Press and hold to speak to your online team. Release to mute. In screen reader mode, double tap to turn the microphone on or off."
+	_style_gameplay_button(_team_voice_button)
+	_team_voice_button.visible = false
+	_team_voice_button.button_down.connect(func():
+		if not _screen_reader_active():
+			team_voice_pressed.emit()
+	)
+	_team_voice_button.button_up.connect(func():
+		if not _screen_reader_active():
+			team_voice_released.emit()
+	)
+	_action_column.add_child(_team_voice_button)
+
+	_quick_actions_panel = PanelContainer.new()
+	_quick_actions_panel.name = "QuickActionsPanel"
+	_quick_actions_panel.visible = false
+	_quick_actions_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_quick_actions_panel.add_theme_stylebox_override("panel", _box(Color(0.015, 0.045, 0.03, 0.96), ACCENT, 2, 12, 10))
+	_quick_actions_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_quick_actions_panel.offset_left = -260.0
+	_quick_actions_panel.offset_right = -12.0
+	_quick_actions_panel.offset_top = -600.0
+	_quick_actions_panel.offset_bottom = -100.0
+	add_child(_quick_actions_panel)
+	var quick_scroll := ScrollContainer.new()
+	quick_scroll.custom_minimum_size = Vector2(0, 460)
+	quick_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_quick_actions_panel.add_child(quick_scroll)
+	var quick_actions := VBoxContainer.new()
+	quick_actions.add_theme_constant_override("separation", 8)
+	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quick_scroll.add_child(quick_actions)
+	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
+	guide_button.accessibility_name = "Mission Guide"
+	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
+	quick_actions.add_child(guide_button)
+	var teleport_room_button := _button("RETURN TO SAFE ROUTE", func(): teleport_room_requested.emit(), 17, 58.0)
+	teleport_room_button.accessibility_name = "Return to Safe Route"
+	teleport_room_button.accessibility_description = "Return to the known mission beacon on safe ground at any time. Your mission progress, supplies and score are preserved."
+	quick_actions.add_child(teleport_room_button)
+	var camera_button := _button("LOOK AROUND", _quick_camera_view, 17, 58.0)
+	camera_button.accessibility_name = "Look Around"
+	camera_button.accessibility_description = "Change the camera view around the ranger."
+	quick_actions.add_child(camera_button)
+	quick_actions.add_child(_button("SETTINGS", _quick_open_settings, 17, 58.0))
+	quick_actions.add_child(_button("GAME MENU", _quick_open_menu, 17, 58.0))
+	quick_actions.add_child(_button("CLOSE", _close_quick_actions, 17, 58.0))
+	# Keep secondary survival tools out of the always-visible action cluster.
+	# They remain one tap away in the compact Quick Actions drawer.
+	for secondary in [_pickup_button, _equip_button, _vehicle_button, _weapon_cycle_button, _eat_button, _drink_button, _rest_button]:
+		if secondary.get_parent() == _action_column:
+			_action_column.remove_child(secondary)
+			quick_actions.add_child(secondary)
+
+	# One-tap switch for the game's own reader; never changes Android TalkBack.
+	_reader_toggle_button = _button("Game Reader: OFF", _toggle_game_reader, 18, 58.0)
+	_reader_toggle_button.name = "GameReaderToggle"
+	_reader_toggle_button.custom_minimum_size = Vector2(190.0, 58.0)
+	_reader_toggle_button.accessibility_name = "Game screen reader off"
+	_reader_toggle_button.accessibility_description = "Turns only the game's spoken guidance on or off. Android TalkBack is not changed."
+	_style_gameplay_button(_reader_toggle_button)
+	_reader_toggle_button.visible = true
+	quick_actions.add_child(_reader_toggle_button)
+
+	_dim = ColorRect.new()
+	_dim.color = Color(0, 0, 0, 0.88)
+	_dim.visible = false
+	add_child(_dim)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var mm := MarginContainer.new()
+	mm.add_theme_constant_override("margin_left", 24)
+	mm.add_theme_constant_override("margin_right", 24)
+	mm.add_theme_constant_override("margin_top", 64)
+	mm.add_theme_constant_override("margin_bottom", 48)
+	_dim.add_child(mm)
+	mm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", _box(Color(0.02, 0.03, 0.03), ACCENT, 5, 20, 24))
+	mm.add_child(pc)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pc.add_child(sc)
+	_modal_box = VBoxContainer.new()
+	_modal_box.add_theme_constant_override("separation", 14)
+	_modal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_modal_box)
+
+
+func apply_style() -> void:
+	if _bg == null:
+		return
+	# The live world is shown during play; the menu surface stays forest green.
+	_bg.color = Color(0.025, 0.075, 0.035, 0.88)
+	var sz: int = int(GameManager.settings["text_size"]) if bool(GameManager.settings.get("accessibility_enabled", false)) else 36
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open and _in_story and not _decision_active
+	if _reader_toggle_button != null:
+		_reader_toggle_button.text = "Game Reader: ON" if _screen_reader_active() else "Game Reader: OFF"
+		_reader_toggle_button.visible = false
+	if _more_button != null:
+		_more_button.visible = _in_story and not _decision_active
+	if _mission_guide_button != null:
+		_mission_guide_button.visible = _in_story and not _decision_active
+	if _team_voice_button != null:
+		_team_voice_button.visible = _team_voice_available and _in_story and not _decision_active
+	if _movement_controls != null:
+		_movement_controls.visible = _in_story and not _decision_active
+		# Keep essential controls visible even when spoken guidance is enabled.
+		_movement_controls.modulate = Color.WHITE
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+		_touch_joystick.visible = not _screen_reader_active()
+		_reader_direction_pad.visible = _screen_reader_active()
+		for move_button in _reader_move_buttons:
+			move_button.visible = _screen_reader_active()
+		_action_column.visible = true
+		if _camera_button != null:
+			_camera_button.visible = _in_story and not _screen_reader_active()
+	if _choices != null and _decision_active:
+		_choices.modulate = Color.WHITE
+		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+	_text.add_theme_font_size_override("font_size", sz)
+	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
+	for b in _choices.get_children():
+		(b as Button).add_theme_font_size_override("font_size", _btn_font())
+	view_container.visible = _in_story and not _dim.visible
+	if not bool(GameManager.settings.get("voice_enabled", false)):
+		DisplayServer.tts_stop()
+
+
+# ------------------------------------------------------------ public API
+
+func set_in_story(value: bool) -> void:
+	_in_story = value
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+	if _objective_panel != null:
+		# Keep mission text out of the persistent gameplay view. The objective
+		# is spoken with the scene narration and choices open automatically when the player reaches the marked mission location.
+		_objective_panel.visible = false
+	if _team_voice_button != null:
+		_team_voice_button.visible = _team_voice_available and value and not _decision_active
+	if _movement_controls != null:
+		_movement_controls.visible = value and not _decision_active
+		# Keep essential controls visible even when spoken guidance is enabled.
+		_movement_controls.modulate = Color.WHITE
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+		_touch_joystick.visible = not _screen_reader_active()
+		_reader_direction_pad.visible = _screen_reader_active()
+		for move_button in _reader_move_buttons:
+			move_button.visible = _screen_reader_active()
+		_action_column.visible = true
+		if _camera_button != null:
+			_camera_button.visible = value and not _screen_reader_active()
+	if _scroll != null:
+		_scroll.visible = not value
+		_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if value else Control.SIZE_EXPAND_FILL
+		_scroll.custom_minimum_size = Vector2.ZERO
+	if _status != null:
+		_status.visible = not value
+	if _title != null:
+		_title.visible = not value
+	if _feedback != null:
+		_feedback.visible = false
+	if _choices != null:
+		_choices.visible = false
+	_choices_panel.visible = false
+	if _decision_active:
+		action_prompt_changed.emit(false)
+	_decision_active = false
+	_scene_action_timer = 0.0
+	if _top_bar != null:
+		_top_bar.visible = not value
+	if _more_button != null:
+		_more_button.visible = value and not _decision_active
+	if _mission_guide_button != null:
+		_mission_guide_button.visible = value and not _decision_active
+	if _reader_toggle_button != null:
+		# Screen reader controls are available only in Settings.
+		_reader_toggle_button.visible = false
+	if _bg != null:
+		_bg.color = Color(0.0, 0.0, 0.0, 0.0) if value else Color(0.025, 0.075, 0.035, 0.88)
+	if view_container != null:
+		view_container.visible = value and not _dim.visible
+
+
+func _quick_mission_guide() -> void:
+	_close_quick_actions()
+	mission_guide_requested.emit()
+
+
+func _quick_camera_view() -> void:
+	_close_quick_actions()
+	camera_view_requested.emit()
+
+
+func _quick_open_settings() -> void:
+	_close_quick_actions()
+	show_settings()
+
+
+func _quick_open_menu() -> void:
+	_close_quick_actions()
+	toggle_menu()
+
+
+func toggle_quick_actions() -> void:
+	if not _in_story or _decision_active:
+		return
+	_quick_actions_open = not _quick_actions_open
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = _quick_actions_open
+	if _quick_actions_open:
+		speak("Quick actions opened. Mission Guide, Look Around, Settings, Game Menu and Close are available. Touch an action to hear its name, then double tap to open it.", true)
+	else:
+		speak("Quick actions closed.", true)
+
+
+func open_quick_actions() -> void:
+	if not _in_story or _decision_active:
+		return
+	_quick_actions_open = true
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = true
+	speak("Quick actions opened. Mission Guide, Look Around, Settings and Close are available.", true)
+
+
+func _close_quick_actions() -> void:
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+
+
+func show_scene(info: Dictionary) -> void:
+	_last_contextual_actions.clear()
+	# Gameplay is a clean full-screen world: no main-menu or profile controls remain visible.
+	if _top_bar != null:
+		_top_bar.visible = false
+	if _more_button != null:
+		_more_button.visible = false
+	if _reader_toggle_button != null:
+		_reader_toggle_button.visible = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+	if _objective_panel != null:
+		_objective_panel.visible = false
+	# Mission choices open automatically when the player reaches the marked mission location.
+	_decision_active = false
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+	_scene_action_timer = 0.0
+	_scroll.visible = false
+	_status.visible = bool(info.get("fresh_adventure", false))
+	_title.visible = false
+	_feedback.visible = false
+	_movement_controls.visible = true
+	_choices.visible = false
+	_choices_panel.visible = false
+	_current_text = String(info["text"])
+	_current_scene_id = String(info.get("scene_id", ""))
+	if _objective_label != null:
+		var chapter_number := int(info.get("mission_chapter", 0))
+		var chapter_text := ("CAMPAIGN " + str(chapter_number) + "  |  " if chapter_number > 0 else "")
+		var mission_title := String(info.get("header", "Forest mission"))
+		var objective_text := String(info.get("objective", "Reach the marked mission location."))
+		_current_objective_display = chapter_text + mission_title + "\n" + objective_text
+		_objective_label.text = _current_objective_display
+		_objective_panel.visible = false
+	var context_actions: Array = info.get("available_actions", ["interact"])
+	if _jump_button != null:
+		_jump_button.visible = context_actions.has("jump")
+	if _rescue_button != null:
+		_rescue_button.visible = context_actions.has("rescue")
+	if _weapon_button != null:
+		_weapon_button.visible = context_actions.has("shoot")
+	if _interact_button != null:
+		_interact_button.visible = false
+	_scene_action_timer = 0.0
+	_text.text = _current_text
+	_scroll.scroll_vertical = 0
+	_title.text = String(info.get("header", ""))
+	_status.text = String(info.get("status", ""))
+	_clear(_choices)
+	_current_options = info["choices"]
+	_choice_count = _current_options.size()
+	for i in _choice_count:
+		var b := _button(String(_current_options[i]), _on_choice.bind(i), 0, 64.0)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_choices.add_child(b)
+	# Story narration is separate. Options open automatically when the player reaches the marked mission location.
+
+
+func update_survival_clock(status: String) -> void:
+	if _in_story and _status != null:
+		_status.text = status
+		_status.visible = true
+
+
+func open_action_prompt() -> void:
+	if not _in_story or _decision_active or _choices.get_child_count() == 0:
+		return
+	_scene_action_timer = 0.0
+	_quick_actions_open = false
+	if _quick_actions_panel != null:
+		_quick_actions_panel.visible = false
+	_decision_active = true
+	accessibility_sound_requested.emit("choice")
+	action_prompt_changed.emit(true)
+	_movement_controls.visible = false
+	_choices.visible = true
+	_choices_panel.visible = true
+	_choices.modulate = Color.WHITE
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
+	call_deferred("_announce_action_prompt")
+
+
+func _announce_action_prompt() -> void:
+	_announce_screen_content()
+	if _screen_reader_active() and _choices.get_child_count() > 0:
+		# Opening a list never changes the user's focus. The player chooses an option explicitly.
+		announce_action("Mission actions opened. " + str(_choices.get_child_count()) + " options are available. Touch an option to hear its name, then double tap that option to select it.")
+
+
+func show_site_hint(message: String, seconds: float = 3.2) -> void:
+	if _objective_label == null or _objective_panel == null:
+		return
+	_objective_label.text = message
+	_objective_panel.visible = true
+	if _site_hint_tween != null and _site_hint_tween.is_valid():
+		_site_hint_tween.kill()
+	_site_hint_tween = create_tween()
+	_site_hint_tween.tween_interval(seconds)
+	_site_hint_tween.tween_callback(func():
+		if _objective_panel != null:
+			if _in_story and not _current_objective_display.is_empty():
+				_objective_label.text = _current_objective_display
+				_objective_panel.visible = false
+			else:
+				_objective_panel.visible = false
+	)
+
+
+func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
+	if _in_story:
+		return
+	_feedback.text = text
+	_feedback.add_theme_color_override("font_color", GOOD if good else ACCENT)
+	_feedback.visible = true
+	if _fb_tween != null and _fb_tween.is_valid():
+		_fb_tween.kill()
+	_fb_tween = create_tween()
+	_fb_tween.tween_interval(seconds)
+	_fb_tween.tween_callback(func(): _feedback.visible = false)
+
+
+func show_rest_banner(message: String) -> void:
+	show_feedback(message + " Take a moment to rest before continuing.", true, 9.0)
+
+
+func show_safety_break() -> void:
+	var box := _open_modal("safety_break")
+	box.add_child(_head("Time for a break", 46, GOOD))
+	_safety_label = _label(32, Color.WHITE)
+	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_safety_label)
+	var remaining: int = GameManager.get_safety_remaining()
+	var rest_message := "You have reached today's play limit. Your saved journey will be ready tomorrow." if GameManager.safety_sessions_completed >= GameManager.SAFETY_MAX_SESSIONS else "A one-hour rest is required before your next session. Your journey is saved on this device."
+	_safety_label.text = rest_message + "\nTime remaining: %d hours, %d minutes and %d seconds." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
+
+
+func _announce_screen_content(force: bool = false) -> void:
+	if not _screen_reader_active():
+		return
+
+	# Read requested tutorial text, but never grab focus just because a screen opened.
+	if _modal_kind == "screen_reader_tutorial" and _dim.visible:
+		var lesson_parts: Array[String] = []
+		for node in _modal_box.find_children("*", "Label", true, false):
+			var lesson_label := node as Label
+			if lesson_label != null and lesson_label.is_visible_in_tree() and lesson_label.text.strip_edges() != "":
+				lesson_parts.append(lesson_label.text.strip_edges())
+		if not lesson_parts.is_empty():
+			speak(". ".join(lesson_parts), force, 0.82)
+		return
+
+	# Focus is user-owned: swipe or touch selects a control. Opening a menu,
+	# announcement, or speech completion must never move it automatically.
+
+
+
+func announce_action(text: String) -> void:
+	# Announcements use the in-game reader when enabled. If Android TalkBack is
+	# active on its own, use the phone's speech engine without changing focus.
+	_last_accessibility_announcement = ""
+	if _screen_reader_active():
+		speak(text)
+		return
+	if OS.has_feature("android") and Engine.has_singleton("KittenTTSAndroid"):
+		var accessibility_bridge: Object = Engine.get_singleton("KittenTTSAndroid")
+		if accessibility_bridge.has_method("isTalkBackEnabled") and bool(accessibility_bridge.call("isTalkBackEnabled")):
+			_speak_system_voice(text, 0.82)
+
+
+func speak(text: String, force: bool = false, speech_rate: float = 0.85) -> void:
+	# The in-game reader provides fast control feedback during gameplay.
+	# TalkBack itself remains independent and is never toggled by the game.
+	if not _screen_reader_active():
+		return
+	_speak_system_voice(text, speech_rate)
+
+
+func speak_story_narration(text: String, speech_rate: float = 0.9) -> void:
+	# Story fallback voice is independent from the optional screen reader.
+	# This keeps Hindi narration audible even when accessibility mode is off.
+	if not bool(GameManager.settings.get("live_narration_enabled", true)):
+		return
+	_speak_system_voice(text, speech_rate)
+
+
+func _speak_system_voice(text: String, speech_rate: float) -> void:
+	if text.strip_edges().is_empty():
+		return
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		return
+	# Android may expose the installed voice under a regional language code.
+	var voice_id := ""
+	var has_hindi_text := false
+	for char_index in range(text.length()):
+		var codepoint := text.unicode_at(char_index)
+		if codepoint >= 0x0900 and codepoint <= 0x097F:
+			has_hindi_text = true
+			break
+	var languages := ["hi-IN", "hi", "en-IN", "en-US", "en"] if has_hindi_text else ["en-IN", "en-US", "en", "hi-IN", "hi"]
+	for language in languages:
+		var language_voices := DisplayServer.tts_get_voices_for_language(language)
+		if not language_voices.is_empty():
+			voice_id = language_voices[0]
+			break
+	if voice_id.is_empty():
+		for voice_info in DisplayServer.tts_get_voices():
+			if voice_info is Dictionary:
+				var candidate := String(voice_info.get("id", voice_info.get("name", "")))
+				if not candidate.is_empty():
+					voice_id = candidate
+					break
+	if voice_id.is_empty():
+		return
+	DisplayServer.tts_stop()
+	DisplayServer.tts_speak(
+		text,
+		voice_id,
+		clampi(int(float(GameManager.settings.get("volume", 0.7)) * 100.0), 0, 100),
+		1.0,
+		clampf(speech_rate, 0.65, 1.0)
+	)
+
+
+func handle_system_back() -> void:
+	# Back always moves one level up; it never passes through to a button underneath.
+	if _dim.visible:
+		var previous_modal := _modal_kind
+		if previous_modal == "exit_confirmation":
+			close_modal()
+			return
+		if previous_modal == "menu":
+			if _in_story:
+				close_modal()
+			else:
+				show_exit_confirmation()
+			return
+		close_modal()
+		if previous_modal in ["privacy", "terms", "about"]:
+			show_profile()
+		elif previous_modal in ["contact", "awards", "credits", "accessibility_settings", "gameplay_controls_settings", "audio_settings"]:
+			show_settings()
+		elif previous_modal in ["settings", "admin_dashboard", "achievements"]:
+			show_profile()
+		elif previous_modal in ["admin_account_controls", "admin_panel", "power_admin"]:
+			show_admin_dashboard() if bool(GameManager.settings.get("is_admin", false)) else show_profile()
+		elif previous_modal == "admin_account_list":
+			show_admin_account_controls()
+		elif previous_modal == "profile_name":
+			if bool(GameManager.settings.get("setup_completed", false)):
+				show_menu(_in_story)
+			else:
+				show_exit_confirmation()
+		elif previous_modal == "avatar":
+			if bool(GameManager.settings.get("setup_completed", false)):
+				show_menu(_in_story)
+			else:
+				show_avatar_setup(true)
+		else:
+			show_menu(_in_story)
+		return
+	if _in_story:
+		show_menu(true)
+	else:
+		show_exit_confirmation()
+
+
+func show_exit_confirmation() -> void:
+	if _dim.visible and _modal_kind == "exit_confirmation":
+		close_modal()
+		return
+	if _dim.visible and _modal_kind != "menu":
+		var previous_modal := _modal_kind
+		close_modal()
+		if previous_modal in ["summary", "decision_failure"]:
+			show_menu(false)
+		return
+	var box := _open_modal("exit_confirmation")
+	box.add_child(_head("Leave the game?", 42, ACCENT))
+	var message := _label(28, Color.WHITE)
+	message.text = "Your progress is saved on this device. You can return to the game later."
+	box.add_child(message)
+	box.add_child(_button("Stay in the game", close_modal, 28, 96.0))
+	box.add_child(_button("Exit game", func(): exit_requested.emit(), 28, 96.0))
+	call_deferred("_announce_screen_content")
+
+
+func toggle_menu() -> void:
+	if _dim.visible and _modal_kind == "menu" and _in_story:
+		close_modal()
+	elif not _dim.visible:
+		show_menu(_in_story)
+
+
+func hide_all_panels() -> void:
+	close_modal()
+
+
+# ------------------------------------------------------------ modal
+
+func _open_modal(kind: String) -> VBoxContainer:
+	_modal_kind = kind
+	accessibility_sound_requested.emit("menu_open")
+	_clear(_modal_box)
+	_dim.visible = true
+	if view_container != null and _in_story:
+		view_container.visible = false
+	_update_blocked()
+	return _modal_box
+
+
+func close_modal() -> void:
+	if _in_story and DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		var keep_portrait := bool(GameManager.settings.get("accessibility_enabled", false)) or bool(GameManager.settings.get("gameplay_portrait_mode", false))
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if keep_portrait else DisplayServer.SCREEN_LANDSCAPE)
+	if _summary_auto_advance != null and _summary_auto_advance.is_valid():
+		_summary_auto_advance.kill()
+	_summary_auto_advance = null
+	_dim.visible = false
+	_modal_kind = ""
+	accessibility_sound_requested.emit("menu_back")
+	if view_container != null:
+		view_container.visible = _in_story
+	_update_blocked()
+
+
+func _update_blocked() -> void:
+	var b: bool = _dim.visible
+	if b != _blocked:
+		_blocked = b
+		blocking_changed.emit(_blocked)
+
+
+func _head(text: String, size: int, col: Color) -> Label:
+	var l := _label(size, col)
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _add_toggle(box: Control, text: String, key: String) -> void:
+	var cb := CheckButton.new()
+	cb.text = text
+	cb.button_pressed = bool(GameManager.settings[key])
+	cb.disabled = key in ["high_contrast", "auto_read", "voice_enabled"] and not bool(GameManager.settings.get("accessibility_enabled", false))
+	cb.custom_minimum_size = Vector2(0, 72)
+	cb.add_theme_font_size_override("font_size", 30)
+	cb.add_theme_color_override("font_color", Color.WHITE)
+	cb.toggled.connect(func(on: bool):
+		GameManager.set_setting(key, on)
+		if key == "voice_enabled":
+			GameManager.set_setting("auto_read", on)
+		announce_action(text + (", on" if on else ", off"))
+		accessibility_sound_requested.emit("click")
+	)
+	box.add_child(cb)
+
+
+func show_menu(in_story: bool) -> void:
+	_in_story = in_story
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+	_erase_armed = false
+	var box := _open_modal("menu")
+	box.add_child(_head("JUNGLE SURVIVAL", 48, ACCENT))
+	var rep: Dictionary = GameManager.get_pacing_report()
+	var info := _label(26, Color.WHITE)
+	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
+	info.text = ranger_line + "\n" + "%s | Journey time %s | Stories completed %d/%d | Stars %d" % [
+		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
+		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
+	var survival_info := _label(24, Color(0.82, 0.94, 0.86))
+	survival_info.text = "Guardian Rank: %s | Score %d | Successful missions %d" % [GameManager.get_survival_rank_name(), GameManager.survival_score, GameManager.survival_runs]
+	if GameManager.get_survival_level() == 12:
+		survival_info.text += "\n" + GameManager.get_diamond_progress_report()
+	elif GameManager.get_survival_level() == 13:
+		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
+	box.add_child(info)
+	box.add_child(survival_info)
+	var operations_heading := _label(22, ACCENT)
+	operations_heading.text = "SELECT YOUR OPERATION"
+	box.add_child(operations_heading)
+	var solo := _button("SOLO OPERATIONS", show_start_game_screen, 30, 108.0)
+	solo.accessibility_name = "Solo Operations"
+	solo.accessibility_description = "Open Story Campaign and Endless Survival. Your saved story progress is kept."
+	box.add_child(solo)
+	var team := _button("TEAM OPERATIONS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Team Operations"
+	team.accessibility_description = "Open the online squad lobby to find players, invite teammates, check readiness and deploy."
+	box.add_child(team)
+	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Profile and Settings"
+	profile.accessibility_description = "View your profile, achievements, accessibility, privacy and game settings."
+	box.add_child(profile)
+	if in_story:
+		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
+		resume_note.text = "Your current operation is saved. Open Solo Operations to return to it."
+		box.add_child(resume_note)
+	call_deferred("_announce_screen_content")
+
+
 func show_start_game_screen() -> void:
 	var box := _open_modal("operation_select")
 	box.add_child(_head("CHOOSE YOUR ADVENTURE", 44, ACCENT))
