@@ -3935,8 +3935,8 @@ func use_building_door() -> Dictionary:
 			_interior_root.queue_free()
 			_interior_root = null
 			_active_building_data.clear()
-			_active_building_obstacle_index = -1
-			_active_building_service_position = Vector3.ZERO
+		_active_building_obstacle_index = -1
+		_active_building_service_position = Vector3.ZERO
 		_sync_avatar()
 		_impact_cooldown = 1.0
 		return {"success":true,"inside":false,"message":"You are back outside the building."}
@@ -3960,6 +3960,8 @@ func use_building_door() -> Dictionary:
 	_active_building_obstacle_index = nearest_index
 	if String(selected.get("name", "")) == "Ranger Station":
 		_active_building_data.clear()
+		_active_building_obstacle_index = -1
+		_active_building_service_position = Vector3.ZERO
 		_build_ranger_station_interior()
 		_player_position = _interior_root.position + Vector3(0.0, 0.0, 3.8)
 		_inside_building = true
