@@ -794,13 +794,13 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 		return {"success":false,"message":"Survivor Mode has no superpowers. Use equipment, vehicles, cover and rescue skills to complete the mission."}
 	if hero_id == "kavya":
 		return _activate_kavya_support(level)
-	if hero_id not in ["kuldeep", "kavyanshu"]:
+	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
 		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
-	# Only the authorised Kuldeep and Kavyanshu character profiles use this Spider-inspired set.
+	# Kuldeep, Kavyanshu and Kavya can use the advanced hero movement set. Kuldeep-only guardian bonds remain separate.
 	# The caller also requires a live signed-in account before invoking this ability cycle.
 	var tier_limit := 26
 	var tier := 1 + posmod(maxi(1, level) - 1, tier_limit)
-	if hero_id == "kavyanshu" and tier == 22:
+	if hero_id in ["kavyanshu", "kavya"] and tier == 22:
 		var teleport_block_reason := _teleport_block_reason()
 		if not teleport_block_reason.is_empty():
 			return {"success":false,"message":teleport_block_reason}
@@ -946,7 +946,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			var flight_report := _guardian_power_flight()
 			return {"success":last_move_succeeded,"name":"Guardian Flight","tier":tier,"message":flight_report}
 		22:
-			if hero_id == "kavyanshu":
+			if hero_id in ["kavyanshu", "kavya"]:
 				var teleport_report := _guardian_teleport()
 				return {"success":last_move_succeeded,"name":"Rescue Teleport","tier":tier,"message":teleport_report}
 			var health_before_nexus := _survival_health
@@ -975,9 +975,9 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 
 func activate_profile_context_power(power_id: String, avatar_id: String) -> Dictionary:
 	var hero_id := avatar_id.strip_edges().to_lower()
-	if hero_id not in ["kuldeep", "kavyanshu"]:
-		return {"success":false,"message":"This profile does not have these special movement or fire abilities."}
-	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
+	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
+		return {"success":false,"message":"This profile does not have these special movement abilities."}
+	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"] or (hero_id == "kavya" and power_id == "embercraft"):
 		return {"success":false,"message":"That special action is not available to this profile."}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your special ability is recharging. Wait a moment and try again."}
@@ -4411,7 +4411,7 @@ func get_contextual_actions() -> Dictionary:
 	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
-	actions["firecraft"] = special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
+	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
 	for vehicle_entry in _vehicle_roots:
 		var nearby_vehicle := vehicle_entry.get("node") as Node3D
 		if is_instance_valid(nearby_vehicle) and _player_position.distance_to(nearby_vehicle.position) <= 8.0:
@@ -4436,8 +4436,7 @@ func get_contextual_actions() -> Dictionary:
 		var actor := entry.get("node") as Node3D
 		if is_instance_valid(actor):
 			nearest_bandit = minf(nearest_bandit, _player_position.distance_to(actor.position))
-	if avatar_id == "kavya":
-		actions["firecraft"] = special_account and nearest_bandit <= 24.0
+	
 	var nearest_dangerous_wildlife := 999.0
 	for entry in _animal_roots:
 		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
