@@ -109,6 +109,12 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	feedback.emit("Your saved journey has been restored. Continue from where you stopped.", true)
 
 
+func _without_companion_name(value: String) -> String:
+	# Keep the companion present in the story while leaving her personal name
+	# out of all player-facing dialogue, objectives and decision labels.
+	return value.replace("Niharika's", "your companion's").replace("Niharika", "your companion")
+
+
 func _save_checkpoint() -> void:
 	if not active or _free_adventure or _current == "":
 		return
@@ -196,6 +202,7 @@ func _show(id: String) -> void:
 	if not scene_details.is_empty():
 		replay_detail_line = String(scene_details[_decision_rng.randi_range(0, scene_details.size() - 1)])
 	var scene_text: String = String(s["text"]).replace("{PLAYER}", GameManager.get_player_name())
+	scene_text = _without_companion_name(scene_text)
 	if not replay_detail_line.is_empty():
 		scene_text += "\n\n" + replay_detail_line
 	if _scene_count == 1:
@@ -216,6 +223,7 @@ func _show(id: String) -> void:
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	objective = _without_companion_name(objective)
 	if objective.is_empty():
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
 	# Keep the complete authored objective. Truncating at the first full stop
@@ -240,7 +248,7 @@ func _show(id: String) -> void:
 		var original_index: int = order[display_index]
 		_presented_choice_indices.append(original_index)
 		var ca: Array = ch[original_index]
-		var choice_text := String(ca[0]).replace("{PLAYER}", GameManager.get_player_name())
+		var choice_text := _without_companion_name(String(ca[0]).replace("{PLAYER}", GameManager.get_player_name()))
 		if ch.size() > 1:
 			opts.append("Option %d — %s" % [display_index + 1, choice_text])
 		else:
@@ -277,9 +285,9 @@ func _show(id: String) -> void:
 		"learning_card": String(story.get("learning_card", "")),
 		"completion_prompt": String(story.get("completion_prompt", "")),
 		"estimated_minutes": int(story.get("estimated_minutes", 0)),
-		"child_line": String(s.get("child_line", "")),
-		"female_line": String(s.get("female_line", "")),
-		"male_line": String(s.get("male_line", "")),
+		"child_line": _without_companion_name(String(s.get("child_line", ""))),
+		"female_line": _without_companion_name(String(s.get("female_line", ""))),
+		"male_line": _without_companion_name(String(s.get("male_line", ""))),
 	})
 	_save_checkpoint()
 
