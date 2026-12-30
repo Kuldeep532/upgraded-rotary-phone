@@ -2782,14 +2782,19 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _inside_building:
 		var interior_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 		var next_interior := _player_position + interior_move
-		next_interior.x = clampf(next_interior.x, -7.0, 7.0)
-		next_interior.z = clampf(next_interior.z, -5.6, 5.6)
+		var room_half_width := 7.0
+		var room_half_depth := 5.6
+		if not _active_building_data.is_empty():
+			room_half_width = clampf(float(_active_building_data.get("width", 10.0)), 8.0, 14.0) * 0.5 - 0.45
+			room_half_depth = clampf(float(_active_building_data.get("depth", 10.0)), 8.0, 14.0) * 0.5 - 0.45
+		next_interior.x = clampf(next_interior.x, _interior_root.position.x - room_half_width, _interior_root.position.x + room_half_width)
+		next_interior.z = clampf(next_interior.z, _interior_root.position.z - room_half_depth, _interior_root.position.z + room_half_depth)
 		if next_interior.distance_to(_player_position) < 0.05:
-			return "You are near the room wall. Turn toward the open space."
+			return "You are near the room wall. Turn toward the open doorway."
 		_player_position = next_interior
 		last_move_succeeded = true
 		_sync_avatar()
-		return "You are inside the ranger station. The exit is behind the entrance doorway."
+		return "You are inside the building. The front entrance is behind you."
 	if _climb_in_progress:
 		return "The climb is already in progress."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
