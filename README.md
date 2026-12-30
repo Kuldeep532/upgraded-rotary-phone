@@ -192,3 +192,8 @@ See [Marriage and Wedding System](MARRIAGE_AND_WEDDING_SYSTEM.md) and [Niharika 
 ## Story partner and player relationships
 
 Niharika is a fictional main story character with no account, username or password. Her story profile follows the player's profile and mirrors the player's survival level. The first story wedding is an in-game narrative event, separate from player-to-player weddings, which require two real accounts and mutual consent. Players can follow one another and choose a relationship label such as friend, sibling, parent, child or spouse. See [Story Partner and Player Relationships](STORY_PARTNER_AND_PLAYER_RELATIONSHIPS.md).
+
+
+## Player connections and accessible orientation
+
+Players can use Profile → Add Connections to find a player by game name, choose a relationship and add them. Profile also shows Followers and Following, and each player can save a short introduction. Online team invitations and player-to-player wedding proposals require an existing connection. Basic solo play remains available without one. Menus use portrait; gameplay uses landscape by default and remains portrait when Accessibility is enabled. Open public text chat is not enabled; team push-to-talk voice remains available. See [Player Connections and Accessibility Guide](PLAYER_CONNECTIONS_AND_ACCESSIBILITY_GUIDE.md).
