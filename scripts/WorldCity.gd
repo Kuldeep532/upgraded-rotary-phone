@@ -4185,6 +4185,7 @@ func _complete_active_building_mission() -> Dictionary:
 	var mission_kind := String(mission_data.get("kind", "collect"))
 	var mission_title := String(mission_data.get("title", "Building side mission"))
 	var building_name := String(_active_building_data.get("name", "Building"))
+	var reward_message := "One recovered supply crate was added to your supplies."
 	match mission_kind:
 		"rescue":
 			_recovered_supply_count += 1
@@ -4192,11 +4193,13 @@ func _complete_active_building_mission() -> Dictionary:
 		"medical":
 			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			reward_message = "Up to 30 health points were restored."
 			GameManager.add_karma(12, "Recovered emergency medical supplies")
 		"collect":
 			_food_count += 1
 			_water_count += 1
 			_recovered_supply_count += 1
+			reward_message = "One food portion, one clean-water flask and one recovered supply crate were added."
 			GameManager.add_karma(12, "Recovered city emergency supplies")
 		"evidence", "recover", "repair":
 			_recovered_supply_count += 1
@@ -4210,7 +4213,7 @@ func _complete_active_building_mission() -> Dictionary:
 		var updated_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
 		updated_building["mission"] = mission_data.duplicate(true)
 		_building_collision_obstacles[_active_building_obstacle_index] = updated_building
-	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. One supply crate was added to your recovered supplies. Return outside when ready."}
+	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. " + reward_message + " Return outside when ready."}
 
 
 func _build_vehicle_fleet() -> void:
