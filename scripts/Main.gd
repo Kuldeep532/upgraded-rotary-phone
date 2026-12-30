@@ -97,7 +97,9 @@ func _process(delta: float) -> void:
 					hud.announce_action("Route guidance. " + world.get_mission_site_guidance())
 				if _recent_blocked_moves >= 3:
 					_recent_blocked_moves = 0
-					call_deferred("_on_teleport_room_requested")
+					var recovery_hint := "This section is blocked. Turn toward the path you used to arrive, or open Quick Actions and choose Retrace Your Route to walk back along your actual route. Your mission will not be skipped."
+					hud.show_feedback(recovery_hint, false, 6.0)
+					hud.announce_action(recovery_hint)
 	else:
 		_mobile_move_elapsed = 0.0
 	_context_action_elapsed += delta
@@ -1031,11 +1033,14 @@ func _on_mission_guide_requested() -> void:
 func _on_teleport_room_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active:
 		return
-	hud.announce_action("Safe Route Return. You will return to the mission beacon on firm ground. Your progress, supplies and score will stay unchanged.")
-	var report: String = await world.use_teleport_room(true)
+	if world.is_free_vehicle_mode_active():
+		hud.announce_action("Leave the vehicle challenge before retracing your route.")
+		return
+	hud.announce_action("Retracing your actual travelled route. The game will not skip the mission or move you directly to a safe point.")
+	var report: String = await world.retrace_travelled_route()
 	_recent_blocked_moves = 0
 	if world.last_move_succeeded:
-		audio.play_cue("teleport_arrive")
+		audio.play_movement_step("dirt", "walk")
 	if hud != null:
 		hud.show_feedback(report, world.last_move_succeeded, 6.0)
 		hud.announce_action(report)
