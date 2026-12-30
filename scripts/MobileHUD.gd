@@ -2104,7 +2104,7 @@ func _show_game_credits() -> void:
 	box.add_child(_head("GAME CREDITS", 42, ACCENT))
 
 	var developer := _label(30, GOOD)
-	developer.text = "Developer\nKuldeep Kumar Yadav"
+	developer.text = "App Developer\nKuldeep Kumar Yadav"
 	box.add_child(developer)
 
 	box.add_child(HSeparator.new())
@@ -2186,7 +2186,7 @@ func _show_about() -> void:
 	features.text = "Explore forests and new regions. Meet animals and discover habitats. Complete story journeys and evolving survival missions. Play alone or join invited friends in team adventures. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
 	box.add_child(features)
 	var creator := _label(25, GOOD)
-	creator.text = "Created by Kuldeep Kumar Yadav\nIndependent game developer"
+	creator.text = "App Developer\nKuldeep Kumar Yadav"
 	box.add_child(creator)
 	box.add_child(HSeparator.new())
 	box.add_child(_head("CONNECT", 30, ACCENT))
