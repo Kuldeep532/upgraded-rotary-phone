@@ -210,6 +210,27 @@ func build_companion(kind: String) -> void:
 				for z in [-0.38, 0.38]:
 					_sphere("Leg", Vector3(side * 0.22, 0.32, z), Vector3(0.09, 0.35, 0.1), dark_fur)
 			_sphere("Mane", Vector3(0, 1.56, -0.32), Vector3(0.15, 0.35, 0.13), dark_fur)
+		"camel":
+			name = "Camel"
+			set_meta("companion_role", "Unassigned Desert Trail Companion")
+			fur = Color("b9824d")
+			light_fur = Color("e5c49a")
+			_sphere("Body", Vector3(0, 1.02, 0.12), Vector3(0.52, 0.62, 0.86), fur)
+			_sphere("Neck", Vector3(0, 1.48, -0.48), Vector3(0.24, 0.62, 0.28), fur)
+			_sphere("Head", Vector3(0, 1.95, -0.65), Vector3(0.25, 0.3, 0.32), fur)
+			_sphere("Muzzle", Vector3(0, 1.78, -0.94), Vector3(0.2, 0.14, 0.2), light_fur)
+			_sphere("Nose", Vector3(0, 1.82, -1.1), Vector3(0.07, 0.06, 0.06), dark_fur)
+			_sphere("Hump", Vector3(0, 1.58, 0.1), Vector3(0.34, 0.38, 0.38), fur.darkened(0.08))
+			for side in [-1.0, 1.0]:
+				_sphere("Eye", Vector3(side * 0.19, 2.02, -0.91), Vector3(0.045, 0.055, 0.035), eye)
+				_cone("Ear", Vector3(side * 0.2, 2.2, -0.52), Vector3(0.08, 0.2, 0.08), fur, side * 0.18)
+				for z in [-0.42, 0.42]:
+					_sphere("Leg", Vector3(side * 0.32, 0.42, z), Vector3(0.12, 0.48, 0.13), fur)
+			_tail = Node3D.new()
+			_tail.position = Vector3(0.0, 1.0, 0.82)
+			_body.add_child(_tail)
+			_sphere("Tail", Vector3(0.0, 0.0, 0.22), Vector3(0.07, 0.08, 0.3), fur, _tail)
+
 		_:
 			build_aira()
 			return
