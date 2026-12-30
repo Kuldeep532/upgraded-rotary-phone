@@ -24,6 +24,15 @@ These items must not be described as complete until verified in the actual Andro
 8. Confirm save continuity, no duplicate mission rewards, no soft locks and acceptable memory/frame rate during long play.
 9. Run the user's manual Android build and playtest before publishing. No build or device test is performed by this change.
 
+## Campaign identity and mission balance
+
+1. Start the solo journey and confirm the main identity is Jungle Survivor, with the wildlands as the primary campaign.
+2. Generate five consecutive procedural operations and confirm the order is four wildlands operations followed by one settlement-support operation.
+3. Confirm the next operation returns to the wildlands after a city/settlement assignment.
+4. Visit a city freely outside a scheduled city mission and confirm exploration remains available.
+5. Confirm all 20 building archetypes remain in the catalogue, including temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations.
+6. Confirm city buildings support their intended missions and do not appear as empty, mandatory destinations.
+
 ## Release status
 
 **Not yet certified release-ready.** Source changes can be reviewed in the pull request, but a release decision requires the device checks above. No automatic build or deployment workflow is introduced.
