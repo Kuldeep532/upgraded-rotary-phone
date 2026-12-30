@@ -18,10 +18,11 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 		var region_z := rng.randi_range(-1000000, 1000000)
 		region = EndlessWorldDirector.region_for(region_seed, region_x, region_z)
 	var generated: Dictionary
+	var mission_sequence := GameManager.server_campaign_mission_index if GameManager.server_campaign_mission_index > 0 else GameManager.survival_runs + 1
 	if rng.randi_range(0, 1) == 0:
-		generated = EndlessWorldDirector.create_mission(region, GameManager.survival_runs + 1, GameManager.get_player_name())
+		generated = EndlessWorldDirector.create_mission(region, mission_sequence, GameManager.get_player_name())
 	else:
-		generated = EndlessWorldDirector.decorate_mission(_create_endless_survival(rng, region), region, GameManager.survival_runs + 1, rng)
+		generated = EndlessWorldDirector.decorate_mission(_create_endless_survival(rng, region), region, mission_sequence, rng)
 	return _make_solo_variant(generated) if solo_mode else generated
 	var animal_sets := [
 		{"name":"a small dog","sound":"a frightened whimper","detail":"Its paws are searching for the bank."},
