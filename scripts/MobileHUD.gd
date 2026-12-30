@@ -2491,11 +2491,13 @@ func set_team_voice_status(message: String, ready: bool, transmitting: bool) -> 
 
 func set_team_access_token(token: String) -> void:
 	_team_access_token = token
+	_marriage_token = token
 	if _team_access_token.is_empty():
 		_team_poll_timer.stop()
 		return
 	_team_poll_timer.start()
 	_poll_team_status()
+	_send_marriage_presence()
 
 
 func show_marriage_screen(access_token: String = "") -> void:
