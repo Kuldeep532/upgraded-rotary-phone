@@ -14,8 +14,10 @@ When you press Start Game, you land at the same protected starting lobby. There 
 
 - Hold the movement pad or joystick to walk and run.
 - Leave the landing lobby in any direction. You do not need to press Interact to travel to another area.
-- The world generates nearby forests, city districts, islands, roads, rivers and other regions as you explore.
-- Mission markers and guidance help you find optional rescue, supply, survival and action objectives. You can explore between objectives.
+- The world generates nearby forests, city districts, islands, roads, rivers and other regions as you explore. It currently has 31 environment templates across 16 setting families. Two templates are urban/city district patterns; the game does not currently contain a fixed list of named real-world cities.
+- Follow the glowing gold marker for the current mission. The objective panel tells you exactly what to do; when you reach the marker, the mission choices open. Complete the task, then follow the next marker to the extraction point when one appears.
+- The current library has 250 mission themes, 80 changing field variations and 55 rotating action prompts. Missions can include rescue, city emergencies, wildlife, repairs, supplies, water routes, aircraft support and hostile encounters.
+- You can explore between objectives. The game keeps generating nearby regions as you travel.
 - Actions such as collecting, rescuing, fighting or using equipment appear only when they are relevant nearby.
 
 ## Travel powers and aircraft
@@ -31,7 +33,7 @@ The landing lobby is a fixed starting place with a visible safe perimeter. Hosti
 
 ## Team play
 
-Solo play is available offline. Team play requires an invited online account and an internet connection. Open **Play with Team** from the main menu to invite players and start a shared mission.
+Solo play is available offline as a guest; you do not need to log in to start the adventure. Log in only when you want online team features. A debug APK should still allow guest play, provided the app opens normally. Open **Play with Team** from the main menu to invite players and start a shared mission.
 
 ## Accessibility and sound
 
