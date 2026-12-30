@@ -420,14 +420,19 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"teleport_return":"Teleport Back",
 		"flight":"Fly Over",
 		"firecraft":"Signal Fire",
-		"building_enter":"Enter building",
-		"building_exit":"Leave building",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
 		if bool(actions.get(action_id, false)) and not bool(_last_contextual_actions.get(action_id, false)):
 			newly_available.append(String(action_names[action_id]))
 	var building_name := String(actions.get("building_name", "Building"))
+	var entering_building := bool(actions.get("building_enter", false))
+	var leaving_building := bool(actions.get("building_exit", false))
+	var previous_building_name := String(_last_contextual_actions.get("building_name", ""))
+	if entering_building and (not bool(_last_contextual_actions.get("building_enter", false)) or previous_building_name != building_name):
+		newly_available.append("Enter " + building_name)
+	if leaving_building and not bool(_last_contextual_actions.get("building_exit", false)):
+		newly_available.append("Leave " + building_name)
 	var service_id := String(actions.get("station_service", ""))
 	var previous_service_id := String(_last_contextual_actions.get("station_service", ""))
 	if not service_id.is_empty() and service_id != previous_service_id:
