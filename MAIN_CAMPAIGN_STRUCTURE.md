@@ -1,8 +1,8 @@
-# Jungle Survivor — One Continuous Main Campaign
+# NIGHT DRIFT — One Continuous Main Campaign
 
 ## Direction
 
-Jungle Survivor is a survival action-adventure with one connected main story. It is not a battle-royale game and it is not a collection of unrelated campaigns.
+NIGHT DRIFT is a survival action-adventure with one connected main story. It is not a battle-royale game and it is not a collection of unrelated campaigns.
 
 The player follows one ongoing mystery: a strange signal is spreading through the living world, putting communities, rescue routes, wildlife habitats and remote settlements at risk. Each operation reveals another part of the same mystery and moves the main story forward.
 
@@ -33,7 +33,7 @@ The authored campaign is the main narrative path. Procedural endless adventures 
 
 ## Originality
 
-Call of Duty: Modern Warfare is a reference for the structure of a connected, high-stakes campaign with varied operations. Jungle Survivor must keep its own world, characters, dialogue, mission design, visuals, audio and plot. No Call of Duty characters, dialogue, mission sequences, names or protected assets are to be copied.
+Call of Duty: Modern Warfare is a reference for the structure of a connected, high-stakes campaign with varied operations. NIGHT DRIFT must keep its own world, characters, dialogue, mission design, visuals, audio and plot. No Call of Duty characters, dialogue, mission sequences, names or protected assets are to be copied.
 
 ## Implementation limits
 
