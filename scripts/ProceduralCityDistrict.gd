@@ -1,7 +1,7 @@
 class_name ProceduralCityDistrict
 extends RefCounted
 
-static func build(parent: Node3D, seed_value: int, radius: int = 4) -> int:
+static func build(parent: Node3D, seed_value: int, radius: int = 3) -> int:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var created := 0
