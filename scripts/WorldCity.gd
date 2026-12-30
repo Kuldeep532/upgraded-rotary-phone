@@ -976,22 +976,12 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 
 func activate_profile_context_power(power_id: String, avatar_id: String) -> Dictionary:
 	var hero_id := avatar_id.strip_edges().to_lower()
-	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
+	if hero_id not in ["kuldeep", "kavyanshu"]:
 		return {"success":false,"message":"This profile does not have these special movement or fire abilities."}
-	if hero_id == "kavya":
-		match power_id:
-			"kavya_flight":
-				power_id = "skybreak_flight"
-			"kavya_teleport":
-				power_id = "guardian_teleport"
-			"kavya_flame_burst":
-				return _activate_kavya_flame_burst()
 	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
 		return {"success":false,"message":"That special action is not available to this profile."}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your special ability is recharging. Wait a moment and try again."}
-	if hero_id == "kavya" and power_id == "embercraft":
-		return _activate_kavya_flame_burst()
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var keywords: Array = []
 	match power_id:
@@ -1318,58 +1308,6 @@ func _ignite_guardian_signal_fire() -> Dictionary:
 		_signal_fire_active = false
 	)
 	return {"success":true,"name":"Guardian Firecraft","message":"A controlled signal fire is burning at the safe rescue point. Its light can guide rescuers and warm the team. It will fade after a short time; it cannot burn people or wildlife."}
-
-func _activate_kavya_flame_burst() -> Dictionary:
-	if _guardian_power_cooldown > 0.0:
-		return {"success":false,"message":"Kavya's flame ability is recharging. Wait a moment and try again."}
-	var best_index := -1
-	var best_distance := 24.0
-	for index in range(_bandit_nodes.size()):
-		var actor := _bandit_nodes[index].get("node") as Node3D
-		if is_instance_valid(actor):
-			var distance := _player_position.distance_to(actor.position)
-			if distance < best_distance:
-				best_distance = distance
-				best_index = index
-	if best_index < 0:
-		return {"success":false,"message":"There is no hostile attacker in range. The flame burst will not target civilians or wildlife."}
-	_guardian_power_cooldown = 5.0
-	var entry: Dictionary = _bandit_nodes[best_index]
-	var actor := entry.get("node") as Node3D
-	if is_instance_valid(_avatar_rig):
-		_avatar_rig.apply_scene_action("fire")
-	if is_instance_valid(actor):
-		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.28, 0.045))
-		var flame_ring := MeshInstance3D.new()
-		flame_ring.name = "KavyaFantasyFlameBurst"
-		var flame_mesh := SphereMesh.new()
-		flame_mesh.radius = 0.58
-		flame_mesh.height = 1.25
-		flame_ring.mesh = flame_mesh
-		var flame_material := StandardMaterial3D.new()
-		flame_material.albedo_color = Color(1.0, 0.22, 0.035, 0.82)
-		flame_material.emission_enabled = true
-		flame_material.emission = Color(1.0, 0.18, 0.025)
-		flame_material.emission_energy_multiplier = 2.2
-		flame_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		flame_ring.material_override = flame_material
-		flame_ring.position = actor.position + Vector3(0.0, 0.85, 0.0)
-		_stage.add_child(flame_ring)
-		var flame_tween := create_tween()
-		flame_tween.tween_property(flame_ring, "scale", Vector3(1.8, 1.5, 1.8), 0.28)
-		flame_tween.parallel().tween_property(flame_material, "albedo_color:a", 0.0, 0.28)
-		flame_tween.tween_callback(flame_ring.queue_free)
-	entry["health"] = int(entry.get("health", 3)) - 2
-	if int(entry["health"]) <= 0:
-		if is_instance_valid(actor):
-			actor.queue_free()
-		_bandit_nodes.remove_at(best_index)
-		if _bandit_nodes.is_empty():
-			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"sound":"kavya_flame","name":"Kavya Flame Burst","message":"Kavya's controlled fantasy flame burst stopped the hostile attacker. The scene remains non-graphic."}
-	_bandit_nodes[best_index] = entry
-	return {"success":true,"sound":"kavya_flame","name":"Kavya Flame Burst","message":"Kavya's flame burst struck the hostile attacker. Keep civilians clear and stay alert."}
-
 
 func _activate_kavya_support(level: int) -> Dictionary:
 	if _guardian_power_cooldown > 0.0:
