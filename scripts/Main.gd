@@ -1254,6 +1254,25 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 func _on_choice(index: int) -> void:
 	if _swim_action_busy:
 		return
+	if world == null or mission == null or not world.is_at_mission_site():
+		if world != null:
+			var location_hint := world.get_mission_site_guidance()
+			hud.show_site_hint(location_hint, 3.2)
+			hud.announce_action("Reach the mission location before choosing an option. " + location_hint)
+		return
+	var required_travel := String(_current_scene_info.get("required_travel_mode", "walk"))
+	if required_travel == "vehicle" and not world.is_boarded_vehicle_active():
+		hud.show_feedback("This mission requires a vehicle. Board a nearby ranger vehicle and drive to the gold marker.", false, 5.0)
+		hud.announce_action("Vehicle required. Board a nearby ranger vehicle and drive to the gold mission marker.")
+		return
+	if required_travel == "teleport" and not world.has_completed_scene_teleport():
+		hud.show_feedback("This mission requires the authorised Guardian teleport. Use it to reach the marked landing point.", false, 5.0)
+		hud.announce_action("Teleport required. Use your authorised Guardian teleport to reach the marked landing point.")
+		return
+	if required_travel == "aircraft" and not world.has_completed_mission_airlift():
+		hud.show_feedback("This mission requires the rescue aircraft. Wait for it and use the vehicle action when it reaches the landing route.", false, 5.0)
+		hud.announce_action("Aircraft required. Wait for the rescue aircraft and use the vehicle action to take the airlift to the marked landing point.")
+		return
 	var scene_id := mission.current_scene_id()
 	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0
 	if is_water_jump:
