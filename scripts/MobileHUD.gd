@@ -2594,6 +2594,10 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "The wedding has begun. Online players were invited. Complete the seven ceremony stages together."
 			_marriage_request("status")
+		"advance_stage":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "The next wedding ritual has been completed together."
+			_marriage_request("status")
 		"complete_ceremony":
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "The Hindu wedding ceremony has been completed in the game. May the couple's journey be filled with kindness and respect."
@@ -2645,7 +2649,18 @@ func _render_marriage_status(data: Dictionary) -> void:
 		if state == "scheduled":
 			row.add_child(_button("Begin Hindu Wedding Ceremony", func(): _marriage_request("start_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
 		elif state == "live":
-			row.add_child(_button("Complete Seven Wedding Stages", func(): _marriage_request("complete_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
+			var stage := int(marriage.get("ceremony_step", 0))
+			var ritual_names := ["Welcome and family gathering", "Varamala — garland exchange", "Sacred fire and prayers", "Saptapadi — seven steps together", "Mutual vows and promises", "Blessings from invited guests", "Closing and celebration"]
+			var progress := _label(21, GOOD)
+			progress.text = "Wedding rituals completed: %d of 7" % stage
+			row.add_child(progress)
+			if stage < 7:
+				var next_ritual := _label(20, Color.WHITE)
+				next_ritual.text = "Next ritual: " + ritual_names[stage]
+				row.add_child(next_ritual)
+				row.add_child(_button("Continue Next Wedding Ritual", func(): _marriage_request("advance_stage", {"marriage_id": marriage_id}), 22, 76.0))
+			else:
+				row.add_child(_button("Complete Wedding Ceremony", func(): _marriage_request("complete_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
 		_marriage_results.add_child(row)
 	heading = _label(24, ACCENT)
 	heading.text = "WEDDING INVITATIONS"
