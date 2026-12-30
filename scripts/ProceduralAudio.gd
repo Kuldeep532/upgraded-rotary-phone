@@ -6,6 +6,10 @@ extends Node
 
 const MIX_RATE := 44100.0
 const BASE_MUSIC_PATH := "res://assets/sounds/sunlight_through_the_canopy.mp3"
+const PROCEDURAL_SURFACE_COUNT := 8
+const PROCEDURAL_PACE_COUNT := 3
+const PROCEDURAL_VARIANTS_PER_PAIR := 64
+const PROCEDURAL_MOVEMENT_SEQUENCE_COUNT := PROCEDURAL_SURFACE_COUNT * PROCEDURAL_PACE_COUNT * PROCEDURAL_VARIANTS_PER_PAIR
 
 var enabled: bool = true
 var volume: float = 0.7
@@ -340,6 +344,12 @@ func play_cue(cue_name: String) -> void:
 			_voice(125.0, 0.13, 0.12, 0.0, 7)
 			_voice(185.0, 0.10, 0.10, 0.035, 7)
 			_voice(440.0, 0.18, 0.07, 0.07, 5)
+		"kavya_flame":
+			# Fictional flame burst: a restrained airy ignition and warm energy tail.
+			_voice(92.0, 0.16, 0.16, 0.0, 2)
+			_voice(210.0, 0.12, 0.12, 0.025, 8)
+			_voice(480.0, 0.18, 0.09, 0.055, 5)
+			_voice(760.0, 0.10, 0.06, 0.11, 5)
 		"rescue_beacon":
 			# Three evenly spaced locator tones are easy to distinguish from warnings.
 			_voice(660.0, 0.12, 0.16, 0.0, 5)
@@ -539,6 +549,76 @@ func play_footstep(surface: String = "dirt") -> void:
 	_voice(low * 1.8, 0.035, gain * 0.22, 0.006, 4)
 	if grit > 0.0:
 		_voice(420.0 + grit * 280.0, 0.045, gain * grit, 0.012, 4)
+
+
+func get_procedural_movement_sequence_count() -> int:
+	# Eight surfaces x three movement paces x sixty-four timbral variations.
+	return PROCEDURAL_MOVEMENT_SEQUENCE_COUNT
+
+
+func play_movement_step(surface: String = "dirt", pace: String = "walk") -> void:
+	if not enabled:
+		return
+	var profile := surface.to_lower()
+	var movement := pace.to_lower()
+	if movement not in ["walk", "run", "sprint"]:
+		movement = "walk"
+	var base_frequency := 76.0
+	var texture_gain := 0.20
+	var surface_grit := 0.18
+	match profile:
+		"mud", "muddy", "wet_soil":
+			base_frequency = 56.0
+			texture_gain = 0.25
+			surface_grit = 0.34
+		"stone", "paved", "rock":
+			base_frequency = 142.0
+			texture_gain = 0.24
+			surface_grit = 0.12
+		"gravel", "pebbles":
+			base_frequency = 94.0
+			texture_gain = 0.25
+			surface_grit = 0.48
+		"wood", "bridge":
+			base_frequency = 112.0
+			texture_gain = 0.23
+			surface_grit = 0.10
+		"water", "shallow_water":
+			base_frequency = 188.0
+			texture_gain = 0.18
+			surface_grit = 0.62
+		"grass", "leaves":
+			base_frequency = 82.0
+			texture_gain = 0.19
+			surface_grit = 0.42
+		"snow":
+			base_frequency = 68.0
+			texture_gain = 0.18
+			surface_grit = 0.28
+	var variant := _rng.randi_range(0, PROCEDURAL_VARIANTS_PER_PAIR - 1)
+	var pitch_variation := 0.88 + float((variant * 7) % 23) * 0.011
+	var timing_variation := float((variant * 5) % 9) * 0.0025
+	var pace_gain := 1.0
+	var pace_duration := 0.075
+	var extra_layers := 0
+	match movement:
+		"run":
+			pace_gain = 0.92
+			pace_duration = 0.052
+			extra_layers = 1
+		"sprint":
+			pace_gain = 0.86
+			pace_duration = 0.038
+			extra_layers = 2
+	var frequency := base_frequency * pitch_variation
+	_voice(frequency, pace_duration, texture_gain * pace_gain, 0.0, 4)
+	_voice(frequency * (1.55 + float(variant % 5) * 0.035), pace_duration * 0.62, texture_gain * 0.24, timing_variation, 8)
+	_voice(360.0 + float(variant % 17) * 19.0, pace_duration * 0.48, texture_gain * surface_grit, timing_variation + 0.008, 4)
+	if profile in ["water", "shallow_water"]:
+		_voice(680.0 + float(variant % 11) * 24.0, pace_duration * 0.55, 0.055, 0.012, 10)
+	for layer in range(extra_layers):
+		var layer_pitch := frequency * (1.9 + float(layer) * 0.38)
+		_voice(layer_pitch, pace_duration * 0.42, texture_gain * 0.13, 0.016 + float(layer) * 0.008, 8)
 
 
 func _notes(list: Array, vol: float = 0.6) -> void:
