@@ -179,7 +179,7 @@ func _build_screen() -> void:
 	content.add_theme_constant_override("separation", 16)
 	margin.add_child(content)
 
-	_title = _label("Jungle Survival", 40, Color(0.98, 0.84, 0.42))
+	_title = _label("NIGHTRIFT", 40, Color(0.98, 0.84, 0.42))
 	content.add_child(_title)
 	_description = _label("", 22, Color(0.9, 0.94, 0.96))
 	content.add_child(_description)
@@ -304,7 +304,7 @@ func _render_mode() -> void:
 	_guest_button.visible = _mode == "welcome"
 	match _mode:
 		"welcome":
-			_title.text = "Welcome to Jungle Survival"
+			_title.text = "Welcome to NIGHTRIFT"
 			_description.text = "Explore the forest, protect people and wildlife, and continue your saved adventure. You can play as a guest without an account."
 			_main_button.text = "Log in"
 			_main_button.visible = true
@@ -316,7 +316,7 @@ func _render_mode() -> void:
 			_switch_button.text = "Back"
 		"reset":
 			_title.text = "Reset password"
-			_description.text = "Enter your username or recovery email. If an email is saved, a secure link will return to Jungle Survival so you can choose a new password."
+			_description.text = "Enter your username or recovery email. If an email is saved, a secure link will return to NIGHTRIFT so you can choose a new password."
 			_main_button.text = "Send reset email"
 			_switch_button.text = "Back to log in"
 		"change_password":
