@@ -15,7 +15,7 @@ Current source catalogue:
 - Every endless expedition uses this catalogue; it no longer randomly switches to a smaller alternate mission builder.
 - Existing region, biome, wildlife, weather, landmark and specialist data are combined at runtime. Nearby world chunks are generated as needed and distant chunks are released.
 
-The 16,160 count means distinct base category-and-template recipes, not separately authored cinematic stories or unique art sets. The invited online campaign currently releases 10,000 missions over 730 days; the larger catalogue provides more combinations for future expansion. Existing scenes, text patterns and assets are reused to keep the mobile download small.
+The 37,728 count is the theoretical number of base category-and-template pairings (262 × 144), not separately authored cinematic stories or unique art sets. The invited online campaign currently releases 10,000 missions over 730 days; the larger catalogue provides more combinations for future expansion. Existing scenes, text patterns and assets are reused to keep the mobile download small.
 
 ## City and urban mission expansion
 
