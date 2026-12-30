@@ -33,6 +33,10 @@ var _noise_gain: float = 0.0
 var _lp: float = 0.0
 var _chirp_t: float = 2.0
 var _crowd_t: float = 3.5
+var _traffic_t: float = 2.0
+var _rail_t: float = 8.0
+var _airport_t: float = 11.0
+var _amb_context: String = ""
 var _recorded_footstep_count: int = 0
 var _vehicle_engine_mode: String = ""
 var _vehicle_engine_throttle: float = 0.0
@@ -120,6 +124,7 @@ func stop_ambience() -> void:
 
 func set_ambience(kind: String, scene_text: String = "") -> void:
 	_amb = kind
+	_amb_context = scene_text.to_lower()
 	var layers: Array = []
 	var text_key := scene_text.to_lower()
 	match kind:
@@ -671,7 +676,7 @@ func _notes(list: Array, vol: float = 0.6) -> void:
 
 
 func _voice(f: float, dur: float, vol: float, delay: float, kind: int) -> void:
-	if _voices.size() > 24:
+	if _voices.size() > 40:
 		return
 	_voices.append({"f": f, "dur": dur, "vol": vol, "delay": delay, "t": 0.0, "ph": 0.0, "kind": kind, "n": 0.0})
 
@@ -712,6 +717,33 @@ func _process(delta: float) -> void:
 			for voice_index in 6:
 				var base_voice := [118.0, 146.0, 174.0, 205.0, 232.0, 268.0][voice_index]
 				_voice(base_voice + _rng.randf_range(-9.0, 9.0), _rng.randf_range(0.32, 0.68), 0.018, float(voice_index) * 0.055, 3)
+		# Procedural traffic pass-bys and occasional distant horns.
+		_traffic_t -= delta
+		if _traffic_t <= 0.0:
+			_traffic_t = _rng.randf_range(3.2, 6.2)
+			_voice(_rng.randf_range(62.0, 104.0), _rng.randf_range(0.85, 1.45), 0.035, 0.0, 6)
+			_voice(_rng.randf_range(180.0, 260.0), 0.52, 0.012, 0.12, 2)
+			if _rng.randf() < 0.28:
+				_voice(430.0, 0.20, 0.012, 0.0, 9)
+				_voice(520.0, 0.20, 0.012, 0.22, 9)
+		# Train and metro beds are generated only when the mission is at a station or rail area.
+		if _amb_context.contains("train") or _amb_context.contains("railway") or _amb_context.contains("metro") or _amb_context.contains("platform"):
+			_rail_t -= delta
+			if _rail_t <= 0.0:
+				_rail_t = _rng.randf_range(10.0, 17.0)
+				_voice(48.0, 2.3, 0.052, 0.0, 6)
+				_voice(760.0, 0.12, 0.022, 0.18, 8)
+				_voice(820.0, 0.12, 0.022, 0.42, 8)
+				_voice(880.0, 0.12, 0.022, 0.66, 8)
+				_voice(440.0, 0.85, 0.012, 1.0, 5)
+		# Airport scenes receive a broad, distant turbine/aircraft wash and terminal cue.
+		if _amb_context.contains("airport") or _amb_context.contains("aircraft") or _amb_context.contains("runway") or _amb_context.contains("terminal") or _amb_context.contains("flight"):
+			_airport_t -= delta
+			if _airport_t <= 0.0:
+				_airport_t = _rng.randf_range(13.0, 21.0)
+				_voice(56.0, 3.1, 0.052, 0.0, 6)
+				_voice(118.0, 2.5, 0.022, 0.15, 2)
+				_voice(880.0, 0.10, 0.012, 0.0, 9)
 	var dt := 1.0 / MIX_RATE
 	var buf := PackedFloat32Array()
 	buf.resize(frames)
