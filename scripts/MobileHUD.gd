@@ -216,6 +216,7 @@ var _team_busy := false
 var _leave_team_after_failure: bool = false
 var _team_status_label: Label
 var _team_results: VBoxContainer
+var _team_following: VBoxContainer
 var _team_invites: VBoxContainer
 var _team_members: VBoxContainer
 var _team_search_input: LineEdit
@@ -1326,17 +1327,17 @@ func show_menu(in_story: bool) -> void:
 	var operations_heading := _label(22, ACCENT)
 	operations_heading.text = "SELECT YOUR OPERATION"
 	box.add_child(operations_heading)
-	var solo := _button("SOLO OPERATIONS", show_start_game_screen, 30, 108.0)
-	solo.accessibility_name = "Solo Operations"
-	solo.accessibility_description = "Open Story Campaign and Endless Survival. Your saved story progress is kept."
+	var solo := _button("START GAME — SOLO MISSIONS", _continue_campaign, 30, 108.0)
+	solo.accessibility_name = "Start Game, Solo Missions"
+	solo.accessibility_description = "Start or resume the normal mission campaign immediately. Online friends never join unless you choose Play with Teams."
 	box.add_child(solo)
-	var team := _button("TEAM OPERATIONS", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Team Operations"
-	team.accessibility_description = "Open the online squad lobby to find players, invite teammates, check readiness and deploy."
+	var team := _button("PLAY WITH TEAMS / ONLINE", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Teams or Online"
+	team.accessibility_description = "Open a separate team lobby. Create a team, add players you follow or search for a connected player, then start together."
 	box.add_child(team)
-	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "Profile and Settings"
-	profile.accessibility_description = "View your profile, achievements, accessibility, privacy and game settings."
+	var profile := _button("SETTINGS AND PROFILE", show_profile, 26, 88.0)
+	profile.accessibility_name = "Settings and Profile"
+	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
@@ -3014,7 +3015,7 @@ func show_team_screen(access_token: String = "") -> void:
 	var box := _open_modal("team")
 	box.add_child(_head("TEAM OPERATIONS LOBBY", 42, ACCENT))
 	var team_help := _label(20, Color(0.82, 0.92, 0.88))
-	team_help.text = "Build your squad, invite signed-in players, check every member's readiness, then deploy together. Guest players are not listed."
+	team_help.text = "Team play is always optional. First create a team, then add people you follow or search for a connected player. Invitations must be accepted before the team can start. Solo missions remain separate."
 	box.add_child(team_help)
 	_team_status_label = _label(23, Color.WHITE)
 	_team_status_label.text = "Checking your online team…"
@@ -3024,8 +3025,17 @@ func show_team_screen(access_token: String = "") -> void:
 		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
+	_team_create_button = _button("1. CREATE TEAM", func(): _team_request("create_team"), 26, 84.0)
+	box.add_child(_team_create_button)
+	var following_heading := _label(24, ACCENT)
+	following_heading.text = "2. ADD MEMBERS — PEOPLE YOU FOLLOW"
+	box.add_child(following_heading)
+	box.add_child(_button("LOAD FOLLOWING LIST", func(): _team_request("following_players"), 23, 76.0))
+	_team_following = VBoxContainer.new()
+	_team_following.add_theme_constant_override("separation", 8)
+	box.add_child(_team_following)
 	var search_label := _label(22, Color.WHITE)
-	search_label.text = "Find a player by username"
+	search_label.text = "Or search for a player by username"
 	box.add_child(search_label)
 	_team_search_input = LineEdit.new()
 	_team_search_input.placeholder_text = "Enter at least 2 characters"
@@ -3042,8 +3052,6 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_results = VBoxContainer.new()
 	_team_results.add_theme_constant_override("separation", 8)
 	box.add_child(_team_results)
-	_team_create_button = _button("CREATE SQUAD", func(): _team_request("create_team"), 26, 84.0)
-	box.add_child(_team_create_button)
 	var invite_heading := _label(24, ACCENT)
 	invite_heading.text = "Pending Invitations"
 	box.add_child(invite_heading)
@@ -3059,7 +3067,7 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_ready_button = _button("READY CHECK", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
 	_team_ready_button.visible = false
 	box.add_child(_team_ready_button)
-	_team_play_button = _button("DEPLOY TEAM", func(): _team_request("start"), 28, 96.0)
+	_team_play_button = _button("ADD AND PLAY — START TEAM MISSION", func(): _team_request("start"), 28, 96.0)
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
@@ -3072,6 +3080,7 @@ func show_team_screen(access_token: String = "") -> void:
 	, 26, 84.0))
 	_team_last_signature = ""
 	_team_request("status")
+	_team_request("following_players")
 	call_deferred("_announce_screen_content")
 
 
@@ -3141,6 +3150,8 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 	match _team_action:
 		"search_players":
 			_render_team_search(data.get("players", []))
+		"following_players":
+			_render_following_players(data.get("players", []))
 		"create_team", "invite", "respond_invite", "ready", "leave_team":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
@@ -3158,6 +3169,26 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 				_start_team_mission(int(data["mission_seed"]))
 		"status":
 			_render_team_status(data)
+
+
+func _render_following_players(players: Array) -> void:
+	if not is_instance_valid(_team_following):
+		return
+	for child in _team_following.get_children():
+		child.queue_free()
+	if players.is_empty():
+		var empty := _label(20, Color(0.8, 0.86, 0.88))
+		empty.text = "Your Following list is empty, or no eligible online accounts are available yet. Use Search to find a connected player."
+		_team_following.add_child(empty)
+		return
+	for player in players:
+		var username := String(player.get("username", "Player"))
+		var row := HBoxContainer.new()
+		var name_label := _label(21, Color.WHITE)
+		name_label.text = username
+		row.add_child(name_label)
+		row.add_child(_button("ADD TO TEAM", func(): _team_request("invite", {"username": username}), 21, 68.0))
+		_team_following.add_child(row)
 
 
 func _render_team_search(players: Array) -> void:
