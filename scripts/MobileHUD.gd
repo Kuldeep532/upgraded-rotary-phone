@@ -166,7 +166,6 @@ var _safety_update_elapsed: float = 0.0
 var _movement_controls: HBoxContainer
 var _direction_pad: VBoxContainer
 var _action_column: GridContainer
-var _reader_direction_pad: GridContainer
 var _jump_button: Button
 var _interact_button: Button
 var _reader_toggle_button: Button
@@ -200,7 +199,6 @@ var _top_bar: HBoxContainer
 var _decision_active: bool = false
 var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
-var _reader_move_buttons: Array[Button] = []
 var _objective_panel: PanelContainer
 var _objective_label: Label
 var _world_map_panel: PanelContainer
@@ -373,6 +371,14 @@ func _clear(box: Control) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
+
+
+
+func is_in_joystick_area(screen_position: Vector2) -> bool:
+	if not is_instance_valid(_touch_joystick) or not _touch_joystick.is_visible_in_tree():
+		return false
+	var local_position := _touch_joystick.get_global_transform_with_canvas().affine_inverse() * screen_position
+	return _touch_joystick.get_rect().has_point(local_position)
 
 
 func is_in_swipe_area(screen_position: Vector2) -> bool:
@@ -828,6 +834,7 @@ func apply_style() -> void:
 		_movement_controls.modulate = Color.WHITE
 		_movement_controls.mouse_filter = Control.MOUSE_FILTER_STOP
 		_touch_joystick.visible = true
+		_touch_joystick.accessibility_description = "Single joystick for all gameplay modes. Move one finger from the centre toward the direction you want to travel, then release to stop."
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = false
