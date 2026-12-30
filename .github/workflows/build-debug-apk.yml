@@ -45,8 +45,8 @@ jobs:
           hud_source = Path("scripts/MobileHUD.gd").read_text(encoding="utf-8")
 
           checks = {
-              "Game title": 'config/name="Jungle Survival"' in project,
-              "Android launcher title": 'package/name="Jungle Survival"' in preset,
+              "Game title": 'config/name="Niharika Earth"' in project,
+              "Android launcher title": 'package/name="Niharika Earth"' in preset,
               "Internet permission": "permissions/internet=true" in preset,
               "Optional location permissions": "permissions/access_coarse_location=true" in preset and "permissions/access_fine_location=true" in preset,
               "Location service source": "fun requestCurrentLocation()" in Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").read_text(encoding="utf-8"),
