@@ -461,7 +461,7 @@ func _fail_time_limit() -> void:
 		"title": String(story.get("title", "Field operation")),
 		"decision": "The mission time limit expired.",
 		"lesson": "Plan the route, choose the correct transport and keep moving toward the active objective.",
-		"consequence": "The operation window has closed. Your recorded progress remains saved; you can start the mission again and take a different route.",
+		"consequence": "The operation window has closed. Your previously completed missions remain saved; you can start this mission again and take a different route.",
 		"failure_kind": "time_limit",
 		"level_number": story_index + 1,
 		"time": _elapsed,
@@ -529,11 +529,10 @@ func _finish() -> void:
 func _process(delta: float) -> void:
 	if active and not paused:
 		_elapsed += delta
-		if _free_adventure:
-			_survival_status_elapsed += delta
-			if _survival_status_elapsed >= 1.0:
-				_survival_status_elapsed = 0.0
-				survival_clock_updated.emit(status_text())
+		_survival_status_elapsed += delta
+		if _survival_status_elapsed >= 1.0:
+			_survival_status_elapsed = 0.0
+			survival_clock_updated.emit(status_text())
 		if _elapsed >= _time_limit_seconds:
 			_fail_time_limit()
 			return
