@@ -41,7 +41,7 @@ Ceremony Hall remains part of the profile and social experience. It is not remov
 
 ## Current map status
 
-The world atlas contains local, national, international and world map scope data. The complete interactive map screen, discovered-location filtering, accurate country/city geometry and safe destination travel still need implementation and testing.
+The World Atlas now has an accessible in-game navigation screen for nearby, national, international and world levels, including continent selection. It is still a navigation framework: accurate rendered geography, live player position, discovered-location records, mission markers and safe route/travel integration are not connected yet.
 
 ## Verification limits
 
