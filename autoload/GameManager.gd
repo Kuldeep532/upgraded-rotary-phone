@@ -12,6 +12,7 @@ signal safety_lock_expired
 
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
+const SAVE_BACKUP := "user://jungle_guardian_save.backup"
 const SAVE_VERSION := 8
 
 const AVATAR_CATALOG := {
@@ -720,6 +721,7 @@ func reset_progress() -> void:
 	achievements.clear()
 	survival_score = 0
 	survival_runs = 0
+	completed_mission_run_ids.clear()
 	journey_checkpoint.clear()
 	total_play_seconds = 0.0
 	current_story_index = 0
@@ -813,23 +815,41 @@ func save_game() -> bool:
 	var dir := DirAccess.open("user://")
 	if dir == null:
 		return false
+	# Keep the last good save until the new file has been moved into place.
+	if dir.file_exists(SAVE_BACKUP.get_file()):
+		dir.remove(SAVE_BACKUP.get_file())
 	if dir.file_exists(SAVE_PATH.get_file()):
-		dir.remove(SAVE_PATH.get_file())
-	return dir.rename(SAVE_TMP.get_file(), SAVE_PATH.get_file()) == OK
-
-
-func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+		if dir.rename(SAVE_PATH.get_file(), SAVE_BACKUP.get_file()) != OK:
+			return false
+	if dir.rename(SAVE_TMP.get_file(), SAVE_PATH.get_file()) != OK:
+		if dir.file_exists(SAVE_BACKUP.get_file()) and not dir.file_exists(SAVE_PATH.get_file()):
+			dir.rename(SAVE_BACKUP.get_file(), SAVE_PATH.get_file())
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	return true
+
+
+func _read_save_dictionary(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		return false
+		return {}
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	f.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return false
-	var d: Dictionary = parsed
-	if int(d.get("version", 0)) < 1 or int(d.get("version", 0)) > SAVE_VERSION:
+		return {}
+	var data: Dictionary = parsed
+	var version := int(data.get("version", 0))
+	if version < 1 or version > SAVE_VERSION:
+		return {}
+	return data
+
+
+func load_game() -> bool:
+	var d := _read_save_dictionary(SAVE_PATH)
+	if d.is_empty():
+		d = _read_save_dictionary(SAVE_BACKUP)
+	if d.is_empty():
 		return false
 	current_story_index = clampi(int(d.get("current_story_index", 0)), 0, StoryData.count() - 1)
 	total_play_seconds = maxf(0.0, float(d.get("total_play_seconds", 0.0)))
