@@ -72,42 +72,41 @@ func _process(delta: float) -> void:
 		else:
 			audio.stop_vehicle_engine()
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
+		var reader_mode := _system_screen_reader_active or hud._screen_reader_active()
+		var movement_pace := "walk"
+		if not reader_mode and _mobile_move_axis.length() >= 0.92:
+			movement_pace = "run"
+		var movement_speed := 0.85 if reader_mode else (1.25 if movement_pace == "run" else 1.0)
+		world.move_with_joystick(_mobile_move_axis, delta, movement_speed)
+		world.consume_endless_region_change()
 		_mobile_move_elapsed += delta
-		if _mobile_move_elapsed >= (0.62 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 0.38):
+		if world.last_move_succeeded:
+			_recent_blocked_moves = 0
+			if world.is_free_vehicle_mode_active():
+				var vehicle_status: Dictionary = world.get_free_vehicle_status()
+				var checkpoint_count := int(vehicle_status.get("checkpoints", 0))
+				if checkpoint_count > _last_vehicle_checkpoint:
+					_last_vehicle_checkpoint = checkpoint_count
+					hud.announce_action("Checkpoint %d of %d reached." % [checkpoint_count, int(vehicle_status.get("checkpoint_total", 5))])
+				if bool(vehicle_status.get("finished", false)) and not _free_vehicle_finish_announced:
+					_free_vehicle_finish_announced = true
+					audio.play_cue("rescue_success")
+					var elapsed_seconds := int(vehicle_status.get("elapsed", 0.0))
+					hud.announce_action("You completed the %s in %d minutes and %d seconds." % [String(vehicle_status.get("label", "race")), int(elapsed_seconds / 60.0), elapsed_seconds % 60])
+			elif _mobile_move_elapsed >= (0.44 if reader_mode else 0.32):
+				audio.play_movement_step(world.get_footstep_surface(), movement_pace)
+				_mobile_move_elapsed = 0.0
+		else:
 			_mobile_move_elapsed = 0.0
-			var reader_mode := _system_screen_reader_active or (hud != null and hud._screen_reader_active())
-			var movement_pace := "walk"
-			if not reader_mode and _mobile_move_axis.length() >= 0.92:
-				movement_pace = "run"
-			var movement_speed := 0.85 if reader_mode else (1.25 if movement_pace == "run" else 1.0)
-			world.move_with_direction(_mobile_move_axis, movement_speed)
-			world.consume_endless_region_change()
-			if world.last_move_succeeded:
+			_recent_blocked_moves += 1
+			if _recent_blocked_moves >= 12:
 				_recent_blocked_moves = 0
-				if world.is_free_vehicle_mode_active():
-					var vehicle_status: Dictionary = world.get_free_vehicle_status()
-					var checkpoint_count := int(vehicle_status.get("checkpoints", 0))
-					if checkpoint_count > _last_vehicle_checkpoint:
-						_last_vehicle_checkpoint = checkpoint_count
-						hud.announce_action("Checkpoint %d of %d reached." % [checkpoint_count, int(vehicle_status.get("checkpoint_total", 5))])
-					if bool(vehicle_status.get("finished", false)) and not _free_vehicle_finish_announced:
-						_free_vehicle_finish_announced = true
-						audio.play_cue("rescue_success")
-						var elapsed_seconds := int(vehicle_status.get("elapsed", 0.0))
-						hud.announce_action("You completed the %s in %d minutes and %d seconds." % [String(vehicle_status.get("label", "race")), int(elapsed_seconds / 60.0), elapsed_seconds % 60])
-				else:
-					audio.play_movement_step(world.get_footstep_surface(), movement_pace)
-			else:
-				_recent_blocked_moves += 1
-				if _recent_blocked_moves == 2 and hud != null:
-					hud.announce_action("Route guidance. " + world.get_mission_site_guidance())
-				if _recent_blocked_moves >= 3:
-					_recent_blocked_moves = 0
-					var recovery_hint := "This section is blocked. Turn toward the path you used to arrive, or open Quick Actions and choose Retrace Your Route to walk back along your actual route. Your mission will not be skipped."
-					hud.show_feedback(recovery_hint, false, 6.0)
-					hud.announce_action(recovery_hint)
+				var recovery_hint := "Movement is blocked here. Turn slightly and try the open ground, or use Retrace Your Route if you are stuck."
+				hud.show_feedback(recovery_hint, false, 5.0)
+				hud.announce_action(recovery_hint)
 	else:
 		_mobile_move_elapsed = 0.0
+		_recent_blocked_moves = 0
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
@@ -251,6 +250,8 @@ func _ready() -> void:
 	world.wildlife_threat_state_changed.connect(_on_wildlife_threat_state_changed)
 	world.vehicle_sound_requested.connect(_on_vehicle_sound_requested)
 	world.vehicle_nearby_changed.connect(_on_vehicle_nearby_changed)
+	world.impact_sound_requested.connect(_on_impact_sound_requested)
+	world.water_state_changed.connect(_on_water_state_changed)
 	world.endless_region_discovered.connect(_on_endless_region_discovered)
 	world.combat_event.connect(_on_world_combat_event)
 	GameManager.rest_cue.connect(hud.show_rest_banner)
@@ -1410,6 +1411,19 @@ func _on_vehicle_nearby_changed(vehicle_name: String, distance: float) -> void:
 	hud.show_feedback(message, true, 3.5)
 	hud.announce_action(message)
 
+
+func _on_impact_sound_requested(sound_name: String) -> void:
+	if audio != null:
+		audio.play_cue(sound_name)
+
+
+func _on_water_state_changed(is_in_water: bool) -> void:
+	if hud == null or audio == null:
+		return
+	if is_in_water:
+		hud.announce_action("You are in the water. Keep the joystick moving to swim; steer toward the nearest bank to climb out.")
+	else:
+		hud.announce_action("You are back on dry ground.")
 
 func _on_vehicle_sound_requested(sound_kind: String) -> void:
 	if audio == null:
