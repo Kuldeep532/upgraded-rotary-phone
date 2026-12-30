@@ -1997,7 +1997,8 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 		trail_limit = 1.8
 	var area_limit := 150.0 if current == "city" else 24.0
 	var rear_limit := 150.0 if current == "city" else 30.0
-	if proposed.x < -area_limit or proposed.x > area_limit or proposed.z < -rear_limit or proposed.z > 24.0:
+	var front_limit := 150.0 if current == "city" else 24.0
+	if proposed.x < -area_limit or proposed.x > area_limit or proposed.z < -rear_limit or proposed.z > front_limit:
 		return "The open area ends here. Turn back toward the trail or choose another direction."
 	if off_trail_distance > trail_limit:
 		if _player_position.y > 1.0:
