@@ -4255,6 +4255,9 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 			var rescue_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
 			rescue_building["mission"] = mission_data.duplicate(true)
 			_building_collision_obstacles[_active_building_obstacle_index] = rescue_building
+		var rescue_building_id := String(_active_building_data.get("building_id", ""))
+		if not rescue_building_id.is_empty():
+			_city_completed_buildings[rescue_building_id] = mission_data.duplicate(true)
 		return {"success":true,"message":"You reached the person and completed the rescue contact. The person is now ready to leave with you. Guide them to the front entrance and use Confirm Safe Handoff to finish this building mission."}
 	if mission_kind == "rescue" and int(mission_data.get("rescue_stage", 0)) == 1 and service_id != "building_handoff":
 		return {"success":false,"message":"Take the rescued person to the front entrance and confirm the safe hand-off."}
@@ -4288,6 +4291,9 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 		var updated_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
 		updated_building["mission"] = mission_data.duplicate(true)
 		_building_collision_obstacles[_active_building_obstacle_index] = updated_building
+	var completed_building_id := String(_active_building_data.get("building_id", ""))
+	if not completed_building_id.is_empty():
+		_city_completed_buildings[completed_building_id] = mission_data.duplicate(true)
 	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. " + reward_message + " Return outside when ready."}
 
 
