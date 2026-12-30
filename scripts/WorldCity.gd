@@ -3906,7 +3906,7 @@ func use_building_door() -> Dictionary:
 	_was_in_water = false
 	_water_exposure_time = 0.0
 	_water_damage_timer = 0.0
-	return {"success":true,"inside":true,"message":"You entered the Ranger Station. The room has a desk, a resting bed, storage shelves and a first-aid cabinet. The exit is straight ahead behind you."}
+	return {"success":true,"inside":true,"message":"You entered the Ranger Station. The room has a desk, a resting bed, storage shelves and a first-aid cabinet. The doorway is at the front of the room. Use Leave Ranger Station to return outside."}
 
 
 func is_inside_building() -> bool:
