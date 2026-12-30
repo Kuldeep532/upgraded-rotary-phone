@@ -643,6 +643,12 @@ func _on_tts_speech_failed(_message: String) -> void:
 func _on_accessibility_sound_requested(sound_name: String) -> void:
 	if bool(GameManager.settings.get("sound", true)):
 		audio.play_cue(sound_name)
+	if sound_name == "focus" or not bool(GameManager.settings.get("vibration", true)):
+		return
+	var warning_cue := sound_name in ["warning", "danger", "blocked", "combat_hit"]
+	var vibration_enabled := bool(GameManager.settings.get("warning_vibration", true)) if warning_cue else bool(GameManager.settings.get("action_vibration", true))
+	if vibration_enabled and OS.has_feature("mobile"):
+		Input.vibrate_handheld(35 if warning_cue else 20)
 
 
 func _on_action_prompt_changed(paused: bool) -> void:
