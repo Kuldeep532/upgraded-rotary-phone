@@ -1,4 +1,4 @@
-# Playing NIGHT DRIFT: Solo, Squad and Offline Guardian
+# Playing NIGHTRIFT: Solo, Squad and Offline Guardian
 
 ## Your Guardian stays attached to your profile
 
