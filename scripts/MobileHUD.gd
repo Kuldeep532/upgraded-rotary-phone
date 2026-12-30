@@ -430,7 +430,10 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
 	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
-	if _vehicle_button != null: _vehicle_button.visible = bool(actions.get("vehicle", false))
+	if _vehicle_button != null:
+		_vehicle_button.visible = bool(actions.get("vehicle", false)) or bool(actions.get("vehicle_exit", false))
+		_vehicle_button.text = "EXIT VEHICLE" if bool(actions.get("vehicle_exit", false)) else "VEHICLE"
+		_vehicle_button.accessibility_name = "Exit current vehicle" if bool(actions.get("vehicle_exit", false)) else "Use nearby vehicle or aircraft"
 
 
 func _screen_reader_active() -> bool:
