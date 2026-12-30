@@ -492,7 +492,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
-	_title.text = "Jungle Survival"
+	_title.text = "NIGHTRIFT"
 	top.add_child(_title)
 	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
@@ -1340,8 +1340,8 @@ func show_menu(in_story: bool) -> void:
 	team.accessibility_name = "Play with Others"
 	team.accessibility_description = "Open the online player room to invite people you follow or find another connected player."
 	box.add_child(team)
-	var profile := _button("SETTINGS AND PROFILE", show_profile, 26, 88.0)
-	profile.accessibility_name = "Settings and Profile"
+	var profile := _button("MY ACCOUNT AND SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "My Account and Settings"
 	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
@@ -1482,7 +1482,7 @@ func show_achievements() -> void:
 
 func show_profile() -> void:
 	var box := _open_modal("profile")
-	box.add_child(_head("PROFILE", 44, ACCENT))
+	box.add_child(_head("MY ACCOUNT", 44, ACCENT))
 	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
 	var username := String(GameManager.settings.get("account_username", GameManager.get_player_name()))
 	var full_name := String(GameManager.settings.get("account_full_name", ""))
