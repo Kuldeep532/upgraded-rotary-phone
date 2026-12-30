@@ -859,7 +859,7 @@ func _on_guardian_power_requested() -> void:
 	var selected_power := GameManager.get_selected_power()
 	var result: Dictionary
 	if not selected_power.is_empty():
-		result = await world.activate_exclusive_power(selected_power)
+		result = await world.activate_exclusive_power(selected_power, selected_hero)
 	else:
 		result = world.activate_guardian_power(power_level, GameManager.has_niharika_guardian_access(), selected_hero)
 	var message := String(result.get("message", "Guardian Power is unavailable."))
