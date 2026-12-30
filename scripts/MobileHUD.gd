@@ -252,9 +252,9 @@ var _connections_tab: String = "followers"
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Profile and Settings. Android TalkBack remains available and is never switched off by the game. For gameplay, use either Android TalkBack with the standard accessible controls or the game's built-in reader; running both gesture systems together can cause touch gestures to compete. In the built-in reader, menus use swipe navigation and double tap to activate."},
-	{"title": "Move and activate", "body": "In Game Screen Reader Mode, the left side has four movement controls. Single tap Move Forward to step forward, Move Back to step back, Move Left or Move Right to change direction. Repeat single taps for quick consecutive steps. The up and down controls use the vertical Y direction: up is forward and down is backward. The right side has action controls. Tap an action once to hear its name, then double tap that same action to activate it. During a mission decision, swipe up or down to move through choices and double tap the selected choice."},
+	{"title": "Move and activate", "body": "In Game Screen Reader Mode, use the same single joystick as normal mode. Keep one finger on the joystick and move it gently from the centre toward the direction you want to travel; release to stop. There are no separate directional movement buttons. The right side has action controls. Tap an action once to hear its name, then double tap that same action to activate it. During a mission decision, swipe up or down to move through choices and double tap the selected choice."},
 	{"title": "Screen reader safety gestures", "body": "Movement swipes work in the open world area and never start on a button. Two-finger swipes browse or repeat spoken guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. The Android hardware Back button opens the game's back or pause confirmation. Touching a button never counts as a movement swipe. Use one screen reader gesture system at a time during gameplay: Android TalkBack or the built-in Game Screen Reader. You can switch between them in Android or the game settings; the game never changes Android TalkBack."},
-	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive. In Game Screen Reader Mode, use single taps on the left-side movement pad and double taps on right-side action controls. In normal mode, hold and move the joystick on the left to travel, and tap action controls once on the right. Movement and action areas are kept separate so a quick movement gesture does not trigger an action. The world pauses while choices are open."},
+	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive. In Game Screen Reader Mode, use the same single joystick on the left and double tap right-side action controls. In normal mode, hold and move the joystick on the left to travel, and tap action controls once on the right. Movement and action areas are kept separate so a quick movement gesture does not trigger an action. The world pauses while choices are open."},
 	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
@@ -623,45 +623,7 @@ func _build() -> void:
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
 	_movement_controls.add_child(_touch_joystick)
-	_reader_direction_pad = GridContainer.new()
-	_reader_direction_pad.name = "SingleTapMovement"
-	_reader_direction_pad.columns = 3
-	_reader_direction_pad.add_theme_constant_override("h_separation", 8)
-	_reader_direction_pad.add_theme_constant_override("v_separation", 8)
-	_reader_direction_pad.visible = false
-	_movement_controls.add_child(_reader_direction_pad)
-	var action_spacer := Control.new()
-	action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_movement_controls.add_child(action_spacer)
-	_action_column = GridContainer.new()
-	_action_column.name = "ActionButtons"
-	_action_column.columns = 1
-	_action_column.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
-	_action_column.add_theme_constant_override("h_separation", 8)
-	_action_column.add_theme_constant_override("v_separation", 8)
-	_movement_controls.add_child(_action_column)
-	var move_layout := [
-		null, {"label": "MOVE FORWARD", "direction": Vector2.UP}, null,
-		{"label": "MOVE LEFT", "direction": Vector2.LEFT}, null, {"label": "MOVE RIGHT", "direction": Vector2.RIGHT},
-		null, {"label": "MOVE BACK", "direction": Vector2.DOWN}, null
-	]
-	for move_data in move_layout:
-		if move_data == null:
-			var pad_space := Control.new()
-			pad_space.custom_minimum_size = Vector2(62.0, 58.0)
-			pad_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_reader_direction_pad.add_child(pad_space)
-			continue
-		var short_label := String(move_data["label"]).replace("MOVE ", "")
-		var move_button := _button(short_label, func(): movement_requested.emit(move_data["direction"]), 18, 60.0)
-		move_button.custom_minimum_size = Vector2(62.0, 60.0)
-		_style_gameplay_button(move_button)
-		move_button.accessibility_name = "Move " + short_label.to_lower() + " — single tap"
-		move_button.accessibility_description = "Tap once to move " + short_label.to_lower() + ". Repeat taps for quick steps. Movement is on the left; actions are on the right."
-		move_button.visible = false
-		_reader_move_buttons.append(move_button)
-		_reader_direction_pad.add_child(move_button)
+	# One movement control in every gameplay mode: the virtual joystick.
 	# Keep the mission action first in the focus order. Contextual actions
 	# appear only when their scene needs them.
 	_interact_button = _button("INTERACT", func(): inspect_requested.emit(), 18, 68.0)
@@ -864,11 +826,8 @@ func apply_style() -> void:
 		_movement_controls.visible = _in_story and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
 		_movement_controls.modulate = Color.WHITE
-		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
-		_touch_joystick.visible = not _screen_reader_active()
-		_reader_direction_pad.visible = _screen_reader_active()
-		for move_button in _reader_move_buttons:
-			move_button.visible = _screen_reader_active()
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_STOP
+		_touch_joystick.visible = true
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = false
@@ -901,11 +860,8 @@ func set_in_story(value: bool) -> void:
 		_movement_controls.visible = value and not _decision_active
 		# Keep essential controls visible even when spoken guidance is enabled.
 		_movement_controls.modulate = Color.WHITE
-		_movement_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
-		_touch_joystick.visible = not _screen_reader_active()
-		_reader_direction_pad.visible = _screen_reader_active()
-		for move_button in _reader_move_buttons:
-			move_button.visible = _screen_reader_active()
+		_movement_controls.mouse_filter = Control.MOUSE_FILTER_STOP
+		_touch_joystick.visible = true
 		_action_column.visible = true
 		if _camera_button != null:
 			_camera_button.visible = false
@@ -2037,7 +1993,7 @@ func show_gameplay_controls_settings() -> void:
 	normal.text = "Normal Mode: hold and move the joystick on the left to travel. Tap an action button on the right once to use it."
 	box.add_child(normal)
 	var reader := _label(24, Color.WHITE)
-	reader.text = "Game Screen Reader Mode: the left side has four movement buttons. Single tap Forward, Back, Left or Right. Up moves forward on the vertical Y direction; down moves backward. Repeat single taps for quick steps. The right side has action buttons: tap once to hear the action name, then double tap the same button to activate it."
+	reader.text = "Game Screen Reader Mode uses the same single joystick as normal mode. Move one finger from the joystick centre toward the direction you want to travel, and release to stop. There are no separate directional movement buttons. On the right, tap an action once to hear its name, then double tap it to activate it."
 	box.add_child(reader)
 	var navigation := _label(23, Color(0.82, 0.94, 0.9))
 	navigation.text = "Menus: swipe up or down to move through controls, then double tap the selected control. During a mission decision, swipe up or down to browse choices and double tap to confirm."
@@ -2367,7 +2323,7 @@ func show_gameplay_tutorial(story_index: int) -> void:
 	var box := _open_modal("gameplay_tutorial")
 	box.add_child(_head("GAMEPLAY CONTROLS", 42, ACCENT))
 	var body := _label(30, Color.WHITE)
-	body.text = "Explore the full-screen 3D world. In normal mode, hold and move the joystick on the left to travel, then tap an action on the right once. In Game Screen Reader Mode, the left side shows four movement buttons: single tap Move Forward, Move Back, Move Left or Move Right. Up moves forward on the vertical Y direction; down moves backward. Repeat single taps quickly to take consecutive steps. On the right side, tap an action once to hear its name, then double tap that same action to activate it. Mission choices also use double tap. Walk toward the glowing gold mission marker; choices open automatically when you arrive. Movement and action controls stay in separate areas to prevent accidental actions. Android TalkBack remains available independently. For reliable gameplay gestures, use either Android TalkBack or the built-in Game Screen Reader at a time. Four-finger left turns the built-in reader off, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide. The Android hardware Back button opens the game's back confirmation."
+	body.text = "Explore the full-screen 3D world. In normal mode, hold and move the joystick on the left to travel, then tap an action on the right once. In Game Screen Reader Mode, the left side keeps the same single joystick used in normal mode. Move one finger from the centre toward the direction you want to travel, and release to stop. There are no separate directional movement buttons. On the right side, tap an action once to hear its name, then double tap that same action to activate it. Mission choices also use double tap. Walk toward the glowing gold mission marker; choices open automatically when you arrive. Movement and action controls stay in separate areas to prevent accidental actions. Android TalkBack remains available independently. For reliable gameplay gestures, use either Android TalkBack or the built-in Game Screen Reader at a time. Four-finger left turns the built-in reader off, right opens exit confirmation, down opens Quick Actions, and up reads the Mission Guide. The Android hardware Back button opens the game's back confirmation."
 	box.add_child(body)
 	if story_index >= 0:
 		box.add_child(_button("Start game", func():
