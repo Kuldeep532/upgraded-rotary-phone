@@ -35,8 +35,8 @@ jobs:
           import subprocess
 
           tracked = subprocess.check_output(
-              ["git", "ls-files", "-z"], text=True
-          ).split("\\0")
+              ["git", "ls-files"], text=True
+          ).splitlines()
           manifest_path = Path(".copyright/FILE_MANIFEST.csv")
           with manifest_path.open(encoding="utf-8", newline="") as handle:
               rows = list(csv.DictReader(handle))
