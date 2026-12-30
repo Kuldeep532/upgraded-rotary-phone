@@ -2071,7 +2071,7 @@ func _fall_from_mountain_edge(destination: Vector3) -> String:
 	landing.y = 0.0
 	_survival_health = maxi(0, _survival_health - 18)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-	impact_sound_requested.emit("body_fall")
+	impact_sound_requested.emit("combat_enemy_down")
 	_player_position = landing
 	_avatar_moving_timer = 0.7
 	if is_instance_valid(_avatar_rig):
