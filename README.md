@@ -1,6 +1,6 @@
-# NIGHTRIFT — Endless Open World
+# NIGHT DRIFT — Endless Open World
 
-**Player guide:** [How to Play NIGHTRIFT](HOW_TO_PLAY_NIGHTRIFT.md) — first launch, movement, mission markers, region travel, teleportation and safe route recovery.
+**Player guide:** [How to Play NIGHT DRIFT](HOW_TO_PLAY_NIGHT DRIFT.md) — first launch, movement, mission markers, region travel, teleportation and safe route recovery.
 
 - Endless exploration uses deterministic coordinate-based regions. The game generates only the nearby region chunks and removes distant chunks to keep mobile memory use bounded.
 - Region combinations include forests, bamboo valleys, wetlands, mountain ridges, meadows, lakes, ponds, springs, urban city districts, tropical and reef islands, landmarks, weather and wildlife. Endless exploration streams these regions around the player; direct selection of any named city or island from a world map is not yet implemented. The coordinate and seed system supports a very large number of repeatable combinations without storing millions of maps.
@@ -12,7 +12,7 @@
 
 ## Professional adventure systems
 
-Jungle Survivor borrows broad, player-friendly ideas from major action games without copying their maps, characters, names, weapons or story. The design direction is objective-led solo and family co-op play: adaptable equipment choices, meaningful cooldowns, clear mission roles, earned progression, readable action controls and accessible settings. Hostile operations now include lookouts, armoured outpost guards and a tougher outpost captain. Combat controls appear only when a hostile encounter is active; successful defeats reward survival points and achievement progress. Combat remains stylised and non-graphic, and peaceful wildlife is not treated as an enemy. No separate Training Zone or training mode is added; control guidance appears naturally during gameplay.
+NIGHT DRIFT borrows broad, player-friendly ideas from major action games without copying their maps, characters, names, weapons or story. The design direction is objective-led solo and family co-op play: adaptable equipment choices, meaningful cooldowns, clear mission roles, earned progression, readable action controls and accessible settings. Hostile operations now include lookouts, armoured outpost guards and a tougher outpost captain. Combat controls appear only when a hostile encounter is active; successful defeats reward survival points and achievement progress. Combat remains stylised and non-graphic, and peaceful wildlife is not treated as an enemy. No separate Training Zone or training mode is added; control guidance appears naturally during gameplay.
 
 - **Guardian Teleport:** available for marked crossings. It moves the player to the safe mission landing point and saves the exact origin; a separate **Teleport Back** control returns to that origin without losing progress. The Safe Route Return action also returns a lost player to the mission beacon without taking supplies or health.
 - **Guardian Flight:** appears only for an eligible profile on a marked elevated rescue or canopy route. It lands at the designated safe platform. Flight is not an instant win.
@@ -23,7 +23,7 @@ Jungle Survivor borrows broad, player-friendly ideas from major action games wit
 
 See [PROFESSIONAL_GAMEPLAY_STANDARD.md](PROFESSIONAL_GAMEPLAY_STANDARD.md) for the full feature and quality standard. See [MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md](MISSION_GENERATION_AND_FAIR_PLAY_SECURITY.md) for procedural mission counts, current online completion protections and the remaining anti-cheat limits.
 
-# NIGHTRIFT
+# NIGHT DRIFT
 
 A story-led 3D forest superhero adventure with a full-screen third-person jungle world, original guardian powers, accessible story choices, built-in spoken guidance, local progress and audio.
 
