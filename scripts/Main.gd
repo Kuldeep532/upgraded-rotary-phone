@@ -235,6 +235,7 @@ func _ready() -> void:
 	account_gate = load("res://scripts/AccountGate.gd").new()
 	account_gate.name = "AccountGate"
 	account_gate.authenticated.connect(_on_online_account_authenticated)
+	account_gate.cached_profile_restored.connect(_on_cached_profile_restored)
 	account_gate.play_offline_requested.connect(_on_play_offline_requested)
 	account_gate.admin_account_created.connect(_on_admin_account_created)
 	account_gate.power_action_completed.connect(_on_power_action_completed)
@@ -472,9 +473,8 @@ func _on_power_review_requested(application_id: String, username: String, power_
 func _on_power_action_completed(action: String, result: Dictionary) -> void:
 	if action == "my_powers":
 		if not bool(result.get("success", false)):
-			GameManager.set_power_entitlements([], false)
 			if hud != null and hud.visible:
-				hud.show_feedback("Your powers could not be verified. Reconnect to the internet and sign in again before using them.", false, 6.0)
+				hud.show_feedback("Your saved powers have been kept on this phone. Connect to the internet later to check for new assignments.", false, 6.0)
 			return
 		var granted: Array = []
 		for entry in result.get("powers", []):
@@ -516,6 +516,34 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 		else:
 			hud.show_feedback("Only Kuldeep's administrator profile can review power requests.", false, 5.0)
 
+func _on_cached_profile_restored(profile: Dictionary) -> void:
+	if hud == null:
+		return
+	_online_profile = profile.duplicate(true)
+	var username := String(profile.get("username", "")).strip_edges()
+	if username.is_empty():
+		return
+	GameManager.set_setting("account_mode", "online", false)
+	GameManager.set_setting("account_username", username, false)
+	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
+	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
+	GameManager.set_setting("is_admin", bool(profile.get("is_admin", false)), false)
+	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
+	GameManager.set_setting("offline_profile_username", username.to_lower(), false)
+	GameManager.set_setting("offline_profile_is_admin", bool(profile.get("is_admin", false)), false)
+	var character_id := String(profile.get("character_id", "")).strip_edges()
+	if not character_id.is_empty():
+		GameManager.set_setting("avatar", character_id, false)
+	GameManager.set_setting("player_name", username, false)
+	GameManager.set_setting("setup_completed", true, false)
+	GameManager.save_game()
+	hud.set_team_access_token("")
+	hud.visible = true
+	world.refresh_avatar()
+	hud.show_menu(false)
+	hud.show_feedback("Welcome back, " + username + ". Your saved profile and Guardian are ready offline. Team invitations and shared online play will reconnect when internet returns.", true, 8.0)
+
+
 func _on_online_account_authenticated(profile: Dictionary) -> void:
 	if hud == null:
 		return
@@ -529,7 +557,6 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("offline_profile_username", String(profile.get("username", "")).to_lower(), false)
 	GameManager.set_setting("offline_profile_is_admin", bool(profile.get("is_admin", false)), false)
 	GameManager.save_game()
-	GameManager.set_power_entitlements([], false)
 	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
 	hud.send_presence_ping()
@@ -575,11 +602,8 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("is_account_manager", false, false)
 	# Never carry privileged identity or power grants into Guest Mode.
 	# Device-local saves are not a trusted source of authorization.
-	GameManager.set_setting("offline_profile_username", "", false)
-	GameManager.set_setting("offline_profile_is_admin", false, false)
-	GameManager.set_setting("offline_power_username", "", false)
-	GameManager.set_setting("offline_power_entitlements", [], false)
-	GameManager.set_setting("power_entitlements", [], false)
+	# Keep the last signed-in profile and downloaded powers on this device.
+	# Guest mode will not use them unless that same account is restored.
 	GameManager.save_game()
 	hud.set_team_access_token("")
 	hud.visible = true
