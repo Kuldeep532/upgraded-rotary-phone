@@ -791,7 +791,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			_guardian_shield_timer = 10.0
 			if is_instance_valid(_niharika_rig):
 				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.72, 1.0))
-			return {"success":true,"name":"Bark Shield","tier":tier,"message":"Bark Shield and Niharika's Aegis field are active for ten seconds. The living energy layer reduces incoming damage while you move toward safety."}
+			return {"success":true,"name":"Bark Shield","tier":tier,"message":"Bark Shield and your companion's Aegis field are active for ten seconds. The living energy layer reduces incoming damage while you move toward safety."}
 		4:
 			var nearest_name := "no nearby threat"
 			var nearest_distance := 999.0
@@ -814,7 +814,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 				echo_report += nearest_name + " detected about " + str(snappedf(nearest_distance, 0.5)) + " metres away. "
 			else:
 				echo_report += "No nearby threat was detected. "
-			echo_report += "Niharika's Aegis display shares the warning with you."
+			echo_report += "Your companion's Aegis display shares the warning with you."
 			return {"success":true,"name":"Echo Sense","tier":tier,"message":echo_report}
 		5:
 			jump_player()
@@ -829,7 +829,7 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 			_guardian_shield_timer = 15.0
 			if is_instance_valid(_niharika_rig):
 				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.72, 1.0))
-			return {"success":true,"name":"Thorn Ward","tier":tier,"message":"Thorn Ward and Niharika's Aegis field create a stronger fifteen-second protective barrier. Incoming damage is reduced while the ward holds."}
+			return {"success":true,"name":"Thorn Ward","tier":tier,"message":"Thorn Ward and your companion's Aegis field create a stronger fifteen-second protective barrier. Incoming damage is reduced while the ward holds."}
 		8:
 			var windstep_result := move_player(Vector2(1.0, 0.0), 8.0)
 			return {"success":last_move_succeeded,"name":"Windstep","tier":tier,"message":"Windstep sends a quick green gust across the trail to help you evade a blocked route. " + windstep_result}
@@ -1053,7 +1053,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 			if is_instance_valid(_niharika_rig):
 				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
 				_spawn_web_line(_niharika_rig.position + Vector3(0.0, 1.0, 0.0))
-			return {"success":true,"name":"Niharika Aegis Link","message":"Niharika links her Guardian Aegis with Kuldeep. Both are wrapped in a shared protective field for twenty seconds."}
+			return {"success":true,"name":"Guardian Aegis Link","message":"Your guardian companion links her protective field with you for twenty seconds."}
 		"skybreak_flight":
 			var flight_message := await _guardian_power_flight()
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"You rise above the danger and reach the elevated rescue route. " + flight_message}
@@ -1068,7 +1068,7 @@ func activate_exclusive_power(power_id: String) -> Dictionary:
 			_spawn_combat_flash(_player_position + Vector3(0.0, 1.5, 0.0), Color(0.2, 1.0, 0.72))
 			if is_instance_valid(_niharika_rig):
 				_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.2, 0.0), Color(0.2, 1.0, 0.72))
-			return {"success":true,"name":"Nexus Surge","message":"Kuldeep and Niharika combine their guardian energy, restoring up to thirty health points and shielding the team for twenty-four seconds."}
+			return {"success":true,"name":"Nexus Surge","message":"You and your guardian companion combine your guardian energy, restoring up to thirty health points and shielding the team for twenty-four seconds."}
 	return {"success":false,"message":"This guardian power is unavailable right now."}
 
 
@@ -3906,7 +3906,7 @@ func get_endless_region_description() -> String:
 		return "The next region is being prepared."
 	var species: Array = _endless_region.get("species", [])
 	var wildlife := ", ".join(PackedStringArray(species.slice(0, 3)))
-	return "You have entered %s, a %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Niharika is checking the map, Kavyanshu is coordinating the radio and Daisy is listening for movement." % [String(_endless_region.get("region_name", "new region")), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
+	return "You have entered %s, a %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Your guardian companion is checking the map, Kavyanshu is coordinating the radio and Daisy is listening for movement." % [String(_endless_region.get("region_name", "new region")), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
 
 
 func _ensure_endless_chunks(force: bool = false) -> void:
