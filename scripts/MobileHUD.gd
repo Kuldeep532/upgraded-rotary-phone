@@ -611,6 +611,12 @@ func _build() -> void:
 	return_button.pressed.connect(func(): world_map_travel_requested.emit(Vector2i(99, 99)))
 	world_map_content.add_child(return_button)
 	_world_map_travel_buttons.append(return_button)
+	var close_map_button := Button.new()
+	close_map_button.text = "Close Map"
+	close_map_button.accessibility_name = "Close world map"
+	close_map_button.pressed.connect(func(): world_map_close_requested.emit())
+	world_map_content.add_child(close_map_button)
+	_world_map_travel_buttons.append(close_map_button)
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
