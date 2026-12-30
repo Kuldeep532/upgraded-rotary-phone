@@ -136,6 +136,8 @@ func _default_settings() -> Dictionary:
 		"offline_profile_is_admin": false,
 		"selected_power": "verdant_rift",
 		"player_name": "",
+		"profile_bio": "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of Niharika Earth — here for discovery, kindness, and the next great adventure.",
+		"profile_connections": {},
 		"setup_completed": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
@@ -192,6 +194,37 @@ func get_player_name() -> String:
 	if String(settings.get("avatar", "kuldeep")).to_lower() == "kuldeep" and account_mode == "guest":
 		return "Kuldeep"
 	return "Ranger"
+
+
+func get_profile_bio() -> String:
+	var bio := String(settings.get("profile_bio", "")).strip_edges()
+	if bio.is_empty():
+		bio = "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of Niharika Earth — here for discovery, kindness, and the next great adventure."
+	return bio
+
+
+func get_story_partner_profile() -> Dictionary:
+	return {
+		"id": "niharika_story_partner",
+		"display_name": "Niharika",
+		"label": "Main Story Character · Fictional Game Character",
+		"is_real_player": false,
+		"has_username": false,
+		"has_password": false,
+		"follows_player": true,
+		"player_follows_character": true,
+		"level": get_survival_level(),
+		"rank": get_survival_rank_name(),
+		"bio": "A central character of Niharika Earth. She is a fictional game character, not a real player account. Her journey level mirrors Kuldeep's game profile."
+	}
+
+
+func set_profile_connection(target_id: String, relationship: String) -> void:
+	var connections: Dictionary = settings.get("profile_connections", {}).duplicate(true)
+	connections[target_id] = relationship
+	settings["profile_connections"] = connections
+	save_game()
+	settings_changed.emit()
 
 
 func has_niharika_guardian_access() -> bool:
