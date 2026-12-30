@@ -1250,6 +1250,9 @@ func _open_modal(kind: String) -> VBoxContainer:
 
 
 func close_modal() -> void:
+	if _in_story and DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		var keep_portrait := _screen_reader_active() or bool(GameManager.settings.get("gameplay_portrait_mode", false))
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if keep_portrait else DisplayServer.SCREEN_LANDSCAPE)
 	if _summary_auto_advance != null and _summary_auto_advance.is_valid():
 		_summary_auto_advance.kill()
 	_summary_auto_advance = null
@@ -1295,6 +1298,8 @@ func _add_toggle(box: Control, text: String, key: String) -> void:
 
 func show_menu(in_story: bool) -> void:
 	_in_story = in_story
+	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
 	box.add_child(_head("JUNGLE SURVIVAL", 48, ACCENT))
@@ -1848,6 +1853,10 @@ func show_accessibility_settings() -> void:
 	var reader_note := _label(23, Color.WHITE)
 	reader_note.text = "The game reader provides spoken control names and guidance. Android TalkBack remains separate and is never changed by the game."
 	box.add_child(reader_note)
+	_add_toggle(box, "Keep gameplay in portrait orientation", "gameplay_portrait_mode")
+	var orientation_note := _label(20, Color(0.82, 0.9, 0.86))
+	orientation_note.text = "Menus always use portrait. Gameplay uses landscape by default, but stays in portrait when the Game Screen Reader is on or when you enable this option."
+	box.add_child(orientation_note)
 	if bool(GameManager.settings.get("accessibility_enabled", false)):
 		var text_label := _label(25, Color.WHITE)
 		text_label.text = "Text size"
@@ -2670,7 +2679,8 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 				"PROPOSAL_ALREADY_PENDING": "A wedding proposal is already waiting for a response.",
 				"PROPOSAL_NOT_AVAILABLE": "That proposal is no longer available.",
 				"SIGN_IN_REQUIRED": "Your online session has expired. Please sign in again.",
-				"CEREMONY_TOO_SHORT": "Please complete the wedding rituals before ending the ceremony."
+				"CEREMONY_TOO_SHORT": "Please complete the wedding rituals before ending the ceremony.",
+				"CONNECTION_REQUIRED": "Add this player in Profile > Add Connections before sending a wedding proposal."
 			}
 			_marriage_status_label.text = String(friendly.get(error_key, "The wedding request could not be completed. Please try again."))
 		return
@@ -3007,6 +3017,8 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 		}
 		if is_instance_valid(_team_status_label):
 			_team_status_label.text = String(friendly.get(error_key, "The team action could not be completed. Please try again."))
+		if error_key == "CONNECTION_REQUIRED" and is_instance_valid(_team_status_label):
+			_team_status_label.text = "Add this player in Profile > Add Connections first. Then you can invite them to your team."
 		return
 	match _team_action:
 		"search_players":
