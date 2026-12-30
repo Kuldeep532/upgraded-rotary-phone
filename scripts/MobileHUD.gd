@@ -217,6 +217,8 @@ var _leave_team_after_failure: bool = false
 var _team_status_label: Label
 var _team_results: VBoxContainer
 var _team_following: VBoxContainer
+var _team_selected_members: Dictionary = {}
+var _team_invite_queue: Array[String] = []
 var _team_invites: VBoxContainer
 var _team_members: VBoxContainer
 var _team_search_input: LineEdit
@@ -3030,7 +3032,7 @@ func show_team_screen(access_token: String = "") -> void:
 	var following_heading := _label(24, ACCENT)
 	following_heading.text = "2. ADD MEMBERS — PEOPLE YOU FOLLOW"
 	box.add_child(following_heading)
-	box.add_child(_button("LOAD FOLLOWING LIST", func(): _team_request("following_players"), 23, 76.0))
+	box.add_child(_button("ADD MEMBERS — LOAD FOLLOWING", func(): _team_request("following_players"), 23, 76.0))
 	_team_following = VBoxContainer.new()
 	_team_following.add_theme_constant_override("separation", 8)
 	box.add_child(_team_following)
@@ -3145,16 +3147,25 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 			_team_status_label.text = String(friendly.get(error_key, "The team action could not be completed. Please try again."))
 		if error_key == "CONNECTION_REQUIRED" and is_instance_valid(_team_status_label):
 			_team_status_label.text = "Add this player in Profile > Add Connections first. Then you can invite them to your team."
+		if _team_action == "invite" and not _team_invite_queue.is_empty():
+			call_deferred("_invite_next_selected_member")
 		return
 	match _team_action:
 		"search_players":
 			_render_team_search(data.get("players", []))
 		"following_players":
 			_render_following_players(data.get("players", []))
-		"create_team", "invite", "respond_invite", "ready", "leave_team":
+		"create_team", "respond_invite", "ready", "leave_team":
 			if is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your team has been updated."
 			_team_request("status")
+		"invite":
+			if not _team_invite_queue.is_empty():
+				call_deferred("_invite_next_selected_member")
+			else:
+				if is_instance_valid(_team_status_label):
+					_team_status_label.text = "The player invitation has been sent."
+				_team_request("status")
 		"finish":
 			if bool(data.get("awaiting_teammates", false)) and is_instance_valid(_team_status_label):
 				_team_status_label.text = "Your result has been recorded. Waiting for the other team members to finish."
@@ -3175,6 +3186,7 @@ func _render_following_players(players: Array) -> void:
 		return
 	for child in _team_following.get_children():
 		child.queue_free()
+	_team_selected_members.clear()
 	if players.is_empty():
 		var empty := _label(20, Color(0.8, 0.86, 0.88))
 		empty.text = "Your Following list is empty, or no eligible online accounts are available yet. Use Search to find a connected player."
@@ -3182,12 +3194,44 @@ func _render_following_players(players: Array) -> void:
 		return
 	for player in players:
 		var username := String(player.get("username", "Player"))
-		var row := HBoxContainer.new()
-		var name_label := _label(21, Color.WHITE)
-		name_label.text = username
-		row.add_child(name_label)
-		row.add_child(_button("ADD TO TEAM", func(): _team_request("invite", {"username": username}), 21, 68.0))
-		_team_following.add_child(row)
+		var member_check := CheckButton.new()
+		member_check.text = username
+		member_check.button_pressed = false
+		member_check.custom_minimum_size = Vector2(0, 72)
+		member_check.add_theme_font_size_override("font_size", 23)
+		member_check.accessibility_name = "Select " + username + " for your team"
+		member_check.toggled.connect(func(selected: bool):
+			if selected:
+				_team_selected_members[username] = true
+			else:
+				_team_selected_members.erase(username)
+		)
+		_team_following.add_child(member_check)
+	_team_following.add_child(_button("ADD SELECTED MEMBERS", _queue_selected_team_members, 24, 82.0))
+
+
+func _queue_selected_team_members() -> void:
+	if _team_selected_members.is_empty():
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = "Select at least one person from your Following list first."
+		return
+	_team_invite_queue.clear()
+	for username in _team_selected_members.keys():
+		_team_invite_queue.append(String(username))
+	_team_selected_members.clear()
+	_invite_next_selected_member()
+
+
+func _invite_next_selected_member() -> void:
+	if _team_invite_queue.is_empty():
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = "Selected invitations have been processed. Wait for each person to accept, then everyone can choose Ready."
+		_team_request("status")
+		return
+	var next_username := _team_invite_queue.pop_front()
+	if is_instance_valid(_team_status_label):
+		_team_status_label.text = "Sending team invitation to " + next_username + "."
+	_team_request("invite", {"username": next_username})
 
 
 func _render_team_search(players: Array) -> void:
