@@ -80,6 +80,7 @@ signal rescue_requested
 signal weapon_requested
 signal vehicle_travel_requested
 signal building_requested
+signal station_service_requested(service_id: String)
 signal guardian_power_requested
 signal flight_requested
 signal teleport_requested
@@ -178,6 +179,7 @@ var _attack_button: Button
 var _fire_button: Button
 var _vehicle_button: Button
 var _building_button: Button
+var _station_service_button: Button
 var _power_button: Button
 var _flight_button: Button
 var _teleport_button: Button
@@ -420,6 +422,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"firecraft":"Signal Fire",
 		"building_enter":"Enter Ranger Station",
 		"building_exit":"Leave Ranger Station",
+		"station_service":"Ranger Station service",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
@@ -455,6 +458,14 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
 	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
+	if _station_service_button != null:
+		var service_id := String(actions.get("station_service", ""))
+		var service_labels := {"mission_board":"READ MISSION BOARD","rest":"REST AT STATION","first_aid":"USE FIRST AID KIT","supplies":"COLLECT STATION SUPPLIES"}
+		var service_descriptions := {"mission_board":"Read the current field operation and objective aloud. This does not change mission progress.","rest":"Rest on the station bed. This uses one food portion and one clean-water flask and restores up to 30 health, if the area is safe.","first_aid":"Use the station first-aid kit to restore up to 35 health. One kit is available per field operation.","supplies":"Collect one food portion and one sealed clean-water flask. The station locker can be collected once per field operation."}
+		_station_service_button.visible = not service_id.is_empty()
+		_station_service_button.text = String(service_labels.get(service_id, "STATION SERVICE"))
+		_station_service_button.accessibility_name = String(service_labels.get(service_id, "Ranger Station service")).capitalize()
+		_station_service_button.accessibility_description = String(service_descriptions.get(service_id, "Use the nearby Ranger Station facility."))
 	if _building_button != null:
 		var entering_building := bool(actions.get("building_enter", false))
 		var leaving_building := bool(actions.get("building_exit", false))
@@ -732,6 +743,8 @@ func _build() -> void:
 	_action_column.add_child(_vehicle_button)
 	_building_button = _context_button("ENTER RANGER STATION", "Enter the nearby Ranger Station. The same control lets you leave from inside.", func(): building_requested.emit())
 	_action_column.add_child(_building_button)
+	_station_service_button = _context_button("STATION SERVICE", "Use the nearby Ranger Station facility. The available service is announced when you approach it.", func(): station_service_requested.emit(String(_last_contextual_actions.get("station_service", ""))))
+	_action_column.add_child(_station_service_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
 	_action_column.add_child(_power_button)
