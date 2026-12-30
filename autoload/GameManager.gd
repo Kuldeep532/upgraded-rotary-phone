@@ -138,6 +138,7 @@ func _default_settings() -> Dictionary:
 		"player_name": "",
 		"profile_bio": "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of Niharika Earth — here for discovery, kindness, and the next great adventure.",
 		"profile_connections": {},
+		"gameplay_portrait_mode": false,
 		"setup_completed": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
