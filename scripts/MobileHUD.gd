@@ -1312,7 +1312,7 @@ func show_menu(in_story: bool) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("JUNGLE SURVIVAL", 48, ACCENT))
+	box.add_child(_head("JUNGLE SURVIVOR", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
 	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
@@ -1328,7 +1328,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(info)
 	box.add_child(survival_info)
 	var operations_heading := _label(22, ACCENT)
-	operations_heading.text = "SELECT YOUR OPERATION"
+	operations_heading.text = "WHAT WOULD YOU LIKE TO DO?"
 	box.add_child(operations_heading)
 	var solo := _button("START GAME", show_start_game_screen, 30, 108.0)
 	solo.accessibility_name = "Start Game"
@@ -1353,7 +1353,7 @@ func show_start_game_screen() -> void:
 	var box := _open_modal("operation_select")
 	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Start Game follows the main story and its action missions. Explore the World opens the larger living world: travel between forests, rivers, mountains and the city, discover places, and receive rescue, supply and safety assignments. You may explore first and return to the mission beacon whenever you are ready."
+	intro.text = "Choose Play Alone to continue your own story, or Play with People to invite other players. You can also explore, drive, fly or try a survival challenge."
 	box.add_child(intro)
 	var story_button := _button("PLAY ALONE", _continue_campaign, 29, 100.0)
 	story_button.accessibility_name = "Play Alone"
