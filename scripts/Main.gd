@@ -18,6 +18,7 @@ var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _free_vehicle_finish_announced: bool = false
+var _last_vehicle_checkpoint: int = 0
 var _native_accessibility_plugin: Object
 var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
@@ -49,6 +50,12 @@ func _process(delta: float) -> void:
 			_system_screen_reader_active = detected_reader
 			if hud != null and mission != null and mission.active:
 				hud.speak("Phone screen reader detected. Movement speed has been reduced." if detected_reader else "Phone screen reader is no longer active. Normal movement speed restored.", true)
+	if world != null and audio != null:
+		if world.is_free_vehicle_mode_active():
+			var active_vehicle: Dictionary = world.get_free_vehicle_status()
+			audio.set_vehicle_engine(String(active_vehicle.get("kind", "")), _mobile_move_axis.length())
+		else:
+			audio.stop_vehicle_engine()
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
 		_mobile_move_elapsed += delta
 		if _mobile_move_elapsed >= (0.62 if _system_screen_reader_active or (hud != null and hud._screen_reader_active()) else 0.38):
@@ -63,13 +70,16 @@ func _process(delta: float) -> void:
 			if world.last_move_succeeded:
 				_recent_blocked_moves = 0
 				if world.is_free_vehicle_mode_active():
-					if world._free_vehicle_audio_cooldown <= 0.0:
-						audio.play_cue(world.get_free_vehicle_audio_cue())
-						world._free_vehicle_audio_cooldown = 1.5
 					var vehicle_status: Dictionary = world.get_free_vehicle_status()
+					var checkpoint_count := int(vehicle_status.get("checkpoints", 0))
+					if checkpoint_count > _last_vehicle_checkpoint:
+						_last_vehicle_checkpoint = checkpoint_count
+						hud.announce_action("Checkpoint %d of %d reached." % [checkpoint_count, int(vehicle_status.get("checkpoint_total", 5))])
 					if bool(vehicle_status.get("finished", false)) and not _free_vehicle_finish_announced:
 						_free_vehicle_finish_announced = true
-						hud.announce_action("Race complete. You travelled %d metres in %d seconds." % [int(vehicle_status.get("distance",0.0)), int(vehicle_status.get("elapsed",0.0))])
+						audio.play_cue("rescue_success")
+						var elapsed_seconds := int(vehicle_status.get("elapsed", 0.0))
+						hud.announce_action("You completed the %s in %d minutes and %d seconds." % [String(vehicle_status.get("label", "race")), int(elapsed_seconds / 60.0), elapsed_seconds % 60])
 				else:
 					audio.play_movement_step(world.get_footstep_surface(), movement_pace)
 			else:
@@ -1131,6 +1141,7 @@ func _launch_story(index: int) -> void:
 		world.begin_endless_exploration()
 		if index in [-4, -5, -6]:
 			_free_vehicle_finish_announced = false
+			_last_vehicle_checkpoint = 0
 			var vehicle_kind := "car" if index == -4 else ("bike" if index == -5 else "aircraft")
 			var vehicle_result: Dictionary = world.begin_free_vehicle_mode(vehicle_kind)
 			hud.announce_action(String(vehicle_result.get("message", "Free vehicle activity is ready.")))
