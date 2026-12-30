@@ -2586,12 +2586,16 @@ func show_marriage_screen(access_token: String = "") -> void:
 			return
 		_marriage_request("propose", {"username": name})
 	, 24, 82.0))
-	box.add_child(_button("REFRESH WEDDING INVITATIONS", func(): _marriage_request("status"), 23, 76.0))
+	box.add_child(_button("REFRESH WEDDING INVITATIONS", func():
+		_marriage_request("status")
+		_marriage_request("story_invitations")
+	, 23, 76.0))
 	_marriage_results = VBoxContainer.new()
 	_marriage_results.add_theme_constant_override("separation", 12)
 	box.add_child(_marriage_results)
 	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
 	_marriage_request("status")
+	_marriage_request("story_invitations")
 	call_deferred("_announce_screen_content")
 
 
@@ -2639,6 +2643,24 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 	match _marriage_action:
 		"presence":
 			return
+		"story_invitations":
+			if is_instance_valid(_marriage_results):
+				var invitation_heading := _label(23, ACCENT)
+				invitation_heading.text = "STORY WEDDING INVITATIONS"
+				_marriage_results.add_child(invitation_heading)
+				for invitation in data.get("invitations", []):
+					var invitation_id := String(invitation.get("story_marriage_id", ""))
+					var invitation_text := _label(20, Color.WHITE)
+					invitation_text.text = "You are invited to witness a story wedding. This is a fictional game-character ceremony."
+					_marriage_results.add_child(invitation_text)
+					_marriage_results.add_child(_button("Send Story Wedding Blessing", func(): _marriage_request("story_bless", {"marriage_id": invitation_id}), 21, 72.0))
+				if data.get("invitations", []).is_empty():
+					var no_invites := _label(20, Color(0.8, 0.85, 0.9))
+					no_invites.text = "No story wedding invitations right now."
+					_marriage_results.add_child(no_invites)
+		"story_bless":
+			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "Your blessing has been sent to the story wedding."
+			_marriage_request("story_invitations")
 		"story_marriage_start":
 			if is_instance_valid(_marriage_status_label):
 				_marriage_status_label.text = "Your fictional story wedding has been created. This partner is a game character, not a real player."
