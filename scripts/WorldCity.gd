@@ -4837,7 +4837,7 @@ func _apply_hostile_restraint(target_index: int, restraint_strength: int, hold_s
 	if target_index < 0 or target_index >= _bandit_nodes.size():
 		return {"success":false,"message":"The hostile target is no longer in range."}
 	if is_instance_valid(_avatar_rig):
-		_avatar_rig.apply_scene_action("attack")
+		_avatar_rig.apply_scene_action("fire" if method_name == "Rescue net" else "attack")
 	if is_instance_valid(_niharika_rig):
 		_niharika_rig.apply_scene_action("warning")
 	var entry: Dictionary = _bandit_nodes[target_index]
