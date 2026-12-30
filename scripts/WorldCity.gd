@@ -100,6 +100,8 @@ var _survival_health: int = 100
 var _fall_in_progress: bool = false
 var _impact_cooldown: float = 0.0
 var _was_in_water: bool = false
+var _water_exposure_time: float = 0.0
+var _water_damage_timer: float = 0.0
 var _wildlife_attack_cooldown: float = 0.0
 var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
@@ -2042,6 +2044,7 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 		_boarded_vehicle.position = _player_position
 		_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
 	_update_water_state()
+	_apply_water_current(delta)
 	_check_world_impact()
 	return report
 
@@ -2058,11 +2061,37 @@ func _update_water_state() -> void:
 	var in_water := is_player_in_water()
 	if in_water != _was_in_water:
 		_was_in_water = in_water
+		_water_exposure_time = 0.0
+		_water_damage_timer = 0.0
 		water_state_changed.emit(in_water)
 		if in_water:
 			impact_sound_requested.emit("splash")
 		else:
 			impact_sound_requested.emit("soft_landing")
+
+
+func _apply_water_current(delta: float) -> void:
+	if not is_player_in_water() or delta <= 0.0:
+		_water_exposure_time = 0.0
+		_water_damage_timer = 0.0
+		return
+	# Water remains traversable, but a moving river gently carries the player
+	# downstream. The player can still steer toward either bank to leave it.
+	var current_speed := 0.42
+	if current == "deep_river":
+		current_speed = 0.72
+	elif current == "waterfall":
+		current_speed = 0.58
+	_player_position.z += delta * current_speed
+	_sync_avatar()
+	_water_exposure_time += delta
+	if _water_exposure_time >= 18.0:
+		_water_damage_timer += delta
+		if _water_damage_timer >= 5.0:
+			_water_damage_timer = 0.0
+			_survival_health = maxi(0, _survival_health - 3)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			combat_event.emit("The current is tiring you. Swim toward the nearest bank and leave the water.", "combat_hit")
 
 
 func _fall_from_mountain_edge(destination: Vector3) -> String:
@@ -2109,6 +2138,20 @@ func _check_world_impact() -> void:
 			if Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length() <= obstacle_radius:
 				collided = true
 				impact_label = "building"
+				break
+	if not collided and not is_instance_valid(_boarded_vehicle) and not is_free_vehicle_mode_active():
+		for entry in _vehicle_roots:
+			var vehicle := entry.get("node") as Node3D
+			if is_instance_valid(vehicle) and Vector2(_player_position.x - vehicle.position.x, _player_position.z - vehicle.position.z).length() <= 2.2:
+				collided = true
+				impact_label = String(entry.get("name", "parked vehicle"))
+				break
+	if not collided:
+		for entry in _animal_roots:
+			var animal := entry.get("node") as Node3D
+			if is_instance_valid(animal) and Vector2(_player_position.x - animal.position.x, _player_position.z - animal.position.z).length() <= 1.25:
+				collided = true
+				impact_label = "wild animal"
 				break
 	if not collided:
 		return
