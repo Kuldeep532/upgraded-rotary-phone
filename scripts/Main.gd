@@ -116,6 +116,18 @@ func _process(delta: float) -> void:
 	_try_auto_open_mission_options()
 
 
+func _on_world_map_travel_requested(direction: Vector2i) -> void:
+	if world == null or hud == null:
+		return
+	var report := world.travel_to_adjacent_region(direction)
+	_map_terminal_open = false
+	hud.set_world_map_open(false, "")
+	audio.play_cue("discovery")
+	hud.show_feedback(report, true, 6.0)
+	hud.announce_action(report)
+
+
+
 func _update_map_terminal_proximity() -> void:
 	if world == null or hud == null or mission == null:
 		return
@@ -205,6 +217,7 @@ func _ready() -> void:
 	hud.accessibility_sound_requested.connect(_on_accessibility_sound_requested)
 	hud.movement_requested.connect(_on_movement_requested)
 	hud.movement_axis_changed.connect(_on_movement_axis_changed)
+	hud.world_map_travel_requested.connect(_on_world_map_travel_requested)
 	hud.action_prompt_changed.connect(_on_action_prompt_changed)
 	hud.jump_requested.connect(_on_jump_requested)
 	hud.inspect_requested.connect(_on_inspect_requested)
