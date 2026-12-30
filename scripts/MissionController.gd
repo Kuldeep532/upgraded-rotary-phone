@@ -185,9 +185,9 @@ func status_text() -> String:
 	if _free_adventure:
 		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
 		if SURVIVAL_RUN_LIMIT_SECONDS <= 0.0:
-			return "Jungle Survival Open World | Level %d | Mission %d of %d | Score %d | World Activities %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, int(GameManager.achievements.get("world_activities_completed", 0)), GameManager.karma_status(), _scene_count, _setting]
+			return "Endless Survival Adventure | 250 mission themes | Level %d | Mission %d of %d | Score %d | World Activities %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, int(GameManager.achievements.get("world_activities_completed", 0)), GameManager.karma_status(), _scene_count, _setting]
 		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
-		return "Jungle Survival | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
+		return "Endless Survival Adventure | 250 mission themes | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
 	var chapter_count := maxi(1, story.get("chapters", []).size())
 	var current_chapter := 1
 	if _scenes.has(_current):
