@@ -441,6 +441,8 @@ static func _build_main_campaign() -> Dictionary:
 			var scene: Dictionary = chapter_scenes[scene_index]
 			var old_id := String(scene.get("id", ""))
 			scene["id"] = String(id_map.get(old_id, "chapter_%02d_scene_%03d" % [chapter_index + 1, scene_index + 1]))
+			scene["campaign_chapter"] = chapter_index + 1
+			scene["campaign_chapter_title"] = String(chapter.get("title", "Field Operation"))
 			var choices: Array = scene.get("c", []).duplicate(true)
 			for choice_index in range(choices.size()):
 				var choice: Array = choices[choice_index].duplicate(true)
