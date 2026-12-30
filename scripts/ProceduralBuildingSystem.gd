@@ -57,6 +57,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	var furniture_kind := String(data.get("furniture", "office"))
 	_build_interior(parent, rng, origin, width, depth, actual_height, furniture_kind)
 	var generated_inventory := generate_inventory(rng, furniture_kind, floors)
+	var building_mission := mission_for_type(String(data.get("id", "home")), generated_inventory, rng)
 	# Exterior details: wall lights, planters and a small public seating area.
 	for side in [-1.0, 1.0]:
 		_add_box(parent, Vector3(0.16, 0.55, 0.16), trim_colour, origin + Vector3(side * (half_w + 0.28), 2.8, -half_d - 0.2))
@@ -64,7 +65,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 		_add_box(parent, Vector3(0.36, 0.42, 0.36), Color(0.15, 0.34, 0.18), origin + Vector3(side * (half_w + 0.9), 0.62, -half_d + 0.4))
 	_add_box(parent, Vector3(1.8, 0.18, 0.48), trim_colour, origin + Vector3(0.0, 0.62, -half_d - 2.1))
 	_add_box(parent, Vector3(1.8, 0.18, 0.12), trim_colour, origin + Vector3(0.0, 0.95, -half_d - 2.3))
-	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"radius":maxf(width, depth) * 0.5 + 1.0,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home")),"floors":floors,"inventory":generated_inventory,"inventory_units":int(generated_inventory.get("total_units", 0))}
+	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"entrance":origin + Vector3(0.0, 0.0, -half_d - 1.0),"radius":maxf(width, depth) * 0.5 + 1.0,"width":width,"depth":depth,"height":actual_height,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home")),"floors":floors,"inventory":generated_inventory,"inventory_units":int(generated_inventory.get("total_units", 0)),"mission":building_mission}
 
 static func type_for_index(index: int, seed_value: int = 0) -> String:
 	return String(BUILDING_TYPES[posmod(index + seed_value, BUILDING_TYPES.size())].get("id", "home"))
@@ -139,10 +140,10 @@ static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: Strin
 	# Compact stock records: thousands of buildings can have unique contents
 	# without creating a MeshInstance3D for every item.
 	var pools := {
-		"home": ["chair", "table", "bed", "cupboard", "lamp", "books", "clothes", "cooking pot", "food packet", "water bottle", "toolbox", "blanket"],
+		"home": ["chair", "table", "bed", "sofa", "cupboard", "lamp", "books", "clothes", "cooking pot", "food packet", "water bottle", "blanket", "refrigerator", "kitchen counter"],
 		"shop": ["food crate", "water bottle", "grain sack", "fruit basket", "medicine box", "cleaning supply", "cloth roll", "tool pack", "battery pack", "cooking oil"],
 		"medical": ["first-aid kit", "bandage pack", "clean water", "medical gloves", "medicine box", "stretcher", "sanitiser", "emergency blanket", "torch", "radio battery"],
-		"office": ["desk", "chair", "filing cabinet", "radio", "paper bundle", "computer", "battery pack", "first-aid kit", "torch", "water bottle"],
+		"office": ["desk", "chair", "sofa", "filing cabinet", "radio", "paper bundle", "computer", "battery pack", "first-aid kit", "torch", "water bottle", "locker", "shelf"],
 		"garage": ["repair toolkit", "spare tyre", "engine part", "fuel canister", "battery", "rope", "metal sheet", "safety helmet", "repair kit", "water bottle"],
 		"school": ["desk", "chair", "book bundle", "notebook", "chalk box", "water bottle", "first-aid kit", "sports kit", "school bag", "science kit"]
 	}
@@ -156,3 +157,26 @@ static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: Strin
 		stock.append({"item": item_name, "visual_id": item_name.to_snake_case(), "quantity": quantity})
 		total_units += quantity
 	return {"category": furniture_kind, "items": stock, "total_units": total_units}
+
+
+static func mission_for_type(building_type: String, inventory: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var mission_pool := {
+		"home": [{"kind":"rescue","item":"resident","title":"Resident evacuation","objective":"Locate the resident, check the safe exit and guide them to the marked hand-off point."},{"kind":"recover","item":"emergency radio","title":"Emergency radio recovery","objective":"Recover the emergency radio from the living area and return it to the ranger team."}],
+		"apartment": [{"kind":"rescue","item":"resident","title":"Apartment evacuation","objective":"Check the apartment rooms and guide the waiting resident to the safe exit."},{"kind":"recover","item":"radio battery","title":"Radio battery recovery","objective":"Find the spare radio battery and take it back to the operations desk."}],
+		"hotel": [{"kind":"rescue","item":"guest","title":"Guest evacuation","objective":"Find the guest in the bedroom area and guide them to the marked safe exit."},{"kind":"recover","item":"first-aid kit","title":"Guest first-aid supply","objective":"Collect the emergency first-aid kit from the hotel store room."}],
+		"shop": [{"kind":"collect","item":"food crate","title":"Emergency food pickup","objective":"Collect the marked food crate from the shop shelves for the nearby shelter."},{"kind":"collect","item":"water crate","title":"Clean-water pickup","objective":"Collect the sealed water crate and return it to the rescue team."}],
+		"market": [{"kind":"collect","item":"supply crate","title":"Market supply recovery","objective":"Recover the marked supply crate from the market storage area."}],
+		"hospital": [{"kind":"medical","item":"medical kit","title":"Medical supply recovery","objective":"Collect the marked medical kit and take it to the field medic."},{"kind":"rescue","item":"patient","title":"Patient transfer","objective":"Reach the patient bed and confirm the safe transfer to the medical team."}],
+		"police": [{"kind":"evidence","item":"dispatch log","title":"Dispatch log recovery","objective":"Recover the marked dispatch log without disturbing other records."},{"kind":"collect","item":"radio","title":"Emergency radio recovery","objective":"Collect the working radio from the communications desk."}],
+		"fire": [{"kind":"collect","item":"fire response kit","title":"Fire response equipment","objective":"Collect the fire response kit from the equipment bay."}],
+		"school": [{"kind":"rescue","item":"student","title":"School shelter assistance","objective":"Find the waiting student in the classroom and guide them to the safe exit."},{"kind":"collect","item":"first-aid kit","title":"School first-aid pickup","objective":"Collect the first-aid kit from the school office for the evacuation team."}],
+		"workshop": [{"kind":"repair","item":"toolkit","title":"Workshop repair task","objective":"Collect the repair toolkit from the workbench and restore the marked radio unit."}],
+		"transport": [{"kind":"recover","item":"vehicle battery","title":"Transport battery recovery","objective":"Recover the vehicle battery from the maintenance room for the rescue convoy."}],
+		"community": [{"kind":"collect","item":"water supplies","title":"Community water distribution","objective":"Collect the sealed water supplies for the community shelter."}]
+	}
+	var options: Array = mission_pool.get(building_type, mission_pool["home"])
+	var chosen: Dictionary = options[rng.randi_range(0, options.size() - 1)].duplicate(true)
+	chosen["building_type"] = building_type
+	chosen["reward"] = "supply"
+	chosen["completed"] = false
+	return chosen
