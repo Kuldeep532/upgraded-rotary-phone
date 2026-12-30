@@ -21,7 +21,7 @@ A physical terminal marked **WORLD MAP** is placed in the protected starting lob
 
 ## Leave the starting lobby
 
-- Use the movement pad to walk away from the safe landing area.
+- Use the single joystick on the left to walk away from the safe landing area.
 - Hold or use the faster movement gesture to run.
 - The lobby is protected. Hostile encounters are kept away from its safe perimeter.
 - Follow the gold mission marker and read or listen to the objective before choosing an action.
@@ -65,7 +65,7 @@ Solo play is available offline as a guest. Online team play requires an account 
 
 ## Accessibility and sound
 
-The game supports Android TalkBack and its built-in spoken guidance. Use clearly labelled controls and the movement pad separately from action buttons. Recorded environmental and action sounds are retained. Speech, sound and vibration can be adjusted in Profile and Settings.
+The game supports Android TalkBack and its built-in spoken guidance. Use the same single joystick in normal and Game Screen Reader modes. In Game Screen Reader mode, movement is through the joystick only; there are no separate directional movement buttons. Use action controls separately from the joystick. Recorded environmental and action sounds are retained. Speech, sound and vibration can be adjusted in Profile and Settings.
 
 
 ## Your first session after signing in
@@ -82,7 +82,7 @@ Choose **Play with Team** only when you want an online shared operation. Team pl
 
 ## Main gameplay controls
 
-- Use the movement pad to walk; use the faster movement gesture to run.
+- Use the single joystick to walk or run. Push it farther from the centre to move faster.
 - Use the jump, climb and swim actions only when the terrain or objective calls for them.
 - Approach a vehicle to use its contextual boarding or travel action. Vehicle engine sound changes with vehicle type and throttle.
 - Use Teleport only when your profile and the current mission permit it. It is a travel ability, not a substitute for reading the route or entering a destination name.
