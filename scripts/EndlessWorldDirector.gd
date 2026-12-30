@@ -62,7 +62,7 @@ const TACTICAL_MISSION_TYPES := [
 	"mountain radio outpost defence",
 	"city hostile checkpoint clearance",
 	"hostile rail-yard hostage rescue",
-	"night market armed robbery response",
+	"hostile night market armed robbery response",
 	"mountain pass raider blockade",
 	"river ferry smuggler interception",
 	"high-rise rescue under hostile fire",
