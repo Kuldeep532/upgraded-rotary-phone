@@ -819,7 +819,16 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		audio.play_cue("flight_launch")
 	elif power_id == "guardian_teleport":
 		audio.play_cue("verdant_rift")
-	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
+	var effective_power_id := power_id
+	if avatar_id == "kavya":
+		match power_id:
+			"skybreak_flight":
+				effective_power_id = "kavya_flight"
+			"guardian_teleport":
+				effective_power_id = "kavya_teleport"
+			"embercraft":
+				effective_power_id = "kavya_flame_burst"
+	var result: Dictionary = await world.activate_profile_context_power(effective_power_id, avatar_id)
 	if bool(result.get("success", false)):
 		if power_id == "skybreak_flight":
 			audio.play_cue("soft_landing")
