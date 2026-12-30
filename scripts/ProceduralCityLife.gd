@@ -18,6 +18,7 @@ var _traffic_enabled := true
 func _ready() -> void:
 	_build_market()
 	_build_traffic()
+	_build_transport_hub()
 
 func _process(delta: float) -> void:
 	if not _traffic_enabled:
@@ -89,6 +90,66 @@ func _build_stall(shop_name: String, at: Vector3, variant: int) -> void:
 	sign.position = Vector3(0.0,3.65,-1.75)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	root.add_child(sign)
+
+func _build_transport_hub() -> void:
+	# A compact airport and a marked racing circuit sit beyond the market blocks.
+	var runway := BoxMesh.new()
+	runway.size = Vector3(112.0,0.16,15.0)
+	_add_mesh(self,runway,Color(0.12,0.13,0.15),Vector3(112.0,0.12,112.0))
+	var centre_line := BoxMesh.new()
+	centre_line.size = Vector3(100.0,0.04,0.22)
+	_add_mesh(self,centre_line,Color(0.92,0.9,0.76),Vector3(112.0,0.22,112.0))
+	for end_x in [62.0,162.0]:
+		var threshold := BoxMesh.new()
+		threshold.size = Vector3(0.32,0.05,10.0)
+		_add_mesh(self,threshold,Color(0.96,0.96,0.9),Vector3(end_x,0.23,112.0))
+	var terminal := BoxMesh.new()
+	terminal.size = Vector3(30.0,8.0,13.0)
+	_add_mesh(self,terminal,Color(0.48,0.55,0.6),Vector3(112.0,4.0,130.0))
+	var terminal_glass := BoxMesh.new()
+	terminal_glass.size = Vector3(25.0,3.2,0.16)
+	_add_mesh(self,terminal_glass,Color(0.16,0.34,0.42),Vector3(112.0,4.4,123.35))
+	var tower := BoxMesh.new()
+	tower.size = Vector3(5.0,17.0,5.0)
+	_add_mesh(self,tower,Color(0.58,0.62,0.64),Vector3(132.0,8.5,126.0))
+	var tower_top := BoxMesh.new()
+	tower_top.size = Vector3(7.0,2.0,7.0)
+	_add_mesh(self,tower_top,Color(0.18,0.34,0.42),Vector3(132.0,17.8,126.0))
+	var hangar := BoxMesh.new()
+	hangar.size = Vector3(20.0,9.0,18.0)
+	_add_mesh(self,hangar,Color(0.34,0.39,0.42),Vector3(82.0,4.5,137.0))
+	var hangar_door := BoxMesh.new()
+	hangar_door.size = Vector3(12.0,6.0,0.18)
+	_add_mesh(self,hangar_door,Color(0.12,0.2,0.24),Vector3(82.0,3.0,127.9))
+	var airport_sign := Label3D.new()
+	airport_sign.text = "RANGER AIRPORT\\nRUNWAY AND FLIGHT SERVICES"
+	airport_sign.font_size = 34
+	airport_sign.pixel_size = 0.012
+	airport_sign.position = Vector3(112.0,10.0,122.0)
+	airport_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(airport_sign)
+	# Four broad road strips form a simple circuit with a visible start/finish marker.
+	var track_colour := Color(0.075,0.085,0.1)
+	var track_parts := [
+		{"size":Vector3(76.0,0.12,7.0),"pos":Vector3(-112.0,0.08,112.0)},
+		{"size":Vector3(76.0,0.12,7.0),"pos":Vector3(-112.0,0.08,158.0)},
+		{"size":Vector3(7.0,0.12,52.0),"pos":Vector3(-146.0,0.08,135.0)},
+		{"size":Vector3(7.0,0.12,52.0),"pos":Vector3(-78.0,0.08,135.0)}
+	]
+	for part in track_parts:
+		var track := BoxMesh.new()
+		track.size = part.size
+		_add_mesh(self,track,track_colour,part.pos)
+	var start_line := BoxMesh.new()
+	start_line.size = Vector3(0.3,0.16,7.0)
+	_add_mesh(self,start_line,Color(0.95,0.95,0.9),Vector3(-112.0,0.2,112.0))
+	var race_sign := Label3D.new()
+	race_sign.text = "RACING CIRCUIT\\nCAR AND BIKE TRACK"
+	race_sign.font_size = 30
+	race_sign.pixel_size = 0.012
+	race_sign.position = Vector3(-112.0,4.0,104.0)
+	race_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(race_sign)
 
 func _build_traffic() -> void:
 	var fleet := [
