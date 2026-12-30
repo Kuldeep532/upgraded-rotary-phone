@@ -418,7 +418,7 @@ func _on_power_action_completed(action: String, result: Dictionary) -> void:
 			if assignment_error == "VERIFIED_TEAM_MISSION_REQUIRED":
 				assignment_message = "This player must first complete a team mission with another signed-in player. An account alone is not enough."
 			elif assignment_error == "POWER_RESERVED_FOR_KULDEEP":
-				assignment_message = "Niharika's Aegis Link and Nexus Surge are reserved for your own Kuldeep profile and cannot be assigned to another player."
+				assignment_message = "Guardian Aegis Link and Nexus Surge are reserved for your own Kuldeep profile and cannot be assigned to another player."
 			hud.show_feedback(assignment_message, false, 7.0)
 	elif action == "admin_power_list":
 		if bool(result.get("success", false)):
@@ -1075,12 +1075,12 @@ func _on_scene(info: Dictionary) -> void:
 	elif animal_id != "":
 		var companion_names := {"labrador": "Labrador Retriever", "golden_retriever": "Golden Retriever", "red_fox": "Red Fox Scout", "owl": "Owl Scout", "pony": "Pony"}
 		info["text"] = String(info.get("text", "")) + " Your " + String(companion_names.get(animal_id, "animal")) + " companion follows the route and helps you stay aware of the forest."
-	var is_kuldeep_profile := GameManager.has_niharika_guardian_access()
+	var is_kuldeep_profile := GameManager.has_niharika_companion()
 	info["text"] = String(info.get("text", "")) + " Kavyanshu is your trusted human field teammate. He coordinates the radio, supplies and rescue team. His German Shepherd Daisy stays with the group, listens for movement and gives an early warning."
 	if is_kuldeep_profile:
-		info["text"] = String(info.get("text", "")) + " Niharika remains beside you as your personal protector and assistant in every solo and team mission. She stays assigned only to Kuldeep and never switches to another player."
+		info["text"] = String(info.get("text", "")) + " Your guardian companion remains beside you as your protector and assistant in every solo and team mission. She stays assigned only to your Kuldeep character and never switches to another player."
 	if is_kuldeep_profile:
-		info["text"] = String(info.get("text", "")) + " Your profile carries the Niharika's Guardian insignia. Niharika remains your permanent protector and her Aegis support is exclusive to this signed-in profile. Spider-inspired hero abilities are reserved for the authorised Kuldeep and Kavyanshu profiles. Other heroes use their own assigned skills."
+		info["text"] = String(info.get("text", "")) + " Your profile carries the Guardian insignia. Your companion remains your permanent protector and her Aegis support stays exclusive to your character. Spider-inspired hero abilities are reserved for the authorised Kuldeep and Kavyanshu profiles. Other heroes use their own assigned skills."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
@@ -1130,7 +1130,7 @@ func _on_wildlife_threat_state_changed(state: String, species: String, distance:
 		"charging":
 			message = species + " is approaching quickly. Move away, use cover or choose a defensive action now."
 		"attack":
-			message = species + " is within striking distance. Niharika is helping protect you. Use a defensive action and move away."
+			message = species + " is within striking distance. Your guardian companion is helping protect you. Use a defensive action and move away."
 		_:
 			return
 	hud.show_feedback(message, false, 4.0)
