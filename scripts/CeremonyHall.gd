@@ -166,40 +166,78 @@ func _build_decorations() -> void:
 
 
 func _build_wedding_stage() -> void:
-	# A distinct, calm mandap replaces birthday balloons and the cake table.
+	# Wedding is a ceremony inside the shared Celebration Hall, not a separate venue.
+	# Keep the birthday cake and balloon decorations out of this layout.
 	var aisle := BoxMesh.new()
-	aisle.size = Vector3(4.0, 0.08, 15.0)
+	aisle.size = Vector3(4.4, 0.08, 15.0)
 	_mesh(_stage_root, aisle, Color(0.62, 0.12, 0.2), Vector3(0, 0.3, 1.0))
+	# A warm raised mandap with a clear, open approach for the two players.
 	var platform := BoxMesh.new()
 	platform.size = Vector3(9.0, 0.55, 7.0)
 	_mesh(_stage_root, platform, Color(0.55, 0.34, 0.18), Vector3(0, 0.48, -5.0))
 	var platform_top := BoxMesh.new()
 	platform_top.size = Vector3(8.6, 0.12, 6.6)
-	_mesh(_stage_root, platform_top, Color(0.82, 0.68, 0.42), Vector3(0, 0.82, -5.0))
-	var pillar_colour := Color(0.72, 0.48, 0.22)
+	_mesh(_stage_root, platform_top, Color(0.86, 0.72, 0.48), Vector3(0, 0.82, -5.0))
+	var pillar_colour := Color(0.76, 0.54, 0.29)
+	var pillar_positions: Array[Vector3] = []
 	for x in [-3.5, 3.5]:
 		for z in [-7.4, -2.6]:
+			var at := Vector3(x, 2.75, z)
+			pillar_positions.append(at)
 			var pillar := CylinderMesh.new()
-			pillar.top_radius = 0.16
-			pillar.bottom_radius = 0.22
+			pillar.top_radius = 0.18
+			pillar.bottom_radius = 0.25
 			pillar.height = 3.8
-			_mesh(_stage_root, pillar, pillar_colour, Vector3(x, 2.75, z))
+			_mesh(_stage_root, pillar, pillar_colour, at)
 			for y in [1.15, 4.35]:
 				var ring := CylinderMesh.new()
-				ring.top_radius = 0.34
-				ring.bottom_radius = 0.34
+				ring.top_radius = 0.36
+				ring.bottom_radius = 0.36
 				ring.height = 0.16
 				_mesh(_stage_root, ring, Color(0.78, 0.18, 0.28), Vector3(x, y, z))
+			# Flower clusters at the foot and crown of every mandap pillar.
+			for flower_index in range(8):
+				var angle := TAU * float(flower_index) / 8.0
+				var flower := SphereMesh.new()
+				flower.radius = 0.13
+				flower.height = 0.18
+				_mesh(_stage_root, flower, Color(0.96, 0.68, 0.2), Vector3(x + cos(angle) * 0.34, 1.0, z + sin(angle) * 0.34))
+				var crown := SphereMesh.new()
+				crown.radius = 0.13
+				crown.height = 0.18
+				_mesh(_stage_root, crown, Color(0.96, 0.68, 0.2), Vector3(x + cos(angle) * 0.34, 4.45, z + sin(angle) * 0.34))
 	var canopy := BoxMesh.new()
 	canopy.size = Vector3(8.0, 0.22, 5.4)
 	_mesh(_stage_root, canopy, Color(0.72, 0.16, 0.25), Vector3(0, 4.75, -5.0))
-	for i in range(13):
+	# Flower strings connect the four pillars and frame the canopy.
+	for side in [-1.0, 1.0]:
+		for strand in range(5):
+			var garland := CylinderMesh.new()
+			garland.top_radius = 0.055
+			garland.bottom_radius = 0.055
+			garland.height = 4.8
+			var garland_node := _mesh(_stage_root, garland, Color(0.96, 0.72, 0.22), Vector3(side * 3.5, 4.0, -7.4 + float(strand) * 1.2))
+			garland_node.rotation_degrees.z = 90.0
+	for i in range(17):
 		var flower := SphereMesh.new()
 		flower.radius = 0.18
 		flower.height = 0.22
-		var x_pos := -3.6 + float(i) * 0.6
+		var x_pos := -4.2 + float(i) * 0.525
 		_mesh(_stage_root, flower, Color(0.96, 0.72, 0.22), Vector3(x_pos, 4.58, -7.72))
 		_mesh(_stage_root, flower, Color(0.96, 0.72, 0.22), Vector3(x_pos, 4.58, -2.28))
+	# A decorative entrance arch sits at the end of the aisle.
+	for x in [-2.7, 2.7]:
+		var arch_post := BoxMesh.new()
+		arch_post.size = Vector3(0.22, 3.2, 0.22)
+		_mesh(_stage_root, arch_post, Color(0.72, 0.48, 0.22), Vector3(x, 1.9, 7.0))
+	var arch_top := BoxMesh.new()
+	arch_top.size = Vector3(5.6, 0.24, 0.24)
+	_mesh(_stage_root, arch_top, Color(0.72, 0.48, 0.22), Vector3(0, 3.5, 7.0))
+	for i in range(13):
+		var arch_flower := SphereMesh.new()
+		arch_flower.radius = 0.16
+		arch_flower.height = 0.2
+		_mesh(_stage_root, arch_flower, Color(0.94, 0.42, 0.18) if i % 2 == 0 else Color(0.96, 0.78, 0.28), Vector3(-2.4 + float(i) * 0.4, 3.55, 6.82))
 	# Sacred fire is represented by a contained ceremonial bowl, not a damaging effect.
 	var fire_bowl := CylinderMesh.new()
 	fire_bowl.top_radius = 0.85
@@ -210,19 +248,28 @@ func _build_wedding_stage() -> void:
 	flame.radius = 0.28
 	flame.height = 0.72
 	_mesh(_stage_root, flame, Color(1.0, 0.48, 0.12), Vector3(0, 1.55, -5.0))
+	# Small diya lamps line both sides of the approach and remain decorative.
 	for side in [-1.0, 1.0]:
-		for i in range(5):
+		for i in range(6):
 			var lamp := CylinderMesh.new()
 			lamp.top_radius = 0.12
 			lamp.bottom_radius = 0.18
 			lamp.height = 0.24
-			_mesh(_stage_root, lamp, Color(0.92, 0.68, 0.28), Vector3(side * 2.8, 0.5, 2.0 + float(i) * 2.0))
+			_mesh(_stage_root, lamp, Color(0.92, 0.68, 0.28), Vector3(side * 2.8, 0.5, -1.0 + float(i) * 1.8))
 	var warm_light := OmniLight3D.new()
 	warm_light.position = Vector3(0, 3.2, -5.0)
 	warm_light.light_color = Color(1.0, 0.58, 0.28)
 	warm_light.light_energy = 1.1
 	warm_light.omni_range = 10.0
 	add_child(warm_light)
+	# The existing Celebration Hall seating and food counter remain available to guests.
+	var welcome := Label3D.new()
+	welcome.text = "WEDDING CELEBRATION"
+	welcome.font_size = 38
+	welcome.pixel_size = 0.012
+	welcome.position = Vector3(0, 6.2, -8.0)
+	welcome.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_stage_root.add_child(welcome)
 
 func enjoy_food() -> String:
 	_food_servings += 1
