@@ -24,7 +24,7 @@ const AVATAR_CATALOG := {
 	"custom": {"id": "custom", "name": "Custom Character", "gender": "male", "role": "Your Own Hero", "description": "Create your own character identity by entering a name."},
 	"kavya": {"id": "kavya", "name": "Kavya", "gender": "female", "role": "Rescue Support Adventurer", "description": "Kavya supports the team with field recovery, protective cover, rescue focus, route awareness and a quick escape. She has no web, flight, teleportation or combat-superpower abilities."},
 	"aarohi": {"id": "aarohi", "name": "Aarohi", "gender": "female", "role": "Family Explorer", "description": "A resourceful family explorer with a braided hairstyle and an emerald field outfit."},
-	"niharika": {"id": "niharika", "name": "Niharika", "gender": "female", "role": "Guardian Protector", "description": "Kuldeep's trusted protector. Her Guardian Aegis shields the team and supports safe rescues."},
+	"niharika": {"id": "niharika", "name": "Guardian Companion", "gender": "female", "role": "Guardian Protector", "description": "Kuldeep's trusted protector. Her Guardian Aegis shields the team and supports safe rescues."},
 	"aanya": {"id": "aanya", "name": "Aanya", "gender": "female", "role": "Field Medic", "description": "A calm rescue medic who organises first aid, triage and safe evacuation."},
 	"dev": {"id": "dev", "name": "Dev", "gender": "male", "role": "Wildlife Ranger", "description": "A wildlife ranger who reads animal tracks and protects safe habitat corridors."},
 	"rehan": {"id": "rehan", "name": "Rehan", "gender": "male", "role": "Rescue Pilot", "description": "A rescue pilot who coordinates safe landing areas and emergency supply drops."},
