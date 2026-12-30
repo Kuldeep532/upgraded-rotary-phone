@@ -3935,36 +3935,128 @@ func use_building_door() -> Dictionary:
 		if not is_instance_valid(_interior_root):
 			_inside_building = false
 			_player_position = _building_return_position
+			_active_building_data.clear()
+			_active_building_obstacle_index = -1
 			_sync_avatar()
-			return {"success":false,"message":"The station interior is unavailable. You have been returned outside."}
+			return {"success":false,"message":"The building interior was unavailable. You have been returned outside."}
+		var was_generic_building := not _active_building_data.is_empty()
 		_inside_building = false
 		_player_position = _building_return_position
+		if was_generic_building:
+			_interior_root.queue_free()
+			_interior_root = null
+			_active_building_data.clear()
+			_active_building_obstacle_index = -1
+			_active_building_service_position = Vector3.ZERO
 		_sync_avatar()
 		_impact_cooldown = 1.0
-		return {"success":true,"inside":false,"message":"You are back outside the Ranger Station."}
+		return {"success":true,"inside":false,"message":"You are back outside the building."}
 	if current != "city":
-		return {"success":false,"message":"The Ranger Station is available in city areas."}
+		return {"success":false,"message":"Buildings can be entered in the city district."}
+	var nearest_index := -1
 	var nearest_distance := 999.0
-	var nearest_entrance := Vector3.ZERO
-	for obstacle in _building_collision_obstacles:
+	for index in range(_building_collision_obstacles.size()):
+		var obstacle: Dictionary = _building_collision_obstacles[index]
 		if not obstacle.has("entrance"):
 			continue
 		var entrance: Vector3 = obstacle["entrance"]
 		var distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
 		if distance < nearest_distance:
 			nearest_distance = distance
-			nearest_entrance = entrance
-	if nearest_distance > 8.0:
-		return {"success":false,"message":"Move closer to the Ranger Station entrance to go inside."}
+			nearest_index = index
+	if nearest_index < 0 or nearest_distance > 8.0:
+		return {"success":false,"message":"Move closer to the entrance of a marked city building."}
+	var selected: Dictionary = _building_collision_obstacles[nearest_index]
 	_building_return_position = _player_position
-	_build_ranger_station_interior()
+	_active_building_obstacle_index = nearest_index
+	if String(selected.get("name", "")) == "Ranger Station":
+		_active_building_data.clear()
+		_build_ranger_station_interior()
+		_player_position = _interior_root.position + Vector3(0.0, 0.0, 3.8)
+		_inside_building = true
+		_sync_avatar()
+		_was_in_water = false
+		_water_exposure_time = 0.0
+		_water_damage_timer = 0.0
+		return {"success":true,"inside":true,"message":"You entered the Ranger Station. The room has a mission desk, resting bed, supply locker, first-aid cabinet and an ammunition workbench. Approach a facility to use it."}
+	_active_building_data = selected.duplicate(true)
+	_build_generic_building_interior(_active_building_data)
 	_inside_building = true
-	_player_position = _interior_root.position + Vector3(0.0, 0.0, 3.8)
+	_player_position = _interior_root.position + Vector3(0.0, 0.0, -float(_active_building_data.get("depth", 10.0)) * 0.5 + 2.0)
 	_sync_avatar()
 	_was_in_water = false
 	_water_exposure_time = 0.0
 	_water_damage_timer = 0.0
-	return {"success":true,"inside":true,"message":"You entered the Ranger Station. The room has a mission desk, resting bed, supply locker, first-aid cabinet and an ammunition workbench. Approach each facility to reveal its service control. The doorway is at the front of the room. Use Leave Ranger Station to return outside."}
+	var mission_data: Dictionary = _active_building_data.get("mission", {})
+	var building_name := String(_active_building_data.get("name", "Building"))
+	var objective := String(mission_data.get("objective", "Complete the marked building task."))
+	return {"success":true,"inside":true,"message":"You entered " + building_name + ". Building side mission: " + String(mission_data.get("title", "Building task")) + ". " + objective + " Move toward the marked object or person and use Complete Building Mission. All interior props are created only while this building is active."}
+
+
+func _build_generic_building_interior(building_data: Dictionary) -> void:
+	if is_instance_valid(_interior_root):
+		_interior_root.queue_free()
+	_interior_root = Node3D.new()
+	_interior_root.name = "ActiveBuildingInterior"
+	_interior_root.position = Vector3(0.0, 0.0, -1000.0)
+	_stage.add_child(_interior_root)
+	var width := clampf(float(building_data.get("width", 10.0)), 8.0, 14.0)
+	var depth := clampf(float(building_data.get("depth", 10.0)), 8.0, 14.0)
+	var wall := Color(0.48, 0.46, 0.4)
+	var floor := BoxMesh.new()
+	floor.size = Vector3(width, 0.24, depth)
+	_add_endless_mesh(_interior_root, floor, Color(0.31, 0.29, 0.25), Vector3(0.0, -0.12, 0.0))
+	var rear_wall := BoxMesh.new()
+	rear_wall.size = Vector3(width, 3.4, 0.22)
+	_add_endless_mesh(_interior_root, rear_wall, wall, Vector3(0.0, 1.7, depth * 0.5))
+	for side in [-1.0, 1.0]:
+		var side_wall := BoxMesh.new()
+		side_wall.size = Vector3(0.22, 3.4, depth)
+		_add_endless_mesh(_interior_root, side_wall, wall, Vector3(side * width * 0.5, 1.7, 0.0))
+		var front_segment := BoxMesh.new()
+		front_segment.size = Vector3(width * 0.32, 3.4, 0.22)
+		_add_endless_mesh(_interior_root, front_segment, wall, Vector3(side * width * 0.34, 1.7, -depth * 0.5))
+	var ceiling := BoxMesh.new()
+	ceiling.size = Vector3(width, 0.2, depth)
+	_add_endless_mesh(_interior_root, ceiling, Color(0.28, 0.3, 0.29), Vector3(0.0, 3.45, 0.0))
+	var inventory: Dictionary = building_data.get("inventory", {})
+	ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 6)
+	var mission_data: Dictionary = building_data.get("mission", {})
+	_active_building_service_position = _interior_root.position + Vector3(0.0, 0.0, depth * 0.25)
+	var mission_kind := String(mission_data.get("kind", "collect"))
+	if mission_kind == "rescue":
+		_build_building_survivor(_interior_root, Vector3(0.0, 0.0, depth * 0.25))
+	else:
+		var mission_item := String(mission_data.get("item", "supply crate"))
+		var mission_prop := ProceduralInventoryProps.create_item_prop(mission_item, Vector3(0.0, 0.0, depth * 0.25), 1.15)
+		mission_prop.name = "BuildingMissionObjective"
+		_interior_root.add_child(mission_prop)
+	var marker := SphereMesh.new()
+	marker.radius = 0.16
+	marker.height = 0.32
+	var marker_node := _add_endless_mesh(_interior_root, marker, Color(1.0, 0.72, 0.12), Vector3(0.0, 1.8, depth * 0.25))
+	marker_node.name = "BuildingMissionMarker"
+	var light := OmniLight3D.new()
+	light.position = Vector3(0.0, 3.0, 0.0)
+	light.light_color = Color(1.0, 0.86, 0.66)
+	light.light_energy = 0.8
+	light.omni_range = 10.0
+	_interior_root.add_child(light)
+
+
+func _build_building_survivor(parent: Node3D, at: Vector3) -> void:
+	var survivor := Node3D.new()
+	survivor.name = "WaitingForRescue"
+	survivor.position = at
+	parent.add_child(survivor)
+	var body := CapsuleMesh.new()
+	body.radius = 0.28
+	body.height = 1.25
+	_add_endless_mesh(survivor, body, Color(0.24, 0.38, 0.62), Vector3(0.0, 0.78, 0.0))
+	var head := SphereMesh.new()
+	head.radius = 0.24
+	head.height = 0.42
+	_add_endless_mesh(survivor, head, Color(0.68, 0.49, 0.34), Vector3(0.0, 1.55, 0.0))
 
 
 func is_inside_building() -> bool:
