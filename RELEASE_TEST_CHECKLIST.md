@@ -35,8 +35,8 @@ This is a one-pass release verification plan for the Android build. GitHub Actio
 1. Complete one opening story mission, one rescue mission, one water/swimming mission and one hostile encounter.
 2. Verify movement, jump, contextual actions, rescue, inventory, vehicles, flight and marked-route teleport where available.
 3. Confirm teleport return restores the saved origin and does not skip mission objectives.
-4. Test normal touch mode and built-in Screen Reader mode separately. Both modes must use the same single joystick; no separate directional movement buttons may appear in Screen Reader mode. Confirm joystick movement works while the built-in reader is enabled and one-finger swipes do not move the player. Check action focus, double-tap activation, two-finger navigation, four-finger shortcuts and that focus is not moved unexpectedly.
-5. Test Android TalkBack separately. Confirm the game never turns TalkBack on or off. Verify that joystick touch input is not swallowed by the built-in gesture reader.
+4. Test normal touch mode and built-in Screen Reader mode separately. Both modes must use the same single joystick; no separate directional movement buttons may appear in Screen Reader mode. Holding and sliding one finger must move and steer continuously; releasing must stop the player. Confirm joystick movement works while the built-in reader is enabled and one-finger swipes do not move the player. Check action focus, double-tap activation, two-finger navigation, four-finger shortcuts and that focus is not moved unexpectedly.
+5. Test Android TalkBack separately. Confirm the game never turns TalkBack on or off. Verify that joystick touch input is not swallowed by the built-in gesture reader. Test mountain falls, water entry/exit, and tree/building collision damage with sound.
 6. Test audio on/off, individual sound settings, narration, spoken alerts, and push-to-talk permission only when a player chooses it.
 7. Test back navigation and exit confirmation from menus and gameplay.
 
