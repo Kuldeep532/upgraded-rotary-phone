@@ -63,6 +63,9 @@ func _process(delta: float) -> void:
 		if world.is_free_vehicle_mode_active():
 			var active_vehicle: Dictionary = world.get_free_vehicle_status()
 			audio.set_vehicle_engine(String(active_vehicle.get("kind", "")), _mobile_move_axis.length())
+		elif world.is_boarded_vehicle_active():
+			var boarded_vehicle: Dictionary = world.get_boarded_vehicle_status()
+			audio.set_vehicle_engine(String(boarded_vehicle.get("kind", "jeep")), _mobile_move_axis.length())
 		else:
 			audio.stop_vehicle_engine()
 	if _mobile_move_axis != Vector2.ZERO and world != null and mission != null and mission.active and not mission.paused and hud != null and not hud._blocked and not hud._decision_active and not _swim_action_busy:
