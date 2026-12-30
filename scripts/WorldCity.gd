@@ -2516,7 +2516,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 	if _climb_in_progress:
 		return "The climb is already in progress. Please wait."
 	if _endless_roaming:
-		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.0))
+		return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 14.0 * clampf(speed_scale, 0.65, 1.3))
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
 		if bool(_cfg.get("fall", false)):
@@ -2543,7 +2543,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				return "River on your " + ("left" if _player_position.x >= 0.0 else "right") + ". Stay on the bank and swipe toward the water to cross at this marked route."
 	if bool(_cfg.get("fall", false)) and _trail_points.size() <= 1 and direction.y < -0.5 and _player_position.z > -2.0:
 		return "High cliff ahead. Move left or right toward the announced stairs. Forward movement will not jump."
-	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.0))
+	return move_player(direction, clampf(direction.length(), 0.0, 1.0) * 1.2 * clampf(speed_scale, 0.65, 1.3))
 
 
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
