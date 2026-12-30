@@ -2,7 +2,7 @@
 
 ## Original game author
 
-**Kuldeep Kumar Yadav**  
+**Kuldeep**  
 Game concept, original programming, gameplay systems, writing, implementation, integration and overall project development.
 
 ## Design assistance
