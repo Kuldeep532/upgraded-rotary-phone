@@ -4284,7 +4284,7 @@ func get_map_terminal_summary() -> String:
 	var biome_name := String(_endless_region.get("biome_name", current.replace("_", " ").capitalize()))
 	var landmark := String(_endless_region.get("landmark", "Safe landing lobby"))
 	var weather := String(_endless_region.get("weather", "Changing conditions"))
-	return "World map terminal. Current region: %s. Environment: %s. Nearby landmark: %s. Weather: %s. Walk away from the terminal to close this map." % [region_name, biome_name, landmark, weather]
+	return "Regional world map. Current region: %s. Environment: %s. Nearby landmark: %s. Weather: %s. Choose North, South, East or West to travel to a neighbouring region, or return to Base Camp." % [region_name, biome_name, landmark, weather]
 
 
 func travel_to_adjacent_region(direction: Vector2i) -> String:
