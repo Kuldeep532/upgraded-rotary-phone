@@ -1663,13 +1663,15 @@ func show_celebration_options() -> void:
 
 func show_ceremony_hall_controls(hall: Node) -> void:
 	var box := _open_modal("ceremony_hall_controls")
+	var is_wedding := is_instance_valid(hall) and String(hall.get("celebration_kind")) in ["wedding", "marriage"]
 	box.add_child(_head("CELEBRATION HALL", 38, ACCENT))
 	var info := _label(21, Color.WHITE)
-	info.text = "The hall is ready. Enjoy the celebration food, cake and refreshments."
+	info.text = "The wedding mandap is ready inside the Celebration Hall. Guests can enjoy the ceremony, meal and refreshments." if is_wedding else "The hall is ready. Enjoy the celebration food, cake and refreshments."
 	box.add_child(info)
-	box.add_child(_button("Enjoy a Slice of Cake", func():
-		if is_instance_valid(hall): show_feedback(String(hall.enjoy_cake()), true, 4.0)
-	, 23, 76.0))
+	if not is_wedding:
+		box.add_child(_button("Enjoy a Slice of Cake", func():
+			if is_instance_valid(hall): show_feedback(String(hall.enjoy_cake()), true, 4.0)
+		, 23, 76.0))
 	box.add_child(_button("Enjoy Celebration Meal", func():
 		if is_instance_valid(hall): show_feedback(String(hall.enjoy_food()), true, 4.0)
 	, 23, 76.0))
