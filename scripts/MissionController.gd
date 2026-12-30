@@ -229,7 +229,7 @@ func _show(id: String) -> void:
 			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
-	var required_travel_mode := String(s.get("travel_mode", story.get("travel_mode", "walk"))).to_lower()
+	var required_travel_mode := String(s.get("travel_mode", "walk")).to_lower()
 	if required_travel_mode not in ["walk", "vehicle", "teleport", "aircraft"]:
 		required_travel_mode = "walk"
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
