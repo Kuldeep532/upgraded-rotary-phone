@@ -1313,20 +1313,10 @@ func show_menu(in_story: bool) -> void:
 	_erase_armed = false
 	var box := _open_modal("menu")
 	box.add_child(_head("NIGHTRIFT", 48, ACCENT))
-	var rep: Dictionary = GameManager.get_pacing_report()
-	var info := _label(26, Color.WHITE)
-	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
-	info.text = ranger_line + "\n" + "%s | Journey time %s | Stories completed %d/%d | Stars %d" % [
-		GameManager.get_chapter_label(), GameManager.format_time(float(rep["played"])),
-		GameManager.completed_count(), StoryData.count(), GameManager.total_stars()]
-	var survival_info := _label(24, Color(0.82, 0.94, 0.86))
-	survival_info.text = "Guardian Rank: %s | Score %d | Successful missions %d" % [GameManager.get_survival_rank_name(), GameManager.survival_score, GameManager.survival_runs]
-	if GameManager.get_survival_level() == 12:
-		survival_info.text += "\n" + GameManager.get_diamond_progress_report()
-	elif GameManager.get_survival_level() == 13:
-		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
+	var info := _label(24, Color(0.82, 0.94, 0.86))
+	info.text = "Player: %s  |  Guardian Rank: %s  |  Missions completed: %d" % [
+		GameManager.get_player_name(), GameManager.get_survival_rank_name(), GameManager.survival_runs]
 	box.add_child(info)
-	box.add_child(survival_info)
 	if GameManager.has_niharika_companion():
 		var guardian_status := _label(22, Color(0.78, 0.92, 1.0))
 		guardian_status.text = "GUARDIAN COMPANION: NIHARIKA — Always beside your Kuldeep profile in solo, team and offline play."
@@ -1345,8 +1335,8 @@ func show_menu(in_story: bool) -> void:
 	team.accessibility_name = "Play with Teams"
 	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "Settings"
+	var profile := _button("PROFILE & SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Profile and Settings"
 	profile.accessibility_description = "Open settings, player profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
@@ -1357,49 +1347,10 @@ func show_menu(in_story: bool) -> void:
 
 
 func show_start_game_screen() -> void:
-	# Keep the first playable choice obvious. Optional destinations stay below it,
-	# while team invitations are handled in the dedicated squad room.
-	_start_selected_players.clear()
-	var box := _open_modal("operation_select")
-	box.add_child(_head("READY FOR YOUR NEXT MISSION?", 40, ACCENT))
-	var intro := _label(23, Color.WHITE)
-	intro.text = "Choose one option and jump straight into the action. Your saved progress stays safe."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(intro)
-
-	var solo := _button("START SOLO MISSION", show_solo_journey_options, 30, 104.0)
-	solo.accessibility_name = "Start Solo Mission"
-	solo.accessibility_description = "Continue your saved story or start a fresh journey. No team setup is required."
-	box.add_child(solo)
-
-	var endless := _button("ENDLESS ADVENTURE", func():
-		close_modal()
-		story_chosen.emit(-3)
-	, 28, 96.0)
-	endless.accessibility_name = "Endless Adventure"
-	endless.accessibility_description = "Enter the open world, explore freely and complete missions whenever you are ready. Available offline."
-	box.add_child(endless)
-
-	var squad := _button("PLAY WITH TEAMS", func():
-		close_modal()
-		team_requested.emit()
-	, 27, 92.0)
-	squad.accessibility_name = "Play with Teams"
-	squad.accessibility_description = "Open your squad room to invite players and start a shared mission. Team play requires an online account and internet connection."
-	box.add_child(squad)
-
-	var vehicles := _button("DRIVE AND FLY", show_free_adventure_screen, 27, 92.0)
-	vehicles.accessibility_name = "Drive and Fly"
-	vehicles.accessibility_description = "Start a car race, bike ride or airplane flight without entering a story mission."
-	box.add_child(vehicles)
-
-	var map_button := _button("WORLD MAP", show_world_map_screen, 24, 82.0)
-	map_button.accessibility_name = "World Map"
-	map_button.accessibility_description = "Browse the world atlas and accessible destination information. Map browsing does not trigger teleportation."
-	box.add_child(map_button)
-
-	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 22, 76.0))
-	call_deferred("_announce_screen_content")
+	# One tap starts the single Endless Survival Adventure. No mode picker,
+	# destination menu, or extra setup screen sits between the player and play.
+	close_modal()
+	story_chosen.emit(-3)
 
 
 func show_world_map_screen() -> void:
