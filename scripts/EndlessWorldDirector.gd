@@ -330,6 +330,34 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	rng.seed = abs(seed_text.hash())
 	var mission_index := posmod(sequence - 1, MISSION_TYPES.size())
 	var mission_type: String = MISSION_TYPES[mission_index]
+	var completed_field_missions := int(GameManager.survival_runs)
+	var advanced_city_operations := [
+		"city hospital patient transport coordination",
+		"urban apartment block evacuation support",
+		"city metro lost commuter reunion",
+		"city storm drain inspection",
+		"city ambulance route clearance",
+		"city emergency radio relay restoration",
+		"urban construction site public safety report",
+		"city airport terminal emergency supply check"
+	]
+	var elite_city_operations := [
+		"city power outage neighbourhood welfare check",
+		"urban rooftop water tank safety inspection",
+		"urban pedestrian bridge safety patrol",
+		"city night market crowd assistance",
+		"city railway lost property recovery"
+	]
+	var city_operation_locked := false
+	var city_unlock_requirement := 0
+	if mission_type in advanced_city_operations and completed_field_missions < 5:
+		city_operation_locked = true
+		city_unlock_requirement = 5
+		mission_type = "city market supply delivery"
+	elif mission_type in elite_city_operations and completed_field_missions < 12:
+		city_operation_locked = true
+		city_unlock_requirement = 12
+		mission_type = "city market supply delivery"
 	# Every catalogue entry keeps its own category; special operations are
 	# part of the 202-category catalogue rather than replacing other entries.
 	if mission_type.contains("signal fire"):
@@ -493,7 +521,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
 		"title":"Field Mission %d: %s" % [sequence, place],
-		"summary":task + " The region, wildlife, weather and field details are generated from its world coordinates.",
+		"summary":task + " The region, wildlife, weather and field details are generated from its world coordinates." + (" Advanced city operations are locked until you complete %d field missions. Progress: %d/%d. The selected operation is an available city assignment for now." % [city_unlock_requirement, completed_field_missions, city_unlock_requirement] if city_operation_locked else (" Advanced city operations are unlocked." if String(region.get("setting", "")) == "city" and completed_field_missions >= 5 else "")),
 		"target_seconds":0.0,
 		"setting":String(region.get("setting","jungle")),
 		"start":"s1",
