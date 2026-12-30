@@ -2,6 +2,7 @@ extends Node
 ## Builds and wires HUD, 3D view, mission flow and audio. Everything is created in code.
 
 var world: WorldCity
+var _active_ceremony_hall: CeremonyHall
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
@@ -211,6 +212,7 @@ func _ready() -> void:
 	account_gate.admin_control_completed.connect(_on_admin_control_completed)
 	hud.team_requested.connect(_on_team_requested)
 	hud.marriage_requested.connect(_on_marriage_requested)
+	hud.ceremony_hall_requested.connect(_on_ceremony_hall_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
 	hud.team_voice_pressed.connect(_on_team_voice_pressed)
 	hud.team_voice_released.connect(_on_team_voice_released)
@@ -281,6 +283,32 @@ func _on_team_requested() -> void:
 	if account_gate == null:
 		return
 	hud.show_team_screen(account_gate.get_access_token())
+
+
+func _on_ceremony_hall_requested(kind: String) -> void:
+	if not is_instance_valid(hud) or not is_instance_valid(world):
+		return
+	if is_instance_valid(_active_ceremony_hall):
+		hud.show_feedback("A celebration hall is already open.", false, 3.0)
+		return
+	_active_ceremony_hall = load("res://scripts/CeremonyHall.gd").new() as CeremonyHall
+	if _active_ceremony_hall == null:
+		hud.show_feedback("The celebration hall could not be opened. Please try again.", false, 4.0)
+		return
+	world.visible = false
+	world.active = false
+	hud.view_vp.add_child(_active_ceremony_hall)
+	_active_ceremony_hall.begin(kind)
+	_active_ceremony_hall.close_requested.connect(func():
+		if is_instance_valid(_active_ceremony_hall):
+			_active_ceremony_hall.queue_free()
+		_active_ceremony_hall = null
+		world.visible = true
+		world.active = true
+		hud.close_modal()
+		hud.show_menu(false)
+	)
+	hud.show_ceremony_hall_controls(_active_ceremony_hall)
 
 
 func _on_marriage_requested() -> void:
