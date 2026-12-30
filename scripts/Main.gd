@@ -1075,6 +1075,9 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
+	if index == -3:
+		_launch_story(index)
+		return
 	if index < 0:
 		if String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
 			hud.show_feedback("The two-year Niharika Earth expedition requires your invited online account. Your original story campaign remains available in Guest Mode.", false, 7.0)
@@ -1094,7 +1097,7 @@ func _launch_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if index < 0 and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+	if index < 0 and index != -3 and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
 		hud.show_feedback("Advanced Adventure requires a private invited player account. Open Profile and sign in to continue. Your basic Guest Mode story remains available.", false, 7.0)
 		hud.show_profile()
 		return
@@ -1111,6 +1114,8 @@ func _launch_story(index: int) -> void:
 		var seed_value := 0
 		if index == -2:
 			seed_value = Time.get_date_string_from_system().hash()
+		elif index == -3:
+			seed_value = int(Time.get_unix_time_from_system()) ^ 0x51A7
 		world.begin_endless_exploration()
 		var current_region := world.get_current_endless_region()
 		mission.start_free_adventure(seed_value, current_region)
