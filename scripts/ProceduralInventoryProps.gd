@@ -38,6 +38,19 @@ static func create_item_prop(item_name: String, position: Vector3 = Vector3.ZERO
 		"medicine_box", "first_aid_kit", "bandage_pack", "medical_gloves", "sanitiser", "repair_kit":
 			_add_box(root, Vector3(0.62, 0.34, 0.42), Color(0.78, 0.8, 0.76), Vector3(0.0, 0.17, 0.0), size)
 			_add_box(root, Vector3(0.12, 0.36, 0.05), Color(0.72, 0.12, 0.12), Vector3(0.0, 0.18, -0.22), size)
+		"sofa":
+			_add_box(root, Vector3(1.8, 0.34, 0.72), cloth, Vector3(0.0, 0.42, 0.0), size)
+			_add_box(root, Vector3(1.8, 0.62, 0.18), cloth.darkened(0.12), Vector3(0.0, 0.78, 0.27), size)
+			for side in [-1.0, 1.0]:
+				_add_box(root, Vector3(0.18, 0.52, 0.72), wood, Vector3(side * 0.82, 0.62, 0.0), size)
+		"refrigerator", "locker", "shelf":
+			_add_box(root, Vector3(0.72, 1.65, 0.62), metal if key != "shelf" else wood, Vector3(0.0, 0.82, 0.0), size)
+			_add_box(root, Vector3(0.08, 0.12, 0.08), Color(0.8, 0.78, 0.64), Vector3(0.25, 0.82, -0.34), size)
+		"kitchen_counter":
+			_add_box(root, Vector3(1.5, 0.9, 0.68), wood, Vector3(0.0, 0.45, 0.0), size)
+			_add_box(root, Vector3(1.55, 0.12, 0.72), metal, Vector3(0.0, 0.96, 0.0), size)
+		"fire_extinguisher":
+			_add_cylinder(root, 0.16, 0.18, 0.72, Color(0.76, 0.12, 0.08), Vector3(0.0, 0.36, 0.0), size)
 		"chair":
 			_add_box(root, Vector3(0.62, 0.12, 0.58), wood, Vector3(0.0, 0.55, 0.0), size)
 			_add_box(root, Vector3(0.62, 0.62, 0.12), wood, Vector3(0.0, 0.88, 0.23), size)
