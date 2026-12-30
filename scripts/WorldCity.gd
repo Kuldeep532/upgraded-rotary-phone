@@ -1154,6 +1154,12 @@ func _guardian_teleport() -> String:
 	# Never guess a destination from the camera angle; that can send a player
 	# away from the objective or beyond the generated world.
 	var destination := _mission_site_position
+	if _endless_roaming:
+		# In the open adventure, turn the camera toward the destination first.
+		# Teleport advances along that chosen heading and streams the new region.
+		var chosen_heading := Vector3(sin(_angle), 0.0, -cos(_angle))
+		destination = _player_position + chosen_heading * 42.0
+		destination.y = 0.0
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
