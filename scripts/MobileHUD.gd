@@ -1341,13 +1341,13 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("SQUAD AND TEAM", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Squad and Team"
+	var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Teams"
 	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "Profile and Settings"
-	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
+	var profile := _button("SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Settings"
+	profile.accessibility_description = "Open settings, player profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
@@ -1357,79 +1357,69 @@ func show_menu(in_story: bool) -> void:
 
 
 func show_start_game_screen() -> void:
+	# Keep the first playable choice obvious. Optional destinations stay below it,
+	# while team invitations are handled in the dedicated squad room.
 	_start_selected_players.clear()
 	var box := _open_modal("operation_select")
-	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
-	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose Play Alone to continue your own story, or Play with People to invite other players. You can also explore, drive, fly or try a survival challenge."
+	box.add_child(_head("READY FOR YOUR NEXT MISSION?", 40, ACCENT))
+	var intro := _label(23, Color.WHITE)
+	intro.text = "Choose one option and jump straight into the action. Your saved progress stays safe."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
-	var online_heading := _label(23, ACCENT)
-	online_heading.text = "PEOPLE YOU FOLLOW — ONLINE NOW"
-	box.add_child(online_heading)
-	_start_online_players = VBoxContainer.new()
-	_start_online_players.add_theme_constant_override("separation", 8)
-	box.add_child(_start_online_players)
-	box.add_child(_button("CONTINUE WITH SELECTED PEOPLE", _continue_with_selected_online_players, 24, 82.0))
-	if _team_access_token.is_empty():
-		var sign_in_note := _label(20, Color(0.82, 0.9, 0.86))
-		sign_in_note.text = "Sign in to see which people you follow are online."
-		_start_online_players.add_child(sign_in_note)
-	else:
-		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
-		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("PLAY SOLO — MAIN CAMPAIGN", show_solo_journey_options, 29, 100.0)
-	story_button.accessibility_name = "Play Solo — Main Campaign"
-	story_button.accessibility_description = "Play the one continuous main story alone. Your Guardian stays beside your profile, and saved progress can be resumed."
-	box.add_child(story_button)
-	var others_button := _button("PLAY WITH SQUAD", func():
-		close_modal()
-		team_requested.emit()
-	, 28, 96.0)
-	others_button.accessibility_name = "Play with Squad"
-	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
-	box.add_child(others_button)
-	var explore_button := _button("WORLD EXPLORATION", func():
+
+	var solo := _button("START SOLO MISSION", show_solo_journey_options, 30, 104.0)
+	solo.accessibility_name = "Start Solo Mission"
+	solo.accessibility_description = "Continue your saved story or start a fresh journey. No team setup is required."
+	box.add_child(solo)
+
+	var endless := _button("ENDLESS ADVENTURE", func():
 		close_modal()
 		story_chosen.emit(-3)
-	, 30, 108.0)
-	explore_button.accessibility_name = "World Exploration"
-	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
-	box.add_child(explore_button)
-	var map_button := _button("WORLD MAP AND DESTINATIONS", show_world_map_screen, 25, 86.0)
-	map_button.accessibility_name = "World Map and Destinations"
-	map_button.accessibility_description = "Open nearby, national, international and world map levels with screen-reader-friendly navigation."
-	box.add_child(map_button)
-	var free_adventure := _button("VEHICLES AND FLIGHT", show_free_adventure_screen, 28, 96.0)
-	free_adventure.accessibility_name = "Free Adventure and Racing"
-	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
-	box.add_child(free_adventure)
-	var survival_button := _button("SURVIVAL CHALLENGE", func():
+	, 28, 96.0)
+	endless.accessibility_name = "Endless Adventure"
+	endless.accessibility_description = "Enter the open world, explore freely and complete missions whenever you are ready. Available offline."
+	box.add_child(endless)
+
+	var squad := _button("PLAY WITH TEAMS", func():
 		close_modal()
-		story_chosen.emit(-1)
-	, 27, 100.0)
-	survival_button.accessibility_name = "Endless Survival Challenge"
-	survival_button.accessibility_description = "Enter the continuing survival mode where a generated survival mission is active from the beginning."
-	box.add_child(survival_button)
-	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
+		team_requested.emit()
+	, 27, 92.0)
+	squad.accessibility_name = "Play with Teams"
+	squad.accessibility_description = "Open your squad room to invite players and start a shared mission. Team play requires an online account and internet connection."
+	box.add_child(squad)
+
+	var vehicles := _button("DRIVE AND FLY", show_free_adventure_screen, 27, 92.0)
+	vehicles.accessibility_name = "Drive and Fly"
+	vehicles.accessibility_description = "Start a car race, bike ride or airplane flight without entering a story mission."
+	box.add_child(vehicles)
+
+	var map_button := _button("WORLD MAP", show_world_map_screen, 24, 82.0)
+	map_button.accessibility_name = "World Map"
+	map_button.accessibility_description = "Browse the world atlas and accessible destination information. Map browsing does not trigger teleportation."
+	box.add_child(map_button)
+
+	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 22, 76.0))
 	call_deferred("_announce_screen_content")
 
 
 func show_world_map_screen() -> void:
-	var current_location := {
-		"region_name": "Current discovered region",
-		"country": "India",
-		"biome": "Wildlands"
-	}
+	var current_location: Dictionary = GameManager.get_current_discovered_world_region()
+	if current_location.is_empty():
+		current_location = {"region_name":"No region discovered yet","country":"India","biome":"Wildlands"}
+	var discovered: Array = GameManager.get_discovered_world_regions()
 	var box := _open_modal("world_map")
 	box.add_child(_head("WORLD ATLAS", 44, ACCENT))
 	var intro := _label(22, Color.WHITE)
-	intro.text = "Choose a map level. Only discovered destinations can be selected. Locked locations show their mission requirement. This atlas is a navigation and discovery screen, not an instant teleport."
+	intro.text = "Your atlas saves regions as you discover them. Choose an area to browse places you have already visited. Opening a map never activates Teleport."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 	var current := _label(21, Color(0.78, 0.9, 0.84))
-	current.text = "CURRENT POSITION — " + String(current_location["region_name"]) + ", " + String(current_location["country"])
-	current.accessibility_name = "Current map position"
+	current.text = "CURRENT REGION — " + String(current_location.get("region_name", "Not discovered"))
+	current.accessibility_name = "Current discovered region"
 	box.add_child(current)
+	var count := _label(20, Color(0.82, 0.9, 0.86))
+	count.text = "Saved discoveries: " + str(discovered.size())
+	box.add_child(count)
 	for scope in WorldAtlas.map_scope_options(current_location):
 		var scope_id := String(scope.get("id", "local"))
 		var scope_title := String(scope.get("label", "Map"))
@@ -1438,9 +1428,6 @@ func show_world_map_screen() -> void:
 		action.accessibility_name = scope_title
 		action.accessibility_description = scope_description
 		box.add_child(action)
-	var safety_note := _label(19, Color(0.85, 0.85, 0.78))
-	safety_note.text = "Travel is confirmed separately after reviewing the destination and route. Map selection never activates Guardian Teleport."
-	box.add_child(safety_note)
 	box.add_child(_button("BACK TO START GAME", show_start_game_screen, 22, 76.0))
 	call_deferred("_announce_screen_content")
 
@@ -1449,34 +1436,74 @@ func _show_world_map_scope(scope_id: String, current_location: Dictionary) -> vo
 	var box := _open_modal("world_map_scope")
 	var scope_title := WorldAtlas.map_scope_title(scope_id, current_location)
 	box.add_child(_head(scope_title, 40, ACCENT))
-	var description := _label(22, Color.WHITE)
-	description.text = "This view currently provides the map hierarchy and accessible destination navigation. Real geographic map artwork, discovered-location records and live route data are not yet connected."
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(description)
-	if scope_id in ["international", "world"]:
-		box.add_child(_head("CHOOSE A CONTINENT", 24, ACCENT))
-		for continent in WorldAtlas.CONTINENTS:
-			var region_name := String(continent)
-			var region_button := _button(region_name, func(): _show_world_map_continent(scope_id, region_name), 22, 72.0)
-			region_button.accessibility_name = region_name
-			region_button.accessibility_description = "Open the " + region_name + " destination list. Destinations remain unavailable until discovered."
-			box.add_child(region_button)
-	else:
-		var empty := _label(21, Color(0.82, 0.9, 0.86))
-		empty.text = "No verified discovered destinations are available in this map view yet. Continue exploring and complete missions to reveal locations."
+	var discovered: Array = GameManager.get_discovered_world_regions()
+	var selected_regions: Array = []
+	var current_x := int(current_location.get("chunk_x", 0))
+	var current_z := int(current_location.get("chunk_z", 0))
+	for entry in discovered:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var region: Dictionary = entry
+		var include_region := true
+		match scope_id:
+			"local":
+				include_region = abs(int(region.get("chunk_x", 0)) - current_x) <= 2 and abs(int(region.get("chunk_z", 0)) - current_z) <= 2
+			"national":
+				var latitude := float(region.get("latitude", 0.0))
+				var longitude := float(region.get("longitude", 0.0))
+				include_region = latitude >= 6.0 and latitude <= 38.0 and longitude >= 68.0 and longitude <= 98.0
+			"international":
+				include_region = String(region.get("continent", "Asia")) != "Asia" and String(region.get("continent", "")) not in ["Open Ocean", "Southern Ocean"]
+			"world":
+				include_region = true
+		if include_region:
+			selected_regions.append(region)
+	var summary := _label(20, Color(0.82, 0.9, 0.86))
+	summary.text = "Discovered destinations: " + str(selected_regions.size())
+	box.add_child(summary)
+	if selected_regions.is_empty():
+		var empty := _label(21, Color.WHITE)
+		empty.text = "No visited destinations are saved in this map area yet. Continue exploring; each newly reached region is added to your atlas automatically."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
+	else:
+		for index in range(selected_regions.size() - 1, -1, -1):
+			var region: Dictionary = selected_regions[index]
+			var region_name := String(region.get("region_name", "Discovered region"))
+			var biome_name := String(region.get("biome_name", "Wildlands"))
+			var region_copy: Dictionary = region.duplicate(true)
+			var destination := _button(region_name + " — " + biome_name, func(): _show_discovered_world_region(region_copy, scope_id, current_location), 22, 78.0)
+			destination.accessibility_name = region_name
+			destination.accessibility_description = biome_name + ". Landmark: " + String(region.get("landmark", "Ranger landmark")) + ". Open to hear the saved discovery details."
+			box.add_child(destination)
+	var note := _label(18, Color(0.85, 0.85, 0.78))
+	note.text = "These are saved discovery records, not live navigation routes. Choosing a destination here will not teleport your character."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
 	box.add_child(_button("BACK TO WORLD ATLAS", show_world_map_screen, 22, 76.0))
 	call_deferred("_announce_screen_content")
 
 
-func _show_world_map_continent(scope_id: String, continent: String) -> void:
-	var box := _open_modal("world_map_continent")
-	box.add_child(_head(continent + " — DISCOVERED LOCATIONS", 38, ACCENT))
-	var note := _label(22, Color.WHITE)
-	note.text = "No verified discovered destination records are connected to this continent yet. The map will not invent locations or offer unsafe travel destinations."
+func _show_discovered_world_region(region: Dictionary, scope_id: String, current_location: Dictionary) -> void:
+	var box := _open_modal("world_map_destination")
+	var region_name := String(region.get("region_name", "Discovered region"))
+	box.add_child(_head(region_name, 38, ACCENT))
+	var details := _label(23, Color.WHITE)
+	details.text = "Biome: %s\nLandmark: %s\nContinent: %s\nMap position: %.3f°, %.3f°" % [
+		String(region.get("biome_name", "Wildlands")),
+		String(region.get("landmark", "Ranger landmark")),
+		String(region.get("continent", "Unknown")),
+		float(region.get("latitude", 0.0)),
+		float(region.get("longitude", 0.0))
+	]
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.accessibility_name = "Saved destination details"
+	box.add_child(details)
+	var note := _label(20, Color(0.82, 0.9, 0.86))
+	note.text = "You discovered this region during exploration. This record is saved on this device. It is not a travel button; use the mission beacon and the available movement powers in the active world."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
-	box.add_child(_button("BACK TO " + ("INTERNATIONAL MAP" if scope_id == "international" else "WORLD MAP"), func(): _show_world_map_scope(scope_id, {"region_name":"Current discovered region","country":"India"}), 21, 76.0))
+	box.add_child(_button("BACK TO DESTINATIONS", func(): _show_world_map_scope(scope_id, current_location), 22, 76.0))
 	call_deferred("_announce_screen_content")
 
 

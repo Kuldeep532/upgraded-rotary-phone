@@ -1381,6 +1381,9 @@ func _on_daisy_alert_requested(message: String) -> void:
 
 
 func _on_endless_region_discovered(region: Dictionary) -> void:
+	# Persist a compact record as soon as a new procedural region is reached.
+	# The atlas can then show only places the player has actually discovered.
+	GameManager.record_discovered_region(region)
 	if hud == null or mission == null or not mission.active:
 		return
 	var region_name := String(region.get("region_name", "New region"))
