@@ -1830,6 +1830,9 @@ func show_audio_settings() -> void:
 	_add_toggle(box, "Optional 3D story scenes", "view_3d")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
 	_add_toggle(box, "Sound and background music", "sound")
+	_add_toggle(box, "Vibration feedback", "vibration")
+	_add_toggle(box, "Action button vibration", "action_vibration")
+	_add_toggle(box, "Warning vibration", "warning_vibration")
 	_add_toggle(box, "Story spoken audio", "live_narration_enabled")
 	var volume_label := _label(25, Color.WHITE)
 	volume_label.text = "Sound volume"
