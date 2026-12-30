@@ -186,13 +186,18 @@ func get_player_name() -> String:
 
 
 func has_niharika_guardian_access() -> bool:
-	# Private companion access is granted only by a live authenticated session.
-	# Local profile files are editable on a device and must never grant privileges.
+	# Special powers remain tied to the authenticated owner account.
 	return (
 		String(settings.get("account_mode", "guest")).to_lower() == "online"
 		and String(settings.get("account_username", "")).to_lower() == "kuldeep"
 		and bool(settings.get("is_admin", false))
 	)
+
+
+func has_niharika_companion() -> bool:
+	# The unnamed companion is part of Kuldeep's character identity, not an
+	# online privilege. She follows this character in guest, solo and team play.
+	return String(settings.get("avatar", "kuldeep")).strip_edges().to_lower() == "kuldeep"
 
 
 func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) -> void:
