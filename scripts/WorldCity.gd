@@ -4729,25 +4729,10 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		surrounding_water.size = Vector2(chunk_size, chunk_size)
 		var sea := _add_endless_mesh(chunk, surrounding_water, Color(0.035, 0.28, 0.48), center + Vector3(0.0, -0.24, 0.0))
 		sea.name = "IslandSurroundingSea"
-	for i in range(0 if region_setting == "city" else (9 if region_setting == "island" else 28)):
-		var local_x := rng.randf_range(-116.0, 116.0)
-		var local_z := rng.randf_range(-116.0, 116.0)
-		var trunk := CylinderMesh.new()
-		trunk.top_radius = 0.18
-		trunk.bottom_radius = 0.32
-		trunk.height = rng.randf_range(2.4, 4.2)
-		var tree_pos := center + Vector3(local_x, trunk.height * 0.5 + 0.05, local_z)
-		_add_endless_mesh(chunk, trunk, Color(0.28, 0.17, 0.09), tree_pos)
-		var crown := SphereMesh.new()
-		crown.radius = rng.randf_range(1.2, 2.1)
-		crown.height = crown.radius * 1.5
-		var leaf_colour := Color(0.1, 0.34, 0.16) if String(region.get("setting", "")) != "autumn_forest" else Color(0.58, 0.29, 0.1)
-		_add_endless_mesh(chunk, crown, leaf_colour, tree_pos + Vector3(0.0, trunk.height * 0.58, 0.0))
-	for i in range(18):
-		var rock := SphereMesh.new()
-		rock.radius = rng.randf_range(0.35, 1.0)
-		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
-		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-118.0, 118.0), 0.2, rng.randf_range(-118.0, 118.0)))
+	# One deterministic generator replaces dozens of individual scene nodes.
+	# Repeated trees, rocks and ground details are drawn in a small number of batches.
+	var object_summary := ProceduralWorldObjectGenerator.build_region(chunk, region, center, rng)
+	chunk.set_meta("procedural_object_summary", object_summary)
 	if region_setting == "city":
 		# City regions draw from the same reusable building catalogue.
 		for building_index in range(16):
