@@ -4,6 +4,13 @@ extends RefCounted
 ## It maps procedural world chunks to a global latitude/longitude grid without storing map tiles.
 
 const WORLD_NAME := "The Wildlands"
+const MAP_SCOPES := [
+	{"id":"local","label":"Nearby Area Map","description":"Only the current region and its nearby discovered locations."},
+	{"id":"national","label":"National Map","description":"Discovered regions and destinations across India."},
+	{"id":"international","label":"International Map","description":"Choose a discovered continent and explore its available regions."},
+	{"id":"world","label":"World Map","description":"A global overview of discovered continents and regions."}
+]
+const CONTINENTS := ["Asia", "Europe", "Africa", "North America", "South America", "Oceania", "Antarctica"]
 const EARTH_CHUNKS_WIDE := 156543
 const EARTH_CHUNKS_HIGH := 78272
 const DEGREES_PER_CHUNK := 360.0 / float(EARTH_CHUNKS_WIDE)
@@ -51,3 +58,39 @@ static func format_location(location: Dictionary) -> String:
 		"%.3f°, %.3f°" % [float(location.get("latitude", 0.0)), float(location.get("longitude", 0.0))],
 		WORLD_NAME
 	]
+
+
+static func map_scope_options(current_location: Dictionary) -> Array:
+	var local_name := String(current_location.get("region_name", current_location.get("biome", "Current area")))
+	var country_name := String(current_location.get("country", "India"))
+	var options: Array = []
+	for scope in MAP_SCOPES:
+		var item: Dictionary = scope.duplicate(true)
+		match String(item["id"]):
+			"local":
+				item["current_area"] = local_name
+				item["description"] = "Nearby discovered locations around %s. Open another area's map after travelling there." % local_name
+			"national":
+				item["current_area"] = country_name
+				item["description"] = "Discovered regions across %s. Unvisited areas remain hidden until discovered." % country_name
+			"international":
+				item["choices"] = CONTINENTS.duplicate()
+				item["description"] = "Choose a continent to view its discovered regions. Locked or undiscovered destinations cannot be selected."
+			"world":
+				item["choices"] = CONTINENTS.duplicate()
+				item["description"] = "Global overview of discovered regions. Selecting a continent opens its own map."
+		options.append(item)
+	return options
+
+
+static func map_scope_title(scope_id: String, current_location: Dictionary) -> String:
+	match scope_id:
+		"local":
+			return String(current_location.get("region_name", "Nearby Area")) + " Map"
+		"national":
+			return String(current_location.get("country", "India")) + " Map"
+		"international":
+			return "International Map"
+		"world":
+			return "World Map"
+	return "World Map"
