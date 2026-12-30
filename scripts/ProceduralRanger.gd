@@ -327,17 +327,6 @@ func _build_avatar_style() -> void:
 			_box(Vector3(0.12, 0.16, 0.08), Color(0.2, 0.72, 0.82), Vector3(-0.28, 0.94, 0.29))
 			_box(Vector3(0.06, 0.32, 0.05), Color(0.82, 0.86, 0.92), Vector3(0.3, 1.12, 0.12))
 			_sphere(0.045, 0.06, Color(0.18, 0.82, 0.92), Vector3(0.3, 1.34, 0.18))
-			if GameManager.has_niharika_guardian_access():
-				var guardian_tag := Label3D.new()
-				guardian_tag.name = "NiharikaGuardianInsignia"
-				guardian_tag.text = "NIHARIKA'S GUARDIAN"
-				guardian_tag.font_size = 34
-				guardian_tag.pixel_size = 0.0013
-				guardian_tag.modulate = Color(0.78, 0.9, 1.0)
-				guardian_tag.outline_size = 6
-				guardian_tag.position = Vector3(0.0, 1.13, 0.31)
-				guardian_tag.no_depth_test = true
-				add_child(guardian_tag)
 		"arjun":
 			_box(Vector3(0.5, 0.1, 0.34), Color(0.28, 0.42, 0.25), Vector3(0, 1.42, 0.02))
 			_sphere(0.06, 0.07, Color(0.86, 0.68, 0.28), Vector3(-0.24, 1.36, 0.2))
