@@ -53,7 +53,7 @@ jobs:
           if missing or changed:
               print("The file register needs to be refreshed.")
               if missing:
-                  print("Not yet recorded:", *missing, sep="\\n- ")
+                  print("Not yet recorded:", *missing, sep="\n- ")
               if changed:
                   print("Changed since the last record:", *changed, sep="\\n- ")
               raise SystemExit(1)
@@ -87,7 +87,7 @@ jobs:
               "It does not modify game source files and cannot prevent copying while the repository remains public."
           ]
           Path("copyright-audit-report.md").write_text(
-              "\\n".join(report) + "\\n", encoding="utf-8"
+              "\n".join(report) + "\n", encoding="utf-8"
           )
           print(f"Audit passed for {len(current)} tracked files.")
           PY
