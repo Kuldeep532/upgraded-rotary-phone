@@ -128,6 +128,9 @@ var _building_collision_obstacles: Array[Dictionary] = []
 var _inside_building: bool = false
 var _building_return_position: Vector3 = Vector3.ZERO
 var _interior_root: Node3D
+var _active_building_data: Dictionary = {}
+var _active_building_obstacle_index: int = -1
+var _active_building_service_position: Vector3 = Vector3.ZERO
 var _station_medkit_used: bool = false
 var _station_supplies_claimed: bool = false
 var _interior_exit_position: Vector3 = Vector3.ZERO
@@ -381,6 +384,9 @@ func show_setting(setting_name: String) -> void:
 		_player_position = _building_return_position
 	_inside_building = false
 	_interior_root = null
+	_active_building_data.clear()
+	_active_building_obstacle_index = -1
+	_active_building_service_position = Vector3.ZERO
 	_building_return_position = Vector3.ZERO
 	_travel_history.clear()
 	_boarded_vehicle = null
