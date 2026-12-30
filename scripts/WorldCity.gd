@@ -17,6 +17,7 @@ signal combat_event(message: String, sound_name: String)
 const SETTINGS := {
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
 	"city": {"sky": Color(0.42, 0.58, 0.72), "ground": Color(0.19, 0.22, 0.25), "trees": 0, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.95, "sun": Color(1.0, 0.91, 0.76)},
+	"island": {"sky": Color(0.42, 0.72, 0.86), "ground": Color(0.72, 0.62, 0.38), "trees": 10, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.05, "sun": Color(1.0, 0.96, 0.82)},
 	"waterfall": {"sky": Color(0.62, 0.82, 0.88), "ground": Color(0.14, 0.4, 0.2), "trees": 32, "river": true, "fall": true, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.98, 0.9)},
 	"river": {"sky": Color(0.6, 0.8, 0.9), "ground": Color(0.16, 0.42, 0.2), "trees": 26, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.88)},
 	"deep_river": {"sky": Color(0.32, 0.48, 0.58), "ground": Color(0.12, 0.25, 0.19), "trees": 20, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.82, "sun": Color(0.78, 0.86, 0.9)},
@@ -4205,9 +4206,16 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 	var center := Vector3((float(region.get("chunk_x", 0)) + 0.5) * chunk_size, -0.12, (float(region.get("chunk_z", 0)) + 0.5) * chunk_size)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(region.get("seed", 1))
+	var region_setting := String(region.get("setting", "jungle"))
 	var ground := PlaneMesh.new()
-	ground.size = Vector2(chunk_size, chunk_size)
-	_add_endless_mesh(chunk, ground, Color(0.12, 0.31, 0.16), center)
+	ground.size = Vector2(150.0, 150.0) if region_setting == "island" else Vector2(chunk_size, chunk_size)
+	var ground_colour := Color(0.72, 0.62, 0.38) if region_setting == "island" else (Color(0.19, 0.22, 0.25) if region_setting == "city" else Color(0.12, 0.31, 0.16))
+	_add_endless_mesh(chunk, ground, ground_colour, center)
+	if region_setting == "island":
+		var surrounding_water := PlaneMesh.new()
+		surrounding_water.size = Vector2(chunk_size, chunk_size)
+		var sea := _add_endless_mesh(chunk, surrounding_water, Color(0.035, 0.28, 0.48), center + Vector3(0.0, -0.24, 0.0))
+		sea.name = "IslandSurroundingSea"
 	for i in range(28):
 		var local_x := rng.randf_range(-116.0, 116.0)
 		var local_z := rng.randf_range(-116.0, 116.0)
@@ -4227,8 +4235,33 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		rock.radius = rng.randf_range(0.35, 1.0)
 		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
 		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-118.0, 118.0), 0.2, rng.randf_range(-118.0, 118.0)))
-	var region_setting := String(region.get("setting", "jungle"))
-	if region_setting == "mountain":
+	if region_setting == "city":
+		for building_index in range(16):
+			var building := BoxMesh.new()
+			var width := rng.randf_range(5.0, 10.0)
+			var depth := rng.randf_range(5.0, 10.0)
+			var height := rng.randf_range(8.0, 26.0)
+			building.size = Vector3(width, height, depth)
+			var bx := rng.randf_range(-105.0, 105.0)
+			var bz := rng.randf_range(-105.0, 105.0)
+			var building_colour: Color = [Color(0.34, 0.39, 0.44), Color(0.48, 0.5, 0.52), Color(0.58, 0.48, 0.34)][building_index % 3]
+			_add_endless_mesh(chunk, building, building_colour, center + Vector3(bx, height * 0.5, bz))
+			var roof := BoxMesh.new()
+			roof.size = Vector3(width + 0.3, 0.35, depth + 0.3)
+			_add_endless_mesh(chunk, roof, Color(0.18, 0.2, 0.23), center + Vector3(bx, height + 0.18, bz))
+	elif region_setting == "island":
+		for palm_index in range(9):
+			var palm := CylinderMesh.new()
+			palm.top_radius = 0.12
+			palm.bottom_radius = 0.22
+			palm.height = rng.randf_range(4.0, 7.0)
+			var palm_position := center + Vector3(rng.randf_range(-58.0, 58.0), palm.height * 0.5, rng.randf_range(-58.0, 58.0))
+			_add_endless_mesh(chunk, palm, Color(0.35, 0.23, 0.12), palm_position)
+			var fronds := SphereMesh.new()
+			fronds.radius = rng.randf_range(1.8, 2.6)
+			fronds.height = 1.1
+			_add_endless_mesh(chunk, fronds, Color(0.12, 0.38, 0.18), palm_position + Vector3(0.0, palm.height * 0.58, 0.0))
+	elif region_setting == "mountain":
 		for peak_index in range(3):
 			var peak := CylinderMesh.new()
 			peak.top_radius = 0.0
