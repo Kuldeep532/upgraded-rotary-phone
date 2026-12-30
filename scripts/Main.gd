@@ -1296,6 +1296,8 @@ func _on_scene(info: Dictionary) -> void:
 	world.set_scene_context(info)
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
+	if world.is_in_safe_lobby():
+		world.ensure_safe_lobby()
 	audio.set_ambience(world.current, String(info.get("text", "")))
 	if world.current == "city":
 		audio.play_cue("city_market")
