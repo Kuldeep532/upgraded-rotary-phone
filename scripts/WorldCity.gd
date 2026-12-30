@@ -2793,6 +2793,13 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 			room_half_depth = clampf(float(_active_building_data.get("depth", 10.0)), 8.0, 14.0) * 0.5 - 0.45
 		next_interior.x = clampf(next_interior.x, _interior_root.position.x - room_half_width, _interior_root.position.x + room_half_width)
 		next_interior.z = clampf(next_interior.z, _interior_root.position.z - room_half_depth, _interior_root.position.z + room_half_depth)
+		for cover_obstacle in _active_building_cover_obstacles:
+			var cover_position: Vector3 = cover_obstacle.get("position", Vector3.ZERO)
+			var cover_radius := float(cover_obstacle.get("radius", 0.7))
+			var current_cover_distance := Vector2(_player_position.x - cover_position.x, _player_position.z - cover_position.z).length()
+			var next_cover_distance := Vector2(next_interior.x - cover_position.x, next_interior.z - cover_position.z).length()
+			if next_cover_distance <= cover_radius and next_cover_distance < current_cover_distance:
+				return "A furnishing is in the way. Move around the furniture to reach the mission room."
 		if next_interior.distance_to(_player_position) < 0.05:
 			return "You are near the room wall. Turn toward the open doorway."
 		_player_position = next_interior
