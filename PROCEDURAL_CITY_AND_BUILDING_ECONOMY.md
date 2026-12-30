@@ -43,3 +43,11 @@ Endless-region creation is now queued in `WorldCity.gd`. When the player enters 
 This is a pacing improvement, not a guarantee that every phone will maintain a particular frame rate. A single region can still be expensive, especially a city region with procedural buildings. The active radius remains controlled by `EndlessWorldDirector.ACTIVE_RADIUS`; reducing it further would reduce memory use but could expose unloaded scenery during fast travel, so it has not been changed here.
 
 No imported sketch assets or image-based world objects were introduced. The world remains code-generated.
+
+## Code-built building stock props
+
+`scripts/ProceduralInventoryProps.gd` adds low-poly, code-generated visual forms for common building stock: bottles, food crates and packets, medicine and first-aid boxes, chairs, tables, beds and stretchers, cupboards and books, tyres, batteries, lamps, cloth bundles, and tool or equipment cases.
+
+Generated inventory entries now include a stable `visual_id` alongside the item name and quantity. The prop helper can create a small display for a building that is currently being visited. It is deliberately capped at six displayed entries per call. Do not instantiate stock props for every building in the city: thousands of buildings should retain compact inventory data, while only the active interior creates visible props. This avoids turning the inventory system into thousands of extra mesh nodes on low-memory phones.
+
+The prop helper is a reusable building block; it is not yet connected to a general enter-any-building interaction or a pickup/shop system. The existing Ranger Station interaction remains separate.
