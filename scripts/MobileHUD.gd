@@ -1327,6 +1327,13 @@ func show_menu(in_story: bool) -> void:
 		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
 	box.add_child(info)
 	box.add_child(survival_info)
+	if GameManager.has_niharika_companion():
+		var guardian_status := _label(22, Color(0.78, 0.92, 1.0))
+		guardian_status.text = "GUARDIAN COMPANION: NIHARIKA — Always beside your Kuldeep profile in solo, team and offline play."
+		guardian_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		guardian_status.accessibility_name = "Guardian companion Niharika"
+		guardian_status.accessibility_description = "Niharika remains attached to your Kuldeep profile in solo, team and offline play."
+		box.add_child(guardian_status)
 	var operations_heading := _label(22, ACCENT)
 	operations_heading.text = "WHAT WOULD YOU LIKE TO DO?"
 	box.add_child(operations_heading)
@@ -1334,12 +1341,12 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("PLAY WITH OTHERS", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Others"
-	team.accessibility_description = "Open the online player room to invite people you follow or find another connected player."
+	var team := _button("SQUAD AND TEAM", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Squad and Team"
+	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("MY ACCOUNT AND SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "My Account and Settings"
+	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Profile and Settings"
 	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
@@ -1370,25 +1377,25 @@ func show_start_game_screen() -> void:
 	else:
 		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
 		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("SOLO MISSIONS", show_solo_journey_options, 29, 100.0)
-	story_button.accessibility_name = "Solo Missions"
-	story_button.accessibility_description = "Open your own story campaign. If a journey was saved, choose whether to resume it or start a fresh journey. No other player will join this game."
+	var story_button := _button("PLAY SOLO — MAIN CAMPAIGN", show_solo_journey_options, 29, 100.0)
+	story_button.accessibility_name = "Play Solo — Main Campaign"
+	story_button.accessibility_description = "Play the one continuous main story alone. Your Guardian stays beside your profile, and saved progress can be resumed."
 	box.add_child(story_button)
-	var others_button := _button("PLAY WITH PEOPLE", func():
+	var others_button := _button("PLAY WITH SQUAD", func():
 		close_modal()
 		team_requested.emit()
 	, 28, 96.0)
-	others_button.accessibility_name = "Play with People"
+	others_button.accessibility_name = "Play with Squad"
 	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
 	box.add_child(others_button)
-	var explore_button := _button("EXPLORE THE WORLD", func():
+	var explore_button := _button("WORLD EXPLORATION", func():
 		close_modal()
 		story_chosen.emit(-3)
 	, 30, 108.0)
-	explore_button.accessibility_name = "Explore the World"
+	explore_button.accessibility_name = "World Exploration"
 	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
-	var free_adventure := _button("DRIVE AND FLY", show_free_adventure_screen, 28, 96.0)
+	var free_adventure := _button("VEHICLES AND FLIGHT", show_free_adventure_screen, 28, 96.0)
 	free_adventure.accessibility_name = "Free Adventure and Racing"
 	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
 	box.add_child(free_adventure)
