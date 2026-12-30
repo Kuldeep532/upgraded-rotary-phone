@@ -73,7 +73,7 @@ async function handle(req: Request, body: Record<string, unknown>) {
     // Add the requested sibling links only after all three named player accounts exist.
     const familyNames = ["kavyanshu", "kavya", "shriyansh"];
     const { data: familyProfiles, error: familyError } = await admin.from("game_profiles")
-      .select("user_id,username").in("username", familyNames);
+      .select("user_id,username").or("username.ilike.kavyanshu,username.ilike.kavya,username.ilike.shriyansh");
     if (familyError) throw familyError;
     const family = new Map((familyProfiles ?? []).map((p:any) => [String(p.username).toLowerCase(), p.user_id]));
     if (familyNames.every((name) => family.has(name))) {
