@@ -208,6 +208,7 @@ func _ready() -> void:
 	account_gate.power_action_completed.connect(_on_power_action_completed)
 	account_gate.admin_control_completed.connect(_on_admin_control_completed)
 	hud.team_requested.connect(_on_team_requested)
+	hud.marriage_requested.connect(_on_marriage_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
 	hud.team_voice_pressed.connect(_on_team_voice_pressed)
 	hud.team_voice_released.connect(_on_team_voice_released)
@@ -278,6 +279,13 @@ func _on_team_requested() -> void:
 	if account_gate == null:
 		return
 	hud.show_team_screen(account_gate.get_access_token())
+
+
+func _on_marriage_requested() -> void:
+	if account_gate == null:
+		hud.show_marriage_screen("")
+		return
+	hud.show_marriage_screen(account_gate.get_access_token())
 
 
 func _on_team_mission_start_requested(seed: int) -> void:
