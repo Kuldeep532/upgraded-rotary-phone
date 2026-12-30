@@ -637,8 +637,6 @@ func play_movement_step(surface: String = "dirt", pace: String = "walk") -> void
 	if _recorded_footstep_count % 3 == 0 and movement == "walk":
 		if profile in ["dirt", "grass", "leaves", "mud", "muddy"]:
 			_play_natural("res://assets/sounds/mixkit-footsteps-in-the-forest-ground-1230.wav", 0.14)
-		elif profile in ["stone", "paved"]:
-			_play_natural("res://assets/sounds/mixkit-footsteps-on-heels-on-the-pavement-542.wav", 0.07)
 	_voice(frequency * (1.55 + float(variant % 5) * 0.035), pace_duration * 0.62, texture_gain * 0.24, timing_variation, 8)
 	_voice(360.0 + float(variant % 17) * 19.0, pace_duration * 0.48, texture_gain * surface_grit, timing_variation + 0.008, 4)
 	if profile in ["water", "shallow_water"]:
