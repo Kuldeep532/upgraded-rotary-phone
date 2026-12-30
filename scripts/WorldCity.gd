@@ -126,6 +126,8 @@ var _building_collision_obstacles: Array[Dictionary] = []
 var _inside_building: bool = false
 var _building_return_position: Vector3 = Vector3.ZERO
 var _interior_root: Node3D
+var _station_medkit_used: bool = false
+var _station_supplies_claimed: bool = false
 var _interior_exit_position: Vector3 = Vector3.ZERO
 var _tree_pack_variants: Dictionary = {}
 var _tree_pack_loaded: bool = false
@@ -370,6 +372,8 @@ func show_setting(setting_name: String) -> void:
 	# The active expedition chooses its environment automatically.
 	# No player-facing environment picker is used.
 	_safe_lobby_built = false
+	_station_medkit_used = false
+	_station_supplies_claimed = false
 	if _inside_building:
 		_player_position = _building_return_position
 	_inside_building = false
@@ -3863,6 +3867,9 @@ func _build_ranger_station_interior() -> void:
 	var first_aid := BoxMesh.new()
 	first_aid.size = Vector3(0.55, 0.42, 0.3)
 	_add_endless_mesh(_interior_root, first_aid, Color(0.78, 0.82, 0.76), Vector3(5.7, 1.62, 1.4))
+	var supply_case := BoxMesh.new()
+	supply_case.size = Vector3(0.9, 0.55, 0.7)
+	_add_endless_mesh(_interior_root, supply_case, Color(0.18, 0.32, 0.22), Vector3(-5.7, 0.45, 1.0))
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, 3.6, 0.0)
 	light.light_color = Color(1.0, 0.84, 0.58)
@@ -3911,6 +3918,57 @@ func use_building_door() -> Dictionary:
 
 func is_inside_building() -> bool:
 	return _inside_building
+
+
+func _nearest_station_service() -> String:
+	if not _inside_building or not is_instance_valid(_interior_root):
+		return ""
+	var services := [
+		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
+		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
+		{"id":"first_aid","position":Vector3(5.7, 0.0, 1.4)},
+		{"id":"supplies","position":Vector3(-5.7, 0.0, 1.0)}
+	]
+	var nearest_id := ""
+	var nearest_distance := 3.4
+	for service in services:
+		var point: Vector3 = _interior_root.position + service["position"]
+		var distance := Vector2(_player_position.x - point.x, _player_position.z - point.z).length()
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			nearest_id = String(service["id"])
+	return nearest_id
+
+
+func perform_station_service(service_id: String) -> Dictionary:
+	if not _inside_building:
+		return {"success":false,"message":"Enter the Ranger Station before using its services."}
+	if _nearest_station_service() != service_id:
+		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
+	match service_id:
+		"first_aid":
+			if _station_medkit_used:
+				return {"success":false,"message":"The station first-aid kit has already been used during this field operation."}
+			if _survival_health >= SURVIVAL_MAX_HEALTH:
+				return {"success":false,"message":"Your health is already full. Save the first-aid kit for an injury."}
+			_station_medkit_used = true
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 35)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			return {"success":true,"message":"You used the station first-aid kit. Up to 35 health points restored. The kit is now empty for this field operation."}
+		"rest":
+			return rest_at_safe_camp()
+		"supplies":
+			if _station_supplies_claimed:
+				return {"success":false,"message":"The station supply locker has already been collected during this field operation."}
+			_station_supplies_claimed = true
+			_food_count += 1
+			_water_count += 1
+			return {"success":true,"message":"You collected one food portion and one sealed clean-water flask from the station locker. These supplies can be used later for recovery."}
+		"mission_board":
+			var mission_name := String(_scene_info.get("header", "Current field operation")).strip_edges()
+			var objective := String(_scene_info.get("objective", "Follow the marked route and complete the field operation.")).strip_edges()
+			return {"success":true,"message":"Ranger Station mission board. " + mission_name + ". Current objective: " + objective + " The board does not change mission progress. Return outside when ready."}
+	return {"success":false,"message":"That station service is not available."}
 
 
 func _build_vehicle_fleet() -> void:
@@ -4940,6 +4998,9 @@ func get_contextual_actions() -> Dictionary:
 	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"building_enter":false,"building_exit":false}
 	if _inside_building:
 		actions["building_exit"] = true
+		var service_id := _nearest_station_service()
+		if not service_id.is_empty():
+			actions["station_service"] = service_id
 		return actions
 	if current == "city":
 		for obstacle in _building_collision_obstacles:
