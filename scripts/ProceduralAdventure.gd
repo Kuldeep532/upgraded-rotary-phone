@@ -1,7 +1,7 @@
 class_name ProceduralAdventure
 extends RefCounted
 ## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
-## The eight authored campaign stories remain intact and available as a separate mode.
+## Procedural adventures remain a separate mode from the unified authored main campaign.
 
 static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode: bool = true) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
