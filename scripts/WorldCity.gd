@@ -3755,8 +3755,7 @@ func _update_wildlife_threat(delta: float) -> void:
 
 
 func _build_cityscape(rng: RandomNumberGenerator) -> void:
-	# A broad, procedural skyline frames city-protection missions. Each city district
-	# expands into a seven-by-seven walkable block grid around the main avenues.
+	# Shared building kits keep every generated city consistent and varied.
 	var road := BoxMesh.new()
 	road.size = Vector3(18.0, 0.08, 100000.0 if _endless_roaming else 84.0)
 	_mi(road, Color(0.075, 0.085, 0.1), Vector3.ZERO)
@@ -3769,19 +3768,11 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 			if side == 1.0 and index == 4:
 				continue
 			var height := rng.randf_range(9.0, 25.0)
-			var width := rng.randf_range(5.0, 9.0)
-			var depth := rng.randf_range(5.0, 10.0)
-			var building := BoxMesh.new()
-			building.size = Vector3(width, height, depth)
-			var building_position := Vector3(side * rng.randf_range(13.0, 24.0), height * 0.5, -42.0 + float(index) * 10.5)
-			var shade := Color(0.22, 0.29, 0.36).lerp(Color(0.42, 0.47, 0.52), rng.randf())
-			_mi(building, shade, building_position)
-			_building_collision_obstacles.append({"position":building_position,"radius":maxf(width, depth) * 0.5 + 0.9})
-			for floor_index in range(maxi(2, int(height / 3.2))):
-				var windows := BoxMesh.new()
-				windows.size = Vector3(width * 0.72, 0.42, 0.08)
-				var window_color := Color(0.92, 0.72, 0.32) if rng.randf() > 0.35 else Color(0.16, 0.28, 0.38)
-				_mi(windows, window_color, Vector3(building_position.x, 1.5 + float(floor_index) * 2.5, building_position.z + depth * 0.51))
+			var width := rng.randf_range(7.0, 10.0)
+			var depth := rng.randf_range(7.0, 10.0)
+			var building_position := Vector3(side * rng.randf_range(14.0, 24.0), 0.0, -42.0 + float(index) * 10.5)
+			var building_data: Dictionary = ProceduralBuildingSystem.build(_stage, rng, building_position, "", width, depth, height)
+			_building_collision_obstacles.append(building_data)
 	_build_ranger_station()
 	_build_vehicle_workshop()
 	for lamp_z in range(-32, 40, 16):
@@ -3795,7 +3786,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		lamp.height = 0.28
 		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
-	# Expand the city into a deterministic, walkable district. Only this city scene builds it.
+	# The wider district uses the same kits, palettes and furnishing rules.
 	var district_obstacles: Array[Dictionary] = ProceduralCityDistrict.build(_stage, rng.randi(), 3)
 	_building_collision_obstacles.append_array(district_obstacles)
 	var city_life := ProceduralCityLife.new()
@@ -4728,19 +4719,15 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		rock.height = rock.radius * rng.randf_range(0.55, 0.9)
 		_add_endless_mesh(chunk, rock, Color(0.35, 0.37, 0.34), center + Vector3(rng.randf_range(-118.0, 118.0), 0.2, rng.randf_range(-118.0, 118.0)))
 	if region_setting == "city":
+		# City regions draw from the same reusable building catalogue.
 		for building_index in range(16):
-			var building := BoxMesh.new()
-			var width := rng.randf_range(5.0, 10.0)
-			var depth := rng.randf_range(5.0, 10.0)
-			var height := rng.randf_range(8.0, 26.0)
-			building.size = Vector3(width, height, depth)
-			var bx := rng.randf_range(-105.0, 105.0)
-			var bz := rng.randf_range(-105.0, 105.0)
-			var building_colour: Color = [Color(0.34, 0.39, 0.44), Color(0.48, 0.5, 0.52), Color(0.58, 0.48, 0.34)][building_index % 3]
-			_add_endless_mesh(chunk, building, building_colour, center + Vector3(bx, height * 0.5, bz))
-			var roof := BoxMesh.new()
-			roof.size = Vector3(width + 0.3, 0.35, depth + 0.3)
-			_add_endless_mesh(chunk, roof, Color(0.18, 0.2, 0.23), center + Vector3(bx, height + 0.18, bz))
+			var width := rng.randf_range(8.0, 13.0)
+			var depth := rng.randf_range(8.0, 13.0)
+			var height := rng.randf_range(8.0, 28.0)
+			var bx := rng.randf_range(-104.0, 104.0)
+			var bz := rng.randf_range(-104.0, 104.0)
+			var building_position := center + Vector3(bx, 0.0, bz)
+			ProceduralBuildingSystem.build(chunk, rng, building_position, "", width, depth, height)
 	elif region_setting == "island":
 		for palm_index in range(9):
 			var palm := CylinderMesh.new()
