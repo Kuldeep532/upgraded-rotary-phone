@@ -92,6 +92,18 @@ async function handle(req: Request, body: Record<string, unknown>) {
   const profile = auth.profile!;
   if (profile.profile_kind === "guest") return reply({ error: "ONLINE_ACCOUNT_REQUIRED" }, 403);
 
+  if (action === "following_players") {
+    const { data: links, error: linksError } = await admin.from("game_player_connections")
+      .select("followed_id").eq("follower_id", user.id).limit(100);
+    if (linksError) throw linksError;
+    const followedIds = [...new Set((links ?? []).map((row: { followed_id: string }) => row.followed_id))];
+    if (!followedIds.length) return reply({ players: [] });
+    const { data: players, error: playersError } = await admin.from("game_profiles")
+      .select("username,character_id,badge_label,profile_kind").in("user_id", followedIds)
+      .neq("profile_kind", "guest").limit(100);
+    if (playersError) throw playersError;
+    return reply({ players: players ?? [] });
+  }
   if (action === "search_players") {
     const term = clean(body.query, 24);
     if (term.length < 2) return reply({ players: [] });
