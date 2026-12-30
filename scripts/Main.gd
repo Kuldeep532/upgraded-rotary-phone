@@ -17,6 +17,7 @@ var _current_scene_info: Dictionary = {}
 var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
+var _free_vehicle_finish_announced: bool = false
 var _native_accessibility_plugin: Object
 var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
@@ -61,7 +62,16 @@ func _process(delta: float) -> void:
 			world.consume_endless_region_change()
 			if world.last_move_succeeded:
 				_recent_blocked_moves = 0
-				audio.play_movement_step(world.get_footstep_surface(), movement_pace)
+				if world.is_free_vehicle_mode_active():
+					if world._free_vehicle_audio_cooldown <= 0.0:
+						audio.play_cue(world.get_free_vehicle_audio_cue())
+						world._free_vehicle_audio_cooldown = 1.5
+					var vehicle_status: Dictionary = world.get_free_vehicle_status()
+					if bool(vehicle_status.get("finished", false)) and not _free_vehicle_finish_announced:
+						_free_vehicle_finish_announced = true
+						hud.announce_action("Race complete. You travelled %d metres in %d seconds." % [int(vehicle_status.get("distance",0.0)), int(vehicle_status.get("elapsed",0.0))])
+				else:
+					audio.play_movement_step(world.get_footstep_surface(), movement_pace)
 			else:
 				_recent_blocked_moves += 1
 				if _recent_blocked_moves == 2 and hud != null:
@@ -1097,7 +1107,7 @@ func _launch_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	if index < 0 and index != -3 and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+	if index < 0 and index not in [-3, -4, -5, -6] and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
 		hud.show_feedback("Advanced Adventure requires a private invited player account. Open Profile and sign in to continue. Your basic Guest Mode story remains available.", false, 7.0)
 		hud.show_profile()
 		return
@@ -1117,6 +1127,12 @@ func _launch_story(index: int) -> void:
 		elif index == -3:
 			seed_value = int(Time.get_unix_time_from_system()) ^ 0x51A7
 		world.begin_endless_exploration()
+		if index in [-4, -5, -6]:
+			var vehicle_kind := "car" if index == -4 else ("bike" if index == -5 else "aircraft")
+			var vehicle_result: Dictionary = world.begin_free_vehicle_mode(vehicle_kind)
+			hud.announce_action(String(vehicle_result.get("message", "Free vehicle activity is ready.")))
+			if not bool(vehicle_result.get("success", false)):
+				hud.show_feedback(String(vehicle_result.get("message", "Vehicle activity could not start.")), false, 5.0)
 		var current_region := world.get_current_endless_region()
 		mission.start_free_adventure(seed_value, current_region)
 		_on_endless_region_discovered(world.get_current_endless_region())
