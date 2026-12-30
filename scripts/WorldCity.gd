@@ -2501,7 +2501,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 			_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
 		return travel_result
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
-	if bool(_cfg.get("river", false)):
+	if bool(_cfg.get("river", false)) and _boarded_vehicle_kind not in ["boat", "amphibious"]:
 		if bool(_cfg.get("fall", false)):
 			if direction.y > 0.5 and _player_position.z < river_z and _player_position.z >= river_z - 7.0:
 				jump_player()
@@ -2571,7 +2571,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if next.distance_to(_player_position) < 0.05:
 		return "You have reached the edge of this area. Choose another direction."
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
-	if bool(_cfg.get("river", false)) and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
+	if bool(_cfg.get("river", false)) and _boarded_vehicle_kind not in ["boat", "amphibious"] and absf(next.z - river_z) < 5.0 and absf(next.x) < (6.0 if current == "deep_river" else 2.6):
 		return "River ahead. Stop and choose a safe route."
 	if bool(_cfg.get("fall", false)) and _player_position.z < -2.0 and _player_position.z > -8.0 and absf(direction.x) > 0.1 and absf(next.x) >= 5.8 and absf(next.x) <= 9.0:
 		_player_position = next
@@ -2645,9 +2645,13 @@ func retrace_travelled_route() -> String:
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		return "Route return is waiting for your current movement to finish."
 	if is_instance_valid(_boarded_vehicle):
+		_boarded_vehicle.position = _player_position
 		_boarded_vehicle = null
 		_boarded_vehicle_kind = ""
+		_player_position += Vector3(0.0, 0.0, 2.8)
 		_avatar_rig.visible = true
+		_avatar_rig.position = _player_position
+		_record_travel_position()
 	var route: Array[Vector3] = _travel_history.duplicate()
 	_climb_in_progress = true
 	for index in range(route.size() - 2, -1, -1):
@@ -3564,6 +3568,8 @@ func _build_vehicle_fleet() -> void:
 		return
 	_boarded_vehicle = null
 	_boarded_vehicle_kind = ""
+	if is_instance_valid(_avatar_rig):
+		_avatar_rig.visible = true
 	_vehicle_roots.clear()
 	_aircraft_pass_active = false
 	_vehicle_audio_cooldown = 0.0
