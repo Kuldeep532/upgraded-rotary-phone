@@ -12,7 +12,7 @@ The generated concept image is the visual direction reference for The Wildlands 
 - The map should remain optional and should not replace the existing three main menu choices.
 
 ## Implementation status
-The existing WorldAtlas script supplies a global coordinate foundation and approximate continent classification. The generated concept image is not a runtime map asset. Detailed coastlines, country boundaries, city data, roads, interactive region selection, and a rendered globe/map screen remain to be implemented.
+The WorldAtlas script supplies a global coordinate foundation and approximate continent classification. The in-game World Atlas navigation screen now exposes nearby, national, international and world levels, with continent selection and screen-reader-friendly controls. The generated concept image is not a runtime map asset. Detailed coastlines, country boundaries, city data, roads, live player location, discovered destination markers, route previews and rendered map artwork remain to be implemented. The current UI must not imply that these missing geographic systems are already live.
 
 
 ## Hierarchical map navigation — agreed interaction
