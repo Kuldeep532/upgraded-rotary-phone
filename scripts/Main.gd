@@ -880,7 +880,7 @@ func _on_attack_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
-	if bool(result.get("success", false)):
+	if bool(result.get("success", false)) and bool(result.get("hostile_person", false)) and bool(result.get("encounter_complete", false)):
 		mission.register_mission_action("attack")
 	_show_world_action_result(result, "web_shot")
 
@@ -977,7 +977,7 @@ func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.fire_at_bandit()
-	if bool(result.get("success", false)):
+	if bool(result.get("success", false)) and bool(result.get("hostile_person", false)) and bool(result.get("encounter_complete", false)):
 		mission.register_mission_action("fire")
 	_show_world_action_result(result, String(result.get("sound", "warning_soft")))
 

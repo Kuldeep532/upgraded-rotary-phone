@@ -4479,7 +4479,7 @@ func _refresh_bandit_encounter() -> void:
 	if not _endless_roaming and not verdant_encounter:
 		return
 	var story_text := (String(_scene_info.get("text", "")) + " " + String(_scene_info.get("objective", ""))).to_lower()
-	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber","iron veil","hostile outpost","armed intruder","raider camp","smuggler convoy","illegal weapons","hostile patrol"]
+	var hostile_words := ["bandit","gang","raider","poacher","smuggler","robber","hostage","ambush","blockade","interception","convoy","outpost","hostile","iron veil","armed intruder","raider camp","smuggler convoy","illegal weapons","hostile patrol"]
 	var is_hostile_mission := false
 	for word in hostile_words:
 		if story_text.contains(word):
@@ -4488,12 +4488,12 @@ func _refresh_bandit_encounter() -> void:
 	if not is_hostile_mission:
 		return
 	var names := ["Gang lookout","Outpost guard","Outpost captain"]
-	var enemy_health := [2, 4, 7]
+	var restraint_points := [1, 2, 3]
 	for index in range(3):
 		var angle := (TAU / 3.0) * float(index)
 		var spawn_position := _player_position + Vector3(cos(angle) * 13.0, 0.0, sin(angle) * 13.0 - 5.0)
 		var actor := _create_bandit_actor(spawn_position, index)
-		_bandit_nodes.append({"node":actor,"health":enemy_health[index],"max_health":enemy_health[index],"name":names[index],"phase":float(index) * 1.7,"role":"Elite leader" if index == 2 else ("Armoured guard" if index == 1 else "Lookout")})
+		_bandit_nodes.append({"node":actor,"restraint_points":restraint_points[index],"name":names[index],"phase":float(index) * 1.7,"role":"Elite leader" if index == 2 else ("Armoured guard" if index == 1 else "Lookout")})
 	var cache := Node3D.new()
 	cache.name = "RangerWeaponCache"
 	cache.position = _player_position + Vector3(3.2, 0.0, 2.5)
@@ -4830,17 +4830,39 @@ func attack_nearby_bandit() -> Dictionary:
 	if best_index < 0:
 		return {"success":false,"message":"No hostile attacker is close enough to restrain."}
 	_combat_cooldown = 0.7
+	return _apply_hostile_restraint(best_index, 1, 12.0, "Close-range restraint")
+
+
+func _apply_hostile_restraint(target_index: int, restraint_strength: int, hold_seconds: float, method_name: String) -> Dictionary:
+	if target_index < 0 or target_index >= _bandit_nodes.size():
+		return {"success":false,"message":"The hostile target is no longer in range."}
 	if is_instance_valid(_avatar_rig):
-		_avatar_rig.apply_scene_action("attack")
+		_avatar_rig.apply_scene_action("fire" if method_name == "Rescue net" else "attack")
 	if is_instance_valid(_niharika_rig):
 		_niharika_rig.apply_scene_action("warning")
-	var entry: Dictionary = _bandit_nodes[best_index]
-	entry["web_trapped_timer"] = maxf(float(entry.get("web_trapped_timer", 0.0)), 12.0)
+	var entry: Dictionary = _bandit_nodes[target_index]
 	var actor := entry.get("node") as Node3D
+	var enemy_name := String(entry.get("name", "Hostile attacker"))
+	var remaining_points := maxi(0, int(entry.get("restraint_points", 1)) - restraint_strength)
 	if is_instance_valid(actor):
 		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.25, 0.82, 0.95))
-	_bandit_nodes[best_index] = entry
-	return {"success":true,"restrained":true,"hostile_person":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " is safely restrained for a short time. No one is injured. Use the time to move civilians to safety."}
+	if remaining_points <= 0:
+		if is_instance_valid(actor):
+			actor.visible = false
+			actor.queue_free()
+		_bandit_nodes.remove_at(target_index)
+		var remaining_enemies := _bandit_nodes.size()
+		var complete := remaining_enemies == 0
+		var result_message := enemy_name + " is safely restrained and ready for ranger handover. No one is injured. "
+		if complete:
+			result_message += "All hostile attackers are secured. The combat objective is complete; move to the gold mission marker."
+		else:
+			result_message += str(remaining_enemies) + " hostile attacker(s) remain. Keep civilians behind cover."
+		return {"success":true,"restrained":true,"hostile_person":true,"encounter_complete":complete,"remaining_enemies":remaining_enemies,"enemy_name":enemy_name,"message":result_message}
+	entry["restraint_points"] = remaining_points
+	entry["web_trapped_timer"] = maxf(float(entry.get("web_trapped_timer", 0.0)), hold_seconds)
+	_bandit_nodes[target_index] = entry
+	return {"success":true,"restrained":true,"hostile_person":true,"encounter_complete":false,"remaining_enemies":_bandit_nodes.size(),"enemy_name":enemy_name,"message":method_name + " catches " + enemy_name + ". Keep the pressure on while the target is held; " + str(remaining_points) + " more restraint point(s) are needed to secure this attacker. No one is injured."}
 
 
 func fire_at_bandit() -> Dictionary:
@@ -4867,17 +4889,10 @@ func fire_at_bandit() -> Dictionary:
 	if best_index < 0:
 		return {"success":false,"message":"No hostile attacker is within safe range. Never aim at civilians or wildlife."}
 	_weapon_ammo -= 1
-	if is_instance_valid(_avatar_rig):
-		_avatar_rig.apply_scene_action("fire")
-	if is_instance_valid(_niharika_rig):
-		_niharika_rig.apply_scene_action("warning")
-	var entry: Dictionary = _bandit_nodes[best_index]
-	entry["web_trapped_timer"] = maxf(float(entry.get("web_trapped_timer", 0.0)), 18.0)
-	var actor := entry.get("node") as Node3D
-	if is_instance_valid(actor):
-		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.86, 0.96))
-	_bandit_nodes[best_index] = entry
-	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
+	var result := _apply_hostile_restraint(best_index, 2, 18.0, "Rescue net")
+	result["sound"] = "web_shot"
+	result["message"] = String(result.get("message", "")) + " Rescue-tool charges remaining: " + str(_weapon_ammo) + "."
+	return result
 
 func rest_at_safe_camp() -> Dictionary:
 	if current in ["deep_river", "storm"]:
