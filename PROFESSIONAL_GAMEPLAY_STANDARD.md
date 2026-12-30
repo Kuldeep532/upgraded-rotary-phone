@@ -14,9 +14,9 @@ This document defines the player-facing quality bar for Jungle Survivor. It is a
 
 ## Non-negotiable story and purpose
 
-- Preserve the existing eight-chapter Canopy Guardian story and the Endless Adventure mode.
+- Preserve all eight original Canopy Guardian chapters, the two extended story journeys, and Endless Adventure mode.
 - Keep the central purpose: protect people, help communities, respect wildlife and choose what is right under pressure.
-- Action can be intense, but presentation remains non-graphic. Wildlife is not a target for rewards. Defensive force is only a last resort when a dangerous animal is actively attacking.
+- Action can be intense, but presentation remains non-graphic. Wildlife is never a target for rewards or attacks. Use distance, cover, warning signals and non-injuring deterrents when an animal becomes dangerous.
 - Every major mission should leave the player with a practical lesson about preparation, patience, courage, teamwork, compassion, accountability or learning from mistakes.
 - A loss must explain what went wrong and offer a fair way to learn and try again. Do not punish a player with an unwinnable soft lock.
 
