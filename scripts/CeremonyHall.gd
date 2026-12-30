@@ -82,10 +82,13 @@ func _build_hall() -> void:
 	for x in [-2.2, 2.2]:
 		for z in [-5.8, -4.2]:
 			_mesh(_stage_root, leg, Color(0.25, 0.14, 0.1), Vector3(x, 0.5, z))
-	_build_cake(Vector3(0, 1.35, -5.0))
+	if celebration_kind in ["wedding", "marriage"]:
+		_build_wedding_stage()
+	else:
+		_build_cake(Vector3(0, 1.35, -5.0))
+		_build_decorations()
 	_build_food_counter()
 	_build_seating()
-	_build_decorations()
 	_camera = Camera3D.new()
 	_camera.position = Vector3(0, 5.2, 15.5)
 	_camera.look_at(Vector3(0, 2.2, -2.0), Vector3.UP)
@@ -160,6 +163,66 @@ func _build_decorations() -> void:
 	label_light.light_energy = 1.4
 	label_light.omni_range = 12.0
 	add_child(label_light)
+
+
+func _build_wedding_stage() -> void:
+	# A distinct, calm mandap replaces birthday balloons and the cake table.
+	var aisle := BoxMesh.new()
+	aisle.size = Vector3(4.0, 0.08, 15.0)
+	_mesh(_stage_root, aisle, Color(0.62, 0.12, 0.2), Vector3(0, 0.3, 1.0))
+	var platform := BoxMesh.new()
+	platform.size = Vector3(9.0, 0.55, 7.0)
+	_mesh(_stage_root, platform, Color(0.55, 0.34, 0.18), Vector3(0, 0.48, -5.0))
+	var platform_top := BoxMesh.new()
+	platform_top.size = Vector3(8.6, 0.12, 6.6)
+	_mesh(_stage_root, platform_top, Color(0.82, 0.68, 0.42), Vector3(0, 0.82, -5.0))
+	var pillar_colour := Color(0.72, 0.48, 0.22)
+	for x in [-3.5, 3.5]:
+		for z in [-7.4, -2.6]:
+			var pillar := CylinderMesh.new()
+			pillar.top_radius = 0.16
+			pillar.bottom_radius = 0.22
+			pillar.height = 3.8
+			_mesh(_stage_root, pillar, pillar_colour, Vector3(x, 2.75, z))
+			for y in [1.15, 4.35]:
+				var ring := CylinderMesh.new()
+				ring.top_radius = 0.34
+				ring.bottom_radius = 0.34
+				ring.height = 0.16
+				_mesh(_stage_root, ring, Color(0.78, 0.18, 0.28), Vector3(x, y, z))
+	var canopy := BoxMesh.new()
+	canopy.size = Vector3(8.0, 0.22, 5.4)
+	_mesh(_stage_root, canopy, Color(0.72, 0.16, 0.25), Vector3(0, 4.75, -5.0))
+	for i in range(13):
+		var flower := SphereMesh.new()
+		flower.radius = 0.18
+		flower.height = 0.22
+		var x_pos := -3.6 + float(i) * 0.6
+		_mesh(_stage_root, flower, Color(0.96, 0.72, 0.22), Vector3(x_pos, 4.58, -7.72))
+		_mesh(_stage_root, flower, Color(0.96, 0.72, 0.22), Vector3(x_pos, 4.58, -2.28))
+	# Sacred fire is represented by a contained ceremonial bowl, not a damaging effect.
+	var fire_bowl := CylinderMesh.new()
+	fire_bowl.top_radius = 0.85
+	fire_bowl.bottom_radius = 0.62
+	fire_bowl.height = 0.5
+	_mesh(_stage_root, fire_bowl, Color(0.48, 0.27, 0.16), Vector3(0, 1.15, -5.0))
+	var flame := SphereMesh.new()
+	flame.radius = 0.28
+	flame.height = 0.72
+	_mesh(_stage_root, flame, Color(1.0, 0.48, 0.12), Vector3(0, 1.55, -5.0))
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var lamp := CylinderMesh.new()
+			lamp.top_radius = 0.12
+			lamp.bottom_radius = 0.18
+			lamp.height = 0.24
+			_mesh(_stage_root, lamp, Color(0.92, 0.68, 0.28), Vector3(side * 2.8, 0.5, 2.0 + float(i) * 2.0))
+	var warm_light := OmniLight3D.new()
+	warm_light.position = Vector3(0, 3.2, -5.0)
+	warm_light.light_color = Color(1.0, 0.58, 0.28)
+	warm_light.light_energy = 1.1
+	warm_light.omni_range = 10.0
+	add_child(warm_light)
 
 func enjoy_food() -> String:
 	_food_servings += 1
