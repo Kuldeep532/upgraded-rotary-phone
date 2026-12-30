@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 				_recent_blocked_moves += 1
 				if _recent_blocked_moves == 2 and hud != null:
 					hud.announce_action("Route guidance. " + world.get_mission_site_guidance())
-				if _recent_blocked_moves >= 3 and not world._endless_roaming:
+				if _recent_blocked_moves >= 3:
 					_recent_blocked_moves = 0
 					call_deferred("_on_teleport_room_requested")
 	else:
@@ -1068,7 +1068,7 @@ func _on_movement_requested(direction: Vector2) -> void:
 			var route_hint := world.get_mission_site_guidance()
 			hud.show_feedback("Route guidance. " + route_hint, false, 4.0)
 			hud.announce_action("Route guidance. " + route_hint)
-		if _recent_blocked_moves >= 3 and not world._endless_roaming:
+		if _recent_blocked_moves >= 3:
 			var recovery_report: String = await world.use_teleport_room(true)
 			_recent_blocked_moves = 0
 			audio.play_cue("teleport_arrive")
