@@ -218,6 +218,7 @@ var _team_status_label: Label
 var _team_results: VBoxContainer
 var _team_following: VBoxContainer
 var _start_online_players: VBoxContainer
+var _start_selected_players: Dictionary = {}
 var _team_selected_members: Dictionary = {}
 var _team_following_loaded: bool = false
 var _team_invite_queue: Array[String] = []
@@ -1351,6 +1352,7 @@ func show_menu(in_story: bool) -> void:
 
 
 func show_start_game_screen() -> void:
+	_start_selected_players.clear()
 	var box := _open_modal("operation_select")
 	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
@@ -1362,6 +1364,7 @@ func show_start_game_screen() -> void:
 	_start_online_players = VBoxContainer.new()
 	_start_online_players.add_theme_constant_override("separation", 8)
 	box.add_child(_start_online_players)
+	box.add_child(_button("CONTINUE WITH SELECTED PEOPLE", _continue_with_selected_online_players, 24, 82.0))
 	if _team_access_token.is_empty():
 		var sign_in_note := _label(20, Color(0.82, 0.9, 0.86))
 		sign_in_note.text = "Sign in to see which people you follow are online."
@@ -3198,6 +3201,27 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 				call_deferred("_team_request", "following_players")
 
 
+func _on_start_online_player_toggled(selected: bool, username: String) -> void:
+	if selected:
+		_start_selected_players[username] = true
+	else:
+		_start_selected_players.erase(username)
+
+
+func _continue_with_selected_online_players() -> void:
+	if _team_access_token.is_empty():
+		show_feedback("Sign in to invite people to an online game.", false, 5.0)
+		return
+	if _start_selected_players.is_empty():
+		show_feedback("Select at least one person who is online.", false, 4.0)
+		return
+	_team_selected_members.clear()
+	for username in _start_selected_players.keys():
+		if _team_selected_members.size() < 3:
+			_team_selected_members[String(username)] = true
+	show_team_screen(_team_access_token)
+
+
 func send_presence_ping() -> void:
 	if not _team_access_token.is_empty():
 		_team_request("presence_ping")
@@ -3215,9 +3239,14 @@ func _render_start_online_players(players: Array) -> void:
 		return
 	for player in players:
 		var online_name := String(player.get("username", "Player"))
-		var online_label := _label(22, GOOD)
-		online_label.text = online_name + " — Online"
-		_start_online_players.add_child(online_label)
+		var online_check := CheckButton.new()
+		online_check.text = online_name + " — Online"
+		online_check.button_pressed = _start_selected_players.has(online_name)
+		online_check.custom_minimum_size = Vector2(0, 72)
+		online_check.add_theme_font_size_override("font_size", 22)
+		online_check.accessibility_name = "Select " + online_name + " to play together"
+		online_check.toggled.connect(_on_start_online_player_toggled.bind(online_name))
+		_start_online_players.add_child(online_check)
 
 
 func _render_following_players(players: Array) -> void:
@@ -3225,7 +3254,6 @@ func _render_following_players(players: Array) -> void:
 		return
 	for child in _team_following.get_children():
 		child.queue_free()
-	_team_selected_members.clear()
 	if players.is_empty():
 		var empty := _label(20, Color(0.8, 0.86, 0.88))
 		empty.text = "Your Following list is empty, or no eligible online accounts are available yet. Use Search to find a connected player."
@@ -3235,7 +3263,7 @@ func _render_following_players(players: Array) -> void:
 		var username := String(player.get("username", "Player"))
 		var member_check := CheckButton.new()
 		member_check.text = username
-		member_check.button_pressed = false
+		member_check.button_pressed = _team_selected_members.has(username)
 		member_check.custom_minimum_size = Vector2(0, 72)
 		member_check.add_theme_font_size_override("font_size", 23)
 		member_check.accessibility_name = "Select " + username + " for your team"
