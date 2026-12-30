@@ -23,6 +23,7 @@ var _presence_elapsed: float = 0.0
 var _native_accessibility_plugin: Object
 var _location_plugin: Object
 var _auto_prompt_scene_id: String = ""
+var _action_prompt_scene_id: String = ""
 var _system_screen_reader_active: bool = false
 var account_gate
 var _online_profile: Dictionary = {}
@@ -137,6 +138,15 @@ func _try_auto_open_mission_options() -> void:
 	if scene_id.is_empty() or scene_id == _auto_prompt_scene_id:
 		return
 	if world.is_at_mission_site():
+		if not mission.is_required_action_complete():
+			if _action_prompt_scene_id != scene_id:
+				_action_prompt_scene_id = scene_id
+				var required_action := mission.required_action_for_current_scene()
+				var action_hint := "Use the nearby rescue restraint or approved rescue tool on a hostile attacker. Mission choices will open after the action is complete." if required_action == "combat" else "Complete the required field action before continuing."
+				hud.show_feedback(action_hint, false, 6.0)
+				hud.announce_action(action_hint)
+			return
+		_action_prompt_scene_id = ""
 		_auto_prompt_scene_id = scene_id
 		if scene_id in ["c20", "s_rescue_plan"]:
 			hud.show_feedback("Rescue point reached. Use the RESCUE action from firm ground to help the waiting volunteer.", true, 5.0)
@@ -867,6 +877,8 @@ func _on_attack_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("attack")
 	_show_world_action_result(result, "web_shot")
 
 func _on_vehicle_travel_requested() -> void:
@@ -962,6 +974,8 @@ func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.fire_at_bandit()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("fire")
 	_show_world_action_result(result, String(result.get("sound", "warning_soft")))
 
 func _on_weapon_cycle_requested() -> void:
@@ -1293,6 +1307,7 @@ func _on_scene(info: Dictionary) -> void:
 	if audio != null:
 		audio.set_fire_active(false)
 	_auto_prompt_scene_id = ""
+	_action_prompt_scene_id = ""
 	var scene_id := String(info.get("scene_id", ""))
 	var field_challenge := String(info.get("field_challenge", ""))
 	var learning_card := String(info.get("learning_card", ""))
