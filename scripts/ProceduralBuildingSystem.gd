@@ -53,8 +53,11 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	_add_box(parent, Vector3(0.22, 2.65, 0.24), trim_colour, origin + Vector3(width * 0.19, 1.33, -half_d - 0.12))
 	_add_box(parent, Vector3(width * 0.4, 0.22, 1.4), Color(0.42, 0.43, 0.42), origin + Vector3(0.0, 0.12, -half_d - 1.0))
 	_add_box(parent, Vector3(width * 0.56, 0.72, 0.16), sign_colour, origin + Vector3(0.0, actual_height - 1.35, -half_d - 0.18))
-	# Room dressing is generated from the building's purpose and remains inside its footprint.
-	_build_interior(parent, rng, origin, width, depth, actual_height, String(data.get("furniture", "office")))
+	# Room dressing and stock are generated from the building purpose.
+	var furniture_kind := String(data.get("furniture", "office"))
+	_build_interior(parent, rng, origin, width, depth, actual_height, furniture_kind)
+	var generated_inventory := generate_inventory(rng, furniture_kind, floors)
+	parent.set_meta("last_generated_building_inventory", generated_inventory)
 	# Exterior details: wall lights, planters and a small public seating area.
 	for side in [-1.0, 1.0]:
 		_add_box(parent, Vector3(0.16, 0.55, 0.16), trim_colour, origin + Vector3(side * (half_w + 0.28), 2.8, -half_d - 0.2))
@@ -62,7 +65,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 		_add_box(parent, Vector3(0.36, 0.42, 0.36), Color(0.15, 0.34, 0.18), origin + Vector3(side * (half_w + 0.9), 0.62, -half_d + 0.4))
 	_add_box(parent, Vector3(1.8, 0.18, 0.48), trim_colour, origin + Vector3(0.0, 0.62, -half_d - 2.1))
 	_add_box(parent, Vector3(1.8, 0.18, 0.12), trim_colour, origin + Vector3(0.0, 0.95, -half_d - 2.3))
-	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"radius":maxf(width, depth) * 0.5 + 1.0,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home"))}
+	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"radius":maxf(width, depth) * 0.5 + 1.0,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home")),"floors":floors,"inventory":generated_inventory,"inventory_units":int(generated_inventory.get("total_units", 0))}
 
 static func type_for_index(index: int, seed_value: int = 0) -> String:
 	return String(BUILDING_TYPES[posmod(index + seed_value, BUILDING_TYPES.size())].get("id", "home"))
@@ -131,3 +134,26 @@ static func _add(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -
 	instance.position = position
 	parent.add_child(instance)
 	return instance
+
+
+static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: String, floors: int = 1) -> Dictionary:
+	# Compact stock records: thousands of buildings can have unique contents
+	# without creating a MeshInstance3D for every item.
+	var pools := {
+		"home": ["chair", "table", "bed", "cupboard", "lamp", "books", "clothes", "cooking pot", "food packet", "water bottle", "toolbox", "blanket"],
+		"shop": ["food crate", "water bottle", "grain sack", "fruit basket", "medicine box", "cleaning supply", "cloth roll", "tool pack", "battery pack", "cooking oil"],
+		"medical": ["first-aid kit", "bandage pack", "clean water", "medical gloves", "medicine box", "stretcher", "sanitiser", "emergency blanket", "torch", "radio battery"],
+		"office": ["desk", "chair", "filing cabinet", "radio", "paper bundle", "computer", "battery pack", "first-aid kit", "torch", "water bottle"],
+		"garage": ["repair toolkit", "spare tyre", "engine part", "fuel canister", "battery", "rope", "metal sheet", "safety helmet", "repair kit", "water bottle"],
+		"school": ["desk", "chair", "book bundle", "notebook", "chalk box", "water bottle", "first-aid kit", "sports kit", "school bag", "science kit"]
+	}
+	var selected_pool: Array = pools.get(furniture_kind, pools["office"])
+	var stock: Array[Dictionary] = []
+	var total_units := 0
+	var item_count := rng.randi_range(5, 9) + mini(3, maxi(0, floors - 1))
+	for index in range(item_count):
+		var item_name := String(selected_pool[rng.randi_range(0, selected_pool.size() - 1)])
+		var quantity := rng.randi_range(1, 8) * maxi(1, floors)
+		stock.append({"item": item_name, "quantity": quantity})
+		total_units += quantity
+	return {"category": furniture_kind, "items": stock, "total_units": total_units}
