@@ -2459,6 +2459,9 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree():
 		return
 	_world_time += delta
+	if is_free_vehicle_mode_active():
+		_free_vehicle_elapsed += delta
+		_free_vehicle_audio_cooldown = maxf(0.0, _free_vehicle_audio_cooldown - delta)
 	if is_instance_valid(_mission_site_marker):
 		_mission_site_marker.rotation.y += delta * 0.42
 		_mission_site_marker.position.y = _mission_site_position.y + 0.22 + sin(_world_time * 2.0) * 0.045
@@ -4431,7 +4434,7 @@ func _update_bandits(delta: float) -> void:
 
 
 func get_contextual_actions() -> Dictionary:
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active()}
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
@@ -4502,6 +4505,12 @@ func get_contextual_actions() -> Dictionary:
 
 
 func use_nearby_vehicle() -> Dictionary:
+	if is_free_vehicle_mode_active():
+		var ended_kind := _free_vehicle_mode
+		var final_status := get_free_vehicle_status()
+		end_free_vehicle_mode()
+		var end_label := "Car race" if ended_kind == "car" else ("Bike race" if ended_kind == "bike" else "Airplane flight")
+		return {"success":true,"message":end_label + " ended. Distance travelled: %d metres. Time: %d seconds." % [int(final_status.get("distance",0.0)), int(final_status.get("elapsed",0.0))]}
 	var best_index := -1
 	var best_distance := 8.0
 	for index in range(_vehicle_roots.size()):
