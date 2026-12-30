@@ -3017,7 +3017,7 @@ func show_team_screen(access_token: String = "") -> void:
 	var box := _open_modal("team")
 	box.add_child(_head("TEAM OPERATIONS LOBBY", 42, ACCENT))
 	var team_help := _label(20, Color(0.82, 0.92, 0.88))
-	team_help.text = "Team play is always optional. First create a team, then add people you follow or search for a connected player. Invitations must be accepted before the team can start. Solo missions remain separate."
+	team_help.text = "Team play is always optional. First create a team, then select up to three people you follow or search for a connected player. Invitations must be accepted and every member must be ready before the team starts. Solo missions remain separate."
 	box.add_child(team_help)
 	_team_status_label = _label(23, Color.WHITE)
 	_team_status_label.text = "Checking your online team…"
@@ -3200,23 +3200,31 @@ func _render_following_players(players: Array) -> void:
 		member_check.custom_minimum_size = Vector2(0, 72)
 		member_check.add_theme_font_size_override("font_size", 23)
 		member_check.accessibility_name = "Select " + username + " for your team"
-		member_check.toggled.connect(func(selected: bool):
-			if selected:
-				_team_selected_members[username] = true
-			else:
-				_team_selected_members.erase(username)
-		)
+		member_check.toggled.connect(_on_following_member_toggled.bind(username))
 		_team_following.add_child(member_check)
 	_team_following.add_child(_button("ADD SELECTED MEMBERS", _queue_selected_team_members, 24, 82.0))
 
 
+func _on_following_member_toggled(selected: bool, username: String) -> void:
+	if selected:
+		_team_selected_members[username] = true
+	else:
+		_team_selected_members.erase(username)
+
+
 func _queue_selected_team_members() -> void:
+	if _team_current_id.is_empty():
+		if is_instance_valid(_team_status_label):
+			_team_status_label.text = "Create your team first, then add the selected members."
+		return
 	if _team_selected_members.is_empty():
 		if is_instance_valid(_team_status_label):
 			_team_status_label.text = "Select at least one person from your Following list first."
 		return
 	_team_invite_queue.clear()
 	for username in _team_selected_members.keys():
+		if _team_invite_queue.size() >= 3:
+			break
 		_team_invite_queue.append(String(username))
 	_team_selected_members.clear()
 	_invite_next_selected_member()
