@@ -3763,6 +3763,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		var lane := BoxMesh.new()
 		lane.size = Vector3(0.12, 0.1, 100000.0 if _endless_roaming else 84.0)
 		_mi(lane, Color(0.92, 0.76, 0.34), Vector3(lane_x, 0.07, 0.0))
+	var city_building_index := 0
 	for side in [-1.0, 1.0]:
 		for index in range(9):
 			if side == 1.0 and index == 4:
@@ -3771,8 +3772,10 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 			var width := rng.randf_range(7.0, 10.0)
 			var depth := rng.randf_range(7.0, 10.0)
 			var building_position := Vector3(side * rng.randf_range(14.0, 24.0), 0.0, -42.0 + float(index) * 10.5)
-			var building_data: Dictionary = ProceduralBuildingSystem.build(_stage, rng, building_position, "", width, depth, height)
+			var building_type := ProceduralBuildingSystem.type_for_index(city_building_index, 0)
+			var building_data: Dictionary = ProceduralBuildingSystem.build(_stage, rng, building_position, building_type, width, depth, height)
 			_building_collision_obstacles.append(building_data)
+			city_building_index += 1
 	_build_ranger_station()
 	_build_vehicle_workshop()
 	for lamp_z in range(-32, 40, 16):
@@ -4727,7 +4730,8 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			var bx := rng.randf_range(-104.0, 104.0)
 			var bz := rng.randf_range(-104.0, 104.0)
 			var building_position := center + Vector3(bx, 0.0, bz)
-			ProceduralBuildingSystem.build(chunk, rng, building_position, "", width, depth, height)
+			var building_type := ProceduralBuildingSystem.type_for_index(building_index, int(region.get("seed", 1)))
+			ProceduralBuildingSystem.build(chunk, rng, building_position, building_type, width, depth, height)
 	elif region_setting == "island":
 		for palm_index in range(9):
 			var palm := CylinderMesh.new()
