@@ -45,8 +45,8 @@ jobs:
           hud_source = Path("scripts/MobileHUD.gd").read_text(encoding="utf-8")
 
           checks = {
-              "Game title": 'config/name="Niharika Earth"' in project,
-              "Android launcher title": 'package/name="Niharika Earth"' in preset,
+              "Game title": 'config/name="Jungle Survivor"' in project,
+              "Android launcher title": 'package/name="Jungle Survivor"' in preset,
               "Internet permission": "permissions/internet=true" in preset,
               "Optional location permissions": "permissions/access_coarse_location=true" in preset and "permissions/access_fine_location=true" in preset,
               "Location service source": "fun requestCurrentLocation()" in Path("android_plugin/plugin/src/main/java/com/kuldeep/kittentts/KittenTTSAndroid.kt").read_text(encoding="utf-8"),
@@ -57,7 +57,7 @@ jobs:
               "Android ETC2 ASTC texture import": "textures/vram_compression/import_etc2_astc=true" in project,
               "Android export preset": 'name="Android"' in preset and 'platform="Android"' in preset,
               "Android package name": f'package/unique_name="{expected_package}"' in preset,
-              "Godot 4.8 supported Android target SDK": 'gradle_build/target_sdk=35' in preset,
+              "Godot 4.8 supported Android target SDK": 'gradle_build/target_sdk=36' in preset,
               "Android minimum SDK 24": 'gradle_build/min_sdk=24' in preset,
               "Procedural audio script": Path("scripts/ProceduralAudio.gd").is_file(),
               "Procedural movement audio generator": "func play_movement_step(" in audio,
