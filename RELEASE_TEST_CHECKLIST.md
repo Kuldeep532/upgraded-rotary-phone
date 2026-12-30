@@ -44,6 +44,16 @@ This is a one-pass release verification plan for the Android build. GitHub Actio
 10. Test audio on/off, individual sound settings, narration, spoken alerts, and push-to-talk permission only when a player chooses it.
 11. Test back navigation and exit confirmation from menus and gameplay.
 
+## Procedural city and building system
+
+1. Generate a city and confirm the shared building catalogue produces homes, apartments, shops, hospitals, police stations, fire stations, schools, workshops, transport buildings, market halls, community centres and hotels.
+2. Confirm every generated building has a floor, walls, roof, entrance opening, windows, facade trim, exterior lighting and nearby details.
+3. Confirm interiors receive purpose-matched furnishings: medical beds and counters, shop shelving and checkout counters, workshop equipment, school desks, and office or home furniture.
+4. Visit multiple city districts and endless city regions. Confirm they all use the same building system and vary their layouts, colours, dimensions and building types.
+5. Re-enter or regenerate the same seeded region and confirm its building layout and type selection remain consistent.
+6. Walk around generated buildings and confirm collision boundaries keep the player outside solid walls without blocking the open visual entrance. Do not expect general building entry or service interactions unless that building has a separately enabled entrance.
+7. Travel between regions and confirm distant city chunks are released while nearby chunks remain available. Check frame rate and memory use on the target Android phone with a dense city loaded.
+
 ## Offline, online and recovery checks
 
 1. Complete a mission offline, close the game, reopen it and confirm the local checkpoint is restored.
