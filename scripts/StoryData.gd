@@ -419,7 +419,7 @@ static func _get_legacy_story(index: int) -> Dictionary:
 static func _build_main_campaign() -> Dictionary:
 	var campaign := {
 		"id": "unified_guardian_campaign",
-		"title": "NIGHT DRIFT: The Verdant Signal",
+		"title": "NIGHTRIFT: The Verdant Signal",
 		"summary": "One continuous journey: investigate a mysterious signal, protect communities, rescue missing people, stop hostile operations and uncover the force threatening the living world.",
 		"target_seconds": 0.0,
 		"setting": "jungle",
