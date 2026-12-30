@@ -22,7 +22,9 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 	var mission_data: Dictionary = _make_solo_variant(generated) if solo_mode else generated
 	# Rotate required travel styles across generated operations. Every method is
 	# completed in the world before the mission decision can be accepted.
-	var travel_modes := ["walk", "vehicle", "teleport", "aircraft"]
+	var travel_modes := ["walk", "vehicle", "aircraft"]
+	if String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online":
+		travel_modes = ["walk", "vehicle", "teleport", "aircraft"]
 	var travel_mode := String(travel_modes[posmod(mission_sequence - 1, travel_modes.size())])
 	mission_data["travel_mode"] = travel_mode
 	var mission_scenes: Array = mission_data.get("scenes", [])
