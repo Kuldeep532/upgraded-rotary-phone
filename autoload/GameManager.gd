@@ -221,7 +221,7 @@ func get_story_partner_profile() -> Dictionary:
 		"player_follows_character": true,
 		"level": get_survival_level(),
 		"rank": get_survival_rank_name(),
-		"bio": "A central character of Niharika Earth. She is a fictional game character, not a real player account. Her journey level mirrors Kuldeep's game profile."
+		"bio": "I am the quiet compass of Niharika Earth — a keeper of courage, kindness and the promises that guide every journey. I walk beside the guardian, grow with every level, and remind every explorer that even the wildest world needs a gentle heart. I am a fictional story character, not a real player."
 	}
 
 
