@@ -1194,7 +1194,7 @@ func _on_endless_region_discovered(region: Dictionary) -> void:
 	var fish_text := ", ".join(PackedStringArray(fish_species))
 	var depth := int(region.get("water_depth", 1))
 	var water_depth_text := "shallow" if depth == 1 else ("medium-depth" if depth == 2 else "deep")
-	var message := "New region discovered: %s. Habitat: %s. Waterbody: %s, %s water. Freshwater fish include %s. Landmark: %s. Weather: %s. Wildlife signs: %s. Niharika is checking the map. Kavyanshu is coordinating the radio. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [region_name, biome, water, water_depth_text, fish_text, landmark, weather, wildlife]
+	var message := "New region discovered: %s. Habitat: %s. Waterbody: %s, %s water. Freshwater fish include %s. Landmark: %s. Weather: %s. Wildlife signs: %s. Your guardian companion is checking the map. Kavyanshu is coordinating the radio. Daisy is listening for movement. Use Mission Guide to hear the route and nearby details." % [region_name, biome, water, water_depth_text, fish_text, landmark, weather, wildlife]
 	if world != null:
 		audio.set_ambience(world.current, String(_current_scene_info.get("text", "")))
 	hud.show_feedback(message, true, 6.0)
