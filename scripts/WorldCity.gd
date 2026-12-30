@@ -107,6 +107,8 @@ var _last_vehicle_nearby_name: String = ""
 var _boarded_vehicle: Node3D
 var _boarded_vehicle_kind: String = ""
 var _travel_history: Array[Vector3] = []
+var _mission_teleport_completed: bool = false
+var _mission_airlift_completed: bool = false
 const MAX_TRAVEL_HISTORY_POINTS := 240
 const SURVIVAL_MAX_HEALTH := 100
 var _avatar_moving_timer: float = 0.0
@@ -245,6 +247,8 @@ func set_team_mission_active(active_value: bool) -> void:
 
 func show_story_scene(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
+	_mission_teleport_completed = false
+	_mission_airlift_completed = false
 	_rebuild_scene_cast()
 	var episode_name := String(_scene_info.get("header", ""))
 	if episode_name != _episode_key:
@@ -1113,6 +1117,11 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var landing := start + forward * 9.0
+	var required_travel_mode := String(_scene_info.get("required_travel_mode", "walk"))
+	if required_travel_mode == "aircraft":
+		_mission_site_position = _player_position + Vector3(0.0, 0.0, -72.0)
+	elif required_travel_mode == "teleport" and _endless_roaming:
+		_mission_site_position = _player_position + Vector3(sin(_angle), 0.0, -cos(_angle)) * 42.0
 	if mission_text.contains("high canopy flight rescue"):
 		landing = _mission_site_position + Vector3(0.0, 0.0, 1.5)
 	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
@@ -1171,6 +1180,7 @@ func _guardian_teleport() -> String:
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
+	_mission_teleport_completed = true
 	_spawn_combat_flash(origin + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
 	var fade := create_tween()
 	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
@@ -1188,6 +1198,15 @@ func _guardian_teleport() -> String:
 		_ensure_endless_chunks()
 	last_move_succeeded = true
 	return "Teleport complete. You are at the marked mission route. A Teleport Back button is now available if you need to return to the exact place where you started."
+
+
+
+func has_completed_scene_teleport() -> bool:
+	return _mission_teleport_completed
+
+
+func has_completed_mission_airlift() -> bool:
+	return _mission_airlift_completed
 
 
 func can_return_from_teleport() -> bool:
@@ -4672,6 +4691,7 @@ func use_nearby_vehicle() -> Dictionary:
 			best_distance = distance
 			best_index = index
 	if best_index < 0 and _aircraft_pass_active:
+		_mission_airlift_completed = true
 		_player_position += Vector3(0.0, 0.0, -72.0)
 		_sync_avatar()
 		_record_travel_position()
