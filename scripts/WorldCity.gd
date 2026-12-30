@@ -1117,11 +1117,6 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var landing := start + forward * 9.0
-	var required_travel_mode := String(_scene_info.get("required_travel_mode", "walk"))
-	if required_travel_mode == "aircraft":
-		_mission_site_position = _player_position + Vector3(0.0, 0.0, -72.0)
-	elif required_travel_mode == "teleport" and _endless_roaming:
-		_mission_site_position = _player_position + Vector3(sin(_angle), 0.0, -cos(_angle)) * 42.0
 	if mission_text.contains("high canopy flight rescue"):
 		landing = _mission_site_position + Vector3(0.0, 0.0, 1.5)
 	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
@@ -1860,6 +1855,11 @@ func _configure_mission_site() -> void:
 	else:
 		_mission_site_position = _trail_points[mini(1, _trail_points.size() - 1)] if not _trail_points.is_empty() else Vector3(0.0, 0.0, -5.0)
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var required_travel_mode := String(_scene_info.get("required_travel_mode", "walk"))
+	if required_travel_mode == "aircraft":
+		_mission_site_position = _player_position + Vector3(0.0, 0.0, -72.0)
+	elif required_travel_mode == "teleport" and _endless_roaming:
+		_mission_site_position = _player_position + Vector3(sin(_angle), 0.0, -cos(_angle)) * 42.0
 	if mission_text.contains("high canopy flight rescue"):
 		_mission_site_position.y = 6.0
 		var landing_deck := BoxMesh.new()
