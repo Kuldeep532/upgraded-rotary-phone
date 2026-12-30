@@ -4599,6 +4599,7 @@ func _spawn_stolen_supplies(drop_position: Vector3) -> void:
 	_pickup_nodes.append({"node":crate,"type":"supplies","name":"recovered village food and medical supplies"})
 
 
+
 func attack_nearby_bandit() -> Dictionary:
 	if _combat_cooldown > 0.0:
 		return {"success":false,"message":"Wait for the action to finish."}
@@ -4612,72 +4613,31 @@ func attack_nearby_bandit() -> Dictionary:
 				best_distance = distance
 				best_index = index
 	if best_index < 0:
-		return {"success":false,"message":"No hostile bandit is close enough for a defensive strike."}
+		return {"success":false,"message":"No hostile attacker is close enough to restrain."}
 	_combat_cooldown = 0.7
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.apply_scene_action("attack")
 	if is_instance_valid(_niharika_rig):
 		_niharika_rig.apply_scene_action("warning")
 	var entry: Dictionary = _bandit_nodes[best_index]
-	entry["health"] = int(entry.get("health", 3)) - 1
+	entry["web_trapped_timer"] = maxf(float(entry.get("web_trapped_timer", 0.0)), 12.0)
 	var actor := entry.get("node") as Node3D
 	if is_instance_valid(actor):
-		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.96, 0.58, 0.22))
-	if int(entry["health"]) <= 0:
-		if is_instance_valid(actor):
-			actor.queue_free()
-		_bandit_nodes.remove_at(best_index)
-		if _bandit_nodes.is_empty():
-			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"hostile_person":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. The route is safer. No graphic injury is shown."}
+		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.25, 0.82, 0.95))
 	_bandit_nodes[best_index] = entry
-	return {"success":true,"message":"Defensive strike landed. The bandit is weakened. Stay alert and protect the civilians."}
+	return {"success":true,"restrained":true,"hostile_person":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " is safely restrained for a short time. No one is injured. Use the time to move civilians to safety."}
 
 
 func fire_at_bandit() -> Dictionary:
 	if _selected_weapon.is_empty():
-		return {"success":false,"message":"Find and equip a ranger weapon case first."}
+		return {"success":false,"message":"Choose a rescue tool from a supply case first."}
 	if _weapon_ammo <= 0:
-		return {"success":false,"message":"No ammunition remains. Search for a ranger supply case."}
-	# A weapon can target dangerous wildlife only while it is actively stalking,
-	# charging or attacking. The result remains non-graphic and is self-defence.
+		return {"success":false,"message":"Your rescue-tool charges are empty. Find another supply case."}
+	# Peaceful and threatened wildlife are never targeted. A harmless sound-and-light
+	# deterrent creates distance and lets the animal leave without injury.
 	if _wildlife_threat_state in ["stalking", "charging", "attack"]:
-		var wildlife_index := -1
-		var wildlife_distance := 24.0
-		for index in range(_animal_roots.size()):
-			var wildlife_node := _animal_roots[index].get("node") as Node3D
-			var wildlife_kind := String(_animal_roots[index].get("kind", ""))
-			if wildlife_kind not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
-				continue
-			if is_instance_valid(wildlife_node):
-				var distance_to_wildlife := _player_position.distance_to(wildlife_node.position)
-				if distance_to_wildlife < wildlife_distance:
-					wildlife_distance = distance_to_wildlife
-					wildlife_index = index
-		if wildlife_index >= 0:
-			_weapon_ammo -= 1
-			var wildlife_entry: Dictionary = _animal_roots[wildlife_index]
-			wildlife_entry["health"] = int(wildlife_entry.get("health", 3)) - 2
-			var wildlife_node := wildlife_entry.get("node") as Node3D
-			var sound_name := "guardian_shot"
-			if _selected_weapon.contains("Carbine"):
-				sound_name = "firearm_rifle"
-			elif _selected_weapon.contains("Shotgun"):
-				sound_name = "firearm_shotgun"
-			elif _selected_weapon.contains("Sidearm"):
-				sound_name = "firearm_pistol"
-			if is_instance_valid(wildlife_node):
-				_spawn_combat_flash(wildlife_node.position + Vector3(0.0, 1.0, 0.0), Color(0.98, 0.76, 0.28))
-			if int(wildlife_entry["health"]) <= 0:
-				if is_instance_valid(wildlife_node):
-					wildlife_node.queue_free()
-				_animal_roots.remove_at(wildlife_index)
-				_wildlife_threat_state = "clear"
-				_wildlife_attack_cooldown = 0.0
-				wildlife_threat_state_changed.emit("clear", "", wildlife_distance)
-				return {"success":true,"defeated":true,"sound":sound_name,"message":"The immediate wildlife threat has been stopped in self-defence. The scene stays non-graphic. Ammunition remaining: " + str(_weapon_ammo) + "."}
-			_animal_roots[wildlife_index] = wildlife_entry
-			return {"success":true,"sound":sound_name,"message":"A defensive shot interrupted the animal's approach. It is still dangerous; create distance or defend yourself again. Ammunition remaining: " + str(_weapon_ammo) + "."}
+		var deterrent_result := activate_wildlife_deterrent()
+		return {"success":bool(deterrent_result.get("success", false)),"sound":"warning_soft","message":"A safe sound-and-light deterrent guides the animal away. Wildlife is not injured. " + String(deterrent_result.get("message", ""))}
 	var best_index := -1
 	var best_distance := 24.0
 	for index in range(_bandit_nodes.size()):
@@ -4688,34 +4648,19 @@ func fire_at_bandit() -> Dictionary:
 				best_distance = distance
 				best_index = index
 	if best_index < 0:
-		return {"success":false,"message":"No hostile person is within safe target range. Never fire toward civilians."}
+		return {"success":false,"message":"No hostile attacker is within safe range. Never aim at civilians or wildlife."}
 	_weapon_ammo -= 1
-	var sound_name := "firearm_pistol"
-	if _selected_weapon.contains("Carbine"):
-		sound_name = "firearm_rifle"
-	elif _selected_weapon.contains("Shotgun"):
-		sound_name = "firearm_shotgun"
-	elif _selected_weapon.contains("Pulse"):
-		sound_name = "guardian_shot"
-	var entry: Dictionary = _bandit_nodes[best_index]
-	entry["health"] = int(entry.get("health", 3)) - 2
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.apply_scene_action("fire")
 	if is_instance_valid(_niharika_rig):
 		_niharika_rig.apply_scene_action("warning")
+	var entry: Dictionary = _bandit_nodes[best_index]
+	entry["web_trapped_timer"] = maxf(float(entry.get("web_trapped_timer", 0.0)), 18.0)
 	var actor := entry.get("node") as Node3D
 	if is_instance_valid(actor):
-		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.98, 0.76, 0.28))
-	if int(entry["health"]) <= 0:
-		if is_instance_valid(actor):
-			actor.queue_free()
-		_bandit_nodes.remove_at(best_index)
-		if _bandit_nodes.is_empty():
-			_spawn_stolen_supplies(_player_position)
-		return {"success":true,"defeated":true,"hostile_person":true,"sound":sound_name,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":String(entry.get("name", "Hostile attacker")) + " has been defeated. Ammunition remaining: " + str(_weapon_ammo) + ". No graphic injury is shown."}
+		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.86, 0.96))
 	_bandit_nodes[best_index] = entry
-	return {"success":true,"sound":sound_name,"message":"A controlled shot stopped the attacker. Ammunition remaining: " + str(_weapon_ammo) + ". Keep civilians behind cover."}
-
+	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
 
 func rest_at_safe_camp() -> Dictionary:
 	if current in ["deep_river", "storm"]:
