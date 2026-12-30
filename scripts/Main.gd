@@ -1265,6 +1265,8 @@ func _on_scene(info: Dictionary) -> void:
 	world.show_setting(String(info["setting"]))
 	world.show_story_scene(info)
 	audio.set_ambience(world.current, String(info.get("text", "")))
+	if world.current == "city":
+		audio.play_cue("city_market")
 
 
 func _on_feedback(text: String, good: bool) -> void:
