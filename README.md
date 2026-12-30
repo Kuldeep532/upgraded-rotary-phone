@@ -1,4 +1,4 @@
-## Endless Open World
+# NIGHTRIFT — Endless Open World
 
 - Endless exploration uses deterministic coordinate-based regions. The game generates only the nearby region chunks and removes distant chunks to keep mobile memory use bounded.
 - Region combinations include forests, bamboo valleys, wetlands, mountain ridges, meadows, lakes, ponds, springs, landmarks, weather and wildlife. The coordinate and seed system supports a very large number of repeatable combinations without storing millions of maps.
