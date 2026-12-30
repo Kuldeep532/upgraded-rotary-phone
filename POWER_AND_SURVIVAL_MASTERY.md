@@ -84,6 +84,20 @@ Possible lessons include:
 - accept a limitation and find another route;
 - sometimes helping someone else matters more than keeping every advantage.
 
+## Keep learning woven into the adventure
+
+Do not create a separate compulsory training mode, lecture screen or long explanation sequence. The player should discover the lesson while completing the existing adventure.
+
+Preserve the current mission structure:
+- scene-level tips explain the practical lesson after a decision;
+- optional field challenges and world activities add discovery without blocking the main objective;
+- safer and riskier choices have understandable outcomes;
+- a player can use a power or an ordinary tool when it fits the situation.
+
+Where a mission already has a useful lesson, show a short, plain-language recap on its existing completion result. Do not add duplicate lesson screens to every scene. The recap should name the decision or skill learned, not lecture the player, and should never replace the story or action.
+
+The eight existing campaign chapters, Endless Adventure, character roles, companion relationships and action missions remain intact. This is a supporting layer, not a genre change: Jungle Survivor remains a superhero-powered adventure with meaningful survival and learning.
+
 ## Accessibility and clarity
 
 Every power restriction, resource cost, hazard, route change and sacrifice choice must be available in plain language to screen readers and visually. Use concise action labels, announce state changes, preserve focus, and provide an accessible confirmation with clear cancel and confirm actions. Do not rely on colour, animation or sound alone.
