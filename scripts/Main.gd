@@ -36,6 +36,7 @@ var _campaign_request_kind: String = ""
 var _campaign_return_index: int = -1
 var _campaign_active_mission_index: int = 0
 var _campaign_pending_team_seed: int = 0
+var _map_terminal_open: bool = false
 
 
 func _process(delta: float) -> void:
@@ -104,7 +105,23 @@ func _process(delta: float) -> void:
 		_context_action_elapsed = 0.0
 		if world != null and hud != null and mission != null and mission.active and not mission.paused and hud._in_story and not hud._decision_active:
 			hud.update_contextual_actions(world.get_contextual_actions())
+			_update_map_terminal_proximity()
 	_try_auto_open_mission_options()
+
+
+func _update_map_terminal_proximity() -> void:
+	if world == null or hud == null or mission == null:
+		return
+	var should_open := mission.active and not mission.paused and not hud._blocked and not hud._decision_active and world.is_near_map_terminal()
+	if should_open == _map_terminal_open:
+		return
+	_map_terminal_open = should_open
+	if should_open:
+		hud.set_world_map_open(true, world.get_map_terminal_summary())
+		hud.announce_action(world.get_map_terminal_summary() + " Map opened automatically. Walk away from the terminal to close it.")
+	else:
+		hud.set_world_map_open(false, "")
+		hud.announce_action("World map closed. You have moved away from the terminal.")
 
 
 func _try_auto_open_mission_options() -> void:
@@ -1475,6 +1492,10 @@ func _on_story_finished(result: Dictionary) -> void:
 
 
 func _on_blocking(blocked: bool) -> void:
+	if blocked and _map_terminal_open:
+		_map_terminal_open = false
+		if hud != null:
+			hud.set_world_map_open(false, "")
 	if (blocked or _application_paused) and team_voice != null:
 		team_voice.stop_transmitting()
 	if mission != null and mission.active:
