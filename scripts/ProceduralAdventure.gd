@@ -178,6 +178,7 @@ static func _make_solo_variant(source: Dictionary) -> Dictionary:
 				line = line.replace("with the team", "with Niharika")
 				line = line.replace("the ranger team", "ranger radio support")
 				line = line.replace("the ranger unit", "ranger radio support")
+				line = line.replace("Niharika's", "your companion's").replace("Niharika", "your companion")
 			scene[field] = line
 		var choices: Array = scene.get("c", [])
 		for choice_index in range(choices.size()):
@@ -197,7 +198,8 @@ static func _make_solo_variant(source: Dictionary) -> Dictionary:
 				label = label.replace("Ask the wildlife team to verify the signs", "Check the tracks from a safe distance using your field guide")
 				label = label.replace("Ask the ranger unit to check the area before moving the cargo", "Check the route from cover and send a radio request for backup")
 				label = label.replace("Coordinate with the ranger unit to surround and arrest the gang", "Use cover and activate the ranger emergency beacon for backup")
-				label = label.replace("the trained ranger team", "Niharika")
+				label = label.replace("the trained ranger team", "your companion")
+				label = label.replace("Niharika's", "your companion's").replace("Niharika", "your companion")
 			choices[choice_index] = [label, choice[1], choice[2]]
 		scene["c"] = choices
 		scenes[scene_index] = scene
@@ -206,7 +208,7 @@ static func _make_solo_variant(source: Dictionary) -> Dictionary:
 		mission["character_id"] = "sahadiya"
 		mission["summary"] = String(mission.get("summary", "")) + " Solo survivor mode: Sahadiya has no superpowers, teleportation, flight or companion abilities. Every objective is completed with field equipment, vehicles, first aid, cover, route planning and radio support when available."
 	else:
-		mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself. Niharika remains exclusively beside Kuldeep as his permanent companion; radio support can be requested when the story allows it."
+		mission["summary"] = String(mission.get("summary", "")) + " Solo mode: you make every decision yourself. Your unnamed guardian companion remains beside Kuldeep; radio support can be requested when the story allows it."
 	return mission
 
 static func _create_endless_survival(rng: RandomNumberGenerator, region_data: Dictionary = {}) -> Dictionary:
