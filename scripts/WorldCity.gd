@@ -123,6 +123,10 @@ var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _building_collision_obstacles: Array[Dictionary] = []
+var _inside_building: bool = false
+var _building_return_position: Vector3 = Vector3.ZERO
+var _interior_root: Node3D
+var _interior_exit_position: Vector3 = Vector3.ZERO
 var _tree_pack_variants: Dictionary = {}
 var _tree_pack_loaded: bool = false
 const TREE_PACK_SCENE := "res://assets/Sketch/GravelRallyTrees/scene.gltf"
@@ -366,6 +370,9 @@ func show_setting(setting_name: String) -> void:
 	# The active expedition chooses its environment automatically.
 	# No player-facing environment picker is used.
 	_safe_lobby_built = false
+	_inside_building = false
+	_interior_root = null
+	_building_return_position = Vector3.ZERO
 	_travel_history.clear()
 	_boarded_vehicle = null
 	_boarded_vehicle_kind = ""
@@ -2050,7 +2057,7 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 
 
 func is_player_in_water() -> bool:
-	if not bool(_cfg.get("river", false)):
+	if _inside_building or not bool(_cfg.get("river", false)):
 		return false
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else (14.0 if current == "waterfall" else 0.0)
 	var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else 2.25)
@@ -2123,7 +2130,7 @@ func _fall_from_mountain_edge(destination: Vector3) -> String:
 
 
 func _check_world_impact() -> void:
-	if _impact_cooldown > 0.0 or _fall_in_progress or _climb_in_progress:
+	if _inside_building or _impact_cooldown > 0.0 or _fall_in_progress or _climb_in_progress:
 		return
 	var collided := false
 	var impact_label := "tree"
@@ -2135,6 +2142,9 @@ func _check_world_impact() -> void:
 		for obstacle in _building_collision_obstacles:
 			var obstacle_position: Vector3 = obstacle.get("position", Vector3.ZERO)
 			var obstacle_radius := float(obstacle.get("radius", 2.0))
+			var entrance_position: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
+			if _player_position.distance_to(entrance_position) <= 3.5:
+				continue
 			if Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length() <= obstacle_radius:
 				collided = true
 				impact_label = "building"
@@ -2732,6 +2742,17 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	last_move_succeeded = false
 	if _avatar_body == null or _avatar_head == null:
 		return "The path is not ready."
+	if _inside_building:
+		var interior_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
+		var next_interior := _player_position + interior_move
+		next_interior.x = clampf(next_interior.x, -7.0, 7.0)
+		next_interior.z = clampf(next_interior.z, -5.6, 5.6)
+		if next_interior.distance_to(_player_position) < 0.05:
+			return "You are near the room wall. Turn toward the open space."
+		_player_position = next_interior
+		last_move_succeeded = true
+		_sync_avatar()
+		return "You are inside the ranger station. The exit is behind the entrance doorway."
 	if _climb_in_progress:
 		return "The climb is already in progress."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
@@ -3722,6 +3743,8 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		_mi(lane, Color(0.92, 0.76, 0.34), Vector3(lane_x, 0.07, 0.0))
 	for side in [-1.0, 1.0]:
 		for index in range(9):
+			if side == 1.0 and index == 4:
+				continue
 			var height := rng.randf_range(9.0, 25.0)
 			var width := rng.randf_range(5.0, 9.0)
 			var depth := rng.randf_range(5.0, 10.0)
@@ -3736,6 +3759,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 				windows.size = Vector3(width * 0.72, 0.42, 0.08)
 				var window_color := Color(0.92, 0.72, 0.32) if rng.randf() > 0.35 else Color(0.16, 0.28, 0.38)
 				_mi(windows, window_color, Vector3(building_position.x, 1.5 + float(floor_index) * 2.5, building_position.z + depth * 0.51))
+	_build_ranger_station()
 	for lamp_z in range(-32, 40, 16):
 		var pole := CylinderMesh.new()
 		pole.top_radius = 0.07
@@ -3753,6 +3777,138 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
+
+
+func _build_ranger_station() -> void:
+	# A low public ranger station with a genuinely open doorway and a safe interior.
+	var centre := Vector3(16.0, 0.0, 0.0)
+	var wall_colour := Color(0.34, 0.39, 0.36)
+	var trim_colour := Color(0.16, 0.22, 0.2)
+	var floor := BoxMesh.new()
+	floor.size = Vector3(12.0, 0.3, 12.0)
+	_mi(floor, Color(0.28, 0.3, 0.28), centre + Vector3(0.0, 0.15, 0.0))
+	var back_wall := BoxMesh.new()
+	back_wall.size = Vector3(12.0, 6.0, 0.5)
+	_mi(back_wall, wall_colour, centre + Vector3(0.0, 3.0, 5.75))
+	for side in [-1.0, 1.0]:
+		var side_wall := BoxMesh.new()
+		side_wall.size = Vector3(0.5, 6.0, 12.0)
+		_mi(side_wall, wall_colour, centre + Vector3(side * 5.75, 3.0, 0.0))
+	for side in [-1.0, 1.0]:
+		var front_wall := BoxMesh.new()
+		front_wall.size = Vector3(4.4, 6.0, 0.5)
+		_mi(front_wall, wall_colour, centre + Vector3(side * 3.8, 3.0, -5.75))
+	var lintel := BoxMesh.new()
+	lintel.size = Vector3(3.2, 1.2, 0.5)
+	_mi(lintel, wall_colour, centre + Vector3(0.0, 5.4, -5.75))
+	var roof := BoxMesh.new()
+	roof.size = Vector3(12.5, 0.4, 12.5)
+	_mi(roof, trim_colour, centre + Vector3(0.0, 6.2, 0.0))
+	for side in [-1.0, 1.0]:
+		var pillar := BoxMesh.new()
+		pillar.size = Vector3(0.32, 5.0, 0.42)
+		_mi(pillar, trim_colour, centre + Vector3(side * 1.72, 2.5, -5.9))
+	var sign_panel := BoxMesh.new()
+	sign_panel.size = Vector3(3.0, 0.72, 0.12)
+	_mi(sign_panel, Color(0.12, 0.24, 0.19), centre + Vector3(0.0, 4.55, -6.08))
+	_building_collision_obstacles.append({"position":centre + Vector3(0.0, 3.0, 0.0),"radius":6.7,"entrance":centre + Vector3(0.0, 0.0, -6.0),"name":"Ranger Station"})
+
+
+func _build_ranger_station_interior() -> void:
+	if is_instance_valid(_interior_root):
+		return
+	_interior_root = Node3D.new()
+	_interior_root.name = "RangerStationInterior"
+	_interior_root.position = Vector3(0.0, 0.0, -600.0)
+	_stage.add_child(_interior_root)
+	var floor := BoxMesh.new()
+	floor.size = Vector3(16.0, 0.25, 13.0)
+	_add_endless_mesh(_interior_root, floor, Color(0.36, 0.31, 0.24), Vector3(0.0, -0.13, 0.0))
+	var ceiling := BoxMesh.new()
+	ceiling.size = Vector3(16.0, 0.25, 13.0)
+	_add_endless_mesh(_interior_root, ceiling, Color(0.28, 0.31, 0.29), Vector3(0.0, 4.15, 0.0))
+	for side in [-1.0, 1.0]:
+		var side_wall := BoxMesh.new()
+		side_wall.size = Vector3(0.25, 4.2, 13.0)
+		_add_endless_mesh(_interior_root, side_wall, Color(0.52, 0.5, 0.42), Vector3(side * 7.9, 2.0, 0.0))
+	var back_wall := BoxMesh.new()
+	back_wall.size = Vector3(16.0, 4.2, 0.25)
+	_add_endless_mesh(_interior_root, back_wall, Color(0.52, 0.5, 0.42), Vector3(0.0, 2.0, -6.35))
+	for side in [-1.0, 1.0]:
+		var front_wall := BoxMesh.new()
+		front_wall.size = Vector3(5.9, 4.2, 0.25)
+		_add_endless_mesh(_interior_root, front_wall, Color(0.52, 0.5, 0.42), Vector3(side * 5.0, 2.0, 6.35))
+	var doorway_header := BoxMesh.new()
+	doorway_header.size = Vector3(4.2, 0.45, 0.25)
+	_add_endless_mesh(_interior_root, doorway_header, Color(0.28, 0.32, 0.29), Vector3(0.0, 3.85, 6.35))
+	var desk := BoxMesh.new()
+	desk.size = Vector3(3.2, 0.18, 1.3)
+	_add_endless_mesh(_interior_root, desk, Color(0.24, 0.15, 0.09), Vector3(3.9, 1.0, -3.6))
+	var desk_leg := BoxMesh.new()
+	desk_leg.size = Vector3(0.18, 1.0, 0.18)
+	for x_side in [-1.0, 1.0]:
+		for z_side in [-1.0, 1.0]:
+			_add_endless_mesh(_interior_root, desk_leg, Color(0.16, 0.11, 0.07), Vector3(3.9 + x_side * 1.35, 0.5, -3.6 + z_side * 0.5))
+	var bed := BoxMesh.new()
+	bed.size = Vector3(3.2, 0.55, 1.5)
+	_add_endless_mesh(_interior_root, bed, Color(0.28, 0.38, 0.46), Vector3(-4.0, 0.38, -3.5))
+	var shelf := BoxMesh.new()
+	shelf.size = Vector3(2.4, 2.2, 0.5)
+	_add_endless_mesh(_interior_root, shelf, Color(0.22, 0.16, 0.1), Vector3(-6.3, 1.1, 1.0))
+	var cabinet := BoxMesh.new()
+	cabinet.size = Vector3(1.5, 1.4, 0.7)
+	_add_endless_mesh(_interior_root, cabinet, Color(0.3, 0.34, 0.3), Vector3(5.7, 0.7, 1.4))
+	var first_aid := BoxMesh.new()
+	first_aid.size = Vector3(0.55, 0.42, 0.3)
+	_add_endless_mesh(_interior_root, first_aid, Color(0.78, 0.82, 0.76), Vector3(5.7, 1.62, 1.4))
+	var light := OmniLight3D.new()
+	light.position = Vector3(0.0, 3.6, 0.0)
+	light.light_color = Color(1.0, 0.84, 0.58)
+	light.light_energy = 1.2
+	light.omni_range = 12.0
+	_interior_root.add_child(light)
+	_interior_exit_position = _interior_root.position + Vector3(0.0, 0.0, 5.1)
+
+
+func use_building_door() -> Dictionary:
+	if _inside_building:
+		if not is_instance_valid(_interior_root):
+			_inside_building = false
+			_player_position = _building_return_position
+			_sync_avatar()
+			return {"success":false,"message":"The station interior is unavailable. You have been returned outside."}
+		_inside_building = false
+		_player_position = _building_return_position
+		_sync_avatar()
+		_impact_cooldown = 1.0
+		return {"success":true,"inside":false,"message":"You are back outside the Ranger Station."}
+	if current != "city":
+		return {"success":false,"message":"The Ranger Station is available in city areas."}
+	var nearest_distance := 999.0
+	var nearest_entrance := Vector3.ZERO
+	for obstacle in _building_collision_obstacles:
+		if not obstacle.has("entrance"):
+			continue
+		var entrance: Vector3 = obstacle["entrance"]
+		var distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_entrance = entrance
+	if nearest_distance > 8.0:
+		return {"success":false,"message":"Move closer to the Ranger Station entrance to go inside."}
+	_building_return_position = _player_position
+	_build_ranger_station_interior()
+	_inside_building = true
+	_player_position = _interior_root.position + Vector3(0.0, 0.0, 3.8)
+	_sync_avatar()
+	_was_in_water = false
+	_water_exposure_time = 0.0
+	_water_damage_timer = 0.0
+	return {"success":true,"inside":true,"message":"You entered the Ranger Station. The room has a desk, a resting bed, storage shelves and a first-aid cabinet. The exit is straight ahead behind you."}
+
+
+func is_inside_building() -> bool:
+	return _inside_building
 
 
 func _build_vehicle_fleet() -> void:
@@ -4374,7 +4530,7 @@ func get_endless_region_description() -> String:
 
 
 func _ensure_endless_chunks(force: bool = false) -> void:
-	if not _endless_roaming or _stage == null:
+	if not _endless_roaming or _stage == null or _inside_building:
 		return
 	var center := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
 	if not force and center == _endless_center_chunk:
@@ -4779,7 +4935,18 @@ func _update_bandits(delta: float) -> void:
 
 func get_contextual_actions() -> Dictionary:
 	var boarded_vehicle := is_instance_valid(_boarded_vehicle)
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"building_enter":false,"building_exit":false}
+	if _inside_building:
+		actions["building_exit"] = true
+		return actions
+	if current == "city":
+		for obstacle in _building_collision_obstacles:
+			if not obstacle.has("entrance"):
+				continue
+			var entrance: Vector3 = obstacle["entrance"]
+			if Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length() <= 8.0:
+				actions["building_enter"] = true
+				break
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
