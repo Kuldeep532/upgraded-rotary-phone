@@ -4021,6 +4021,60 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	_add_endless_mesh(_interior_root, ceiling, Color(0.28, 0.3, 0.29), Vector3(0.0, 3.45, 0.0))
 	var inventory: Dictionary = building_data.get("inventory", {})
 	ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 6)
+	var building_type := String(building_data.get("building_type", "home"))
+	var furniture_set: Array = []
+	match building_type:
+		"home", "apartment", "hotel":
+			furniture_set = [
+				{"item":"sofa","position":Vector3(width * 0.2, 0.0, -depth * 0.16)},
+				{"item":"bed","position":Vector3(width * 0.22, 0.0, depth * 0.25)},
+				{"item":"cupboard","position":Vector3(-width * 0.34, 0.0, depth * 0.2)},
+				{"item":"kitchen counter","position":Vector3(-width * 0.3, 0.0, -depth * 0.28)}
+			]
+		"hospital":
+			furniture_set = [
+				{"item":"bed","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
+				{"item":"stretcher","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
+				{"item":"first aid kit","position":Vector3(0.0, 0.0, -depth * 0.25)}
+			]
+		"shop", "market":
+			furniture_set = [
+				{"item":"shelf","position":Vector3(-width * 0.3, 0.0, depth * 0.12)},
+				{"item":"shelf","position":Vector3(width * 0.3, 0.0, depth * 0.12)},
+				{"item":"food crate","position":Vector3(0.0, 0.0, depth * 0.28)}
+			]
+		"police":
+			furniture_set = [
+				{"item":"desk","position":Vector3(-width * 0.2, 0.0, depth * 0.18)},
+				{"item":"chair","position":Vector3(-width * 0.2, 0.0, -depth * 0.02)},
+				{"item":"filing cabinet","position":Vector3(width * 0.3, 0.0, depth * 0.2)}
+			]
+		"fire", "workshop":
+			furniture_set = [
+				{"item":"toolbox","position":Vector3(-width * 0.28, 0.0, depth * 0.18)},
+				{"item":"fire extinguisher","position":Vector3(width * 0.28, 0.0, depth * 0.18)},
+				{"item":"spare tyre","position":Vector3(0.0, 0.0, depth * 0.28)}
+			]
+		"school":
+			furniture_set = [
+				{"item":"desk","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
+				{"item":"chair","position":Vector3(-width * 0.22, 0.0, -depth * 0.02)},
+				{"item":"books","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
+			]
+		"transport":
+			furniture_set = [
+				{"item":"locker","position":Vector3(-width * 0.28, 0.0, depth * 0.2)},
+				{"item":"radio battery","position":Vector3(0.0, 0.0, depth * 0.2)},
+				{"item":"chair","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
+			]
+		_:
+			furniture_set = [
+				{"item":"sofa","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
+				{"item":"table","position":Vector3(width * 0.2, 0.0, depth * 0.2)}
+			]
+	for furniture in furniture_set:
+		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
+		_interior_root.add_child(furniture_prop)
 	var mission_data: Dictionary = building_data.get("mission", {})
 	_active_building_service_position = _interior_root.position + Vector3(0.0, 0.0, depth * 0.25)
 	var mission_kind := String(mission_data.get("kind", "collect"))
