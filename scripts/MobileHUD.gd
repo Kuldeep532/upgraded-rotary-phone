@@ -437,8 +437,10 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
 	if _vehicle_button != null:
 		_vehicle_button.visible = bool(actions.get("vehicle", false)) or bool(actions.get("vehicle_exit", false))
-		_vehicle_button.text = "EXIT VEHICLE" if bool(actions.get("vehicle_exit", false)) else "VEHICLE"
-		_vehicle_button.accessibility_name = "Exit current vehicle" if bool(actions.get("vehicle_exit", false)) else "Use nearby vehicle or aircraft"
+		var leaving_vehicle := bool(actions.get("vehicle_exit", false))
+		var aircraft_ready := bool(actions.get("aircraft", false))
+		_vehicle_button.text = "EXIT VEHICLE" if leaving_vehicle else ("BOARD AIRCRAFT" if aircraft_ready else "USE VEHICLE")
+		_vehicle_button.accessibility_name = "Exit current vehicle" if leaving_vehicle else ("Board the nearby aircraft" if aircraft_ready else "Use the nearby vehicle")
 
 
 func _screen_reader_active() -> bool:
@@ -1331,8 +1333,8 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Teams"
+	var team := _button("PLAY WITH TEAM", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Team"
 	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
 	var profile := _button("PROFILE & SETTINGS", show_profile, 26, 88.0)
