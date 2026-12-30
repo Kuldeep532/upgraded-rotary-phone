@@ -89,3 +89,8 @@ These findings are not proof of cheating, but they are relevant account and data
 ## Honest guarantee
 
 No online or offline game can honestly promise that cheating is impossible. The practical target is to make abuse difficult, limit what a modified client can gain, detect suspicious results, and protect other players from unfair rewards.
+
+
+## Reusable building mission catalogue
+
+The city building generator now uses 20 deterministic archetypes. The catalogue includes homes, apartments, shops, hospitals, police and fire stations, schools, workshops, transport hubs, markets, community centres, hotels, temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations. Each archetype selects a matching mission family and compact inventory profile. Temple missions are peaceful care, caretaker assistance, heritage recovery and restoration tasks. Buildings retain stable coordinate-derived IDs so completed side missions can be restored when a streamed district is rebuilt. Full world scale, streaming and real-time building visit rules are documented in `WORLD_GENERATION_ARCHITECTURE.md`.
