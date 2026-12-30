@@ -1354,7 +1354,7 @@ func show_start_game_screen() -> void:
 	var box := _open_modal("operation_select")
 	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
-	intro.text = "Choose Play Alone to continue your own story, or Play with People to invite other players. You can also explore, drive, fly or try a survival challenge."
+	intro.text = "Enter one continuous world of exploration and survival. Discover new regions, complete generated missions, travel with vehicles, and invite other players when you want."
 	box.add_child(intro)
 	var online_heading := _label(23, ACCENT)
 	online_heading.text = "PEOPLE YOU FOLLOW — ONLINE NOW"
@@ -1370,10 +1370,13 @@ func show_start_game_screen() -> void:
 	else:
 		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
 		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("SOLO MISSIONS", show_solo_journey_options, 29, 100.0)
-	story_button.accessibility_name = "Solo Missions"
-	story_button.accessibility_description = "Open your own story campaign. If a journey was saved, choose whether to resume it or start a fresh journey. No other player will join this game."
-	box.add_child(story_button)
+	var endless_button := _button("ENDLESS ADVENTURE", func():
+		close_modal()
+		story_chosen.emit(-3)
+	, 30, 108.0)
+	endless_button.accessibility_name = "Endless Adventure"
+	endless_button.accessibility_description = "Start one continuous open-world adventure. Explore new regions and complete generated survival, rescue, discovery and supply missions. Your progress continues as you explore."
+	box.add_child(endless_button)
 	var others_button := _button("PLAY WITH PEOPLE", func():
 		close_modal()
 		team_requested.emit()
@@ -1381,24 +1384,10 @@ func show_start_game_screen() -> void:
 	others_button.accessibility_name = "Play with People"
 	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
 	box.add_child(others_button)
-	var explore_button := _button("EXPLORE THE WORLD", func():
-		close_modal()
-		story_chosen.emit(-3)
-	, 30, 108.0)
-	explore_button.accessibility_name = "Explore the World"
-	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
-	box.add_child(explore_button)
 	var free_adventure := _button("DRIVE AND FLY", show_free_adventure_screen, 28, 96.0)
 	free_adventure.accessibility_name = "Free Adventure and Racing"
 	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
 	box.add_child(free_adventure)
-	var survival_button := _button("SURVIVAL CHALLENGE", func():
-		close_modal()
-		story_chosen.emit(-1)
-	, 27, 100.0)
-	survival_button.accessibility_name = "Endless Survival Challenge"
-	survival_button.accessibility_description = "Enter the continuing survival mode where a generated survival mission is active from the beginning."
-	box.add_child(survival_button)
 	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
 
