@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Kuldeep Kumar Yadav. All rights reserved.
 
-The original game code, original writing, original game systems, original designs and other original materials created by Kuldeep Kumar Yadav for this project are protected by copyright, except where a specific file or asset states otherwise.
+Copyright is claimed in Kuldeep Kumar Yadav's original human-authored contributions to this project, including original code, writing, gameplay systems, designs and creative selection or arrangement, to the extent protected by applicable law. This notice does not claim exclusive ownership of third-party materials or AI-generated material that does not qualify for copyright protection through sufficient human creative contribution. It does not suggest that every line of code was individually hand-written by Kuldeep.
 
 This repository is currently public for development and testing. Public visibility is not permission to copy, modify, redistribute, publish, sell, repackage or create a competing derivative game from the protected project materials. No open-source licence is granted by this notice.
 
