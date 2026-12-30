@@ -3450,8 +3450,8 @@ func _update_wildlife_threat(delta: float) -> void:
 
 
 func _build_cityscape(rng: RandomNumberGenerator) -> void:
-	# A compact, procedural skyline frames city-protection missions without
-	# replacing the jungle opening or loading a large prebuilt city asset pack.
+	# A broad, procedural skyline frames city-protection missions. Each city district
+	# expands into a seven-by-seven walkable block grid around the main avenues.
 	var road := BoxMesh.new()
 	road.size = Vector3(18.0, 0.08, 100000.0 if _endless_roaming else 84.0)
 	_mi(road, Color(0.075, 0.085, 0.1), Vector3.ZERO)
@@ -3485,7 +3485,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		_mi(lamp, Color(1.0, 0.82, 0.48), Vector3(-7.5, 5.0, float(lamp_z)))
 
 	# Expand the city into a deterministic, walkable district. Only this city scene builds it.
-	ProceduralCityDistrict.build(_stage, rng.randi(), 2)
+	ProceduralCityDistrict.build(_stage, rng.randi(), 3)
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
