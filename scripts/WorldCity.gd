@@ -4286,7 +4286,12 @@ func perform_station_service(service_id: String) -> Dictionary:
 		"mission_board":
 			var mission_name := String(_scene_info.get("header", "Current field operation")).strip_edges()
 			var objective := String(_scene_info.get("objective", "Follow the marked route and complete the field operation.")).strip_edges()
-			return {"success":true,"message":"Ranger Station mission board. " + mission_name + ". Current objective: " + objective + " The board does not change mission progress. Return outside when ready."}
+			var available_building_missions := 0
+			for building_entry in _building_collision_obstacles:
+				var building_mission: Dictionary = building_entry.get("mission", {})
+				if not building_mission.is_empty() and not bool(building_mission.get("completed", false)):
+					available_building_missions += 1
+			return {"success":true,"message":"Ranger Station mission board. " + mission_name + ". Main objective: " + objective + " There are " + str(available_building_missions) + " available building side missions in the currently loaded city area. Enter a nearby building to start its rescue, pickup or recovery task. The board is a briefing only and does not automatically complete missions."}
 		"workbench":
 			if _owned_weapons.is_empty() or _selected_weapon.is_empty():
 				return {"success":false,"message":"Collect and equip a ranger weapon before using the ammunition workbench."}
