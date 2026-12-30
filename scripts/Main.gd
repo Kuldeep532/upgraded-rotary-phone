@@ -562,7 +562,9 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	hud.send_presence_ping()
 	hud.visible = true
 	var username := String(profile.get("username", "Ranger"))
-	var profile_character := String(profile.get("character_id", "arjun"))
+	var profile_character := String(profile.get("character_id", GameManager.settings.get("avatar", "kuldeep")))
+	if username.to_lower() == "kuldeep":
+		profile_character = "kuldeep"
 	GameManager.set_setting("player_name", username, false)
 	GameManager.set_setting("avatar", profile_character, false)
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
