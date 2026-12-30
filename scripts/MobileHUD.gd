@@ -478,11 +478,13 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		_building_button.accessibility_name = "Leave Ranger Station" if leaving_building else "Enter Ranger Station"
 		_building_button.accessibility_description = "Return to the exact outdoor position where you entered." if leaving_building else "Enter the nearby Ranger Station. Inside, use the same control to return outside."
 	if _vehicle_button != null:
-		_vehicle_button.visible = bool(actions.get("vehicle", false)) or bool(actions.get("vehicle_exit", false))
+		var workshop_ready := bool(actions.get("vehicle_workshop", false))
+		_vehicle_button.visible = bool(actions.get("vehicle", false)) or bool(actions.get("vehicle_exit", false)) or workshop_ready
 		var leaving_vehicle := bool(actions.get("vehicle_exit", false))
 		var aircraft_ready := bool(actions.get("aircraft", false))
-		_vehicle_button.text = "EXIT VEHICLE" if leaving_vehicle else ("BOARD AIRCRAFT" if aircraft_ready else "USE VEHICLE")
-		_vehicle_button.accessibility_name = "Exit current vehicle" if leaving_vehicle else ("Board the nearby aircraft" if aircraft_ready else "Use the nearby vehicle")
+		_vehicle_button.text = "SERVICE VEHICLE" if workshop_ready else ("EXIT VEHICLE" if leaving_vehicle else ("BOARD AIRCRAFT" if aircraft_ready else "USE VEHICLE"))
+		_vehicle_button.accessibility_name = "Repair the nearby vehicle at the Vehicle Workshop" if workshop_ready else ("Exit current vehicle" if leaving_vehicle else ("Board the nearby aircraft" if aircraft_ready else "Use the nearby vehicle"))
+		_vehicle_button.accessibility_description = "Repair the nearest vehicle. One recovered supply crate is used only when repairs are needed." if workshop_ready else ("Leave the vehicle and continue on foot." if leaving_vehicle else "Board the nearby vehicle and drive using the movement control.")
 
 
 func set_world_map_open(is_open: bool, summary: String = "") -> void:
