@@ -1425,6 +1425,21 @@ func show_profile() -> void:
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
 	box.add_child(_button("MARRIAGE AND WEDDING CEREMONY", func(): marriage_requested.emit(), 25, 86.0))
+	var bio_heading := _label(23, ACCENT)
+	bio_heading.text = "ABOUT ME"
+	box.add_child(bio_heading)
+	var bio := _label(21, Color.WHITE)
+	bio.text = GameManager.get_profile_bio()
+	bio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(bio)
+	box.add_child(_button("CONNECTIONS AND RELATIONSHIPS", func(): show_connections_screen(), 24, 82.0))
+	var story_partner: Dictionary = GameManager.get_story_partner_profile()
+	var partner_heading := _label(24, ACCENT)
+	partner_heading.text = "MAIN STORY CHARACTER"
+	box.add_child(partner_heading)
+	var partner_info := _label(21, Color.WHITE)
+	partner_info.text = "Niharika\nFictional Game Character — not a real player.\nNo username or password.\nFollows you: Yes. You follow her: Yes.\nLevel: %d — %s (mirrors your level)." % [int(story_partner.get("level", 1)), String(story_partner.get("rank", "Trail Scout"))]
+	box.add_child(partner_info)
 	if GameManager.has_niharika_companion():
 		_add_guardian_profile_preview(box)
 	var achievement_entries: Array = GameManager.get_achievement_entries()
@@ -2499,6 +2514,44 @@ func set_team_access_token(token: String) -> void:
 	_poll_team_status()
 	_send_marriage_presence()
 
+
+func show_connections_screen() -> void:
+	var box := _open_modal("connections")
+	box.add_child(_head("CONNECTIONS AND RELATIONSHIPS", 38, ACCENT))
+	var note := _label(21, Color.WHITE)
+	note.text = "Follow another invited player and choose how you are connected. Both players can follow each other independently. Relationship labels describe the connection; they do not grant account access or special powers."
+	box.add_child(note)
+	var username := LineEdit.new()
+	username.placeholder_text = "Player username"
+	username.accessibility_name = "Player username"
+	username.custom_minimum_size = Vector2(0, 72)
+	username.add_theme_font_size_override("font_size", 25)
+	box.add_child(username)
+	var relation := OptionButton.new()
+	var relation_names := ["Friend", "Brother", "Sister", "Father", "Mother", "Son", "Daughter", "Parent", "Child", "Spouse", "Grandfather", "Grandmother", "Grandchild", "Other"]
+	for item in relation_names:
+		relation.add_item(item)
+	relation.custom_minimum_size = Vector2(0, 72)
+	relation.accessibility_name = "Choose your relationship"
+	box.add_child(relation)
+	box.add_child(_button("FOLLOW PLAYER AND SAVE RELATIONSHIP", func():
+		if username.text.strip_edges().length() < 3:
+			show_feedback("Enter the player username first.", false, 4.0)
+			return
+		_marriage_request("follow_player", {"username": username.text.strip_edges(), "relationship_type": relation.get_item_text(relation.selected)})
+	, 23, 84.0))
+	box.add_child(_button("REFRESH MY CONNECTIONS", func(): _marriage_request("connections"), 23, 78.0))
+	_marriage_results = VBoxContainer.new()
+	_marriage_results.add_theme_constant_override("separation", 10)
+	box.add_child(_marriage_results)
+	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
+	if _marriage_token.is_empty():
+		var offline := _label(20, Color(0.8, 0.85, 0.9))
+		offline.text = "Sign in to an invited online account to follow other online players. The fictional Niharika story character is available in your local profile without an account."
+		box.add_child(offline)
+	else:
+		_marriage_request("connections")
+	call_deferred("_announce_screen_content")
 
 func show_marriage_screen(access_token: String = "") -> void:
 	_marriage_token = access_token
