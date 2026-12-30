@@ -3772,19 +3772,8 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 		var lane := BoxMesh.new()
 		lane.size = Vector3(0.12, 0.1, 100000.0 if _endless_roaming else 84.0)
 		_mi(lane, Color(0.92, 0.76, 0.34), Vector3(lane_x, 0.07, 0.0))
-	var city_building_index := 0
-	for side in [-1.0, 1.0]:
-		for index in range(9):
-			if side == 1.0 and index == 4:
-				continue
-			var height := rng.randf_range(9.0, 25.0)
-			var width := rng.randf_range(7.0, 10.0)
-			var depth := rng.randf_range(7.0, 10.0)
-			var building_position := Vector3(side * rng.randf_range(14.0, 24.0), 0.0, -42.0 + float(index) * 10.5)
-			var building_type := ProceduralBuildingSystem.type_for_index(city_building_index, 0)
-			var building_data: Dictionary = ProceduralBuildingSystem.build(_stage, rng, building_position, building_type, width, depth, height)
-			_building_collision_obstacles.append(building_data)
-			city_building_index += 1
+	# The 7 x 7 streamed-style district below is the city building catalogue.
+	# A second row of buildings here used to overlap it and added no new mission value.
 	_build_ranger_station()
 	_build_vehicle_workshop()
 	for lamp_z in range(-32, 40, 16):
