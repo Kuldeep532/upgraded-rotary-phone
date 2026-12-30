@@ -31,8 +31,8 @@ jobs:
           import subprocess
 
           paths = subprocess.check_output(
-              ["git", "ls-files", "-z"], text=True
-          ).split("\\0")
+              ["git", "ls-files"], text=True
+          ).splitlines()
           output = Path(".copyright/FILE_MANIFEST.csv")
           output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add .copyright/FILE_MANIFEST.csv
           if git diff --cached --quiet; then
             echo "The copyright file register is already current."
