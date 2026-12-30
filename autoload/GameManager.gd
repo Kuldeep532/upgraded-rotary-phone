@@ -43,10 +43,7 @@ const POWER_CATALOG := {
 	"rescue_beacon": {"name": "Rescue Beacon", "description": "Highlights the mission rescue point and marks the safest route.", "mission": "Evacuation"},
 	"nexus_surge": {"name": "Nexus Surge", "description": "You and your guardian companion combine your energy for a strong team-wide recovery.", "mission": "Final Guardian Mission"},
 	"guardian_teleport": {"name": "Guardian Teleport", "description": "Kuldeep crosses a marked rescue gap or blocked route. It cannot skip ordinary challenges or team objectives.", "mission": "Marked Rescue Crossing"},
-	"embercraft": {"name": "Guardian Firecraft", "description": "You and your guardian companion kindle a brief, controlled signal fire at a safe dry location to guide rescuers and warm the camp.", "mission": "Camp and Rescue Signal"},
-	"kavya_teleport": {"name": "Kavya Rescue Teleport", "description": "Kavya teleports only to a marked rescue crossing or approved mission point.", "mission": "Marked Rescue Crossing"},
-	"kavya_flight": {"name": "Kavya Sky Flight", "description": "Kavya glides over marked obstacles and reaches elevated rescue points.", "mission": "High-Rise Rescue"},
-	"kavya_flame_burst": {"name": "Kavya Flame Burst", "description": "A controlled fantasy flame burst can stop a hostile attacker without targeting civilians or wildlife.", "mission": "Hostile Threat Response"}
+	"embercraft": {"name": "Guardian Firecraft", "description": "You and your guardian companion kindle a brief, controlled signal fire at a safe dry location to guide rescuers and warm the camp.", "mission": "Camp and Rescue Signal"}
 }
 
 const TOTAL_TARGET_SECONDS := 72000.0
