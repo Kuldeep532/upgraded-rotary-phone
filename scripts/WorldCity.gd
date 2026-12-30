@@ -988,7 +988,7 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 			var fire_result := _ignite_guardian_signal_fire()
 			if bool(fire_result.get("success", false)):
 				_guardian_power_cooldown = 4.0
-			fire_result["message"] = String(fire_result.get("message", "")).replace("Kuldeep and Niharika kindle", hero_id.capitalize() + " kindles")
+			fire_result["message"] = String(fire_result.get("message", "")).replace("You and your guardian companion kindle", hero_id.capitalize() + " kindles")
 			return fire_result
 	return {"success":false,"message":"That special action is unavailable right now."}
 
