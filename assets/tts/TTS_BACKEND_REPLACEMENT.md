@@ -1,32 +1,24 @@
-# Story voice engine replacement guide
+# Story TTS Backend Replacement Notes
 
-## Stable game-facing contract
+The story voice interface is defined by `scripts/tts/TTSBackend.gd`. Keep the backend signals and public methods stable when replacing the optional offline Kitten TTS engine.
 
-The game talks only to `TTSBackend`:
+## Current behaviour
 
-- `speak(text, voice_role, speed)`
-- `stop()`
-- `is_available()`
-- Signals: `runtime_unavailable`, `model_ready`, `model_failed`, `speech_started`, `speech_finished`, `speech_failed(message)`
+- English story narration first attempts the offline Kitten TTS Android plugin.
+- If Kitten is unavailable, cannot load its model, or cannot synthesize a line, `Main.gd` falls back to the Android system speech service through the HUD.
+- Hindi story narration uses the installed Hindi Android system voice because the bundled Kitten frontend is English-only.
+- Screen-reader guidance and menus continue to use the Android system speech service.
+- The fallback is present in source code, but actual speech quality and availability must be confirmed on the target Android phone.
 
-Story, mission, accessibility and HUD scripts must not call an Android TTS library or a model directly.
+## Remaining Kitten limitation
 
-## Select another engine
+The Kitten plugin and model are included in the repository, but source presence alone does not prove that speech synthesis works on-device. The Android plugin's synthesis path must be verified with a real build and device test. Until that passes, describe Kitten as an optional preferred English voice with system speech fallback, not as a guaranteed working voice.
 
-Change only `ACTIVE_BACKEND_SCRIPT` in `scripts/tts/TTSConfig.gd` to a script that extends `TTSBackend`. The selected script is created by `TTSBackendFactory` and attached by `Main.gd`.
+## Replacement requirements
 
-The replacement must preserve the signals and methods above. Keep story narration separate from the phone's system screen-reader guidance. Do not add a silent system-TTS fallback for story narration.
-
-## Current Nano state
-
-The selected engine is `scripts/KittenTTSRuntime.gd`, backed by the existing Kitten TTS 2 Nano English INT4 model. The Android plugin can load and inspect the ONNX graph, but its speech method still reports that synthesis is not connected. The game must not describe this as working narration.
-
-The Nano engine still needs the official text-to-phoneme path, voice embedding decoding, correct ONNX tensor feeding, audio output, queueing and cancellation, AAR packaging, and a real Android device check. The current abstraction makes a future engine replacement independent of gameplay; it does not make Nano synthesis complete by itself.
-
-## Project constraints
-
-- Keep the already bundled Nano model; do not download another model.
-- Do not add pre-recorded narration audio.
-- Do not use Pico as a fallback.
-- Keep Android system TTS for screen-reader and accessibility guidance only.
-- Do not trigger automated builds or workflows without an explicit request.
+- Preserve the `TTSBackend` signals and methods.
+- Keep speech asynchronous and avoid blocking gameplay.
+- Preserve stop/cancel behaviour when narration is disabled or another line starts.
+- Keep the Android system voice fallback for English and Hindi narration.
+- Do not add a second competing speech service or a large downloaded model to the game package.
+- Do not claim a voice is working until it has been heard on a real Android device.
