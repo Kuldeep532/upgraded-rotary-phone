@@ -2586,16 +2586,12 @@ func show_marriage_screen(access_token: String = "") -> void:
 			return
 		_marriage_request("propose", {"username": name})
 	, 24, 82.0))
-	box.add_child(_button("REFRESH WEDDING INVITATIONS", func():
-		_marriage_request("status")
-		_marriage_request("story_invitations")
-	, 23, 76.0))
+	box.add_child(_button("REFRESH WEDDING INVITATIONS", func(): _marriage_request("status"), 23, 76.0))
 	_marriage_results = VBoxContainer.new()
 	_marriage_results.add_theme_constant_override("separation", 12)
 	box.add_child(_marriage_results)
 	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
 	_marriage_request("status")
-	_marriage_request("story_invitations")
 	call_deferred("_announce_screen_content")
 
 
@@ -2746,6 +2742,7 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			_marriage_request("status")
 		"status":
 			_render_marriage_status(data)
+			_marriage_request("story_invitations")
 
 
 func _render_marriage_status(data: Dictionary) -> void:
