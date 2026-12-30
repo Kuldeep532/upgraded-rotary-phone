@@ -377,7 +377,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"teleport":"Teleport",
 		"teleport_return":"Teleport Back",
 		"flight":"Fly Over",
-		"firecraft":"Signal Fire",
+		"firecraft":"Flame Burst" if String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya" else "Signal Fire",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
@@ -629,8 +629,9 @@ func _build() -> void:
 	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
 	_flight_button.accessibility_name = "Fly over"
 	_action_column.add_child(_flight_button)
-	_firecraft_button = _context_button("FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
-	_firecraft_button.accessibility_name = "Light signal fire"
+	var is_kavya_profile := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
+	_firecraft_button = _context_button("FLAME BURST" if is_kavya_profile else "FIRE", "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if is_kavya_profile else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if is_kavya_profile else "Light signal fire"
 	_action_column.add_child(_firecraft_button)
 	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
