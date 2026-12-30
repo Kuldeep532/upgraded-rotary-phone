@@ -103,6 +103,7 @@ signal profile_completion_requested
 signal location_requested
 signal animal_companion_changed
 signal team_requested
+signal marriage_requested
 signal team_mission_start_requested(seed: int)
 signal team_voice_pressed
 signal team_voice_released
@@ -227,6 +228,13 @@ var _team_is_ready := false
 var _team_last_seed := 0
 var _team_last_signature := ""
 var _team_popup: ConfirmationDialog
+var _marriage_http: HTTPRequest
+var _marriage_timer: Timer
+var _marriage_token: String = ""
+var _marriage_busy: bool = false
+var _marriage_action: String = ""
+var _marriage_status_label: Label
+var _marriage_results: VBoxContainer
 
 const SCREEN_READER_TUTORIAL := [
 	{"title": "The game's own screen reader", "body": "The built-in Game Screen Reader is off by default. You can turn it on in Profile and Settings. Android TalkBack remains available and is never switched off by the game. For gameplay, use either Android TalkBack with the standard accessible controls or the game's built-in reader; running both gesture systems together can cause touch gestures to compete. In the built-in reader, menus use swipe navigation and double tap to activate."},
@@ -240,6 +248,16 @@ const SCREEN_READER_TUTORIAL := [
 func _ready() -> void:
 	layer = 10
 	_build()
+	_marriage_http = HTTPRequest.new()
+	_marriage_http.timeout = 20.0
+	add_child(_marriage_http)
+	_marriage_http.request_completed.connect(_on_marriage_request_completed)
+	_marriage_timer = Timer.new()
+	_marriage_timer.wait_time = 30.0
+	_marriage_timer.one_shot = false
+	add_child(_marriage_timer)
+	_marriage_timer.timeout.connect(_send_marriage_presence)
+	_marriage_timer.start()
 	_team_http = HTTPRequest.new()
 	_team_http.timeout = 20.0
 	add_child(_team_http)
@@ -1406,6 +1424,7 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
+	box.add_child(_button("MARRIAGE AND WEDDING CEREMONY", func(): marriage_requested.emit(), 25, 86.0))
 	if GameManager.has_niharika_companion():
 		_add_guardian_profile_preview(box)
 	var achievement_entries: Array = GameManager.get_achievement_entries()
@@ -2477,6 +2496,173 @@ func set_team_access_token(token: String) -> void:
 		return
 	_team_poll_timer.start()
 	_poll_team_status()
+
+
+func show_marriage_screen(access_token: String = "") -> void:
+	_marriage_token = access_token
+	var box := _open_modal("marriage")
+	box.add_child(_head("MARRIAGE AND WEDDING", 42, ACCENT))
+	var intro := _label(22, Color.WHITE)
+	intro.text = "An optional, family-friendly Hindu wedding ceremony for two players. Both players must agree independently. This is an in-game celebration, not a legal marriage or a real-world commitment. No private contact details are needed."
+	box.add_child(intro)
+	_marriage_status_label = _label(22, GOOD)
+	_marriage_status_label.text = "Checking your wedding invitations…"
+	box.add_child(_marriage_status_label)
+	if _marriage_token.is_empty():
+		_marriage_status_label.text = "Sign in with an invited online account to send or accept a wedding proposal. Guest mode can still enjoy every other part of the game."
+		box.add_child(_button("Back to Profile", show_profile, 25, 82.0))
+		call_deferred("_announce_screen_content")
+		return
+	var username_label := _label(22, Color.WHITE)
+	username_label.text = "Player username"
+	box.add_child(username_label)
+	var target := LineEdit.new()
+	target.placeholder_text = "Enter the other player's username"
+	target.accessibility_name = "Other player's username"
+	target.custom_minimum_size = Vector2(0, 72)
+	target.add_theme_font_size_override("font_size", 25)
+	box.add_child(target)
+	box.add_child(_button("SEND WEDDING PROPOSAL", func():
+		var name := target.text.strip_edges()
+		if name.length() < 3:
+			_marriage_status_label.text = "Enter a valid player username first."
+			return
+		_marriage_request("propose", {"username": name})
+	, 24, 82.0))
+	box.add_child(_button("REFRESH WEDDING INVITATIONS", func(): _marriage_request("status"), 23, 76.0))
+	_marriage_results = VBoxContainer.new()
+	_marriage_results.add_theme_constant_override("separation", 12)
+	box.add_child(_marriage_results)
+	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
+	_marriage_request("status")
+	call_deferred("_announce_screen_content")
+
+
+func _send_marriage_presence() -> void:
+	if not _marriage_token.is_empty() and not _marriage_busy:
+		_marriage_request("presence")
+
+
+func _marriage_request(action: String, payload: Dictionary = {}) -> void:
+	if _marriage_busy or _marriage_token.is_empty() or not is_instance_valid(_marriage_http):
+		return
+	_marriage_busy = true
+	_marriage_action = action
+	var data := payload.duplicate(true)
+	data["action"] = action
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"apikey: sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3",
+		"Authorization: Bearer " + _marriage_token
+	])
+	var error := _marriage_http.request("https://cpbwiarqlvtlnwbkmpws.supabase.co/functions/v1/jungle-marriage", headers, HTTPClient.METHOD_POST, JSON.stringify(data))
+	if error != OK:
+		_marriage_busy = false
+		if is_instance_valid(_marriage_status_label):
+			_marriage_status_label.text = "Could not connect to the wedding service. Check your internet connection and try again."
+
+
+func _on_marriage_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_marriage_busy = false
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if response_code < 200 or response_code >= 300 or typeof(parsed) != TYPE_DICTIONARY:
+		if is_instance_valid(_marriage_status_label) and _modal_kind == "marriage":
+			var error_key := String(parsed.get("error", "")) if typeof(parsed) == TYPE_DICTIONARY else ""
+			var friendly := {
+				"PLAYER_NOT_FOUND": "That player could not be found. Check the username and try again.",
+				"PLAYER_ALREADY_MARRIED": "One of these players already has an active in-game marriage.",
+				"PROPOSAL_ALREADY_PENDING": "A wedding proposal is already waiting for a response.",
+				"PROPOSAL_NOT_AVAILABLE": "That proposal is no longer available.",
+				"SIGN_IN_REQUIRED": "Your online session has expired. Please sign in again.",
+				"CEREMONY_TOO_SHORT": "Please complete the wedding rituals before ending the ceremony."
+			}
+			_marriage_status_label.text = String(friendly.get(error_key, "The wedding request could not be completed. Please try again."))
+		return
+	var data: Dictionary = parsed
+	match _marriage_action:
+		"presence":
+			return
+		"propose":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "Your proposal has been sent. The other player must accept it before a wedding can be scheduled."
+			_marriage_request("status")
+		"respond":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "The proposal response has been saved."
+			_marriage_request("status")
+		"start_ceremony":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "The wedding has begun. Online players were invited. Complete the seven ceremony stages together."
+			_marriage_request("status")
+		"complete_ceremony":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "The Hindu wedding ceremony has been completed in the game. May the couple's journey be filled with kindness and respect."
+			_marriage_request("status")
+		"bless":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "Your blessing has been sent."
+			_marriage_request("status")
+		"view":
+			if is_instance_valid(_marriage_status_label):
+				_marriage_status_label.text = "You are viewing the wedding ceremony. You can send a blessing below."
+			_marriage_request("status")
+		"status":
+			_render_marriage_status(data)
+
+
+func _render_marriage_status(data: Dictionary) -> void:
+	if not is_instance_valid(_marriage_results):
+		return
+	for child in _marriage_results.get_children():
+		child.queue_free()
+	var proposals: Array = data.get("proposals", [])
+	var marriages: Array = data.get("marriages", [])
+	var invitations: Array = data.get("invitations", [])
+	var heading := _label(24, ACCENT)
+	heading.text = "WEDDING PROPOSALS"
+	_marriage_results.add_child(heading)
+	for proposal in proposals:
+		var proposal_id := String(proposal.get("id", ""))
+		var is_recipient := String(proposal.get("recipient_id", "")) == String(data.get("user_id", ""))
+		var row := VBoxContainer.new()
+		var line := _label(21, Color.WHITE)
+		line.text = "A wedding proposal is waiting for your response." if is_recipient else "Your wedding proposal is awaiting the other player's decision."
+		row.add_child(line)
+		if is_recipient and String(proposal.get("status", "")) == "pending":
+			row.add_child(_button("Accept Proposal", func(): _marriage_request("respond", {"proposal_id": proposal_id, "accept": true}), 22, 72.0))
+			row.add_child(_button("Decline Proposal", func(): _marriage_request("respond", {"proposal_id": proposal_id, "accept": false}), 22, 72.0))
+		_marriage_results.add_child(row)
+	heading = _label(24, ACCENT)
+	heading.text = "YOUR WEDDING"
+	_marriage_results.add_child(heading)
+	for marriage in marriages:
+		var marriage_id := String(marriage.get("id", ""))
+		var state := String(marriage.get("status", "scheduled"))
+		var row := VBoxContainer.new()
+		var line := _label(21, Color.WHITE)
+		line.text = "Wedding status: " + state.capitalize() + ". The ceremony includes welcome, garland exchange, sacred fire, seven steps, vows, blessings and closing." 
+		row.add_child(line)
+		if state == "scheduled":
+			row.add_child(_button("Begin Hindu Wedding Ceremony", func(): _marriage_request("start_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
+		elif state == "live":
+			row.add_child(_button("Complete Seven Wedding Stages", func(): _marriage_request("complete_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
+		_marriage_results.add_child(row)
+	heading = _label(24, ACCENT)
+	heading.text = "WEDDING INVITATIONS"
+	_marriage_results.add_child(heading)
+	for invitation in invitations:
+		var marriage_id := String(invitation.get("marriage_id", ""))
+		var row := VBoxContainer.new()
+		var line := _label(21, Color.WHITE)
+		line.text = "You are invited to an online Hindu wedding ceremony. You may watch or send a blessing."
+		row.add_child(line)
+		row.add_child(_button("View Wedding", func(): _marriage_request("view", {"marriage_id": marriage_id}), 22, 72.0))
+		row.add_child(_button("Send Blessing", func(): _marriage_request("bless", {"marriage_id": marriage_id}), 22, 72.0))
+		_marriage_results.add_child(row)
+	if proposals.is_empty() and marriages.is_empty() and invitations.is_empty():
+		var empty := _label(21, Color(0.8, 0.86, 0.88))
+		empty.text = "No wedding proposals or invitations yet. Marriage is optional; you can continue enjoying every other game mode."
+		_marriage_results.add_child(empty)
 
 
 func show_team_screen(access_token: String = "") -> void:
