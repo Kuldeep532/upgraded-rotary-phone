@@ -166,7 +166,7 @@ The game extracts the bundled tree pack to its private app storage on first use,
 
 ## December 2026 character, powers and private access
 
-- Sahadiya remains a no-power solo survivor. Kavya receives advanced movement, flight, teleportation and defensive rescue abilities, with Arrow’s route guidance. Kavyanshu retains the Spider-inspired web abilities and also has mission-gated Flight, Teleport and Firecraft. Kuldeep has flight and his own exclusive guardian power set.
+- Sahadiya remains a no-power solo survivor. Kavya receives advanced movement, flight, teleportation and defensive rescue abilities, with Arrow’s route guidance. Kavyanshu retains his assigned hero abilities. Authorised Kuldeep, Kavyanshu and Kavya profiles can use their assigned Flight and Teleport abilities as travel controls in Endless Adventure; other exclusive powers retain their profile and mission restrictions.
 - the protector remains Kuldeep's private memorial companion and permanent PROTECTOR. **the protector Aegis Link** and **Nexus Surge** connect her protection directly to Kuldeep; she is not a separate login or a public selectable character.
 - Kuldeep's private profile receives eight owner-controlled powers: Verdant Rift (teleportation), Guardian Pulse, Chrono Veil, Nature Bind, the protector Aegis Link, Skybreak Flight, Rescue Beacon and Nexus Surge. These are tied to matching mission objectives such as rescue, evacuation, safe capture, high-rise rescue and companion protection.
 - Only Kuldeep's authenticated administrator profile can grant or remove these powers. Kavya's account-manager permission allows her to create invited player accounts, but does not permit power assignment. A new account starts with no superpowers.
