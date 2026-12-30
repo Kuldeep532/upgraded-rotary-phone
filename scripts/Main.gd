@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		else:
 			_mobile_move_elapsed = 0.0
 			_recent_blocked_moves += 1
-			if _recent_blocked_moves >= 12:
+			if _recent_blocked_moves >= 45:
 				_recent_blocked_moves = 0
 				var recovery_hint := "Movement is blocked here. Turn slightly and try the open ground, or use Retrace Your Route if you are stuck."
 				hud.show_feedback(recovery_hint, false, 5.0)
