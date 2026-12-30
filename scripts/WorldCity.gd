@@ -3608,6 +3608,9 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 
 	# Expand the city into a deterministic, walkable district. Only this city scene builds it.
 	ProceduralCityDistrict.build(_stage, rng.randi(), 2)
+	var city_life := ProceduralCityLife.new()
+	city_life.name = "CityLife"
+	_stage.add_child(city_life)
 
 
 func _build_vehicle_fleet() -> void:
