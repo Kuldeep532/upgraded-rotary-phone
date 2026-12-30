@@ -1074,7 +1074,7 @@ func _begin_story(index: int) -> void:
 		return
 	if index < 0:
 		if String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
-			hud.show_feedback("The two-year Niharika Earth expedition requires your invited online account. Your original story campaign remains available in Guest Mode.", false, 7.0)
+			hud.show_feedback("The two-year Wildlands expedition requires your invited online account. Your original story campaign remains available in Guest Mode.", false, 7.0)
 			hud.show_profile()
 			return
 		_campaign_return_index = index
@@ -1165,11 +1165,11 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 			hud.finish_team_mission(false)
 		if error_key == "MISSION_NOT_RELEASED":
 			if int(data.get("completed_missions", 0)) >= 10000:
-				hud.show_feedback("You have completed all 10,000 Niharika Earth expeditions. Your campaign is complete.", true, 9.0)
+				hud.show_feedback("You have completed all 10,000 Wildlands expeditions. Your campaign is complete.", true, 9.0)
 			else:
 				var seconds_left := int(data.get("next_release_in_seconds", 0))
 				var hours_left := maxi(1, int(ceil(float(seconds_left) / 3600.0)))
-				hud.show_feedback("Your next Niharika Earth expedition is scheduled for a later release. Please return in about %d hours. The campaign is designed to unfold over 730 days." % hours_left, false, 8.0)
+				hud.show_feedback("Your next Wildlands expedition is scheduled for a later release. Please return in about %d hours. The campaign is designed to unfold over 730 days." % hours_left, false, 8.0)
 		elif error_key == "MISSION_COMPLETION_TOO_EARLY":
 			hud.show_feedback("The expedition result needs a little more time before it can be recorded. Your mission remains saved.", false, 7.0)
 		elif error_key == "ANOTHER_MISSION_ACTIVE":
@@ -1186,7 +1186,7 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 		_campaign_active_mission_index = int(data.get("mission_index", 0))
 		GameManager.server_campaign_mission_index = _campaign_active_mission_index
 		if _campaign_active_mission_index > 0:
-			hud.show_feedback("Niharika Earth expedition %d of 10,000 is ready." % _campaign_active_mission_index, true, 4.0)
+			hud.show_feedback("Wildlands expedition %d of 10,000 is ready." % _campaign_active_mission_index, true, 4.0)
 			if _campaign_return_index == -3:
 				_campaign_return_index = -1
 				_launch_team_mission(_campaign_pending_team_seed)
@@ -1195,7 +1195,7 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 	elif action == "complete":
 		_campaign_active_mission_index = 0
 		GameManager.server_campaign_mission_index = 0
-		hud.show_feedback("Your expedition result has been recorded on Niharika Earth.", true, 4.0)
+		hud.show_feedback("Your expedition result has been recorded in The Wildlands.", true, 4.0)
 
 
 func _on_choice(index: int) -> void:
