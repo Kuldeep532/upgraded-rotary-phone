@@ -1,8 +1,8 @@
-# Jungle Survival Privacy Policy
+# NIGHTRIFT Privacy Policy
 
-**Last updated: 27 December 2026**
+**Last updated: 30 December 2026**
 
-Jungle Survival supports offline play. The main story, local progress, settings, achievements and play-time information are stored in the app's private storage on the device. Clearing app storage or uninstalling the game can permanently remove local progress.
+NIGHTRIFT supports offline play. The main story, local progress, settings, achievements and play-time information are stored in the app's private storage on the device. Clearing app storage or uninstalling the game can permanently remove local progress.
 
 ## Information used by online features
 
