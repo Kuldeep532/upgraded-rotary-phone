@@ -1433,6 +1433,7 @@ func show_profile() -> void:
 		box.add_child(_button("Settings", show_settings, 28, 88.0))
 		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
+		box.add_child(_button("Celebration Hall", show_celebration_options, 25, 82.0))
 		box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
