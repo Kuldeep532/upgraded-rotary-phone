@@ -203,6 +203,12 @@ func get_profile_bio() -> String:
 	return bio
 
 
+func set_profile_bio(value: String) -> void:
+	settings["profile_bio"] = value.strip_edges().substr(0, 240)
+	save_game()
+	settings_changed.emit()
+
+
 func get_story_partner_profile() -> Dictionary:
 	return {
 		"id": "niharika_story_partner",
