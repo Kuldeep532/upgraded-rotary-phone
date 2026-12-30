@@ -39,6 +39,10 @@ jobs:
           project = Path("project.godot").read_text(encoding="utf-8")
           preset = Path("export_presets.cfg").read_text(encoding="utf-8")
           expected_package = "com.kuldeep.jungleguardian"
+          audio = Path("scripts/ProceduralAudio.gd").read_text(encoding="utf-8")
+          world = Path("scripts/WorldCity.gd").read_text(encoding="utf-8")
+          manager = Path("autoload/GameManager.gd").read_text(encoding="utf-8")
+          hud_source = Path("scripts/MobileHUD.gd").read_text(encoding="utf-8")
 
           checks = {
               "Game title": 'config/name="Jungle Survival"' in project,
@@ -56,6 +60,11 @@ jobs:
               "Godot 4.8 supported Android target SDK": 'gradle_build/target_sdk=35' in preset,
               "Android minimum SDK 24": 'gradle_build/min_sdk=24' in preset,
               "Procedural audio script": Path("scripts/ProceduralAudio.gd").is_file(),
+              "Procedural movement audio generator": "func play_movement_step(" in audio,
+              "More than one thousand procedural movement variations": "PROCEDURAL_MOVEMENT_SEQUENCE_COUNT" in audio and "PROCEDURAL_VARIANTS_PER_PAIR := 64" in audio,
+              "Kavya flight and teleport actions": '"kavya_flight"' in manager and '"kavya_teleport"' in manager and "activate_profile_context_power" in world,
+              "Kavya hostile-only flame action": '"kavya_flame_burst"' in manager and "func _activate_kavya_flame_burst()" in world,
+              "Kavya accessible flame action label": '"FLAME BURST" if is_kavya_profile else "FIRE"' in hud_source,
               "Bundled rain audio replacement": Path("assets/sounds/ribhavagrawal-heavy-rain-233883.mp3").is_file(),
               "Pre-extracted Sketch scene": Path("assets/Sketch/GravelRallyTrees/scene.gltf").is_file(),
               "Sketch geometry data": any(Path("assets/Sketch/GravelRallyTrees").rglob("*.bin")),
