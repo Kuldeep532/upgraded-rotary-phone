@@ -1523,6 +1523,8 @@ func _add_guardian_profile_preview(parent: Control) -> void:
 		portrait_container.custom_minimum_size = Vector2(0, 210)
 		portrait_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		portrait_container.stretch = true
+		portrait_container.accessibility_name = character_labels[index]
+		portrait_container.accessibility_description = "Three-dimensional character preview for the " + character_labels[index].to_lower() + "."
 		var portrait_viewport := SubViewport.new()
 		portrait_viewport.size = Vector2i(240, 240)
 		portrait_viewport.transparent_bg = true
