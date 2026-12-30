@@ -70,6 +70,24 @@ async function handle(req: Request, body: Record<string, unknown>) {
     return reply({success:true});
   }
   if (action === "connections") {
+    // Add the requested sibling links only after all three named player accounts exist.
+    const familyNames = ["kavyanshu", "kavya", "shriyansh"];
+    const { data: familyProfiles, error: familyError } = await admin.from("game_profiles")
+      .select("user_id,username").in("username", familyNames);
+    if (familyError) throw familyError;
+    const family = new Map((familyProfiles ?? []).map((p:any) => [String(p.username).toLowerCase(), p.user_id]));
+    if (familyNames.every((name) => family.has(name))) {
+      const links = [
+        { follower_id: family.get("kavyanshu"), followed_id: family.get("kavya"), relationship_type: "Sister" },
+        { follower_id: family.get("kavya"), followed_id: family.get("kavyanshu"), relationship_type: "Brother" },
+        { follower_id: family.get("kavyanshu"), followed_id: family.get("shriyansh"), relationship_type: "Brother" },
+        { follower_id: family.get("shriyansh"), followed_id: family.get("kavyanshu"), relationship_type: "Brother" },
+        { follower_id: family.get("kavya"), followed_id: family.get("shriyansh"), relationship_type: "Brother" },
+        { follower_id: family.get("shriyansh"), followed_id: family.get("kavya"), relationship_type: "Sister" },
+      ];
+      const { error: familyLinkError } = await admin.from("game_player_connections").upsert(links, { onConflict: "follower_id,followed_id", ignoreDuplicates: true });
+      if (familyLinkError) throw familyLinkError;
+    }
     const { data, error } = await admin.from("game_player_connections").select("relationship_type,created_at,followed_id,follower_id").or("follower_id.eq."+user.id+",followed_id.eq."+user.id).order("created_at",{ascending:false}).limit(100);
     if (error) throw error;
     const rows = data ?? [];
