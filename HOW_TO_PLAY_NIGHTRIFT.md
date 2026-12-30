@@ -18,7 +18,13 @@
 
 ## How to reach another region
 
-The opening story starts in the forest. Complete the current objective and follow the next gold marker. Some missions lead through a narrow passage, cave, river crossing, bridge or mountain route. These are deliberate traversal challenges: follow the announced route and use the action requested by that mission. Completing the required mission progression reveals further regions, including forest-edge and city operations. Endless exploration also streams nearby regions as you travel.
+The opening story starts in the forest. Complete the current objective and follow the next gold marker. Some missions lead through a narrow passage, cave, river crossing, bridge or mountain route. These are deliberate traversal challenges: follow the announced route and use the action requested by that mission. Completing the required mission progression reveals further regions, including forest-edge and city operations. Endless exploration streams nearby regions as you travel. New procedural region types now include urban city districts and tropical/reef islands, with city and coastal mission categories. These locations appear as the world streams; a free-selection world map that lets you pick any city or island directly is not yet available.
+
+## City and island exploration
+
+- In Endless Exploration, continue travelling to discover streamed regions. City districts have an urban skyline and city mission categories; island regions have sandy ground, ocean water, palm scenery and coastal missions.
+- Follow the mission beacon after a region is generated. City and island operations can be completed as solo missions while offline when the mission is part of your local adventure.
+- There is not yet a world-map travel screen for choosing any named city or island on demand. Use the streamed world and mission beacon for now.
 
 ## Teleportation and safe recovery
 
