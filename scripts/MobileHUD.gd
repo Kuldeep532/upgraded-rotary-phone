@@ -407,7 +407,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"teleport":"Teleport",
 		"teleport_return":"Teleport Back",
 		"flight":"Fly Over",
-		"firecraft":"Flame Burst" if String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya" else "Signal Fire",
+		"firecraft":"Signal Fire",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
@@ -419,10 +419,9 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		accessibility_sound_requested.emit("action_ready")
 	_last_contextual_actions = actions.duplicate(true)
 	if _firecraft_button != null:
-		var kavya_fire_action := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
-		_firecraft_button.text = "FLAME BURST" if kavya_fire_action else "FIRE"
-		_firecraft_button.tooltip_text = "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if kavya_fire_action else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
-		_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if kavya_fire_action else "Light signal fire"
+		_firecraft_button.text = "FIRE"
+		_firecraft_button.tooltip_text = "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
+		_firecraft_button.accessibility_name = "Light signal fire"
 	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
 	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
 	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
@@ -431,7 +430,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _flight_button != null: _flight_button.visible = bool(actions.get("flight", false))
 	if _teleport_button != null: _teleport_button.visible = bool(actions.get("teleport", false))
 	if _teleport_back_button != null: _teleport_back_button.visible = bool(actions.get("teleport_return", false))
-	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false))
+	if _firecraft_button != null: _firecraft_button.visible = bool(actions.get("firecraft", false)) and String(GameManager.settings.get("avatar", "kuldeep")).to_lower() != "kavya"
 	if _weapon_cycle_button != null: _weapon_cycle_button.visible = bool(actions.get("weapons", false))
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
@@ -667,9 +666,8 @@ func _build() -> void:
 	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
 	_flight_button.accessibility_name = "Fly over"
 	_action_column.add_child(_flight_button)
-	var is_kavya_profile := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
-	_firecraft_button = _context_button("FLAME BURST" if is_kavya_profile else "FIRE", "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if is_kavya_profile else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
-	_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if is_kavya_profile else "Light signal fire"
+	_firecraft_button = _context_button("FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button.accessibility_name = "Light signal fire"
 	_action_column.add_child(_firecraft_button)
 	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
