@@ -445,15 +445,18 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	elif not field_mission_types.is_empty():
 		var field_operation_index := sequence - 1 - int((sequence - 1) / 5)
 		mission_type = field_mission_types[posmod(field_operation_index, field_mission_types.size())]
-	# Tactical encounters follow the same four-to-one campaign rhythm.
-	if posmod(sequence, 9) == 0:
+	# Make one of every four wildlands operations a tactical set-piece.
+	# Every second settlement-support operation may also become tactical,
+	# without changing the four-wildlands-to-one-settlement schedule.
+	var tactical_slot := operation_slot == 3 or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
+	if tactical_slot:
 		var tactical_pool: Array[String] = []
 		for tactical_candidate in TACTICAL_MISSION_TYPES:
 			var tactical_name := String(tactical_candidate)
 			if _is_city_mission_type(tactical_name) == (operation_slot == 4):
 				tactical_pool.append(tactical_name)
 		if not tactical_pool.is_empty():
-			mission_type = tactical_pool[posmod(int(sequence / 9) - 1, tactical_pool.size())]
+			mission_type = tactical_pool[posmod(int((sequence - 1) / 5), tactical_pool.size())]
 	var completed_field_missions := int(GameManager.survival_runs)
 	var advanced_city_operations := [
 		"city hospital patient transport coordination",
