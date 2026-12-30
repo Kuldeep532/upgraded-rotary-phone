@@ -79,6 +79,7 @@ signal inspect_requested
 signal rescue_requested
 signal weapon_requested
 signal vehicle_travel_requested
+signal building_requested
 signal guardian_power_requested
 signal flight_requested
 signal teleport_requested
@@ -176,6 +177,7 @@ var _equip_button: Button
 var _attack_button: Button
 var _fire_button: Button
 var _vehicle_button: Button
+var _building_button: Button
 var _power_button: Button
 var _flight_button: Button
 var _teleport_button: Button
@@ -416,6 +418,8 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"teleport_return":"Teleport Back",
 		"flight":"Fly Over",
 		"firecraft":"Signal Fire",
+		"building_enter":"Enter Ranger Station",
+		"building_exit":"Leave Ranger Station",
 		"fire":"Shoot"
 	}
 	for action_id in action_names.keys():
@@ -451,6 +455,13 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _eat_button != null: _eat_button.visible = bool(actions.get("eat", false))
 	if _drink_button != null: _drink_button.visible = bool(actions.get("drink", false))
 	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
+	if _building_button != null:
+		var entering_building := bool(actions.get("building_enter", false))
+		var leaving_building := bool(actions.get("building_exit", false))
+		_building_button.visible = entering_building or leaving_building
+		_building_button.text = "LEAVE RANGER STATION" if leaving_building else "ENTER RANGER STATION"
+		_building_button.accessibility_name = "Leave Ranger Station" if leaving_building else "Enter Ranger Station"
+		_building_button.accessibility_description = "Return to the exact outdoor position where you entered." if leaving_building else "Enter the nearby Ranger Station. Inside, use the same control to return outside."
 	if _vehicle_button != null:
 		_vehicle_button.visible = bool(actions.get("vehicle", false)) or bool(actions.get("vehicle_exit", false))
 		var leaving_vehicle := bool(actions.get("vehicle_exit", false))
@@ -719,6 +730,8 @@ func _build() -> void:
 	_action_column.add_child(_firecraft_button)
 	_vehicle_button = _context_button("USE VEHICLE", "Board the nearby vehicle and drive with the normal movement controls. Exit the vehicle to leave it parked beside you.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
+	_building_button = _context_button("ENTER RANGER STATION", "Enter the nearby Ranger Station. The same control lets you leave from inside.", func(): building_requested.emit())
+	_action_column.add_child(_building_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
 	_action_column.add_child(_power_button)
