@@ -2647,14 +2647,26 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			if is_instance_valid(_marriage_status_label):
 				var story_marriage: Dictionary = data.get("marriage", {})
 				_marriage_status_label.text = "Niharika is a fictional story character, not a real player. Wedding status: " + String(story_marriage.get("status", "not started")) + ". Ritual stages: " + str(int(story_marriage.get("ceremony_step", 0))) + " of 7."
-			if not data.get("marriage", {}).is_empty():
-				var story_id := String(data.get("marriage", {}).get("id", ""))
-				var story_state := String(data.get("marriage", {}).get("status", ""))
-				if story_state == "scheduled": _marriage_request("story_marriage_begin", {"marriage_id": story_id})
-				elif story_state == "live":
-					var story_step := int(data.get("marriage", {}).get("ceremony_step", 0))
-					if story_step < 7: _marriage_request("story_marriage_advance", {"marriage_id": story_id})
-					else: _marriage_request("story_marriage_complete", {"marriage_id": story_id})
+			if is_instance_valid(_marriage_results):
+				for child in _marriage_results.get_children(): child.queue_free()
+				var story_marriage: Dictionary = data.get("marriage", {})
+				if story_marriage.is_empty():
+					var no_story_wedding := _label(20, Color(0.8, 0.85, 0.9))
+					no_story_wedding.text = "No story wedding has been created yet. Niharika is a fictional character with no login or password."
+					_marriage_results.add_child(no_story_wedding)
+				else:
+					var story_id := String(story_marriage.get("id", ""))
+					var story_state := String(story_marriage.get("status", ""))
+					var story_step := int(story_marriage.get("ceremony_step", 0))
+					if story_state == "scheduled":
+						_marriage_results.add_child(_button("Begin First Hindu Wedding", func(): _marriage_request("story_marriage_begin", {"marriage_id": story_id}), 22, 76.0))
+					elif story_state == "live" and story_step < 7:
+						_marriage_results.add_child(_button("Continue Wedding Ritual %d of 7" % (story_step + 1), func(): _marriage_request("story_marriage_advance", {"marriage_id": story_id}), 22, 76.0))
+					elif story_state == "live":
+						_marriage_results.add_child(_button("Complete First Story Wedding", func(): _marriage_request("story_marriage_complete", {"marriage_id": story_id}), 22, 76.0))
+					var blessings := _label(20, GOOD)
+					blessings.text = "Guest blessings received: %d" % int(data.get("blessings", 0))
+					_marriage_results.add_child(blessings)
 		"story_marriage_begin":
 			if is_instance_valid(_marriage_status_label): _marriage_status_label.text = "The first story wedding has begun. Continue the seven Hindu wedding stages."
 			_marriage_request("story_marriage_status")
