@@ -1251,7 +1251,7 @@ func _open_modal(kind: String) -> VBoxContainer:
 
 func close_modal() -> void:
 	if _in_story and DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
-		var keep_portrait := _screen_reader_active() or bool(GameManager.settings.get("gameplay_portrait_mode", false))
+		var keep_portrait := bool(GameManager.settings.get("accessibility_enabled", false)) or bool(GameManager.settings.get("gameplay_portrait_mode", false))
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if keep_portrait else DisplayServer.SCREEN_LANDSCAPE)
 	if _summary_auto_advance != null and _summary_auto_advance.is_valid():
 		_summary_auto_advance.kill()
