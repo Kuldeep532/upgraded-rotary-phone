@@ -2,7 +2,7 @@
 
 NIGHTRIFT is one continuous, mission-based open-world survival action game. It is not a story campaign and it is not a Battle Royale. Players begin in a protected landing lobby, then walk, run, fly, teleport or board an available aircraft to explore forests, cities, islands and other generated regions.
 
-The world streams nearby regions around the player. The current mission library contains 250 mission themes, 120 field variations and 55 rotating action prompts. Missions cover rescue, survival, exploration, wildlife, supply, city response, travel, repairs and hostile encounters. Together, the 250 themes and 120 field variations provide 30,000 mission-theme combinations. They are generated variations, not 30,000 separately hand-authored levels. Players can leave the safe lobby in any direction; there is no destination picker or separate world-map menu.
+The world streams nearby regions around the player. The current mission library contains 250 mission themes, 120 field variations and 55 rotating action prompts. Missions cover rescue, survival, exploration, wildlife, supply, city response, travel, repairs and hostile encounters. Together, the 250 themes and 120 field variations provide 30,000 mission-theme combinations. They are generated variations, not 30,000 separately hand-authored levels. Players can leave the safe lobby in any direction. A physical World Map terminal in the lobby opens a nearby-region information panel when approached; it is not a named-city destination picker.
 
 The main menu has exactly three choices: **Start Game**, **Play with Team**, and **Profile & Settings**. Start Game enters the adventure immediately. There is no mode-selection screen, campaign picker, racing menu or world-map step between the player and gameplay.
 
@@ -51,7 +51,7 @@ The main menu has only three buttons:
 
 The player begins in Guest Mode. Solo play is available offline and does not require login. Team play and online-assigned powers require an invited online account. First-time accessibility setup is shown once; it does not repeat before every session.
 
-The safe lobby is a fixed starting location with a protected perimeter. Players can leave in any direction using the normal movement controls. There is no World Map button, no destination-selection flow and no separate vehicle-racing screen. Contextual actions appear only when a relevant vehicle, aircraft, object or mission interaction is nearby.
+The safe lobby is a fixed starting location with a protected perimeter. Players can leave in any direction using the normal movement controls. There is no World Map button or named-city destination-selection flow. Walk up to the physical World Map terminal in the safe lobby to open nearby-region information automatically; walk away to close it. Contextual actions appear only when a relevant vehicle, aircraft, object or mission interaction is nearby.
 
 
 ## Healthy play-time limit
@@ -184,7 +184,7 @@ Action remains central: sprinting, jumping, climbing, swimming, evasive movement
 
 ## World activities and optional celebrations
 
-The Wildlands coordinate system supports the generated open world and automatic discovery records. It is not exposed as a separate World Map button or a destination-selection menu. Optional social and celebration features remain inside Profile & Settings and do not interrupt solo play.
+The Wildlands coordinate system supports the generated open world and automatic discovery records. It is not exposed as a separate World Map button or a named-city destination-selection menu. The safe-lobby terminal provides nearby-region information and closes automatically when the player walks away. Optional social and celebration features remain inside Profile & Settings and do not interrupt solo play.
 
 
 ## Player connections and accessible orientation
