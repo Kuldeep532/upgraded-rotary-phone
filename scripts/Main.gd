@@ -1106,6 +1106,10 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 	if response_code < 200 or response_code >= 300 or typeof(parsed) != TYPE_DICTIONARY:
 		var data: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 		var error_key := String(data.get("error", ""))
+		if _campaign_return_index == -3:
+			_campaign_return_index = -1
+			_campaign_pending_team_seed = 0
+			hud.finish_team_mission(false)
 		if error_key == "MISSION_NOT_RELEASED":
 			if int(data.get("completed_missions", 0)) >= 10000:
 				hud.show_feedback("You have completed all 10,000 Niharika Earth expeditions. Your campaign is complete.", true, 9.0)
