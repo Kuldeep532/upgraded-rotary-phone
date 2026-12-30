@@ -5200,21 +5200,25 @@ func _update_bandits(delta: float) -> void:
 
 func get_contextual_actions() -> Dictionary:
 	var boarded_vehicle := is_instance_valid(_boarded_vehicle)
-	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"vehicle_workshop":false,"building_enter":false,"building_exit":false}
+	var actions := {"pickup":false,"equip":false,"attack":false,"fire":false,"firecraft":false,"flight":false,"teleport":false,"teleport_return":false,"power":false,"weapons":false,"eat":_food_count > 0,"drink":_water_count > 0,"rest":false,"vehicle":_aircraft_pass_active or is_free_vehicle_mode_active() or boarded_vehicle,"aircraft":_aircraft_pass_active,"vehicle_exit":is_free_vehicle_mode_active() or boarded_vehicle,"vehicle_workshop":false,"building_enter":false,"building_exit":false,"building_name":""}
 	if _inside_building:
 		actions["building_exit"] = true
+		actions["building_name"] = String(_active_building_data.get("name", "Ranger Station")) if not _active_building_data.is_empty() else "Ranger Station"
 		var service_id := _nearest_station_service()
 		if not service_id.is_empty():
 			actions["station_service"] = service_id
 		return actions
 	if current == "city":
+		var nearest_building_distance := 8.0
 		for obstacle in _building_collision_obstacles:
 			if not obstacle.has("entrance"):
 				continue
 			var entrance: Vector3 = obstacle["entrance"]
-			if Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length() <= 8.0:
+			var entrance_distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
+			if entrance_distance <= nearest_building_distance:
+				nearest_building_distance = entrance_distance
 				actions["building_enter"] = true
-				break
+				actions["building_name"] = String(obstacle.get("name", "Building"))
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
 	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
