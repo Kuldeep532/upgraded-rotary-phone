@@ -2215,10 +2215,10 @@ func _show_about() -> void:
 	var box := _open_modal("about")
 	box.add_child(_head("ABOUT US", 42, ACCENT))
 	var intro := _label(26, Color.WHITE)
-	intro.text = "Jungle Survival is a story-led, open-ended nature adventure. Explore a living world, discover changing environments, protect wildlife, help people and make thoughtful choices. The original story campaign and Endless Adventure are designed to reward curiosity, teamwork and careful decisions."
+	intro.text = "Jungle Survival is a mission-based survival adventure, not a battle-royale game. Follow the original story, explore a living world, complete rescue and survival missions, and discover changing environments. Protect people, respect wildlife and make thoughtful choices."
 	box.add_child(intro)
 	var features := _label(24, Color(0.82, 0.94, 0.9))
-	features.text = "Explore forests and new regions. Meet animals and discover habitats. Complete story journeys and evolving survival missions. Play alone or join invited friends in team adventures. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
+	features.text = "Explore forests, cities, mountains and islands. Sprint, climb, swim, use vehicles, fly, teleport and complete action-led rescue objectives. Play solo or join invited friends in shared missions. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
 	box.add_child(features)
 	var creator := _label(25, GOOD)
 	creator.text = "App Developer\nKuldeep Kumar Yadav"
