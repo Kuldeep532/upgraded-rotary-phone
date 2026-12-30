@@ -2889,7 +2889,8 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 		"view":
 			if is_instance_valid(_marriage_status_label):
 				var wedding: Dictionary = data.get("marriage", {})
-				_marriage_status_label.text = "Wedding ceremony status: " + String(wedding.get("status", "unknown")) + ". Ritual stages completed: " + str(int(wedding.get("ceremony_step", 0))) + " of 7. Blessings received: " + str(int(data.get("blessings", 0))) + ". You can send your blessing below."
+				_marriage_status_label.text = "Wedding ceremony status: " + String(wedding.get("status", "unknown")) + ". Ritual stages completed: " + str(int(wedding.get("ceremony_step", 0))) + " of 7. Blessings received: " + str(int(data.get("blessings", 0))) + ". Opening the wedding hall."
+			ceremony_hall_requested.emit("wedding")
 			_marriage_request("status")
 		"status":
 			_render_marriage_status(data)
@@ -2931,6 +2932,7 @@ func _render_marriage_status(data: Dictionary) -> void:
 		if state == "scheduled":
 			row.add_child(_button("Begin Hindu Wedding Ceremony", func(): _marriage_request("start_ceremony", {"marriage_id": marriage_id}), 22, 76.0))
 		elif state == "live":
+			row.add_child(_button("Go to Wedding Hall", func(): ceremony_hall_requested.emit("wedding"), 22, 72.0))
 			var stage := int(marriage.get("ceremony_step", 0))
 			var ritual_names := ["Welcome and family gathering", "Varamala — garland exchange", "Sacred fire and prayers", "Saptapadi — seven steps together", "Mutual vows and promises", "Blessings from invited guests", "Closing and celebration"]
 			var progress := _label(21, GOOD)
