@@ -121,8 +121,8 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	active = true
 	GameManager.current_story_index = story_index
 	GameManager.set_clock_running(true)
-	_show(_current)
 	_required_action_complete = bool(saved.get("required_action_complete", false))
+	_show(_current, true)
 	feedback.emit("Your saved journey has been restored. Continue from where you stopped.", true)
 
 
@@ -242,9 +242,10 @@ func status_text() -> String:
 		current_chapter, chapter_count, _scene_count, mastery(), GameManager.karma_status(), GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed)), _setting]
 
 
-func _show(id: String) -> void:
+func _show(id: String, restore_action_state: bool = false) -> void:
 	_current = id
-	_required_action_complete = false
+	if not restore_action_state:
+		_required_action_complete = false
 	var s: Dictionary = _scenes[id]
 	if s.has("set"):
 		_setting = String(s["set"])
