@@ -4664,7 +4664,7 @@ func fire_at_bandit() -> Dictionary:
 	if is_instance_valid(actor):
 		_spawn_combat_flash(actor.position + Vector3(0.0, 1.0, 0.0), Color(0.22, 0.86, 0.96))
 	_bandit_nodes[best_index] = entry
-	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","restrained":true,"enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
+	return {"success":true,"restrained":true,"hostile_person":true,"sound":"web_shot","enemy_name":String(entry.get("name", "Hostile attacker")),"message":"A non-lethal rescue restraint safely holds the attacker for eighteen seconds. No one is injured. Move civilians to safety while the response team arrives. Rescue-tool charges remaining: " + str(_weapon_ammo) + "."}
 
 func rest_at_safe_camp() -> Dictionary:
 	if current in ["deep_river", "storm"]:
