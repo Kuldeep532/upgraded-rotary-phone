@@ -1,0 +1,68 @@
+name: Record Project Copyright
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copyright-record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the current main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Create a file-by-file ownership and integrity register
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import csv
+          import hashlib
+          import subprocess
+
+          paths = subprocess.check_output(
+              ["git", "ls-files", "-z"], text=True
+          ).split("\\0")
+          output = Path(".copyright/FILE_MANIFEST.csv")
+          output.parent.mkdir(parents=True, exist_ok=True)
+
+          with output.open("w", newline="", encoding="utf-8") as handle:
+              writer = csv.writer(handle)
+              writer.writerow(["repository_path", "sha256", "record"])
+              for raw in sorted(p for p in paths if p):
+                  path = Path(raw)
+                  if not path.is_file():
+                      continue
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  writer.writerow([
+                      raw,
+                      digest,
+                      "Project file; third-party rights remain with their respective owners where applicable"
+                  ])
+
+          print(f"Recorded {sum(1 for p in paths if p)} tracked paths.")
+          PY
+
+      - name: Save the copyright record
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .copyright/FILE_MANIFEST.csv
+          if git diff --cached --quiet; then
+            echo "The copyright file register is already current."
+          else
+            git commit -m "Record project copyright file inventory"
+            git push origin HEAD:main
+          fi
