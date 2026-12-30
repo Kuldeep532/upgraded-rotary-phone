@@ -188,8 +188,12 @@ func status_text() -> String:
 			return "Jungle Survival Open World | Level %d | Mission %d of %d | Score %d | World Activities %d | %s | Scene %d | Place: %s | No time limit" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, int(GameManager.achievements.get("world_activities_completed", 0)), GameManager.karma_status(), _scene_count, _setting]
 		var time_left := GameManager.format_time(maxf(0.0, SURVIVAL_RUN_LIMIT_SECONDS - _elapsed))
 		return "Jungle Survival | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
-	return "Story %d of %d | Scene %d | Safety mastery %d%% | %s | Place: %s" % [
-		story_index + 1, StoryData.count(), _scene_count, mastery(), GameManager.karma_status(), _setting]
+	var chapter_count := maxi(1, story.get("chapters", []).size())
+	var current_chapter := 1
+	if _scenes.has(_current):
+		current_chapter = int(_scenes[_current].get("campaign_chapter", 1))
+	return "Main Campaign | Chapter %d of %d | Scene %d | Safety mastery %d%% | %s | Place: %s" % [
+		current_chapter, chapter_count, _scene_count, mastery(), GameManager.karma_status(), _setting]
 
 
 func _show(id: String) -> void:
@@ -281,7 +285,8 @@ func _show(id: String) -> void:
 		"scene_id": id,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
-		"mission_chapter": story_index + 1 if story_index >= 0 else 0,
+		"mission_chapter": int(s.get("campaign_chapter", story_index + 1)) if story_index >= 0 else 0,
+		"mission_chapter_title": String(s.get("campaign_chapter_title", "")),
 		"mission_kind": "FIELD OPERATION",
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),

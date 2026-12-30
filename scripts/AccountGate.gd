@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Online accounts are optional; your NIGHTRIFT adventure and progress remain on this phone.
 
 signal authenticated(profile: Dictionary)
+signal cached_profile_restored(profile: Dictionary)
 signal play_offline_requested
 signal admin_account_created(profile: Dictionary)
 signal power_action_completed(action: String, result: Dictionary)
@@ -445,12 +446,35 @@ func _submit() -> void:
 func _restore_saved_session() -> void:
 	var config := ConfigFile.new()
 	if config.load(SESSION_PATH) != OK:
+		_restore_cached_profile_offline()
 		return
 	var refresh_token := String(config.get_value("session", "refresh_token", ""))
 	if refresh_token.is_empty():
+		_restore_cached_profile_offline()
 		return
 	_status.text = "Checking your saved account…"
 	_send_request({"action": "refresh", "refresh_token": refresh_token}, "refresh")
+
+
+func _restore_cached_profile_offline() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://jungle_player_profile.cfg") != OK:
+		return
+	var username := String(config.get_value("profile", "username", "")).strip_edges()
+	if username.is_empty():
+		return
+	var cached := {
+		"username": username,
+		"full_name": String(config.get_value("profile", "full_name", "")),
+		"email": String(config.get_value("profile", "email", "")),
+		"character_id": String(config.get_value("profile", "character_id", "")),
+		"badge_label": String(config.get_value("profile", "badge_label", "Player")),
+		"profile_kind": String(config.get_value("profile", "profile_kind", "player")),
+		"is_admin": bool(GameManager.settings.get("offline_profile_is_admin", false)),
+		"is_account_manager": bool(GameManager.settings.get("is_account_manager", false)),
+		"offline_cached": true
+	}
+	cached_profile_restored.emit(cached)
 
 
 func _send_request(payload: Dictionary, action: String, use_user_token: bool = false) -> void:
@@ -466,6 +490,8 @@ func _send_request(payload: Dictionary, action: String, use_user_token: bool = f
 		_busy = false
 		_set_controls_enabled(true)
 		_status.text = "Could not connect. Check your internet connection and try again."
+		if action == "refresh":
+			_restore_cached_profile_offline()
 		if action in ["my_powers", "apply_power", "admin_power_list", "admin_assign_power", "admin_review_power"]:
 			power_action_completed.emit(action, {"success": false, "error": "NETWORK_UNAVAILABLE"})
 		elif action in ["admin_list_accounts", "admin_set_account_status"]:
@@ -531,11 +557,12 @@ func _on_request_completed(_result: int, response_code: int, _headers: PackedStr
 	if _pending_action == "admin_create":
 		admin_account_created.emit({"error": error_key})
 	if _pending_action == "refresh":
+		_restore_cached_profile_offline()
 		if response_code == 401 or response_code == 404:
 			_clear_saved_session()
-			_status.text = "Please sign in again. Your saved account has expired."
+			_status.text = "Your saved profile is available for offline play. Sign in again when you have internet access."
 		else:
-			_status.text = "Your account is saved on this phone. Online connection is unavailable; you can continue as a guest."
+			_status.text = "Your saved profile is available on this phone. You can continue playing offline."
 	else:
 		var friendly_message := _friendly_error(error_key)
 		_status.text = friendly_message

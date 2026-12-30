@@ -127,6 +127,7 @@ func _default_settings() -> Dictionary:
 		"animal_choice_set": false,
 		"is_admin": false,
 		"power_entitlements": [],
+		"power_entitlements_username": "",
 		"offline_power_entitlements": [],
 		"offline_power_username": "",
 		"offline_profile_username": "",
@@ -248,16 +249,29 @@ func has_niharika_companion() -> bool:
 
 func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) -> void:
 	var allowed: Array[String] = []
+	var cache_username := String(settings.get("offline_profile_username", "")).to_lower()
+	if cache_username.is_empty():
+		cache_username = String(settings.get("account_username", "")).to_lower()
+	var previous_username := String(settings.get("offline_power_username", "")).to_lower()
+	if previous_username == cache_username and not cache_username.is_empty():
+		for previous_id in settings.get("offline_power_entitlements", []):
+			var clean_previous := String(previous_id).strip_edges().to_lower()
+			if POWER_CATALOG.has(clean_previous) and not allowed.has(clean_previous):
+				allowed.append(clean_previous)
+	var current_grants_owner := String(settings.get("power_entitlements_username", "")).to_lower()
+	if current_grants_owner == cache_username or (current_grants_owner.is_empty() and previous_username == cache_username and not cache_username.is_empty()):
+		for previous_id in settings.get("power_entitlements", []):
+			var clean_current := String(previous_id).strip_edges().to_lower()
+			if POWER_CATALOG.has(clean_current) and not allowed.has(clean_current):
+				allowed.append(clean_current)
 	for value in power_ids:
 		var power_id := String(value).strip_edges().to_lower()
 		if POWER_CATALOG.has(power_id) and not allowed.has(power_id):
 			allowed.append(power_id)
-	settings["power_entitlements"] = allowed
+	settings["power_entitlements"] = allowed.duplicate()
+	settings["power_entitlements_username"] = cache_username
 	if cache_for_offline:
 		settings["offline_power_entitlements"] = allowed.duplicate()
-		var cache_username := String(settings.get("offline_profile_username", "")).to_lower()
-		if cache_username.is_empty():
-			cache_username = String(settings.get("account_username", "")).to_lower()
 		settings["offline_power_username"] = cache_username
 	if not allowed.has(String(settings.get("selected_power", ""))) and not allowed.is_empty():
 		settings["selected_power"] = allowed[0]
@@ -266,11 +280,22 @@ func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) ->
 
 
 func get_power_entitlement_ids() -> Array:
-	# Advanced powers are never restored from editable local save data.
-	# A current online session must re-verify grants with the account service.
-	if String(settings.get("account_mode", "guest")).to_lower() != "online":
-		return []
-	return settings.get("power_entitlements", [])
+	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
+	var active_username := String(settings.get("account_username", "")).to_lower()
+	var combined: Array = []
+	if account_mode == "online" and String(settings.get("power_entitlements_username", "")).to_lower() == active_username:
+		for power_id in settings.get("power_entitlements", []):
+			if not combined.has(power_id):
+				combined.append(power_id)
+	# A profile that has already signed in on this device keeps every previously
+	# downloaded power for offline play. The cache is isolated by username.
+	var cached_username := String(settings.get("offline_power_username", "")).to_lower()
+	var cached_profile := String(settings.get("offline_profile_username", "")).to_lower()
+	if not active_username.is_empty() and active_username == cached_username and active_username == cached_profile:
+		for power_id in settings.get("offline_power_entitlements", []):
+			if not combined.has(power_id):
+				combined.append(power_id)
+	return combined
 
 
 func has_power(power_id: String) -> bool:

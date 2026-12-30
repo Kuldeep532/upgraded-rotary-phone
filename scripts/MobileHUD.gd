@@ -419,7 +419,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		accessibility_sound_requested.emit("action_ready")
 	_last_contextual_actions = actions.duplicate(true)
 	if _firecraft_button != null:
-		_firecraft_button.text = "FIRE"
+		_firecraft_button.text = "LIGHT SIGNAL FIRE"
 		_firecraft_button.tooltip_text = "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
 		_firecraft_button.accessibility_name = "Light signal fire"
 	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
@@ -493,7 +493,7 @@ func _build() -> void:
 	_title = _label(32, ACCENT)
 	_title.text = "NIGHTRIFT"
 	top.add_child(_title)
-	var menu_btn := _button("MENU", toggle_menu, 26, 72.0)
+	var menu_btn := _button("GAME MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
 	top.add_child(menu_btn)
 
@@ -642,45 +642,45 @@ func _build() -> void:
 	_rescue_button.accessibility_description = "Throw the rescue line from the safe bank and pull the volunteer to safety. Do not enter the moving water."
 	_rescue_button.visible = false
 	_action_column.add_child(_rescue_button)
-	_weapon_button = _button("DETER", func(): weapon_requested.emit(), 16, 58.0)
+	_weapon_button = _button("WILDLIFE DETERRENT", func(): weapon_requested.emit(), 16, 58.0)
 	_weapon_button.custom_minimum_size = Vector2(132.0, 68.0)
 	_style_gameplay_button(_weapon_button)
 	_weapon_button.accessibility_name = "Activate wildlife deterrent"
 	_weapon_button.accessibility_description = "Send a harmless sound-and-light signal that guides a dangerous animal away. No animal is injured."
 	_weapon_button.visible = false
 	_action_column.add_child(_weapon_button)
-	_pickup_button = _context_button("PICK UP", "Pick up nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
+	_pickup_button = _context_button("COLLECT SUPPLIES", "Collect nearby food, clean water or useful supplies.", func(): pickup_requested.emit())
 	_action_column.add_child(_pickup_button)
-	_equip_button = _context_button("EQUIP", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
+	_equip_button = _context_button("COLLECT EQUIPMENT", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
 	_action_column.add_child(_equip_button)
 	_attack_button = _context_button("RESTRAIN", "Use a safe close-range restraint to hold a hostile attacker without injury.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
 	_fire_button = _context_button("RESCUE NET", "Launch a non-lethal restraint net at a hostile attacker. Use the sound-and-light deterrent to guide dangerous wildlife away. Never target civilians or animals.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
-	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
+	_teleport_button = _context_button("GUARDIAN TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
 	_teleport_button.accessibility_name = "Teleport"
 	_action_column.add_child(_teleport_button)
 	_teleport_back_button = _context_button("TELEPORT BACK", "Return to the exact place where your last teleport began. Mission progress is preserved.", func(): teleport_back_requested.emit())
 	_teleport_back_button.accessibility_name = "Teleport Back"
 	_action_column.add_child(_teleport_back_button)
-	_flight_button = _context_button("FLY OVER", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
+	_flight_button = _context_button("GUARDIAN FLIGHT", "Fly over a marked elevated obstacle or reach a high rescue platform. This action appears only when the mission requires it.", func(): flight_requested.emit())
 	_flight_button.accessibility_name = "Fly over"
 	_action_column.add_child(_flight_button)
-	_firecraft_button = _context_button("FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
+	_firecraft_button = _context_button("LIGHT SIGNAL FIRE", "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife.", func(): firecraft_requested.emit())
 	_firecraft_button.accessibility_name = "Light signal fire"
 	_action_column.add_child(_firecraft_button)
-	_vehicle_button = _context_button("TRAVEL", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
+	_vehicle_button = _context_button("USE VEHICLE", "Use the nearby ranger vehicle to reach the next safe route more quickly.", func(): vehicle_travel_requested.emit())
 	_action_column.add_child(_vehicle_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
 	_action_column.add_child(_power_button)
 	_weapon_cycle_button = _context_button("RESCUE TOOLS", "Choose between the non-lethal rescue tools you have collected.", func(): weapon_cycle_requested.emit())
 	_action_column.add_child(_weapon_cycle_button)
-	_eat_button = _context_button("EAT", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
+	_eat_button = _context_button("EAT FOOD", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
 	_action_column.add_child(_eat_button)
-	_drink_button = _context_button("DRINK", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
+	_drink_button = _context_button("DRINK WATER", "Drink clean water collected in a sealed flask.", func(): drink_requested.emit())
 	_action_column.add_child(_drink_button)
-	_rest_button = _context_button("REST", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
+	_rest_button = _context_button("REST AT SAFE CAMP", "Rest only at the marked ranger point when no danger is nearby. Uses one food portion and one clean-water flask to restore health.", func(): rest_requested.emit())
 	_action_column.add_child(_rest_button)
 	_camera_button = _button("LOOK AROUND", func(): camera_view_requested.emit(), 16, 58.0)
 	_camera_button.custom_minimum_size = Vector2(112.0, 58.0)
@@ -1312,7 +1312,7 @@ func show_menu(in_story: bool) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("JUNGLE SURVIVOR", 48, ACCENT))
+	box.add_child(_head("NIGHTRIFT", 48, ACCENT))
 	var rep: Dictionary = GameManager.get_pacing_report()
 	var info := _label(26, Color.WHITE)
 	var ranger_line := "Player: " + GameManager.get_player_name() + " — Field Guardian"
@@ -1327,6 +1327,13 @@ func show_menu(in_story: bool) -> void:
 		survival_info.text += "\nDiamond is the final prestige rank. No higher rank is available."
 	box.add_child(info)
 	box.add_child(survival_info)
+	if GameManager.has_niharika_companion():
+		var guardian_status := _label(22, Color(0.78, 0.92, 1.0))
+		guardian_status.text = "GUARDIAN COMPANION: NIHARIKA — Always beside your Kuldeep profile in solo, team and offline play."
+		guardian_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		guardian_status.accessibility_name = "Guardian companion Niharika"
+		guardian_status.accessibility_description = "Niharika remains attached to your Kuldeep profile in solo, team and offline play."
+		box.add_child(guardian_status)
 	var operations_heading := _label(22, ACCENT)
 	operations_heading.text = "WHAT WOULD YOU LIKE TO DO?"
 	box.add_child(operations_heading)
@@ -1334,12 +1341,12 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("PLAY WITH OTHERS", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Others"
-	team.accessibility_description = "Open the online player room to invite people you follow or find another connected player."
+	var team := _button("SQUAD AND TEAM", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Squad and Team"
+	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("MY ACCOUNT AND SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "My Account and Settings"
+	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Profile and Settings"
 	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
@@ -1370,25 +1377,29 @@ func show_start_game_screen() -> void:
 	else:
 		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
 		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("SOLO MISSIONS", show_solo_journey_options, 29, 100.0)
-	story_button.accessibility_name = "Solo Missions"
-	story_button.accessibility_description = "Open your own story campaign. If a journey was saved, choose whether to resume it or start a fresh journey. No other player will join this game."
+	var story_button := _button("PLAY SOLO — MAIN CAMPAIGN", show_solo_journey_options, 29, 100.0)
+	story_button.accessibility_name = "Play Solo — Main Campaign"
+	story_button.accessibility_description = "Play the one continuous main story alone. Your Guardian stays beside your profile, and saved progress can be resumed."
 	box.add_child(story_button)
-	var others_button := _button("PLAY WITH PEOPLE", func():
+	var others_button := _button("PLAY WITH SQUAD", func():
 		close_modal()
 		team_requested.emit()
 	, 28, 96.0)
-	others_button.accessibility_name = "Play with People"
+	others_button.accessibility_name = "Play with Squad"
 	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
 	box.add_child(others_button)
-	var explore_button := _button("EXPLORE THE WORLD", func():
+	var explore_button := _button("WORLD EXPLORATION", func():
 		close_modal()
 		story_chosen.emit(-3)
 	, 30, 108.0)
-	explore_button.accessibility_name = "Explore the World"
+	explore_button.accessibility_name = "World Exploration"
 	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
-	var free_adventure := _button("DRIVE AND FLY", show_free_adventure_screen, 28, 96.0)
+	var map_button := _button("WORLD MAP AND DESTINATIONS", show_world_map_screen, 25, 86.0)
+	map_button.accessibility_name = "World Map and Destinations"
+	map_button.accessibility_description = "Open nearby, national, international and world map levels with screen-reader-friendly navigation."
+	box.add_child(map_button)
+	var free_adventure := _button("VEHICLES AND FLIGHT", show_free_adventure_screen, 28, 96.0)
 	free_adventure.accessibility_name = "Free Adventure and Racing"
 	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
 	box.add_child(free_adventure)
@@ -1401,6 +1412,73 @@ func show_start_game_screen() -> void:
 	box.add_child(survival_button)
 	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
+
+
+func show_world_map_screen() -> void:
+	var current_location := {
+		"region_name": "Current discovered region",
+		"country": "India",
+		"biome": "Wildlands"
+	}
+	var box := _open_modal("world_map")
+	box.add_child(_head("WORLD ATLAS", 44, ACCENT))
+	var intro := _label(22, Color.WHITE)
+	intro.text = "Choose a map level. Only discovered destinations can be selected. Locked locations show their mission requirement. This atlas is a navigation and discovery screen, not an instant teleport."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var current := _label(21, Color(0.78, 0.9, 0.84))
+	current.text = "CURRENT POSITION — " + String(current_location["region_name"]) + ", " + String(current_location["country"])
+	current.accessibility_name = "Current map position"
+	box.add_child(current)
+	for scope in WorldAtlas.map_scope_options(current_location):
+		var scope_id := String(scope.get("id", "local"))
+		var scope_title := String(scope.get("label", "Map"))
+		var scope_description := String(scope.get("description", "View discovered destinations."))
+		var action := _button(scope_title, func(): _show_world_map_scope(scope_id, current_location), 23, 82.0)
+		action.accessibility_name = scope_title
+		action.accessibility_description = scope_description
+		box.add_child(action)
+	var safety_note := _label(19, Color(0.85, 0.85, 0.78))
+	safety_note.text = "Travel is confirmed separately after reviewing the destination and route. Map selection never activates Guardian Teleport."
+	box.add_child(safety_note)
+	box.add_child(_button("BACK TO START GAME", show_start_game_screen, 22, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func _show_world_map_scope(scope_id: String, current_location: Dictionary) -> void:
+	var box := _open_modal("world_map_scope")
+	var scope_title := WorldAtlas.map_scope_title(scope_id, current_location)
+	box.add_child(_head(scope_title, 40, ACCENT))
+	var description := _label(22, Color.WHITE)
+	description.text = "This view currently provides the map hierarchy and accessible destination navigation. Real geographic map artwork, discovered-location records and live route data are not yet connected."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(description)
+	if scope_id in ["international", "world"]:
+		box.add_child(_head("CHOOSE A CONTINENT", 24, ACCENT))
+		for continent in WorldAtlas.CONTINENTS:
+			var region_name := String(continent)
+			var region_button := _button(region_name, func(): _show_world_map_continent(scope_id, region_name), 22, 72.0)
+			region_button.accessibility_name = region_name
+			region_button.accessibility_description = "Open the " + region_name + " destination list. Destinations remain unavailable until discovered."
+			box.add_child(region_button)
+	else:
+		var empty := _label(21, Color(0.82, 0.9, 0.86))
+		empty.text = "No verified discovered destinations are available in this map view yet. Continue exploring and complete missions to reveal locations."
+		box.add_child(empty)
+	box.add_child(_button("BACK TO WORLD ATLAS", show_world_map_screen, 22, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func _show_world_map_continent(scope_id: String, continent: String) -> void:
+	var box := _open_modal("world_map_continent")
+	box.add_child(_head(continent + " — DISCOVERED LOCATIONS", 38, ACCENT))
+	var note := _label(22, Color.WHITE)
+	note.text = "No verified discovered destination records are connected to this continent yet. The map will not invent locations or offer unsafe travel destinations."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	box.add_child(_button("BACK TO " + ("INTERNATIONAL MAP" if scope_id == "international" else "WORLD MAP"), func(): _show_world_map_scope(scope_id, {"region_name":"Current discovered region","country":"India"}), 21, 76.0))
+	call_deferred("_announce_screen_content")
+
 
 func show_solo_journey_options() -> void:
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
@@ -3074,24 +3152,24 @@ func show_team_screen(access_token: String = "") -> void:
 		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
-	_team_create_button = _button("CREATE A TEAM", func(): _team_request("create_team"), 26, 84.0)
+	_team_create_button = _button("CREATE NEW TEAM", func(): _team_request("create_team"), 26, 84.0)
 	box.add_child(_team_create_button)
 	var following_heading := _label(24, ACCENT)
 	following_heading.text = "PEOPLE YOU FOLLOW"
 	box.add_child(following_heading)
-	box.add_child(_button("SHOW PEOPLE I FOLLOW", func(): _team_request("following_players"), 23, 76.0))
+	box.add_child(_button("VIEW FOLLOWING PLAYERS", func(): _team_request("following_players"), 23, 76.0))
 	_team_following = VBoxContainer.new()
 	_team_following.add_theme_constant_override("separation", 8)
 	box.add_child(_team_following)
 	var search_label := _label(22, Color.WHITE)
-	search_label.text = "Or search for a player by username"
+	search_label.text = "FIND A PLAYER BY USERNAME"
 	box.add_child(search_label)
 	_team_search_input = LineEdit.new()
 	_team_search_input.placeholder_text = "Enter at least 2 characters"
 	_team_search_input.accessibility_name = "Search player username"
 	_team_search_input.custom_minimum_size = Vector2(0, 72)
 	box.add_child(_team_search_input)
-	box.add_child(_button("Search Players", func():
+	box.add_child(_button("FIND PLAYERS", func():
 		var query := _team_search_input.text.strip_edges()
 		if query.length() < 2:
 			_team_status_label.text = "Enter at least 2 characters to search."
@@ -3102,28 +3180,28 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_results.add_theme_constant_override("separation", 8)
 	box.add_child(_team_results)
 	var invite_heading := _label(24, ACCENT)
-	invite_heading.text = "Pending Invitations"
+	invite_heading.text = "TEAM INVITATIONS"
 	box.add_child(invite_heading)
 	_team_invites = VBoxContainer.new()
 	_team_invites.add_theme_constant_override("separation", 8)
 	box.add_child(_team_invites)
 	var member_heading := _label(24, ACCENT)
-	member_heading.text = "Your Team"
+	member_heading.text = "CURRENT SQUAD"
 	box.add_child(member_heading)
 	_team_members = VBoxContainer.new()
 	_team_members.add_theme_constant_override("separation", 8)
 	box.add_child(_team_members)
-	_team_ready_button = _button("I AM READY", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
+	_team_ready_button = _button("MARK ME READY", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
 	_team_ready_button.visible = false
 	box.add_child(_team_ready_button)
-	_team_play_button = _button("START TEAM GAME", func(): _team_request("start"), 28, 96.0)
+	_team_play_button = _button("START SQUAD MISSION", func(): _team_request("start"), 28, 96.0)
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
-	_team_leave_button = _button("LEAVE TEAM", func(): _team_request("leave_team"), 24, 78.0)
+	_team_leave_button = _button("LEAVE CURRENT TEAM", func(): _team_request("leave_team"), 24, 78.0)
 	_team_leave_button.visible = false
 	box.add_child(_team_leave_button)
-	box.add_child(_button("Back to Menu", func():
+	box.add_child(_button("BACK TO MAIN MENU", func():
 		_team_poll_timer.start()
 		show_menu(_in_story)
 	, 26, 84.0))
@@ -3358,7 +3436,7 @@ func _render_team_search(players: Array) -> void:
 		var name_label := _label(22, Color.WHITE)
 		name_label.text = username
 		line.add_child(name_label)
-		var invite_button := _button("Invite", func(): _team_request("invite", {"username": username}), 22, 68.0)
+		var invite_button := _button("SEND TEAM INVITE", func(): _team_request("invite", {"username": username}), 22, 68.0)
 		line.add_child(invite_button)
 		_team_results.add_child(line)
 
