@@ -1400,6 +1400,8 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
+	if GameManager.has_niharika_companion():
+		_add_guardian_profile_preview(box)
 	var achievement_entries: Array = GameManager.get_achievement_entries()
 	var achievements_unlocked := 0
 	for achievement in achievement_entries:
@@ -1500,6 +1502,55 @@ func show_profile() -> void:
 	box.add_child(_button("About Us", _show_about, 26, 84.0))
 	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
+
+
+
+func _add_guardian_profile_preview(parent: Control) -> void:
+	var heading := _label(24, Color(0.82, 0.94, 0.9))
+	heading.text = "Your characters"
+	parent.add_child(heading)
+	var character_row := HBoxContainer.new()
+	character_row.add_theme_constant_override("separation", 18)
+	character_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(character_row)
+	var character_ids := ["kuldeep", "niharika"]
+	var character_labels := ["PLAYER", "GUARDIAN COMPANION"]
+	for index in range(character_ids.size()):
+		var character_card := VBoxContainer.new()
+		character_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		character_card.custom_minimum_size = Vector2(0, 230)
+		var portrait_container := SubViewportContainer.new()
+		portrait_container.custom_minimum_size = Vector2(0, 210)
+		portrait_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		portrait_container.stretch = true
+		var portrait_viewport := SubViewport.new()
+		portrait_viewport.size = Vector2i(240, 240)
+		portrait_viewport.transparent_bg = true
+		portrait_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		portrait_container.add_child(portrait_viewport)
+		var portrait_stage := Node3D.new()
+		portrait_viewport.add_child(portrait_stage)
+		var portrait_light := DirectionalLight3D.new()
+		portrait_light.rotation_degrees = Vector3(-32.0, -28.0, 0.0)
+		portrait_light.light_energy = 1.25
+		portrait_stage.add_child(portrait_light)
+		var portrait_camera := Camera3D.new()
+		portrait_camera.position = Vector3(0.0, 1.12, 4.8)
+		portrait_camera.look_at(Vector3(0.0, 1.05, 0.0), Vector3.UP)
+		portrait_camera.current = true
+		portrait_stage.add_child(portrait_camera)
+		var portrait_model := ProceduralRanger.new()
+		portrait_model.name = "ProfileCharacterModel"
+		portrait_stage.add_child(portrait_model)
+		portrait_model.build(String(character_ids[index]))
+		portrait_model.position = Vector3(0.0, 0.0, 0.0)
+		var character_label := _label(20, Color.WHITE)
+		character_label.text = character_labels[index]
+		character_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		character_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		character_card.add_child(portrait_container)
+		character_card.add_child(character_label)
+		character_row.add_child(character_card)
 
 
 func show_admin_dashboard() -> void:
