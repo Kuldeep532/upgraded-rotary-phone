@@ -120,6 +120,7 @@ var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
+var _building_collision_obstacles: Array[Dictionary] = []
 var _tree_pack_variants: Dictionary = {}
 var _tree_pack_loaded: bool = false
 const TREE_PACK_SCENE := "res://assets/Sketch/GravelRallyTrees/scene.gltf"
@@ -406,6 +407,7 @@ func show_setting(setting_name: String) -> void:
 	var scene_seed := ProceduralAssetSeeds.seed_for(setting_name, String(_scene_info.get("scene_id", "")), "landscape")
 	rng.seed = scene_seed
 	_tree_positions.clear()
+	_building_collision_obstacles.clear()
 	_sway_nodes.clear()
 	_clouds.clear()
 	_water_materials.clear()
@@ -1991,6 +1993,8 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	# corridor. Players may step aside to explore nearby clear ground and rejoin.
 	var off_trail_distance := float(next_nearest["distance"])
 	var trail_limit := maxf(_trail_width * 0.5 + 0.65, 4.8)
+	if _player_position.y > 1.0:
+		trail_limit = 1.8
 	if proposed.x < -24.0 or proposed.x > 24.0 or proposed.z < -30.0 or proposed.z > 24.0:
 		return "The open area ends here. Turn back toward the trail or choose another direction."
 	if off_trail_distance > trail_limit:
@@ -2094,6 +2098,13 @@ func _check_world_impact() -> void:
 		if Vector2(_player_position.x - tree_position.x, _player_position.z - tree_position.z).length() <= 0.72:
 			collided = true
 			break
+	if not collided:
+		for obstacle in _building_collision_obstacles:
+			var obstacle_position: Vector3 = obstacle.get("position", Vector3.ZERO)
+			var obstacle_radius := float(obstacle.get("radius", 2.0))
+			if Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length() <= obstacle_radius:
+				collided = true
+				break
 	if not collided:
 		return
 	_impact_cooldown = 1.1
@@ -2720,11 +2731,12 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 
 func _sync_avatar() -> void:
 	if is_instance_valid(_avatar_rig):
+		# The joystick updates every frame. Restarting a long tween on every frame
+		# would make the avatar lag behind forever, so continuous movement is direct.
 		if _avatar_move_tween != null and _avatar_move_tween.is_valid():
 			_avatar_move_tween.kill()
-		_avatar_move_tween = create_tween()
-		_avatar_move_tween.tween_property(_avatar_rig, "position", _player_position, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		_avatar_moving_timer = 0.46
+		_avatar_rig.position = _player_position
+		_avatar_moving_timer = 0.16
 
 
 func _record_travel_position() -> void:
@@ -3667,13 +3679,15 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 			var depth := rng.randf_range(5.0, 10.0)
 			var building := BoxMesh.new()
 			building.size = Vector3(width, height, depth)
+			var building_position := Vector3(side * rng.randf_range(13.0, 24.0), height * 0.5, -42.0 + float(index) * 10.5)
 			var shade := Color(0.22, 0.29, 0.36).lerp(Color(0.42, 0.47, 0.52), rng.randf())
-			_mi(building, shade, Vector3(side * rng.randf_range(13.0, 24.0), height * 0.5, -42.0 + float(index) * 10.5))
+			_mi(building, shade, building_position)
+			_building_collision_obstacles.append({"position":building_position,"radius":maxf(width, depth) * 0.5 + 0.9})
 			for floor_index in range(maxi(2, int(height / 3.2))):
 				var windows := BoxMesh.new()
 				windows.size = Vector3(width * 0.72, 0.42, 0.08)
 				var window_color := Color(0.92, 0.72, 0.32) if rng.randf() > 0.35 else Color(0.16, 0.28, 0.38)
-				_mi(windows, window_color, Vector3(side * rng.randf_range(13.0, 24.0), 1.5 + float(floor_index) * 2.5, -42.0 + float(index) * 10.5 + depth * 0.51))
+				_mi(windows, window_color, Vector3(building_position.x, 1.5 + float(floor_index) * 2.5, building_position.z + depth * 0.51))
 	for lamp_z in range(-32, 40, 16):
 		var pole := CylinderMesh.new()
 		pole.top_radius = 0.07
