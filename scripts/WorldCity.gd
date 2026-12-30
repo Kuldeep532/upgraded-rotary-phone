@@ -4013,6 +4013,7 @@ func use_building_door() -> Dictionary:
 			_player_position = _building_return_position
 			_active_building_data.clear()
 			_active_building_obstacle_index = -1
+			_active_building_cover_obstacles.clear()
 			_sync_avatar()
 			return {"success":false,"message":"The building interior was unavailable. You have been returned outside."}
 		var was_generic_building := not _active_building_data.is_empty()
@@ -4024,6 +4025,7 @@ func use_building_door() -> Dictionary:
 			_active_building_data.clear()
 		_active_building_obstacle_index = -1
 		_active_building_service_position = Vector3.ZERO
+		_active_building_cover_obstacles.clear()
 		_sync_avatar()
 		_impact_cooldown = 1.0
 		return {"success":true,"inside":false,"message":"You are back outside the building."}
