@@ -203,6 +203,8 @@ var _touch_joystick: TouchVirtualJoystick
 var _reader_move_buttons: Array[Button] = []
 var _objective_panel: PanelContainer
 var _objective_label: Label
+var _world_map_panel: PanelContainer
+var _world_map_label: Label
 var _current_objective_display: String = ""
 var _site_hint_tween: Tween
 var _avatar_preview_viewport: SubViewport
@@ -443,6 +445,19 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		_vehicle_button.accessibility_name = "Exit current vehicle" if leaving_vehicle else ("Board the nearby aircraft" if aircraft_ready else "Use the nearby vehicle")
 
 
+func set_world_map_open(is_open: bool, summary: String = "") -> void:
+	if _world_map_panel == null or _world_map_label == null:
+		return
+	_world_map_panel.visible = is_open
+	if is_open:
+		_world_map_label.text = summary
+		_world_map_label.accessibility_description = summary
+		if _screen_reader_active():
+			speak(summary, true)
+	else:
+		_world_map_label.text = ""
+
+
 func _screen_reader_active() -> bool:
 	# The game's own reader remains active during gameplay as well as menus.
 	# Android TalkBack remains an independent service controlled by Android.
@@ -533,6 +548,24 @@ func _build() -> void:
 	_objective_label.name = "MissionObjectiveText"
 	_objective_label.max_lines_visible = 2
 	_objective_panel.add_child(_objective_label)
+
+	_world_map_panel = PanelContainer.new()
+	_world_map_panel.name = "NearbyWorldMap"
+	_world_map_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_map_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.045, 0.055, 0.94), Color(0.3, 0.82, 0.76, 0.96), 2, 12, 12))
+	_world_map_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_world_map_panel.offset_left = -390.0
+	_world_map_panel.offset_right = -18.0
+	_world_map_panel.offset_top = 132.0
+	_world_map_panel.offset_bottom = 292.0
+	_world_map_panel.visible = false
+	_world_map_panel.accessibility_name = "World map terminal information"
+	_world_map_panel.accessibility_description = "The map opens when you approach the physical terminal and closes when you walk away."
+	add_child(_world_map_panel)
+	_world_map_label = _label(22, Color(0.88, 1.0, 0.96))
+	_world_map_label.name = "WorldMapDetails"
+	_world_map_label.focus_mode = Control.FOCUS_ALL
+	_world_map_panel.add_child(_world_map_label)
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2158,19 +2191,19 @@ func _show_game_credits() -> void:
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Last updated: 27 December 2026\n\nJungle Survival works offline for its main story, local progress and settings. This information stays in the app's storage on your device unless you choose to use an online feature. Clearing app storage or uninstalling the game can permanently remove local progress.\n\nWhen you use an invited online account, the game processes your username, account identifier, assigned character and access status. Your password is handled by Supabase Authentication. If you choose to add them, your full name and recovery email are stored with your private account profile. Online team features also process team membership, invitations, readiness and mission-completion records. Power requests and approved power assignments are linked to the relevant account. Public registration is disabled.\n\nOnline account, team and power services are hosted through Supabase. The connected project is hosted in the Asia-Pacific region. Supabase processes information needed to provide authentication, database and real-time services under its own service terms and privacy practices. The game does not need your contacts or camera for normal play.\n\nMicrophone access is optional and is requested only when you choose push-to-talk in an online team mission. While you hold the microphone control, short live audio packets are sent to your current private team room through Supabase Realtime. The game does not intentionally record or store voice messages. Other team members can hear the live audio and may independently record what they hear. Releasing the control stops transmission; leaving the team closes the voice connection.\n\nLocation access is optional. If you request your current location, the game displays the device-provided location on your phone. The game does not add those coordinates to your online player profile or send them to your team. You can deny location permission and continue playing.\n\nThe game may open external websites or social media services. Those services are operated by others and follow their own privacy policies. The game does not control their data practices.\n\nLocal data can be removed by clearing app storage or uninstalling the game. To request deletion of an online game account and its associated profile or team information, contact support from the Contact Us page. Some records may need to be retained where required for security or legal reasons.\n\nFor privacy questions or data requests, contact kuldeepky538@gmail.com.")
+		"Last updated: 30 December 2026\n\nNIGHTRIFT works offline for its main story, local progress and settings. This information stays in the app's storage on your device unless you choose to use an online feature. Clearing app storage or uninstalling the game can permanently remove local progress.\n\nWhen you use an invited online account, the game processes your username, account identifier, assigned character and access status. Your password is handled by Supabase Authentication. If you choose to add them, your full name and recovery email are stored with your private account profile. Online team features also process team membership, invitations, readiness and mission-completion records. Power requests and approved power assignments are linked to the relevant account. Public registration is disabled.\n\nOnline account, team and power services are hosted through Supabase. The connected project is hosted in the Asia-Pacific region. Supabase processes information needed to provide authentication, database and real-time services under its own service terms and privacy practices. The game does not need your contacts or camera for normal play.\n\nMicrophone access is optional and is requested only when you choose push-to-talk in an online team mission. While you hold the microphone control, short live audio packets are sent to your current private team room through Supabase Realtime. The game does not intentionally record or store voice messages. Other team members can hear the live audio and may independently record what they hear. Releasing the control stops transmission; leaving the team closes the voice connection.\n\nLocation access is optional. If you request your current location, the game displays the device-provided location on your phone. The game does not add those coordinates to your online player profile or send them to your team. You can deny location permission and continue playing.\n\nThe game may open external websites or social media services. Those services are operated by others and follow their own privacy policies. The game does not control their data practices.\n\nLocal data can be removed by clearing app storage or uninstalling the game. To request deletion of an online game account and its associated profile or team information, contact support using kuldeepky538@gmail.com. Some records may need to be retained where required for security or legal reasons.\n\nFor privacy questions or data requests, contact kuldeepky538@gmail.com.")
 
 
 func _show_terms() -> void:
 	_show_information_page("terms", "TERMS AND CONDITIONS",
-		"Last updated: 27 December 2026\n\nJungle Survival is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional. The game is not professional training, and its guidance is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate trained responders.\n\nGuest Mode provides the basic story experience and local progress. Advanced missions, online teams and account-linked powers require an invited account and any required approval or entitlement. Public registration is disabled. Keep your password private and do not use another player's account without permission. Access to advanced features may be suspended if account security or fair play is compromised.\n\nCombat is designed as stylised defensive action to protect people, companions and the environment. Do not use the game to encourage real-world violence, harassment, threats or harm to peaceful wildlife. Treat other players respectfully. Do not share passwords, private addresses or sensitive information in team chat.\n\nPush-to-talk voice chat is optional. You control when your microphone transmits, but other team members can hear and may independently record live audio. Do not transmit private or sensitive information. You are responsible for having permission to use the microphone and for following applicable laws.\n\nDo not attempt to break into accounts, bypass access controls, exploit online services, disrupt other players or misuse the game. Online access may be limited when needed to protect players, accounts or the service.\n\nYour local progress and settings are stored on your device. Online account, team and power information is processed by the game's service providers when you use those features. Clearing app storage or uninstalling the game may remove local progress. External links are provided for convenience; their content and availability are controlled by their owners.\n\nThe game is provided as available. Features may change, be unavailable on some devices or require an internet connection. You are responsible for using the game in a way that is appropriate for your age, health and surroundings. Do not play while driving, crossing roads or doing anything that requires your full attention. Take breaks and stop if you feel discomfort.\n\nThese terms apply subject to applicable law. For questions, contact kuldeepky538@gmail.com.")
+		"Last updated: 27 December 2026\n\nNIGHTRIFT is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional. The game is not professional training, and its guidance is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate trained responders.\n\nGuest Mode provides the basic story experience and local progress. Advanced missions, online teams and account-linked powers require an invited account and any required approval or entitlement. Public registration is disabled. Keep your password private and do not use another player's account without permission. Access to advanced features may be suspended if account security or fair play is compromised.\n\nCombat is designed as stylised defensive action to protect people, companions and the environment. Do not use the game to encourage real-world violence, harassment, threats or harm to peaceful wildlife. Treat other players respectfully. Do not share passwords, private addresses or sensitive information in team chat.\n\nPush-to-talk voice chat is optional. You control when your microphone transmits, but other team members can hear and may independently record live audio. Do not transmit private or sensitive information. You are responsible for having permission to use the microphone and for following applicable laws.\n\nDo not attempt to break into accounts, bypass access controls, exploit online services, disrupt other players or misuse the game. Online access may be limited when needed to protect players, accounts or the service.\n\nYour local progress and settings are stored on your device. Online account, team and power information is processed by the game's service providers when you use those features. Clearing app storage or uninstalling the game may remove local progress. External links are provided for convenience; their content and availability are controlled by their owners.\n\nThe game is provided as available. Features may change, be unavailable on some devices or require an internet connection. You are responsible for using the game in a way that is appropriate for your age, health and surroundings. Do not play while driving, crossing roads or doing anything that requires your full attention. Take breaks and stop if you feel discomfort.\n\nThese terms apply subject to applicable law. For questions, contact kuldeepky538@gmail.com.")
 
 
 func _show_about() -> void:
 	var box := _open_modal("about")
 	box.add_child(_head("ABOUT US", 42, ACCENT))
 	var intro := _label(26, Color.WHITE)
-	intro.text = "Jungle Survival is a mission-based survival adventure, not a battle-royale game. Follow the original story, explore a living world, complete rescue and survival missions, and discover changing environments. Protect people, respect wildlife and make thoughtful choices."
+	intro.text = "NIGHTRIFT is a mission-based survival adventure, not a battle-royale game. Follow the original story, explore a living world, complete rescue and survival missions, and discover changing environments. Protect people, respect wildlife and make thoughtful choices."
 	box.add_child(intro)
 	var features := _label(24, Color(0.82, 0.94, 0.9))
 	features.text = "Explore forests, cities, mountains and islands. Sprint, climb, swim, use vehicles, fly, teleport and complete action-led rescue objectives. Play solo or join invited friends in shared missions. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
@@ -2230,7 +2263,7 @@ func _focus_setup_reader_choice(control: Control) -> void:
 
 
 func _announce_welcome_screen() -> void:
-	_speak_system_voice("Welcome to Jungle Survival. The game's built-in screen reader can be enabled for spoken controls. Choose Keep Screen Reader On for spoken gameplay guidance, Disable Screen Reader for normal touch controls, or Enter Name to continue setup.", 0.82)
+	_speak_system_voice("Welcome to NIGHTRIFT. The game's built-in screen reader can be enabled for spoken controls. Choose Keep Screen Reader On for spoken gameplay guidance, Disable Screen Reader for normal touch controls, or Enter Name to continue setup.", 0.82)
 
 
 func _continue_in_normal_mode() -> void:
