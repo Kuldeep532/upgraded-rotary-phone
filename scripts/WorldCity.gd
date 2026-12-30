@@ -426,7 +426,7 @@ func show_setting(setting_name: String) -> void:
 	var has_hut: bool = bool(_cfg["hut"])
 
 	var ground := PlaneMesh.new()
-	ground.size = Vector2(100000.0, 100000.0) if _endless_roaming else Vector2(90.0, 90.0)
+	ground.size = Vector2(100000.0, 100000.0) if _endless_roaming else (Vector2(350.0, 350.0) if setting_name == "city" else Vector2(90.0, 90.0))
 	_mi(ground, _cfg["ground"], Vector3.ZERO)
 	if setting_name == "city":
 		_build_cityscape(rng)
@@ -1995,7 +1995,9 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	var trail_limit := maxf(_trail_width * 0.5 + 0.65, 4.8)
 	if _player_position.y > 1.0:
 		trail_limit = 1.8
-	if proposed.x < -24.0 or proposed.x > 24.0 or proposed.z < -30.0 or proposed.z > 24.0:
+	var area_limit := 150.0 if current == "city" else 24.0
+	var rear_limit := 150.0 if current == "city" else 30.0
+	if proposed.x < -area_limit or proposed.x > area_limit or proposed.z < -rear_limit or proposed.z > 24.0:
 		return "The open area ends here. Turn back toward the trail or choose another direction."
 	if off_trail_distance > trail_limit:
 		if _player_position.y > 1.0:
