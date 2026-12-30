@@ -21,7 +21,9 @@ var _drag_last_direction := ""
 var _drag_last_report := ""
 var _last_spoken_navigation := ""
 var _gesture_started_in_swipe_area := false
-const DOUBLE_TAP_WINDOW_MSEC := 300
+# Keep the confirmation window long enough for deliberate, screen-reader-led interaction.
+# This matches the 1.8-second timing described in the in-game tutorial.
+const DOUBLE_TAP_WINDOW_MSEC := 1800
 
 func setup(target: MobileHUD, world_target: WorldCity, audio_target: ProceduralAudio) -> void:
 	hud = target
