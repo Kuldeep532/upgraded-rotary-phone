@@ -4262,6 +4262,28 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 		return {"success":true,"message":"You reached the person and completed the rescue contact. The person is now ready to leave with you. Guide them to the front entrance and use Confirm Safe Handoff to finish this building mission."}
 	if mission_kind == "rescue" and int(mission_data.get("rescue_stage", 0)) == 1 and service_id != "building_handoff":
 		return {"success":false,"message":"Take the rescued person to the front entrance and confirm the safe hand-off."}
+	if mission_kind != "rescue" and int(mission_data.get("stage", 0)) == 0:
+		mission_data["stage"] = 1
+		mission_data["objective"] = "Carry the recovered item to the front entrance and confirm the safe hand-off."
+		_active_building_data["mission"] = mission_data
+		var delivery_local := Vector3(0.0, 0.0, -float(_active_building_data.get("depth", 10.0)) * 0.5 + 1.6)
+		_active_building_service_position = _interior_root.position + delivery_local
+		var recovered_prop := _interior_root.get_node_or_null("BuildingMissionObjective") as Node3D
+		if is_instance_valid(recovered_prop):
+			recovered_prop.position = delivery_local
+		var delivery_marker := _interior_root.get_node_or_null("BuildingMissionMarker") as Node3D
+		if is_instance_valid(delivery_marker):
+			delivery_marker.position = delivery_local + Vector3(0.0, 1.8, 0.0)
+		if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
+			var delivery_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
+			delivery_building["mission"] = mission_data.duplicate(true)
+			_building_collision_obstacles[_active_building_obstacle_index] = delivery_building
+		var delivery_building_id := String(_active_building_data.get("building_id", ""))
+		if not delivery_building_id.is_empty():
+			_city_completed_buildings[delivery_building_id] = mission_data.duplicate(true)
+		return {"success":true,"message":"You collected the marked item. Carry it to the front entrance and use Confirm Item Handoff to finish the building mission."}
+	if mission_kind != "rescue" and int(mission_data.get("stage", 0)) == 1 and service_id != "building_delivery":
+		return {"success":false,"message":"Carry the recovered item to the front entrance and confirm the safe hand-off."}
 	var mission_title := String(mission_data.get("title", "Building side mission"))
 	var building_name := String(_active_building_data.get("name", "Building"))
 	var reward_message := "One recovered supply crate was added to your supplies."
