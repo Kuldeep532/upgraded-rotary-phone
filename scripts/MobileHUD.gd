@@ -2561,6 +2561,7 @@ func set_team_access_token(token: String) -> void:
 
 func show_connections_screen_for_tab(tab_name: String) -> void:
 	_connections_tab = "following" if tab_name == "following" else "followers"
+	show_connections_screen()
 	_render_connections_tab()
 
 
