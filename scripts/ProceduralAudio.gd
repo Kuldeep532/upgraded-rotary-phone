@@ -87,7 +87,7 @@ func set_fire_active(value: bool) -> void:
 
 func set_vehicle_engine(mode: String, throttle: float = 0.0) -> void:
 	var selected := mode.to_lower()
-	_vehicle_engine_mode = selected if selected in ["car", "bike", "aircraft"] else ""
+	_vehicle_engine_mode = selected if selected in ["car", "truck", "bike", "aircraft"] else ""
 	_vehicle_engine_throttle = clampf(throttle, 0.0, 1.0)
 
 
@@ -406,6 +406,11 @@ func play_cue(cue_name: String) -> void:
 			_voice(42.0, 1.1, 0.32, 0.0, 2)
 			_voice(66.0, 0.9, 0.22, 0.1, 3)
 			_voice(98.0, 0.6, 0.12, 0.24, 4)
+		"vehicle_engine_truck":
+			_voice(34.0, 1.25, 0.34, 0.0, 6)
+			_voice(52.0, 1.0, 0.24, 0.09, 3)
+			_voice(78.0, 0.72, 0.14, 0.22, 2)
+			_voice(118.0, 0.42, 0.07, 0.38, 4)
 		"vehicle_engine_bike":
 			_voice(112.0, 0.65, 0.25, 0.0, 5)
 			_voice(168.0, 0.42, 0.16, 0.1, 5)
@@ -488,8 +493,8 @@ func play_cue(cue_name: String) -> void:
 			play_footstep("dirt")
 
 		"crowd":
-			_play_natural("res://assets/sounds/mixkit-street-ambience-with-walking-people-375.wav", 0.65)
-			for i in 12:
+			# Generate a changing, non-verbal crowd bed; do not loop one recognisable spoken phrase.
+			for i in 18:
 				var base := _rng.randf_range(105.0, 245.0)
 				_voice(base, _rng.randf_range(1.8, 3.2), _rng.randf_range(0.025, 0.055), _rng.randf_range(0.0, 0.45), 3)
 		"clap":
@@ -724,14 +729,14 @@ func _process(delta: float) -> void:
 		if _chirp_t <= 0.0:
 			_chirp_t = _rng.randf_range(3.0, 7.0)
 			_notes([[2400.0, 0.05], [3000.0, 0.06], [2600.0, 0.05]], 0.1)
-	if enabled and _amb in ["city", "urban", "forest_city", "city_edge"]:
+	if enabled and _amb in ["city", "urban", "forest_city", "city_edge", "airport"]:
 		_crowd_t -= delta
 		if _crowd_t <= 0.0:
 			_crowd_t = _rng.randf_range(4.5, 8.0)
-			# Soft, non-verbal crowd murmur layered over the retained recorded street ambience.
-			for voice_index in 6:
-				var base_voice := [118.0, 146.0, 174.0, 205.0, 232.0, 268.0][voice_index]
-				_voice(base_voice + _rng.randf_range(-9.0, 9.0), _rng.randf_range(0.32, 0.68), 0.018, float(voice_index) * 0.055, 3)
+			# Randomly varied, overlapping non-verbal syllable textures avoid a repeating recorded sentence.
+			for voice_index in _rng.randi_range(4, 9):
+				var base_voice := _rng.randf_range(105.0, 285.0)
+				_voice(base_voice, _rng.randf_range(0.28, 0.82), _rng.randf_range(0.010, 0.021), _rng.randf_range(0.0, 0.48), 3)
 		# Procedural traffic pass-bys and occasional distant horns.
 		_traffic_t -= delta
 		if _traffic_t <= 0.0:
@@ -752,7 +757,7 @@ func _process(delta: float) -> void:
 				_voice(880.0, 0.12, 0.022, 0.66, 8)
 				_voice(440.0, 0.85, 0.012, 1.0, 5)
 		# Airport scenes receive a broad, distant turbine/aircraft wash and terminal cue.
-		if _amb_context.contains("airport") or _amb_context.contains("aircraft") or _amb_context.contains("runway") or _amb_context.contains("terminal") or _amb_context.contains("flight"):
+		if _amb == "airport" or _amb_context.contains("airport") or _amb_context.contains("aircraft") or _amb_context.contains("runway") or _amb_context.contains("terminal") or _amb_context.contains("flight"):
 			_airport_t -= delta
 			if _airport_t <= 0.0:
 				_airport_t = _rng.randf_range(13.0, 21.0)
@@ -840,11 +845,14 @@ func _process(delta: float) -> void:
 	if _vehicle_engine_gain > 0.001:
 		var throttle := _vehicle_engine_throttle
 		var base_hz := 42.0
-		if _vehicle_engine_mode == "bike":
+		if _vehicle_engine_mode == "truck":
+			base_hz = 31.0
+		elif _vehicle_engine_mode == "bike":
 			base_hz = 78.0
 		elif _vehicle_engine_mode == "aircraft":
 			base_hz = 58.0
-		var engine_hz := base_hz + throttle * (34.0 if _vehicle_engine_mode == "car" else (58.0 if _vehicle_engine_mode == "bike" else 22.0))
+		var throttle_rise := 26.0 if _vehicle_engine_mode == "truck" else (34.0 if _vehicle_engine_mode == "car" else (58.0 if _vehicle_engine_mode == "bike" else 22.0))
+		var engine_hz := base_hz + throttle * throttle_rise
 		var phase_step := TAU * engine_hz / MIX_RATE
 		for i in frames:
 			var fundamental := sin(_vehicle_engine_phase)
@@ -852,7 +860,7 @@ func _process(delta: float) -> void:
 			var third_harmonic := sin(_vehicle_engine_phase * 3.0 + 0.52) * 0.13
 			var pulse := 0.78 + 0.22 * sin(_vehicle_engine_phase * (4.0 if _vehicle_engine_mode == "aircraft" else 0.5))
 			_vehicle_engine_noise = lerpf(_vehicle_engine_noise, _rng.randf_range(-1.0, 1.0), 0.045 if _vehicle_engine_mode != "aircraft" else 0.018)
-			var roughness := _vehicle_engine_noise * (0.045 + throttle * 0.035)
+			var roughness := _vehicle_engine_noise * (0.055 + throttle * 0.045) if _vehicle_engine_mode == "truck" else _vehicle_engine_noise * (0.045 + throttle * 0.035)
 			var engine_sample := (fundamental * 0.58 + second_harmonic + third_harmonic + roughness) * pulse
 			if _vehicle_engine_mode == "aircraft":
 				engine_sample += sin(_vehicle_engine_phase * 0.5) * 0.12
