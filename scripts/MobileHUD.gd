@@ -1359,6 +1359,10 @@ func show_start_game_screen() -> void:
 	explore_button.accessibility_name = "Explore the World"
 	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
+	var free_adventure := _button("FREE ADVENTURE AND RACING", show_free_adventure_screen, 28, 96.0)
+	free_adventure.accessibility_name = "Free Adventure and Racing"
+	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
+	box.add_child(free_adventure)
 	var survival_button := _button("ENDLESS SURVIVAL CHALLENGE", func():
 		close_modal()
 		story_chosen.emit(-1)
@@ -1369,6 +1373,36 @@ func show_start_game_screen() -> void:
 	box.add_child(_button("BACK TO MAIN LOBBY", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
 
+
+func show_free_adventure_screen() -> void:
+	var box := _open_modal("free_adventure")
+	box.add_child(_head("FREE ADVENTURE", 42, ACCENT))
+	var intro := _label(24, Color.WHITE)
+	intro.text = "Choose how you want to explore. Car and bike modes let you drive with the movement pad. Airport Flight lets you travel above the landscape. These activities are separate from the story missions."
+	box.add_child(intro)
+	var car := _button("CAR RACING", func():
+		close_modal()
+		story_chosen.emit(-4)
+	, 28, 94.0)
+	car.accessibility_name = "Car racing"
+	car.accessibility_description = "Drive a ranger sports car, follow the road and complete a timed driving circuit."
+	box.add_child(car)
+	var bike := _button("BIKE RACING", func():
+		close_modal()
+		story_chosen.emit(-5)
+	, 28, 94.0)
+	bike.accessibility_name = "Bike racing"
+	bike.accessibility_description = "Ride a dirt bike, accelerate along the route and complete a timed bike circuit."
+	box.add_child(bike)
+	var flight := _button("AIRPORT AND AIRPLANE FLIGHT", func():
+		close_modal()
+		story_chosen.emit(-6)
+	, 27, 94.0)
+	flight.accessibility_name = "Airport and airplane flight"
+	flight.accessibility_description = "Visit the airport and take an airplane above the world. Use the movement pad to steer and travel."
+	box.add_child(flight)
+	box.add_child(_button("BACK", show_start_game_screen, 24, 78.0))
+	call_deferred("_announce_screen_content")
 
 func _continue_campaign() -> void:
 	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
