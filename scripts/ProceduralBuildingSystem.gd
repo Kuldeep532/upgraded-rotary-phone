@@ -64,6 +64,9 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	_add_box(parent, Vector3(1.8, 0.18, 0.12), trim_colour, origin + Vector3(0.0, 0.95, -half_d - 2.3))
 	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"radius":maxf(width, depth) * 0.5 + 1.0,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home"))}
 
+static func type_for_index(index: int, seed_value: int = 0) -> String:
+	return String(BUILDING_TYPES[posmod(index + seed_value, BUILDING_TYPES.size())].get("id", "home"))
+
 static func _choose_type(rng: RandomNumberGenerator, requested_type: String) -> Dictionary:
 	if requested_type != "":
 		for item in BUILDING_TYPES:
