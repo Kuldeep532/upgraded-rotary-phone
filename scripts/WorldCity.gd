@@ -4287,6 +4287,28 @@ func get_map_terminal_summary() -> String:
 	return "World map terminal. Current region: %s. Environment: %s. Nearby landmark: %s. Weather: %s. Walk away from the terminal to close this map." % [region_name, biome_name, landmark, weather]
 
 
+func travel_to_adjacent_region(direction: Vector2i) -> String:
+	if not _endless_roaming:
+		return "Regional travel is available in Endless Adventure."
+	if is_free_vehicle_mode_active() or is_instance_valid(_boarded_vehicle):
+		return "Exit the current vehicle activity before using regional travel."
+	if direction == Vector2i(99, 99):
+		_player_position = SAFE_LOBBY_CENTER
+		_sync_avatar()
+		_ensure_endless_chunks()
+		_record_travel_position()
+		return "You have returned to the safe base camp. " + get_endless_region_description()
+	if absi(direction.x) + absi(direction.y) != 1:
+		return "Choose one neighbouring direction on the world map."
+	var current_chunk := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
+	var target_chunk := current_chunk + direction
+	_player_position = Vector3((float(target_chunk.x) + 0.5) * EndlessWorldDirector.REGION_SIZE, 0.0, (float(target_chunk.y) + 0.5) * EndlessWorldDirector.REGION_SIZE)
+	_sync_avatar()
+	_ensure_endless_chunks()
+	_record_travel_position()
+	return "Regional travel complete. " + get_endless_region_description()
+
+
 func get_current_endless_region() -> Dictionary:
 	return _endless_region.duplicate(true)
 
