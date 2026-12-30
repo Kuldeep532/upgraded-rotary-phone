@@ -4,6 +4,8 @@ This document defines the player-facing quality bar for Jungle Survivor. It is a
 
 ## Mission-based survival identity
 
+- The wildlands are the main campaign. Settlement and city districts are support locations inside the same expedition, not a second equal game. The mission scheduler uses four wildlands operations for every settlement-support operation.
+
 - This is a **mission-based survival adventure**, not a battle-royale game. Do not add shrinking circles, mass player drops, last-player-standing rules, match eliminations, or battle-royale lobby/deployment screens.
 - The player enters the world through the existing story, solo operation, team operation or saved exploration flow. A mission briefing explains the location, objective, route, equipment, hazards and team roles before play begins.
 - The world is explored on foot, by swimming through approved routes, climbing, vehicles, rescue craft, controlled fictional flight or marked-route teleportation when the mission permits it. Air travel and aircraft activities remain optional world/mission features, never a battle-royale drop.
@@ -68,7 +70,7 @@ Regions may host optional world activities such as wildlife migration observatio
 
 - Support Android TalkBack and the built-in spoken guide without stealing focus.
 - Keep all controls labelled with action and state. Movement should be distinguishable from actions; screen-reader users should have predictable single-tap focus and double-tap activation.
-- Keep the main lobby organised like a modern mobile action-adventure lobby: distinct Solo Operations and Team Operations entries, clear mission selection, player status, squad readiness and a clear Start Mission action. Do not copy protected game art or branding.
+- Keep the main menu to the established three clear choices: Start Game, Play with Team, and Profile & Settings. Start Game enters the available solo journey; Play with Team opens the invited online team flow. Do not add a jungle-versus-city mode picker or copy protected game art or branding.
 - Keep Mission Guide visible during play. It must state the objective, facing-relative direction, approximate distance, nearby hazards and the next action. After repeated blocked movement, speak a route correction and safely return the player to the mission beacon.
 - Offer high contrast, scalable text, reduced motion, independent sound/voice controls, subtitle and narration settings, and left/right audio balance where supported.
 - Keep critical mission information available in text as well as audio. Never rely on stereo direction alone.
