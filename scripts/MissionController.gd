@@ -65,6 +65,7 @@ var _presented_choice_indices: Array[int] = []
 var _last_choice_orders: Dictionary = {}
 var _survival_status_elapsed: float = 0.0
 var _risk_strikes: int = 0
+var _awaiting_extraction: bool = false
 
 
 func _ready() -> void:
@@ -156,6 +157,7 @@ func _begin_story_data(data: Dictionary) -> void:
 	_possible = 0
 	_tips = 0
 	_risk_strikes = 0
+	_awaiting_extraction = false
 	_scene_count = 0
 	_elapsed = 0.0
 	_setting = String(story["setting"])
@@ -336,6 +338,23 @@ func choose(index: int) -> void:
 			_tips += 1
 			feedback.emit("A balanced choice. You can continue, but remember this lesson: " + String(s.get("tip", DEFAULT_TIP)), false)
 	var nxt: String = String(c[1])
+	if nxt == "END" and not _awaiting_extraction:
+		# A decision is not the same as completing the field operation. Give the
+		# player one final physical objective: reach the extraction marker and
+		# confirm the hand-off there.
+		_awaiting_extraction = true
+		var extraction_id := "mission_extraction"
+		_scenes[extraction_id] = {
+			"id": extraction_id,
+			"set": _setting,
+			"text": "The main task is complete, but the operation is not over. The field team still needs you at the marked extraction point. Check that every rescued person, animal and team member is accounted for, then report in.",
+			"objective": "Travel to the glowing gold extraction marker. Check the team and supplies, then confirm the safe hand-off.",
+			"c": [["Confirm the safe hand-off and close the operation", "END", 3]],
+			"tip": "A mission is complete only after the team and its responsibilities are safely handed over."
+		}
+		_show(extraction_id)
+		feedback.emit("Main objective complete. New objective: reach the extraction marker and complete the safe hand-off.", true)
+		return
 	if nxt == "END":
 		_finish()
 	else:
