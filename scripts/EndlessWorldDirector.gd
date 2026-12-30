@@ -215,7 +215,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var mission_index := posmod(sequence - 1, MISSION_TYPES.size())
 	var mission_type: String = MISSION_TYPES[mission_index]
 	# Every catalogue entry keeps its own category; special operations are
-	# part of the 125-category catalogue rather than replacing other entries.
+	# part of the 133-category catalogue rather than replacing other entries.
 	if mission_type.contains("signal fire"):
 		region["setting"] = "jungle"
 	if mission_type.contains("city") or mission_type.contains("market") or mission_type.contains("shop") or mission_type.contains("urban"):
