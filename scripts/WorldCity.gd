@@ -1022,7 +1022,12 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 	return {"success":false,"message":"That special action is unavailable right now."}
 
 
-func activate_exclusive_power(power_id: String) -> Dictionary:
+func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dictionary:
+	var hero_id := avatar_id.strip_edges().to_lower()
+	if power_id in ["aegis_link", "nexus_surge"] and hero_id != "kuldeep":
+		return {"success":false,"message":"This private Guardian bond is available only to Kuldeep’s own character."}
+	if hero_id == "kavya" and power_id == "embercraft":
+		return {"success":false,"message":"Signal Fire is not part of Kavya’s ability set."}
 	if power_id == "verdant_rift":
 		var teleport_block_reason := _teleport_block_reason()
 		if not teleport_block_reason.is_empty():
