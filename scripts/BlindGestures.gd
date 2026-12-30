@@ -21,6 +21,7 @@ var _drag_last_direction := ""
 var _drag_last_report := ""
 var _last_spoken_navigation := ""
 var _gesture_started_in_swipe_area := false
+var _joystick_touch_index := -1
 # Keep the confirmation window long enough for deliberate, screen-reader-led interaction.
 # This matches the 1.8-second timing described in the in-game tutorial.
 const DOUBLE_TAP_WINDOW_MSEC := 1800
@@ -38,6 +39,19 @@ func _input(event: InputEvent) -> void:
 	# When enabled, the game's reader owns gameplay touch exploration and
 	# action selection. TalkBack remains a separate Android accessibility service.
 	if not hud._screen_reader_active():
+		return
+	# Let the joystick receive its own touch and drag events. The built-in
+	# screen reader handles every other gameplay gesture, but must not swallow
+	# the single joystick's movement input.
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and hud.is_in_joystick_area(touch.position):
+			_joystick_touch_index = touch.index
+			return
+		if not touch.pressed and touch.index == _joystick_touch_index:
+			_joystick_touch_index = -1
+			return
+	elif event is InputEventScreenDrag and event.index == _joystick_touch_index:
 		return
 	_handle_builtin_reader_input(event)
 
@@ -112,17 +126,6 @@ func _handle_reader_tap(delta: Vector2, tap_position: Vector2) -> void:
 	target.grab_focus()
 	hud.accessibility_sound_requested.emit("focus")
 	if hud._in_story:
-		# Direction buttons are single-tap; all other game actions use a double tap.
-		if hud._reader_move_buttons.has(target):
-			_last_reader_tap_msec = 0
-			_last_reader_tap_control_id = 0
-			var move_name := String(target.accessibility_name)
-			if move_name.is_empty() and target is BaseButton:
-				move_name = (target as BaseButton).text
-			hud.speak(move_name, false)
-			if target is BaseButton:
-				(target as BaseButton).pressed.emit()
-			return
 		var gameplay_id := target.get_instance_id()
 		var gameplay_now := Time.get_ticks_msec()
 		if _last_reader_tap_control_id == gameplay_id and _last_reader_tap_msec > 0 and gameplay_now - _last_reader_tap_msec <= DOUBLE_TAP_WINDOW_MSEC:
@@ -372,8 +375,6 @@ func _available_buttons() -> Array[Control]:
 	for node in search_root.find_children("*", "Control", true, false):
 		var control := node as Control
 		if control == null or not control.is_visible_in_tree() or control.focus_mode == Control.FOCUS_NONE:
-			continue
-		if hud._in_story and not hud._decision_active and hud._reader_move_buttons.has(control):
 			continue
 		if control is BaseButton or control is LineEdit or control is Range:
 			if control is BaseButton and (control as BaseButton).disabled:
