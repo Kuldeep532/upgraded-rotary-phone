@@ -1340,7 +1340,7 @@ func activate_wildlife_deterrent() -> Dictionary:
 	var nearest_distance := 999.0
 	for index in range(_animal_roots.size()):
 		var entry: Dictionary = _animal_roots[index]
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar"]:
 			continue
 		var target := entry.get("node") as Node3D
 		if not is_instance_valid(target):
@@ -2976,7 +2976,6 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Moonfire Fox": [Color(0.42, 0.28, 0.62), 0.82, "fox", "woodland"],
 		"Crystal Antler Stag": [Color(0.34, 0.56, 0.58), 1.32, "deer", "crystal_lake"],
 		"Mossback Giant Turtle": [Color(0.22, 0.38, 0.28), 1.35, "turtle", "wetland"],
-		"Skyglider Roc": [Color(0.34, 0.48, 0.68), 1.72, "raptor", "mountain"],
 		"Barasingha": [Color(0.58, 0.36, 0.2), 1.02, "deer", "wetland"],
 		"Nilgiri Tahr": [Color(0.46, 0.38, 0.28), 0.92, "deer", "mountain"],
 		"Indian Wolf": [Color(0.46, 0.38, 0.28), 0.86, "canid", "grassland"],
@@ -3114,9 +3113,6 @@ func _populate_wildlife(scene_id: String) -> void:
 				candidates.erase(threat_name)
 				candidates.push_front(threat_name)
 				added_threats += 1
-	elif candidates.has("Forest Tyrannosaur"):
-		candidates.erase("Forest Tyrannosaur")
-		candidates.push_front("Forest Tyrannosaur")
 	for index in range(spawn_count):
 		var species := candidates[index]
 		var data: Array = catalogue[species]
@@ -3136,7 +3132,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		var body_mesh := SphereMesh.new()
 		body_mesh.radius = 0.34 * size
 		body_mesh.height = 0.58 * size
-		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(2.15 if kind == "crocodile" else (1.8 if kind == "dinosaur" else (1.7 if kind == "wild_boar" else 1.55)), 0.72 if kind == "crocodile" else (1.12 if kind == "dinosaur" else (1.08 if kind == "wild_boar" else 0.9)), 0.88 if kind == "crocodile" else (1.05 if kind == "dinosaur" else 0.92)))
+		_animal_part(root, body_mesh, coat, Vector3(0.0, 0.46 * size, 0.0), Vector3(2.15 if kind == "crocodile" else (1.7 if kind == "wild_boar" else 1.55), 0.72 if kind == "crocodile" else (1.08 if kind == "wild_boar" else 0.9), 0.88 if kind == "crocodile" else (0.92 if kind == "wild_boar" else 1.0)))
 		if kind == "deer" or species == "Indian giant squirrel":
 			# Small coat markings make familiar woodland animals easier to recognise.
 			for mark_index in range(8):
@@ -3162,83 +3158,8 @@ func _populate_wildlife(scene_id: String) -> void:
 		var head_mesh := SphereMesh.new()
 		head_mesh.radius = 0.2 * size
 		head_mesh.height = 0.3 * size
-		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.48 * size, 0.82 * size, 0.02), Vector3(1.5 if kind == "dinosaur" else 1.0, 1.25 if kind == "dinosaur" else 1.0, 1.15 if kind == "dinosaur" else 1.0))
-		if kind == "dinosaur":
-			var jaw := BoxMesh.new()
-			jaw.size = Vector3(0.58 * size, 0.16 * size, 0.42 * size)
-			_animal_part(root, jaw, coat.darkened(0.22), Vector3(0.72 * size, 0.64 * size, 0.04))
-			for tooth_index in range(5):
-				var tooth := PrismMesh.new()
-				tooth.size = Vector3(0.07 * size, 0.12 * size, 0.07 * size)
-				_animal_part(root, tooth, Color(0.92, 0.86, 0.68), Vector3((0.48 + float(tooth_index) * 0.12) * size, 0.68 * size, 0.25 * size))
-			var long_tail := CapsuleMesh.new()
-			long_tail.radius = 0.11 * size
-			long_tail.height = 1.45 * size
-			var tail_part := _animal_part(root, long_tail, coat.darkened(0.08), Vector3(-0.72 * size, 0.52 * size, 0.0))
-			tail_part.rotation_degrees.z = 90.0
-			for ridge_index in range(4):
-				var ridge := PrismMesh.new()
-				ridge.size = Vector3(0.18 * size, 0.24 * size, 0.18 * size)
-				_animal_part(root, ridge, coat.darkened(0.18), Vector3((-0.24 + float(ridge_index) * 0.17) * size, 0.82 * size, -0.02))
-			# Clear, expressive eyes and species-specific silhouettes improve dinosaur readability.
-			for side in [-1.0, 1.0]:
-				var eye_white := SphereMesh.new()
-				eye_white.radius = 0.085 * size
-				eye_white.height = 0.085 * size
-				_animal_part(root, eye_white, Color("f4dfb0"), Vector3(0.58 * size, 0.96 * size, side * 0.18 * size))
-				var eye_pupil := SphereMesh.new()
-				eye_pupil.radius = 0.038 * size
-				eye_pupil.height = 0.04 * size
-				_animal_part(root, eye_pupil, Color("171b19"), Vector3(0.63 * size, 0.97 * size, side * 0.215 * size))
-			if species == "River Spinosaurus":
-				for sail_index in range(5):
-					var sail := PrismMesh.new()
-					sail.size = Vector3(0.32 * size, 0.8 * size, 0.13 * size)
-					_animal_part(root, sail, coat.darkened(0.12), Vector3((-0.38 + float(sail_index) * 0.18) * size, 1.12 * size, 0.0))
-			elif species == "Forest Stegosaurus":
-				for plate_index in range(6):
-					var plate := PrismMesh.new()
-					plate.size = Vector3(0.24 * size, 0.38 * size, 0.16 * size)
-					_animal_part(root, plate, coat.lightened(0.18), Vector3((-0.38 + float(plate_index) * 0.16) * size, 1.0 * size, 0.0))
-			elif species == "Armoured Ankylosaur":
-				for armour_index in range(7):
-					var armour := SphereMesh.new()
-					armour.radius = 0.16 * size
-					armour.height = 0.13 * size
-					_animal_part(root, armour, coat.darkened(0.22), Vector3((-0.42 + float(armour_index) * 0.14) * size, 0.88 * size, 0.0))
-			elif species == "Crested Dilophosaur":
-				for side in [-1.0, 1.0]:
-					var crest := PrismMesh.new()
-					crest.size = Vector3(0.16 * size, 0.34 * size, 0.13 * size)
-					_animal_part(root, crest, Color("d8a35c"), Vector3(0.3 * size, 1.2 * size, side * 0.12 * size))
-			for side in [-1.0, 1.0]:
-				var forearm := CapsuleMesh.new()
-				forearm.radius = 0.055 * size
-				forearm.height = 0.42 * size
-				var arm_node := _animal_part(root, forearm, coat.darkened(0.12), Vector3(0.28 * size, 0.42 * size, side * 0.26 * size))
-				arm_node.rotation_degrees.z = -38.0
-			if species == "Armoured Triceratops":
-				var frill := SphereMesh.new()
-				frill.radius = 0.48 * size
-				frill.height = 0.16 * size
-				_animal_part(root, frill, coat.lightened(0.12), Vector3(0.2 * size, 0.96 * size, 0.0), Vector3(1.0, 0.6, 1.35))
-				for side in [-1.0, 1.0]:
-					var horn := CapsuleMesh.new()
-					horn.radius = 0.055 * size
-					horn.height = 0.58 * size
-					var horn_node := _animal_part(root, horn, Color("d9c69b"), Vector3(0.55 * size, 1.12 * size, side * 0.25 * size))
-					horn_node.rotation_degrees.z = -55.0
-			elif species == "Giant Carnotaurus":
-				for side in [-1.0, 1.0]:
-					var horn := CylinderMesh.new()
-					horn.top_radius = 0.0
-					horn.bottom_radius = 0.12 * size
-					horn.height = 0.3 * size
-					_animal_part(root, horn, coat.darkened(0.2), Vector3(0.48 * size, 1.18 * size, side * 0.2 * size))
-			elif species == "Crested Allosaur":
-				var crest := BoxMesh.new()
-				crest.size = Vector3(0.5 * size, 0.28 * size, 0.2 * size)
-				_animal_part(root, crest, coat.lightened(0.18), Vector3(0.38 * size, 1.12 * size, 0.0))
+		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.48 * size, 0.82 * size, 0.02), Vector3.ONE)
+
 		elif kind == "crocodile":
 			var snout := BoxMesh.new()
 			snout.size = Vector3(0.62 * size, 0.18 * size, 0.34 * size)
@@ -3347,9 +3268,7 @@ func _populate_wildlife(scene_id: String) -> void:
 		var wander := Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12))
 		var creature_health := 1
 		if scene_id.begins_with("s"):
-			if kind == "dinosaur":
-				creature_health = mini(6, 3 + int((survival_level - 1) / 4))
-			elif kind == "crocodile":
+			if kind == "crocodile":
 				creature_health = mini(4, 2 + int((survival_level - 1) / 7))
 			elif kind == "wild_boar":
 				creature_health = 2
@@ -3439,7 +3358,7 @@ func _update_episode_environment(delta: float) -> void:
 			var wander: Vector3 = entry["wander"]
 			var kind: String = String(entry["kind"])
 			animal.position.y = base.y + absf(sin(_world_time * (2.2 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 1.1) + phase)) * (0.07 if kind in ["bird", "peacock", "butterfly", "moth", "dragonfly", "firefly"] else 0.035)
-			if kind in ["dinosaur", "crocodile", "wild_boar"] and String(_scene_info.get("scene_id", "")).begins_with("s"):
+			if kind in ["crocodile", "wild_boar"] and String(_scene_info.get("scene_id", "")).begins_with("s"):
 				var toward_player := _player_position - animal.position
 				var threat_distance := toward_player.length()
 				if threat_distance > 3.4:
@@ -3472,7 +3391,7 @@ func _update_wildlife_threat(delta: float) -> void:
 	var closest_node: Node3D = null
 	var is_human_threat := false
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if not is_instance_valid(animal):
@@ -3843,7 +3762,7 @@ func _update_daisy_alerts() -> void:
 	var threat_name := "dangerous wildlife"
 	var threat_position := Vector3.ZERO
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
@@ -4521,7 +4440,7 @@ func get_contextual_actions() -> Dictionary:
 		actions["firecraft"] = special_account and nearest_bandit <= 24.0
 	var nearest_dangerous_wildlife := 999.0
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
@@ -4531,7 +4450,7 @@ func get_contextual_actions() -> Dictionary:
 	# and no hostile person or dangerous wildlife close enough to interrupt.
 	var nearest_hostile := nearest_bandit
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var threat_node := entry.get("node") as Node3D
 		if is_instance_valid(threat_node):
@@ -4731,7 +4650,7 @@ func fire_at_bandit() -> Dictionary:
 		for index in range(_animal_roots.size()):
 			var wildlife_node := _animal_roots[index].get("node") as Node3D
 			var wildlife_kind := String(_animal_roots[index].get("kind", ""))
-			if wildlife_kind not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+			if wildlife_kind not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 				continue
 			if is_instance_valid(wildlife_node):
 				var distance_to_wildlife := _player_position.distance_to(wildlife_node.position)
@@ -4811,7 +4730,7 @@ func rest_at_safe_camp() -> Dictionary:
 		if is_instance_valid(hostile) and _player_position.distance_to(hostile.position) <= 12.0:
 			return {"success":false,"message":"A hostile threat is nearby. Move to safety before resting."}
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["dinosaur", "crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal) and _player_position.distance_to(animal.position) <= 12.0:
