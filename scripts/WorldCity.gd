@@ -622,29 +622,17 @@ func reset_survival_state() -> void:
 
 
 func _apply_guardian_damage(amount: int) -> void:
-	# Her Aegis field reacts to incoming danger automatically; the player does not
-	# need to notice a prompt or press a power button to receive the first guard.
-	if GameManager.has_niharika_companion() and _guardian_auto_intercept_cooldown <= 0.0 and _guardian_shield_timer <= 0.0:
-		_guardian_shield_timer = 5.0
+	# Permanent non-injury rule: encounters can create pressure and require a
+	# response, but incoming impacts are absorbed by a protective field.
+	var protection_duration := clampf(float(maxi(1, amount)) * 0.35, 1.5, 5.0)
+	_guardian_shield_timer = maxf(_guardian_shield_timer, protection_duration)
+	if GameManager.has_niharika_companion() and _guardian_auto_intercept_cooldown <= 0.0:
 		_guardian_auto_intercept_cooldown = 12.0
 		if is_instance_valid(_niharika_rig):
 			_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
-		combat_event.emit("Guardian Aegis reacted automatically and raised a protective field.", "aegis_link")
-	var final_damage := maxi(1, amount)
-	if _guardian_shield_timer > 0.0:
-		final_damage = maxi(1, int(round(float(amount) * 0.25)))
-		_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - 0.8)
-		combat_event.emit("Your guardian shield blocked most of the incoming impact.", "combat_block")
-	_survival_health = maxi(0, _survival_health - final_damage)
-	# Kuldeep's companion intervenes automatically when a hit leaves him critically low.
-	# This requires no button and works in both solo and team missions.
-	if _survival_health <= 25 and _guardian_auto_rescue_cooldown <= 0.0 and GameManager.has_niharika_companion() and is_instance_valid(_niharika_rig):
-		_survival_health = maxi(_survival_health, 35)
-		_guardian_shield_timer = maxf(_guardian_shield_timer, 10.0)
-		_guardian_auto_rescue_cooldown = 45.0
-		_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
-		_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.25, 0.75, 1.0))
-		combat_event.emit("Guardian Bond activated automatically. Your companion pulled you clear, restored a small amount of health and raised a ten-second protective shield.", "aegis_link")
+		combat_event.emit("Your guardian companion raised her protective Aegis. The impact was absorbed and no one was injured.", "aegis_link")
+	else:
+		combat_event.emit("A protective field absorbed the impact. No one was injured.", "combat_block")
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
 
