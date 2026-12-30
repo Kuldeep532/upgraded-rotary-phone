@@ -464,6 +464,8 @@ func _finish() -> void:
 	var out: Dictionary = result.duplicate()
 	out["title"] = story["title"]
 	out["fact"] = story["fact"]
+	out["learning_card"] = String(story.get("learning_card", ""))
+	out["completion_prompt"] = String(story.get("completion_prompt", ""))
 	out["target_seconds"] = story["target_seconds"]
 	out["next_index"] = nxt
 	out["all_done"] = (not _free_adventure) and GameManager.completed_count() >= StoryData.count()
