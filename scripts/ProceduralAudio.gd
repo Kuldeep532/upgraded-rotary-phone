@@ -34,6 +34,11 @@ var _lp: float = 0.0
 var _chirp_t: float = 2.0
 var _crowd_t: float = 3.5
 var _recorded_footstep_count: int = 0
+var _vehicle_engine_mode: String = ""
+var _vehicle_engine_throttle: float = 0.0
+var _vehicle_engine_gain: float = 0.0
+var _vehicle_engine_phase: float = 0.0
+var _vehicle_engine_noise: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -67,6 +72,17 @@ func _ready() -> void:
 		effect_player.name = "NaturalEffect%d" % i
 		add_child(effect_player)
 		_effect_players.append(effect_player)
+
+
+func set_vehicle_engine(mode: String, throttle: float = 0.0) -> void:
+	var selected := mode.to_lower()
+	_vehicle_engine_mode = selected if selected in ["car", "bike", "aircraft"] else ""
+	_vehicle_engine_throttle = clampf(throttle, 0.0, 1.0)
+
+
+func stop_vehicle_engine() -> void:
+	_vehicle_engine_mode = ""
+	_vehicle_engine_throttle = 0.0
 
 
 func set_enabled(value: bool) -> void:
@@ -773,6 +789,29 @@ func _process(delta: float) -> void:
 			elif _amb == "waterfall" or _amb == "river":
 				texture = _lp * 1.4
 			buf[i] += texture * _noise_gain
+	_vehicle_engine_gain = lerpf(_vehicle_engine_gain, 0.19 if enabled and not _vehicle_engine_mode.is_empty() else 0.0, minf(1.0, delta * 3.5))
+	if _vehicle_engine_gain > 0.001:
+		var throttle := _vehicle_engine_throttle
+		var base_hz := 42.0
+		if _vehicle_engine_mode == "bike":
+			base_hz = 78.0
+		elif _vehicle_engine_mode == "aircraft":
+			base_hz = 58.0
+		var engine_hz := base_hz + throttle * (34.0 if _vehicle_engine_mode == "car" else (58.0 if _vehicle_engine_mode == "bike" else 22.0))
+		var phase_step := TAU * engine_hz / MIX_RATE
+		for i in frames:
+			var fundamental := sin(_vehicle_engine_phase)
+			var second_harmonic := sin(_vehicle_engine_phase * 2.0 + 0.24) * 0.34
+			var third_harmonic := sin(_vehicle_engine_phase * 3.0 + 0.52) * 0.13
+			var pulse := 0.78 + 0.22 * sin(_vehicle_engine_phase * (4.0 if _vehicle_engine_mode == "aircraft" else 0.5))
+			_vehicle_engine_noise = lerpf(_vehicle_engine_noise, _rng.randf_range(-1.0, 1.0), 0.045 if _vehicle_engine_mode != "aircraft" else 0.018)
+			var roughness := _vehicle_engine_noise * (0.045 + throttle * 0.035)
+			var engine_sample := (fundamental * 0.58 + second_harmonic + third_harmonic + roughness) * pulse
+			if _vehicle_engine_mode == "aircraft":
+				engine_sample += sin(_vehicle_engine_phase * 0.5) * 0.12
+			buf[i] += engine_sample * _vehicle_engine_gain
+			_vehicle_engine_phase = fposmod(_vehicle_engine_phase + phase_step, TAU)
+
 	for i in frames:
 		var s2 := clampf(buf[i] * volume, -1.0, 1.0)
 		_pb.push_frame(Vector2(s2, s2))
