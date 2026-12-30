@@ -115,6 +115,14 @@ static func _build_interior(parent: Node3D, rng: RandomNumberGenerator, origin: 
 		_add_box(parent, Vector3(width * 0.42, 0.85, 0.65), desk_colour, origin + Vector3(0.0, 0.6, depth * 0.22))
 		_add_box(parent, Vector3(width * 0.22, 0.45, 0.55), Color(0.42, 0.3, 0.2), origin + Vector3(-width * 0.24, 0.42, -depth * 0.12))
 		_add_box(parent, Vector3(width * 0.22, 0.45, 0.55), Color(0.42, 0.3, 0.2), origin + Vector3(width * 0.24, 0.42, -depth * 0.12))
+		if furniture_kind == "home":
+			# Living room seating, bedroom furniture and kitchen storage.
+			_add_box(parent, Vector3(width * 0.38, 0.38, 0.78), Color(0.42, 0.28, 0.2), origin + Vector3(0.0, 0.42, -depth * 0.28))
+			_add_box(parent, Vector3(width * 0.38, 0.62, 0.16), Color(0.36, 0.23, 0.17), origin + Vector3(0.0, 0.78, -depth * 0.56))
+			_add_box(parent, Vector3(width * 0.42, 0.24, 1.25), Color(0.34, 0.38, 0.44), origin + Vector3(width * 0.22, 0.48, depth * 0.02))
+			_add_box(parent, Vector3(width * 0.4, 0.16, 1.2), Color(0.78, 0.74, 0.66), origin + Vector3(width * 0.22, 0.68, depth * 0.02))
+			_add_box(parent, Vector3(0.75, 1.45, 0.55), Color(0.3, 0.22, 0.15), origin + Vector3(-width * 0.28, 0.72, depth * 0.22))
+			_add_box(parent, Vector3(width * 0.32, 0.9, 0.62), Color(0.34, 0.28, 0.2), origin + Vector3(-width * 0.25, 0.48, -depth * 0.34))
 	# Low partitions make the floor plan read as rooms without blocking the central walkway.
 	if height > 8.0:
 		_add_box(parent, Vector3(0.16, 2.5, inner_d * 0.55), Color(0.48, 0.5, 0.48), origin + Vector3(-inner_w * 0.28, 1.25, depth * 0.12))
