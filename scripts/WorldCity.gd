@@ -2809,6 +2809,16 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		next_city_position.z = clampf(next_city_position.z, -150.0, 150.0)
 		if next_city_position.distance_to(_player_position) < 0.05:
 			return "You have reached the city district boundary. Turn toward the open streets."
+		for obstacle in _building_collision_obstacles:
+			var entrance: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
+			if Vector2(next_city_position.x - entrance.x, next_city_position.z - entrance.z).length() <= 8.0:
+				continue
+			var obstacle_position: Vector3 = obstacle.get("position", Vector3.ZERO)
+			var obstacle_radius := float(obstacle.get("radius", 2.0))
+			var current_distance := Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length()
+			var next_distance := Vector2(next_city_position.x - obstacle_position.x, next_city_position.z - obstacle_position.z).length()
+			if next_distance <= obstacle_radius and next_distance < current_distance:
+				return "A building wall blocks this route. Move toward its marked entrance."
 		_player_position = next_city_position
 		last_move_succeeded = true
 		_sync_avatar()
