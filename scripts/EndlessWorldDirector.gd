@@ -60,7 +60,15 @@ const TACTICAL_MISSION_TYPES := [
 	"ranger convoy ambush response",
 	"urban rescue convoy interception",
 	"mountain radio outpost defence",
-	"city hostile checkpoint clearance"
+	"city hostile checkpoint clearance",
+	"hostile rail-yard hostage rescue",
+	"night market armed robbery response",
+	"mountain pass raider blockade",
+	"river ferry smuggler interception",
+	"high-rise rescue under hostile fire",
+	"island ranger outpost defence",
+	"city hospital supply convoy ambush",
+	"research station hostage rescue"
 ]
 
 const LANDMARKS := ["City Rescue Station","Metro Overpass","Riverside Emergency Shelter","Urban Fire Station","City Hospital Helipad","Community Safety Centre","Ranger Rest Stop","Old Watchtower","Wildlife Observation Deck","Rescue Hut","Footbridge","Hilltop Beacon","Research Shelter","Forest Archive","Waterfall Lookout","Mountain Camp","Birdwatching Platform","Medic Station","Ancient Stone Gate","Crystal Overlook","Canopy Rope Bridge","Hidden Cave Entrance","Lost Explorer Camp","Zipline Lookout Tower","Abandoned Ranger Outpost","Monsoon Weather Station","River Ecology Lab","Canopy Research Platform","Community Seed Library","Mountain Radio Relay","Wetland Bird Hide","Forest Learning Centre","Old River Ferry Landing","Crystal Cave Observatory","Ranger Supply Depot"]
