@@ -6,7 +6,7 @@ Jungle Survivor should be exciting enough to remember, useful enough to learn fr
 
 ## What the world can generate
 
-The procedural world catalogue currently contains 29 biome variants, 70 wildlife entries, 117 mission categories and 12 mission modifiers. Each region is generated from its world coordinates and reuses existing procedural environment and creature systems. The game should prefer combinations, rules and lightweight procedural geometry over downloading large new asset packs.
+The procedural world catalogue currently contains 29 biome variants, 70 wildlife entries, 177 mission categories and 12 mission modifiers. City operations include transport, public safety, community support, rescue, accessibility and infrastructure tasks. Each region is generated from its world coordinates and reuses existing procedural environment and creature systems. The game should prefer combinations, rules and lightweight procedural geometry over downloading large new asset packs.
 
 Mission modifiers add a changing field condition, an optional challenge and a learning point. These are applied to both generated field missions and survival missions. The player can choose the optional challenge, but it should never be a compulsory grind.
 
