@@ -32,6 +32,7 @@ var _noise_target: float = 0.0
 var _noise_gain: float = 0.0
 var _lp: float = 0.0
 var _chirp_t: float = 2.0
+var _crowd_t: float = 3.5
 var _rng := RandomNumberGenerator.new()
 
 
@@ -392,6 +393,9 @@ func play_cue(cue_name: String) -> void:
 			_voice(52.0, 2.4, 0.24, 0.0, 2)
 			_voice(74.0, 2.0, 0.16, 0.1, 3)
 			_voice(108.0, 1.7, 0.1, 0.22, 4)
+			_voice(236.0, 1.8, 0.045, 0.04, 5)
+			_voice(472.0, 1.4, 0.028, 0.11, 5)
+			_voice(940.0, 0.75, 0.012, 0.2, 4)
 		"thunder":
 			_play_natural("res://assets/sounds/u_39xav15uou-lightning-237994.mp3", 0.75)
 			_voices.append({"f": 48.0, "dur": 2.2, "vol": 0.55, "delay": 0.0, "t": 0.0, "ph": 0.0, "kind": 2, "n": 0.0})
@@ -679,6 +683,14 @@ func _process(delta: float) -> void:
 		if _chirp_t <= 0.0:
 			_chirp_t = _rng.randf_range(3.0, 7.0)
 			_notes([[2400.0, 0.05], [3000.0, 0.06], [2600.0, 0.05]], 0.1)
+	if enabled and _amb in ["city", "urban", "forest_city", "city_edge"]:
+		_crowd_t -= delta
+		if _crowd_t <= 0.0:
+			_crowd_t = _rng.randf_range(4.5, 8.0)
+			# Soft, non-verbal crowd murmur layered over the retained recorded street ambience.
+			for voice_index in 6:
+				var base_voice := [118.0, 146.0, 174.0, 205.0, 232.0, 268.0][voice_index]
+				_voice(base_voice + _rng.randf_range(-9.0, 9.0), _rng.randf_range(0.32, 0.68), 0.018, float(voice_index) * 0.055, 3)
 	var dt := 1.0 / MIX_RATE
 	var buf := PackedFloat32Array()
 	buf.resize(frames)
