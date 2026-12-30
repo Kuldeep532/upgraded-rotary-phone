@@ -182,6 +182,92 @@ const FIELD_PRESSURE_EVENTS := [
 	{"name":"Wildlife Stampede Alert","condition":"A herd moves across the usual visitor trail and the ranger warning sounds.","challenge":"Close the crossing, keep visitors behind the barrier and let the herd pass undisturbed.","choice_fast":"Reach the far-side gate and close the visitor route with the ranger.","choice_team":"Guide visitors to the alternate trail and confirm everyone is accounted for.","choice_rescue":"Locate a separated ranger from the radio check-in point without entering the herd's path."}
 ] ["listen for the distress call","scan the trail for fresh tracks","check the weather and choose a safe route","mark the location for the ranger team","inspect the bridge from firm ground","collect the dropped radio and restore contact","guide the visitors to the marked shelter","photograph wildlife from a respectful distance","place a warning marker beside the hazard","follow the stream from the safe bank","check the water station supplies","use the whistle to signal the team","read the trail sign and verify the route","help the trained rescuer prepare the transport crate","record the bird calls without approaching the nest","repair the beacon and test its signal","share the supplies with the field team","clear loose branches from the marked path","rest at the ranger shelter and refill water","report the animal sighting to the wildlife team","follow the old map to a hidden waterfall","solve the trail-marker puzzle","prepare a safe meal from approved forest supplies","repair the mountain footbridge with the ranger team","reunite the lost puppy with its family","cross the river using the marked safe route","identify constellations to find the night trail","collect seeds from approved forest plants","record bird calls without disturbing nests","deliver festival supplies to the village","solve the cave echo puzzle from the safe entrance","build a rain shelter with the team","mark the clean spring for the water team","guide families away from rising floodwater","recover the ranger team's lost rescue drone","follow the marked lanterns into the hidden cave","decode the ancient stone markers beside the old gate","cross the checked canopy rope bridge with the ranger team","climb the secured crystal ridge route","use the inspected ranger zipline to reach the far lookout","rescue the stranded climber from the marked platform","search the ravine for the missing rescue drone","restore the beacon at the abandoned outpost","find the hidden passage behind the waterfall","guide the team through the canyon without leaving the marked trail","guide residents to the marked city shelter","secure the rooftop landing zone for the rescue aircraft","deliver emergency supplies to the city clinic","check the overpass and report structural damage","coordinate a safe evacuation with city responders","help the ranger team reopen the wildlife corridor","prepare a first-aid station with trained responders","restore the emergency beacon from the safe access path","document suspected poaching evidence without confronting anyone","inspect floodgate warning markers with the ranger crew"]
 
+const ACTIONS := [
+	"listen for the distress call",
+	"scan the trail for fresh tracks",
+	"check the weather and choose a safe route",
+	"mark the location for the ranger team",
+	"inspect the bridge from firm ground",
+	"collect the dropped radio and restore contact",
+	"guide the visitors to the marked shelter",
+	"photograph wildlife from a respectful distance",
+	"place a warning marker beside the hazard",
+	"follow the stream from the safe bank",
+	"check the water station supplies",
+	"use the whistle to signal the team",
+	"read the trail sign and verify the route",
+	"help the trained rescuer prepare the transport crate",
+	"record the bird calls without approaching the nest",
+	"repair the beacon and test its signal",
+	"share the supplies with the field team",
+	"clear loose branches from the marked path",
+	"rest at the ranger shelter and refill water",
+	"report the animal sighting to the wildlife team",
+	"follow the old map to a hidden waterfall",
+	"solve the trail-marker puzzle",
+	"prepare a safe meal from approved forest supplies",
+	"repair the mountain footbridge with the ranger team",
+	"reunite the lost puppy with its family",
+	"cross the river using the marked safe route",
+	"identify constellations to find the night trail",
+	"collect seeds from approved forest plants",
+	"record bird calls without disturbing nests",
+	"deliver festival supplies to the village",
+	"solve the cave echo puzzle from the safe entrance",
+	"build a rain shelter with the team",
+	"mark the clean spring for the water team",
+	"guide families away from rising floodwater",
+	"recover the ranger team's lost rescue drone",
+	"follow the marked lanterns into the hidden cave",
+	"decode the ancient stone markers beside the old gate",
+	"cross the checked canopy rope bridge with the ranger team",
+	"climb the secured crystal ridge route",
+	"use the inspected ranger zipline to reach the far lookout",
+	"rescue the stranded climber from the marked platform",
+	"search the ravine for the missing rescue drone",
+	"restore the beacon at the abandoned outpost",
+	"find the hidden passage behind the waterfall",
+	"guide the team through the canyon without leaving the marked trail",
+	"guide residents to the marked city shelter",
+	"secure the rooftop landing zone for the rescue aircraft",
+	"deliver emergency supplies to the city clinic",
+	"check the overpass and report structural damage",
+	"coordinate a safe evacuation with city responders",
+	"help the ranger team reopen the wildlife corridor",
+	"prepare a first-aid station with trained responders",
+	"restore the emergency beacon from the safe access path",
+	"document suspected poaching evidence without confronting anyone",
+	"inspect floodgate warning markers with the ranger crew"
+]
+
+const SPECIAL_MISSION_ACTIONS := {
+	"city underground tunnel blackout evacuation": ["Reach the tunnel emergency panel from the public service corridor and report the active exit lights.", "Coordinate the passenger count with station staff and guide everyone to the staffed assembly point.", "Help the response team locate a commuter waiting at the last marked help point."],
+	"city metro train emergency platform response": ["Follow the station controller's route and guide passengers behind the platform safety line.", "Check the step-free exit with station staff and keep the emergency walkway clear.", "Help the team reunite a separated passenger with their group at the help desk."],
+	"city elevated highway rescue convoy": ["Deliver the road-closure update to the authorised traffic control point.", "Guide the rescue convoy along the cleared service route and confirm each vehicle checks in.", "Help a stranded driver reach the protected roadside assembly area."],
+	"city airport storm diversion coordination": ["Deliver the updated runway beacon report to the airport operations desk.", "Coordinate passenger directions with terminal staff while the storm diversion is active.", "Reunite a separated family at the staffed airport information point."],
+	"city railway signal failure response": ["Carry the signal fault report to the station controller using the public concourse.", "Guide passengers to the announced alternate platform with railway staff.", "Help a passenger who needs assistance reach the staffed waiting area."],
+	"city high-rise smoke evacuation": ["Guide residents along the signed stairwell route with the building wardens.", "Check the accessible evacuation route and report anyone needing trained assistance.", "Complete the floor roll call at the safe assembly point with the wardens."],
+	"city stadium crowd surge prevention": ["Open the approved alternate gate with event marshals and guide visitors calmly.", "Keep the accessible walkway clear and coordinate the crowd flow with stadium staff.", "Help a separated group reconnect at the staffed meeting point."],
+	"city flooded underpass evacuation": ["Place the underpass closure marker with city staff and guide people to the raised route.", "Coordinate the detour with traffic staff and confirm the underpass is clear.", "Help a stranded rider reach the staffed shelter from the dry side."],
+	"city port container yard emergency perimeter": ["Deliver the closure notice to port control without entering the restricted yard.", "Guide workers to the designated assembly area and confirm the access lane is clear.", "Pass the missing worker's last check-in location to the port response coordinator."],
+	"city earthquake bridge inspection": ["Inspect visible bridge warning markers from the public approach and report the closure status.", "Guide traffic to the signed alternate crossing with the city response team.", "Recover the dropped emergency radio from the open public route."],
+	"city hospital backup power coordination": ["Deliver the sealed emergency supply cart to the hospital handover point.", "Keep the ambulance entrance clear and guide staff along the accessible corridor.", "Help reception locate a family member waiting for an update."],
+	"city hazardous spill exclusion response": ["Set the public warning boundary from the safe side and notify the specialist response team.", "Guide pedestrians to the signed detour and keep the emergency lane clear.", "Pass the location report to the trained hazardous-materials coordinator."],
+	"city tram power outage passenger assistance": ["Coordinate the passenger exit with the tram operator at the approved stop.", "Guide passengers to the accessible replacement transport point.", "Help the operator reunite a separated passenger with their group."],
+	"city flooded parking structure evacuation": ["Guide people from the open parking levels to the marked assembly area.", "Complete the level-by-level roll call with the building wardens.", "Pass a missing visitor's last reported location to the emergency coordinator."],
+	"city night bus breakdown escort": ["Guide passengers to the staffed roadside waiting point away from moving traffic.", "Coordinate replacement transport and confirm every passenger is accounted for.", "Help a passenger recover a lost bag through the bus operator's lost-property desk."],
+	"city rooftop helicopter rescue coordination": ["Check the marked rooftop landing zone with the authorised ground crew.", "Deliver the rescue team's passenger count and keep the landing area clear.", "Guide the ground team to the correct rooftop access point using the beacon."],
+	"forest wildfire smoke evacuation": ["Reach the ridge beacon by the signed evacuation route and report the smoke direction.", "Guide visitors to the staffed shelter and complete the group roll call.", "Help the ranger team locate a missing radio operator from the safe perimeter."],
+	"canyon rockfall ranger rescue": ["Use the marked upper trail to reach the rescue beacon without entering the rockfall zone.", "Coordinate the ranger engineer's inspection and keep the group behind the barrier.", "Guide the stranded climber to the staffed platform using the rescue team's radio directions."],
+	"monsoon river surge warning mission": ["Update the river warning marker from firm ground and report the changed level.", "Guide visitors to the upper shelter and complete the roll call.", "Use the ranger radio to locate a missing survey volunteer from the safe lookout."],
+	"cave flood beacon recovery": ["Check the external relay panel from the marked service platform.", "Coordinate the cave team's check-in and keep the closed entrance clear.", "Guide the rescue coordinator to the last recorded beacon location."],
+	"mountain cable car passenger rescue": ["Deliver the passenger count to the cable-car rescue coordinator at the lower station.", "Prepare the marked landing area and coordinate radio updates with the trained crew.", "Help station staff identify passengers who need additional assistance."],
+	"lightning storm shelter evacuation": ["Guide visitors from the exposed lookout to the designated shelter route.", "Check the visitor list and coordinate the shelter roll call.", "Locate the separated guide through the ranger check-in system."],
+	"jungle night predator route diversion": ["Activate the camp perimeter alert and guide visitors to the staffed shelter.", "Coordinate with the wildlife ranger and keep the animal corridor empty.", "Find the missing supply runner using the safe checkpoint radio network."],
+	"wildlife stampede visitor evacuation": ["Close the crossing with the ranger and keep visitors behind the marked barrier.", "Guide visitors to the alternate trail and confirm everyone is accounted for.", "Locate the separated ranger through the radio check-in point without entering the herd's path."],
+	"broken suspension bridge team evacuation": ["Close the damaged bridge and activate the approved rescue platform.", "Coordinate the ground rescue crew and prepare the far-side landing area.", "Use an authorised character ability only at the marked rescue point to reach the stranded ranger."]
+}
+
 static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionary:
 	var key := "%d:%d:%d" % [world_seed, chunk_x, chunk_z]
 	var global_location := WorldAtlas.location_for_chunk(chunk_x, chunk_z)
@@ -243,7 +329,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var mission_index := posmod(sequence - 1, MISSION_TYPES.size())
 	var mission_type: String = MISSION_TYPES[mission_index]
 	# Every catalogue entry keeps its own category; special operations are
-	# part of the 212-category catalogue rather than replacing other entries.
+	# part of the 202-category catalogue rather than replacing other entries.
 	if mission_type.contains("signal fire"):
 		region["setting"] = "jungle"
 	if mission_type.contains("city") or mission_type.contains("market") or mission_type.contains("shop") or mission_type.contains("urban") or mission_type.contains("marriage hall") or mission_type.contains("celebration hall") or mission_type.contains("festival") or mission_type.contains("bus depot") or mission_type.contains("railway") or mission_type.contains("airport") or mission_type.contains("aircraft") or mission_type.contains("public park") or mission_type.contains("community kitchen") or mission_type.contains("repair shop"):
@@ -317,6 +403,11 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		action_a = "Check the public area, confirm the request with the responsible staff and record the supplies or safety points."
 		action_b = "Coordinate with the site manager, help visitors or residents and complete the task along the approved route."
 		action_c = "Enter a restricted work area or move equipment without permission."
+	if SPECIAL_MISSION_ACTIONS.has(mission_type):
+		var mission_actions: Array = SPECIAL_MISSION_ACTIONS[mission_type]
+		action_a = String(mission_actions[0])
+		action_b = String(mission_actions[1])
+		action_c = String(mission_actions[2])
 	if mission_type == "marriage hall guest assistance":
 		action_a = "Guide arriving guests to the correct seating area and keep the accessible walkway clear."
 		action_b = "Coordinate with the hall host and help a guest who needs directions or assistance."
@@ -462,7 +553,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		"set": String(region.get("setting", "jungle")),
 		"objective": "Optional field challenge: " + String(variant.get("challenge", "")),
 		"text": "You have chosen an optional field challenge. " + String(variant.get("condition", "")) + " " + String(variant.get("challenge", "")) + " You can complete this small learning activity or skip it. Your main mission progress is safe either way.",
-		"c": [["Complete the field check and record your findings", "s3", 3], ["Explore a separate world activity", "s_world_event", 3], ["Skip the optional challenge and continue", "s3", 3]],
+		"c": [["Complete the field check and record your findings", "s_pressure", 3], ["Explore a separate world activity", "s_world_event", 3], ["Skip the optional challenge and continue", "s_pressure", 3]],
 		"tip": String(variant.get("lesson", "Every careful observation can help the next ranger."))
 	}
 	scenes.append(optional_scene)
@@ -471,7 +562,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		"set": String(region.get("setting", "jungle")),
 		"objective": "Optional world activity: " + String(event_data.get("name", "Field Discovery")),
 		"text": String(event_data.get("description", "A separate field activity is available nearby.")) + " " + String(event_data.get("activity", "Record the finding and return to the marked route.")) + " This activity is separate from the main mission and can be skipped without losing progress.",
-		"c": [["Complete the world activity and update achievement progress", "s3", 3], ["Leave the activity for another visit", "s3", 3]],
+		"c": [["Complete the world activity and update achievement progress", "s_pressure", 3], ["Leave the activity for another visit", "s_pressure", 3]],
 		"tip": String(event_data.get("lesson", "Observe carefully, record what you know and leave the area safe for others."))
 	}
 	scenes.append(world_event_scene)
