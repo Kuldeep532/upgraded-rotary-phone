@@ -3,6 +3,7 @@ extends Node
 
 var world: WorldCity
 var _active_ceremony_hall: CeremonyHall
+var _ceremony_world_was_active: bool = false
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
@@ -295,6 +296,7 @@ func _on_ceremony_hall_requested(kind: String) -> void:
 	if _active_ceremony_hall == null:
 		hud.show_feedback("The celebration hall could not be opened. Please try again.", false, 4.0)
 		return
+	_ceremony_world_was_active = world.active
 	world.visible = false
 	world.active = false
 	hud.view_vp.add_child(_active_ceremony_hall)
@@ -304,7 +306,7 @@ func _on_ceremony_hall_requested(kind: String) -> void:
 			_active_ceremony_hall.queue_free()
 		_active_ceremony_hall = null
 		world.visible = true
-		world.active = true
+		world.active = _ceremony_world_was_active
 		hud.close_modal()
 		hud.show_menu(false)
 	)
