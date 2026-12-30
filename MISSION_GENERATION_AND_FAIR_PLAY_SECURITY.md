@@ -9,6 +9,7 @@ Current source catalogue:
 - 50 learning-focused mission variation templates.
 - 6,250 base category-and-template pairings before region, biome, weather, wildlife, landmark, specialist, scene and choice variation.
 - Mission category and variation template are selected by run sequence, so the same category or template is not selected on the immediately following run in a continuing sequence.
+- Three distinct action prompts rotate through the action library for each new mission, reducing back-to-back option repetition.
 - World regions are generated from coordinates and a seed; only nearby world chunks are intended to stay active.
 
 The combination count describes possible base pairings, not a promise that every combination has unique art, a fully authored bespoke story, or a separate saved mission file. Generated missions reuse existing scenes, text patterns and world assets to keep the mobile download small.
