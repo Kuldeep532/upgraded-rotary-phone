@@ -2610,7 +2610,8 @@ func _on_marriage_request_completed(_result: int, response_code: int, _headers: 
 			_marriage_request("status")
 		"view":
 			if is_instance_valid(_marriage_status_label):
-				_marriage_status_label.text = "You are viewing the wedding ceremony. You can send a blessing below."
+				var wedding: Dictionary = data.get("marriage", {})
+				_marriage_status_label.text = "Wedding ceremony status: " + String(wedding.get("status", "unknown")) + ". Ritual stages completed: " + str(int(wedding.get("ceremony_step", 0))) + " of 7. Blessings received: " + str(int(data.get("blessings", 0))) + ". You can send your blessing below."
 			_marriage_request("status")
 		"status":
 			_render_marriage_status(data)
