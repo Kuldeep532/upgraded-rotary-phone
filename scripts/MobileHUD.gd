@@ -1341,13 +1341,13 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("SQUAD AND TEAM", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Squad and Team"
+	var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Teams"
 	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("PROFILE AND SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "Profile and Settings"
-	profile.accessibility_description = "Open settings, profile, achievements, accessibility, privacy and game information."
+	var profile := _button("SETTINGS", show_profile, 26, 88.0)
+	profile.accessibility_name = "Settings"
+	profile.accessibility_description = "Open settings, player profile, achievements, accessibility, privacy and game information."
 	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
