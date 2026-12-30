@@ -39,10 +39,11 @@ These items must not be described as complete until verified in the actual Andro
 4. Check that tactical mission types rotate between rescue, convoy interception, outpost security, blockade clearance and stolen-supply recovery; do not show the same generic cargo objective for every type.
 5. Confirm the tactical encounter requires the real in-world hostile encounter action, that civilians and wildlife cannot be targeted, and that the mission only closes after safe extraction.
 6. Confirm every tactical catalogue type, including non-hostage rescue and checkpoint clearance, routes into the tactical encounter builder rather than a generic exploration mission.
-7. Confirm the next operation returns to the wildlands after a city/settlement assignment.
-8. Visit a city freely outside a scheduled city mission and confirm exploration remains available.
-9. Confirm all 20 building archetypes remain in the catalogue, including temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations.
-10. Confirm city buildings support their intended missions and do not appear as empty, mandatory destinations.
+7. Confirm peaceful wildlife, puppy, companion, drone and civilian rescue missions do not spawn hostile attackers; only explicitly hostile rescue operations enter tactical encounters.
+8. Confirm the next operation returns to the wildlands after a city/settlement assignment.
+9. Visit a city freely outside a scheduled city mission and confirm exploration remains available.
+10. Confirm all 20 building archetypes remain in the catalogue, including temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations.
+11. Confirm city buildings support their intended missions and do not appear as empty, mandatory destinations.
 
 ## Release status
 
