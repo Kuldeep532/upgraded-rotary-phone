@@ -2,14 +2,15 @@
 
 This document defines the player-facing quality bar for Jungle Survivor. It is an original family adventure, not a Call of Duty clone. It may borrow general action-game patterns such as readable loadouts, tactical equipment, cooldown abilities, role specialisation, objective rewards and configurable controls, but it must retain its own forest setting, characters, story and purpose.
 
-## Battle deployment and player safety
+## Mission-based survival identity
 
-- Survival operations use a deliberate **Deployment** phase before the active match. The player chooses a marked landing zone from the available regions, hears its risk and objective summary, and confirms the insertion method.
-- There is no conventional aircraft drop. The default insertion choices are **Rift Arrival** (a controlled teleport to a verified landing beacon) and **Skyfall Glide** (a fictional, controlled flight/glide sequence). Both end at a checked safe landing point; neither can place a player inside a building, hazard, enemy spawn, water volume or restricted mission area.
-- The deployment route is shown on the world map and announced in accessible text/audio. Team members vote or choose a shared landing zone; the team deploys together and cannot be split by an individual’s private selection.
-- A match begins only after the deployment sequence finishes. A player can return to the deployment screen before confirmation without losing progress. Once deployed, normal mission objectives, world exploration and the original story remain separate.
-- Combat and competition must not encourage real-world harm. No player-versus-player damage, harassment rewards, civilian targeting or harm to peaceful wildlife. Hostile encounters use non-lethal restraint, deterrence, shields and rescue-first outcomes. Team actions require clear consent and fair-play checks.
-- Safety rules are permanent game rules, not a temporary event toggle: safe landing validation, no-harm targets, consent checks, report/block controls, and accessible warnings remain active in every mode.
+- This is a **mission-based survival adventure**, not a battle-royale game. Do not add shrinking circles, mass player drops, last-player-standing rules, match eliminations, or battle-royale lobby/deployment screens.
+- The player enters the world through the existing story, solo operation, team operation or saved exploration flow. A mission briefing explains the location, objective, route, equipment, hazards and team roles before play begins.
+- The world is explored on foot, by swimming through approved routes, climbing, vehicles, rescue craft, controlled fictional flight or marked-route teleportation when the mission permits it. Air travel and aircraft activities remain optional world/mission features, never a battle-royale drop.
+- Team members join the active shared mission and location. Solo progress and saved exploration remain independent. Mission selection must never erase a saved journey unless the player explicitly chooses a fresh journey.
+- Keep action exciting and varied: movement, sprinting, jumping, climbing, swimming, evasive movement, safe landings, web traversal, flight, teleportation, vehicle driving, racing, scanning, equipment use, rescue interactions, defensive restraints and coordinated team actions.
+- Actions are objective-led. The player uses them to follow mission instructions, protect people, complete rescue tasks, overcome obstacles and respond to threats. Never turn them into unrestricted harm against civilians, teammates or peaceful wildlife.
+- Safety rules are permanent: no player-versus-player injury, civilian targeting, harm to peaceful wildlife or rewards for harassment. Hostile encounters use non-lethal restraint, deterrence, shields, escape and rescue-first outcomes.
 
 ## Non-negotiable story and purpose
 
@@ -67,7 +68,7 @@ Regions may host optional world activities such as wildlife migration observatio
 
 - Support Android TalkBack and the built-in spoken guide without stealing focus.
 - Keep all controls labelled with action and state. Movement should be distinguishable from actions; screen-reader users should have predictable single-tap focus and double-tap activation.
-- Keep the main lobby organised like a modern mobile action-game lobby: distinct Solo Operations and Team Operations entries, clear mode selection, player status, squad readiness and a prominent Deploy action. Do not copy protected game art or branding.
+- Keep the main lobby organised like a modern mobile action-adventure lobby: distinct Solo Operations and Team Operations entries, clear mission selection, player status, squad readiness and a clear Start Mission action. Do not copy protected game art or branding.
 - Keep Mission Guide visible during play. It must state the objective, facing-relative direction, approximate distance, nearby hazards and the next action. After repeated blocked movement, speak a route correction and safely return the player to the mission beacon.
 - Offer high contrast, scalable text, reduced motion, independent sound/voice controls, subtitle and narration settings, and left/right audio balance where supported.
 - Keep critical mission information available in text as well as audio. Never rely on stereo direction alone.
