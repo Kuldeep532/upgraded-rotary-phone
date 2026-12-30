@@ -97,3 +97,66 @@ A peaceful temple should be a discoverable safe hub, not a combat arena. It shou
 ## Release honesty
 
 The profile navigation and follower tabs have been revised in source. The existing city scene generator is present. A complete destination-card teleport interface, fully explorable named city districts and the temple hub are not yet implemented; these need further code integration and device verification. No compile or Android test is claimed here.
+
+## World Deployment and Travel System — next implementation target
+
+The next gameplay flow is a tactical deployment experience inspired by the broad mission-selection feel of modern action-adventure games. It must use original layouts, wording, audio and assets; it must not copy another game's interface or presentation.
+
+### Opening location: Guardian Base
+
+- Starting a new game should place the player at a distinctive, safe Guardian Base rather than directly inside an active mission.
+- The base is a real 3D location in the game world, not a menu background.
+- It should include a visible landing area, a world-map terminal or beacon, a flight take-off point and clear paths to optional exploration.
+- The base is the return point for non-mission travel. Starting or resuming an active story mission must preserve its current mission state.
+
+### Deployment choices
+
+From the base, the player can:
+1. Open World Map and choose a discovered destination.
+2. Take off and fly toward a visible destination when flight is available to the selected profile.
+3. Open Mission Board and choose an available mission. Locked missions remain visible with their exact unlock requirements.
+
+The player should be able to choose a forest/jungle operation or a city operation before deployment. The jungle opening and existing story order must remain intact; this new flow must not replace or rewrite the opening story.
+
+### World Map and destination list
+
+- The World Map opens from a clearly named TELEPORT / WORLD MAP action.
+- Provide both a visual map and an ordered, searchable destination list. The list is the complete accessible alternative to map navigation.
+- Search should match destination, city, region and landmark names.
+- Selecting a destination opens a detail view with its region, environment, availability, discovery state and travel method.
+- A destination is selectable only when it is discovered and unlocked. Locked destinations remain visible and state the requirement in plain language.
+- Do not label a procedural city hub as a geographically accurate real-world city. Named city hubs are themed playable districts until their individual layouts and local details have been authored.
+- Initial named hub catalogue: Korba, Raipur, Bilaspur, Jagdalpur, Bhopal, Nagpur, Mumbai, Delhi, Bengaluru, Kolkata, Hyderabad and Chennai.
+- Forest catalogue should include the existing Chhattisgarh and Indian forest regions already listed in this guide. Additional named locations can appear as future unlocks.
+
+### Teleportation and flight safety
+
+- Destination teleportation is a separate travel mode from the existing mission-rescue teleport.
+- Keep the existing rescue teleport and Teleport Back behavior for mission-critical crossings.
+- World travel must never silently select a destination, place the player inside geometry, in water, inside a building, or inside an active hostile encounter.
+- Show a confirmation step before travel and announce the selected destination and landing area.
+- Save the current safe-base return point before travel. Do not overwrite a mission's own return point.
+- Do not permit world travel during an active team objective unless the team leader ends or changes the shared operation.
+- Flight is an optional physical travel route, not a requirement. It should use the existing flight ability and land at a safe, authored landing area.
+- If a location is locked, undiscovered, unavailable or unsafe, explain why and keep the player in the current location.
+
+### Mission progression and clarity
+
+- The Mission Board should separate Jungle, City, Special Operations and Exploration.
+- Show a short objective, location, difficulty, reward and unlock condition for each mission.
+- Keep advanced city operations locked until their prerequisite missions are complete. Completing a prerequisite should unlock the next operation and announce it once.
+- Do not show every mission as immediately selectable. The list should communicate the next sensible step and prevent players from being overwhelmed.
+- Travel destinations and mission availability are separate: discovering a city does not automatically unlock every mission in that city.
+
+### Accessibility and usability
+
+- All destinations must be available as ordinary focusable controls with meaningful spoken names and descriptions.
+- Search must have a clear label and a dedicated clear-search action.
+- Announce the number of matching destinations, locked status and unlock requirements.
+- Provide a consistent Back action and preserve the selected destination when returning from its details.
+- The visual map must never be the only way to choose a location. No destination information may depend on color alone.
+- Keep the interface readable on mobile screens and compatible with Android TalkBack and the game's built-in screen reader.
+
+### Implementation status
+
+This section records the agreed design target. The existing project has a procedural city scene, a global coordinate atlas and mission-specific rescue teleport. It does not yet contain the complete Guardian Base, searchable destination map, city-by-city authored districts, deployment confirmation flow or destination travel controller. Those items must be implemented and verified in the game before the feature is described as complete. No compilation or device test is claimed by this design update.
