@@ -2562,7 +2562,6 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 		var travel_result := move_player(direction, travel_distance)
 		if last_move_succeeded and is_free_vehicle_mode_active():
 			_free_vehicle_distance += travel_distance
-			_free_vehicle_elapsed += 0.38
 			if _free_vehicle_mode != "aircraft" and _free_vehicle_distance >= FREE_RACE_DISTANCE and not _free_vehicle_race_finished:
 				_free_vehicle_race_finished = true
 			if is_instance_valid(_free_vehicle_root):
