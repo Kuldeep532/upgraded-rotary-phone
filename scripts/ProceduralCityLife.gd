@@ -44,9 +44,9 @@ func get_shop_names() -> Array:
 func _build_market() -> void:
 	var shop_names := MARKET_STOCK.keys()
 	var positions := [
-		Vector3(-9.0,0.0,-12.0), Vector3(9.0,0.0,-12.0),
-		Vector3(-9.0,0.0,2.0), Vector3(9.0,0.0,2.0),
-		Vector3(-9.0,0.0,16.0), Vector3(9.0,0.0,16.0)
+		Vector3(-8.5,0.0,-25.0), Vector3(8.5,0.0,-25.0),
+		Vector3(-8.5,0.0,25.0), Vector3(8.5,0.0,25.0),
+		Vector3(-25.0,0.0,-8.5), Vector3(25.0,0.0,8.5)
 	]
 	for i in shop_names.size():
 		_build_stall(String(shop_names[i]), positions[i], i)
