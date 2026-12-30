@@ -3080,7 +3080,6 @@ func show_team_screen(access_token: String = "") -> void:
 	, 26, 84.0))
 	_team_last_signature = ""
 	_team_request("status")
-	_team_request("following_players")
 	call_deferred("_announce_screen_content")
 
 
