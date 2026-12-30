@@ -90,6 +90,7 @@ var _weapon_cooldown: float = 0.0
 var _guardian_power_cooldown: float = 0.0
 var _guardian_shield_timer: float = 0.0
 var _guardian_auto_rescue_cooldown: float = 0.0
+var _guardian_auto_intercept_cooldown: float = 0.0
 var _selected_deterrent_name: String = "Sonic Deterrent"
 var _daisy_threat_alerted: bool = false
 var _survival_health: int = 100
@@ -609,6 +610,14 @@ func reset_survival_state() -> void:
 
 
 func _apply_guardian_damage(amount: int) -> void:
+	# Her Aegis field reacts to incoming danger automatically; the player does not
+	# need to notice a prompt or press a power button to receive the first guard.
+	if GameManager.has_niharika_companion() and _guardian_auto_intercept_cooldown <= 0.0 and _guardian_shield_timer <= 0.0:
+		_guardian_shield_timer = 5.0
+		_guardian_auto_intercept_cooldown = 12.0
+		if is_instance_valid(_niharika_rig):
+			_spawn_combat_flash(_niharika_rig.position + Vector3(0.0, 1.1, 0.0), Color(0.25, 0.75, 1.0))
+		combat_event.emit("Guardian Aegis reacted automatically and raised a protective field.", "aegis_link")
 	var final_damage := maxi(1, amount)
 	if _guardian_shield_timer > 0.0:
 		final_damage = maxi(1, int(round(float(amount) * 0.25)))
@@ -2455,6 +2464,7 @@ func _process(delta: float) -> void:
 	_guardian_power_cooldown = maxf(0.0, _guardian_power_cooldown - delta)
 	_guardian_shield_timer = maxf(0.0, _guardian_shield_timer - delta)
 	_guardian_auto_rescue_cooldown = maxf(0.0, _guardian_auto_rescue_cooldown - delta)
+	_guardian_auto_intercept_cooldown = maxf(0.0, _guardian_auto_intercept_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
 	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
 	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
