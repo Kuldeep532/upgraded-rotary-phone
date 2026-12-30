@@ -35,3 +35,11 @@ This change adds deterministic coordinate-based building records and generated s
 ## Mobile performance rule
 
 Only nearby buildings, their collision records and the currently needed interactive inventory should be active. Distant world content should remain data until needed.
+
+## Low-end phone streaming improvement
+
+Endless-region creation is now queued in `WorldCity.gd`. When the player enters a new region, missing nearby regions are queued instead of all being constructed immediately in the same movement update. The world creates at most one queued region per frame and skips requests that are no longer inside the active radius. This reduces sudden frame-time spikes at region boundaries.
+
+This is a pacing improvement, not a guarantee that every phone will maintain a particular frame rate. A single region can still be expensive, especially a city region with procedural buildings. The active radius remains controlled by `EndlessWorldDirector.ACTIVE_RADIUS`; reducing it further would reduce memory use but could expose unloaded scenery during fast travel, so it has not been changed here.
+
+No imported sketch assets or image-based world objects were introduced. The world remains code-generated.
