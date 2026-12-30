@@ -2020,7 +2020,7 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 		return "Stopped."
 	if _climb_in_progress or _fall_in_progress:
 		return "Movement is settling."
-	var speed := 3.4 if pace < 1.1 else 5.2
+	var speed := 2.5 if pace < 0.95 else (3.4 if pace < 1.1 else 5.2)
 	var vehicle_multiplier := 1.0
 	if is_free_vehicle_mode_active():
 		vehicle_multiplier = 5.0 if _free_vehicle_mode == "aircraft" else (4.2 if _free_vehicle_mode == "car" else 3.5)
