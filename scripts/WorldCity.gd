@@ -4116,7 +4116,11 @@ func _nearest_station_service() -> String:
 		if bool(mission_data.get("completed", false)):
 			return ""
 		var objective_distance := Vector2(_player_position.x - _active_building_service_position.x, _player_position.z - _active_building_service_position.z).length()
-		return "building_task" if objective_distance <= 4.2 else ""
+		if objective_distance > 4.2:
+			return ""
+		if String(mission_data.get("kind", "")) == "rescue":
+			return "building_handoff" if int(mission_data.get("rescue_stage", 0)) == 1 else "building_rescue"
+		return "building_task"
 	var services := [
 		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
 		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
@@ -4138,8 +4142,8 @@ func _nearest_station_service() -> String:
 func perform_station_service(service_id: String) -> Dictionary:
 	if not _inside_building:
 		return {"success":false,"message":"Enter the building before using its services."}
-	if not _active_building_data.is_empty() and service_id == "building_task":
-		return _complete_active_building_mission()
+	if not _active_building_data.is_empty() and service_id in ["building_task", "building_rescue", "building_handoff"]:
+		return _complete_active_building_mission(service_id)
 	if _nearest_station_service() != service_id:
 		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
 	match service_id:
@@ -4176,15 +4180,32 @@ func perform_station_service(service_id: String) -> Dictionary:
 	return {"success":false,"message":"That station service is not available."}
 
 
-func _complete_active_building_mission() -> Dictionary:
+func _complete_active_building_mission(service_id: String) -> Dictionary:
 	if _active_building_data.is_empty():
 		return {"success":false,"message":"There is no active building mission here."}
 	var mission_data: Dictionary = _active_building_data.get("mission", {})
 	if bool(mission_data.get("completed", false)):
 		return {"success":false,"message":"This building mission has already been completed."}
-	if _nearest_station_service() != "building_task":
+	if _nearest_station_service() != service_id:
 		return {"success":false,"message":"Move closer to the marked person or mission object inside the building."}
 	var mission_kind := String(mission_data.get("kind", "collect"))
+	if mission_kind == "rescue" and int(mission_data.get("rescue_stage", 0)) == 0:
+		mission_data["rescue_stage"] = 1
+		mission_data["objective"] = "Guide the rescued person to the front entrance and confirm the safe hand-off."
+		_active_building_data["mission"] = mission_data
+		var exit_local := Vector3(0.0, 0.0, -float(_active_building_data.get("depth", 10.0)) * 0.5 + 1.6)
+		_active_building_service_position = _interior_root.position + exit_local
+		var rescued_person := _interior_root.get_node_or_null("WaitingForRescue") as Node3D
+		if is_instance_valid(rescued_person):
+			rescued_person.position = exit_local
+			rescued_person.name = "PersonReadyForSafeHandoff"
+		if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
+			var rescue_building: Dictionary = _building_collision_obstacles[_active_building_obstacle_index]
+			rescue_building["mission"] = mission_data.duplicate(true)
+			_building_collision_obstacles[_active_building_obstacle_index] = rescue_building
+		return {"success":true,"message":"You reached the person and completed the rescue contact. The person is now ready to leave with you. Guide them to the front entrance and use Confirm Safe Handoff to finish this building mission."}
+	if mission_kind == "rescue" and int(mission_data.get("rescue_stage", 0)) == 1 and service_id != "building_handoff":
+		return {"success":false,"message":"Take the rescued person to the front entrance and confirm the safe hand-off."}
 	var mission_title := String(mission_data.get("title", "Building side mission"))
 	var building_name := String(_active_building_data.get("name", "Building"))
 	var reward_message := "One recovered supply crate was added to your supplies."
