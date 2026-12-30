@@ -535,8 +535,7 @@ func show_setting(setting_name: String) -> void:
 	_avatar_rig.build(String(GameManager.settings.get("avatar", "male")))
 	_avatar_rig.position = _player_position
 	_avatar_rig.set_equipment(_equipment_for_scene(String(_scene_info.get("scene_id", ""))))
-	var current_story_text := String(_scene_info.get("text", "")).to_lower()
-	if scene_id.begins_with("s") or current_story_text.contains("dinosaur") or current_story_text.contains("raptor"):
+	if scene_id.begins_with("s"):
 		_build_wildlife_deterrent()
 	# Keep non-null movement anchors for the existing gameplay checks.
 	_avatar_body = _avatar_rig.get_child(0) as MeshInstance3D
@@ -3014,21 +3013,6 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Leopard": [Color(0.72, 0.55, 0.24), 0.88, "cat", "woodland"],
 		"Bengal tiger": [Color(0.88, 0.38, 0.08), 1.16, "tiger", "woodland"],
 		"Asiatic lion": [Color(0.68, 0.43, 0.2), 1.12, "lion", "dry_forest"],
-		"Forest Tyrannosaur": [Color(0.34, 0.39, 0.25), 2.15, "dinosaur", "woodland"],
-		"Armoured Triceratops": [Color(0.38, 0.42, 0.31), 2.35, "dinosaur", "woodland"],
-		"Swift Raptor": [Color(0.48, 0.36, 0.22), 1.18, "dinosaur", "grassland"],
-		"Giant Carnotaurus": [Color(0.42, 0.28, 0.22), 2.05, "dinosaur", "dry_forest"],
-		"Crested Allosaur": [Color(0.28, 0.36, 0.3), 1.95, "dinosaur", "woodland"],
-		"River Spinosaurus": [Color(0.3, 0.42, 0.36), 2.3, "dinosaur", "wetland"],
-		"Forest Stegosaurus": [Color(0.42, 0.48, 0.3), 2.15, "dinosaur", "woodland"],
-		"Armoured Ankylosaur": [Color(0.34, 0.38, 0.28), 1.85, "dinosaur", "woodland"],
-		"Crested Dilophosaur": [Color(0.48, 0.34, 0.24), 1.7, "dinosaur", "dry_forest"],
-		"Long-clawed Therizinosaur": [Color(0.36, 0.42, 0.3), 2.0, "dinosaur", "woodland"],
-		"Frostfang Dire Wolf": [Color(0.48, 0.56, 0.64), 1.55, "dinosaur", "forest_night"],
-		"Sabre-toothed Shadow Cat": [Color(0.62, 0.48, 0.3), 1.72, "dinosaur", "woodland"],
-		"Ancient Titan Serpent": [Color(0.18, 0.42, 0.28), 2.6, "crocodile", "wetland"],
-		"Thundercrest Raptor": [Color(0.28, 0.42, 0.58), 2.1, "dinosaur", "mountain"],
-		"Crystal-horned Behemoth": [Color(0.42, 0.58, 0.54), 2.4, "dinosaur", "crystal_lake"],
 		"Indian peafowl": [Color(0.08, 0.36, 0.52), 0.86, "peacock", "woodland"],
 		"Red junglefowl": [Color(0.62, 0.24, 0.12), 0.48, "bird", "woodland"],
 		"Grey junglefowl": [Color(0.46, 0.42, 0.34), 0.46, "bird", "woodland"],
@@ -3121,7 +3105,7 @@ func _populate_wildlife(scene_id: String) -> void:
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
-		var threat_species := ["Marsh crocodile", "Indian wild boar", "Forest Tyrannosaur", "Swift Raptor", "Armoured Triceratops", "River Spinosaurus", "Forest Stegosaurus", "Armoured Ankylosaur", "Crested Dilophosaur", "Long-clawed Therizinosaur"]
+		var threat_species := ["Marsh crocodile", "Indian wild boar"]
 		threat_species.shuffle()
 		var required_threats := mini(5, 2 + int(survival_level / 2))
 		var added_threats := 0
