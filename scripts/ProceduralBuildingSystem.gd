@@ -153,6 +153,6 @@ static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: Strin
 	for index in range(item_count):
 		var item_name := String(selected_pool[rng.randi_range(0, selected_pool.size() - 1)])
 		var quantity := rng.randi_range(1, 8) * maxi(1, floors)
-		stock.append({"item": item_name, "quantity": quantity})
+		stock.append({"item": item_name, "visual_id": item_name.to_snake_case(), "quantity": quantity})
 		total_units += quantity
 	return {"category": furniture_kind, "items": stock, "total_units": total_units}
