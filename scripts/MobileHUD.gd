@@ -653,9 +653,9 @@ func _build() -> void:
 	_action_column.add_child(_pickup_button)
 	_equip_button = _context_button("EQUIP", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
 	_action_column.add_child(_equip_button)
-	_attack_button = _context_button("ATTACK", "Defend yourself against a nearby hostile bandit.", func(): attack_requested.emit())
+	_attack_button = _context_button("RESTRAIN", "Use a safe close-range restraint to hold a hostile attacker without injury.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
-	_fire_button = _context_button("SHOOT", "Use a defensive shot only against a hostile person or a dangerous animal that is actively stalking, charging or attacking. Never aim toward civilians or peaceful wildlife.", func(): fire_requested.emit())
+	_fire_button = _context_button("RESCUE NET", "Launch a non-lethal restraint net at a hostile attacker. Use the sound-and-light deterrent to guide dangerous wildlife away. Never target civilians or animals.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
 	_teleport_button = _context_button("TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
 	_teleport_button.accessibility_name = "Teleport"
@@ -674,7 +674,7 @@ func _build() -> void:
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
 	_action_column.add_child(_power_button)
-	_weapon_cycle_button = _context_button("WEAPONS", "Change between the ranger weapons you have collected.", func(): weapon_cycle_requested.emit())
+	_weapon_cycle_button = _context_button("RESCUE TOOLS", "Choose between the non-lethal rescue tools you have collected.", func(): weapon_cycle_requested.emit())
 	_action_column.add_child(_weapon_cycle_button)
 	_eat_button = _context_button("EAT", "Eat gathered, verified in-game forest food. No animal is harmed.", func(): eat_requested.emit())
 	_action_column.add_child(_eat_button)
