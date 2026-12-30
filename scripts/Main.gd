@@ -30,6 +30,7 @@ var _campaign_http: HTTPRequest
 var _campaign_request_kind: String = ""
 var _campaign_return_index: int = -1
 var _campaign_active_mission_index: int = 0
+var _campaign_pending_team_seed: int = 0
 
 
 func _process(delta: float) -> void:
@@ -280,6 +281,14 @@ func _on_team_requested() -> void:
 
 
 func _on_team_mission_start_requested(seed: int) -> void:
+	if mission == null or seed <= 0:
+		return
+	_campaign_pending_team_seed = seed
+	_campaign_return_index = -3
+	_send_campaign_request("status", 0)
+
+
+func _launch_team_mission(seed: int) -> void:
 	if mission == null or seed <= 0:
 		return
 	hud.close_modal()
@@ -1118,7 +1127,10 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 		GameManager.server_campaign_mission_index = _campaign_active_mission_index
 		if _campaign_active_mission_index > 0:
 			hud.show_feedback("Niharika Earth expedition %d of 10,000 is ready." % _campaign_active_mission_index, true, 4.0)
-			_launch_story(_campaign_return_index)
+			if _campaign_return_index == -3:
+				_launch_team_mission(_campaign_pending_team_seed)
+			else:
+				_launch_story(_campaign_return_index)
 	elif action == "complete":
 		_campaign_active_mission_index = 0
 		GameManager.server_campaign_mission_index = 0
