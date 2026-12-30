@@ -581,6 +581,8 @@ func show_setting(setting_name: String) -> void:
 	var avatar_z := 10.0 if scene_id.begins_with("c") and bool(_cfg.get("river", false)) else 3.0
 	if not _endless_roaming or _player_position == Vector3.ZERO:
 		_player_position = Vector3(avatar_x, 0.0, avatar_z)
+	if current == "city" and not _endless_roaming:
+		_ensure_city_district(true)
 	_record_travel_position()
 	_build_aira_companion()
 	_avatar_rig = ProceduralRanger.new()
@@ -3828,7 +3830,6 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 	# the player travels, while every building keeps a coordinate-stable mission.
 	_city_district_seed = rng.randi()
 	_city_district_center = Vector2i(999999, 999999)
-	_ensure_city_district(true)
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
 	_stage.add_child(city_life)
