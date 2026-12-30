@@ -218,6 +218,7 @@ var _team_status_label: Label
 var _team_results: VBoxContainer
 var _team_following: VBoxContainer
 var _team_selected_members: Dictionary = {}
+var _team_following_loaded: bool = false
 var _team_invite_queue: Array[String] = []
 var _team_invites: VBoxContainer
 var _team_members: VBoxContainer
@@ -3070,6 +3071,7 @@ func show_team_screen(access_token: String = "") -> void:
 		show_menu(_in_story)
 	, 26, 84.0))
 	_team_last_signature = ""
+	_team_following_loaded = false
 	_team_request("status")
 	call_deferred("_announce_screen_content")
 
@@ -3168,6 +3170,9 @@ func _on_team_request_completed(_result: int, response_code: int, _headers: Pack
 				_start_team_mission(int(data["mission_seed"]))
 		"status":
 			_render_team_status(data)
+			if _modal_kind == "team" and not _team_following_loaded:
+				_team_following_loaded = true
+				call_deferred("_team_request", "following_players")
 
 
 func _render_following_players(players: Array) -> void:
