@@ -1128,6 +1128,7 @@ func _launch_story(index: int) -> void:
 			seed_value = int(Time.get_unix_time_from_system()) ^ 0x51A7
 		world.begin_endless_exploration()
 		if index in [-4, -5, -6]:
+			_free_vehicle_finish_announced = false
 			var vehicle_kind := "car" if index == -4 else ("bike" if index == -5 else "aircraft")
 			var vehicle_result: Dictionary = world.begin_free_vehicle_mode(vehicle_kind)
 			hud.announce_action(String(vehicle_result.get("message", "Free vehicle activity is ready.")))
