@@ -1464,12 +1464,13 @@ func _rebuild_scene_cast() -> void:
 			_rescue_victim = actor
 		_cast_rigs.append(actor)
 
-	# Niharika is Kuldeep's private companion. Other signed-in team members
-	# do not receive or share her; she remains beside Kuldeep in solo and team missions.
+	# The unnamed female protector is always present beside Kuldeep's male
+	# character, including offline guest play, solo missions and team missions.
+	# Other player characters never receive this companion.
 	if GameManager.has_selected_avatar():
-		if GameManager.has_niharika_guardian_access():
+		if GameManager.has_niharika_companion():
 			_niharika_rig = ProceduralRanger.new()
-			_niharika_rig.name = "Niharika_Private_Companion"
+			_niharika_rig.name = "Guardian_Protector_Companion"
 			_stage.add_child(_niharika_rig)
 			_niharika_rig.build("niharika")
 			_niharika_rig.position = _player_position + Vector3(-1.5, 0.0, 1.0)
