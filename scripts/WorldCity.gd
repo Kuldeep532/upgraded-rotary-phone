@@ -2833,7 +2833,18 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "You are exploring the city streets."
 	if _endless_roaming:
 		var endless_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
-		_player_position += endless_move
+		var next_endless_position := _player_position + endless_move
+		for obstacle in _building_collision_obstacles:
+			var entrance: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
+			if Vector2(next_endless_position.x - entrance.x, next_endless_position.z - entrance.z).length() <= 8.0:
+				continue
+			var obstacle_position: Vector3 = obstacle.get("position", Vector3.ZERO)
+			var obstacle_radius := float(obstacle.get("radius", 2.0))
+			var current_distance := Vector2(_player_position.x - obstacle_position.x, _player_position.z - obstacle_position.z).length()
+			var next_distance := Vector2(next_endless_position.x - obstacle_position.x, next_endless_position.z - obstacle_position.z).length()
+			if next_distance <= obstacle_radius and next_distance < current_distance:
+				return "A building wall blocks this route. Move toward its marked entrance."
+		_player_position = next_endless_position
 		last_move_succeeded = true
 		_sync_avatar()
 		_record_travel_position()
