@@ -1459,7 +1459,7 @@ func show_profile() -> void:
 		, 26, 84.0))
 	else:
 		var no_animal_note := _label(21, Color(0.72, 0.88, 0.8))
-		no_animal_note.text = "Your story companion is Niharika. No animal is assigned to your character."
+		no_animal_note.text = "Your character has a permanent guardian companion. No animal is assigned to this character."
 		box.add_child(no_animal_note)
 	if account_mode != "online":
 		box.add_child(_button("Sign in to an invited account", func(): login_requested.emit(), 27, 88.0))
