@@ -127,6 +127,7 @@ func _default_settings() -> Dictionary:
 		"animal_choice_set": false,
 		"is_admin": false,
 		"power_entitlements": [],
+		"power_entitlements_username": "",
 		"offline_power_entitlements": [],
 		"offline_power_username": "",
 		"offline_profile_username": "",
@@ -257,15 +258,18 @@ func set_power_entitlements(power_ids: Array, cache_for_offline: bool = true) ->
 			var clean_previous := String(previous_id).strip_edges().to_lower()
 			if POWER_CATALOG.has(clean_previous) and not allowed.has(clean_previous):
 				allowed.append(clean_previous)
-	for previous_id in settings.get("power_entitlements", []):
-		var clean_current := String(previous_id).strip_edges().to_lower()
-		if POWER_CATALOG.has(clean_current) and not allowed.has(clean_current):
-			allowed.append(clean_current)
+	var current_grants_owner := String(settings.get("power_entitlements_username", "")).to_lower()
+	if current_grants_owner == cache_username or (current_grants_owner.is_empty() and previous_username == cache_username and not cache_username.is_empty()):
+		for previous_id in settings.get("power_entitlements", []):
+			var clean_current := String(previous_id).strip_edges().to_lower()
+			if POWER_CATALOG.has(clean_current) and not allowed.has(clean_current):
+				allowed.append(clean_current)
 	for value in power_ids:
 		var power_id := String(value).strip_edges().to_lower()
 		if POWER_CATALOG.has(power_id) and not allowed.has(power_id):
 			allowed.append(power_id)
 	settings["power_entitlements"] = allowed.duplicate()
+	settings["power_entitlements_username"] = cache_username
 	if cache_for_offline:
 		settings["offline_power_entitlements"] = allowed.duplicate()
 		settings["offline_power_username"] = cache_username
@@ -279,7 +283,7 @@ func get_power_entitlement_ids() -> Array:
 	var account_mode := String(settings.get("account_mode", "guest")).to_lower()
 	var active_username := String(settings.get("account_username", "")).to_lower()
 	var combined: Array = []
-	if account_mode == "online":
+	if account_mode == "online" and String(settings.get("power_entitlements_username", "")).to_lower() == active_username:
 		for power_id in settings.get("power_entitlements", []):
 			if not combined.has(power_id):
 				combined.append(power_id)
