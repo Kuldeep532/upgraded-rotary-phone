@@ -104,6 +104,7 @@ signal location_requested
 signal animal_companion_changed
 signal team_requested
 signal marriage_requested
+signal ceremony_hall_requested(kind: String)
 signal team_mission_start_requested(seed: int)
 signal team_voice_pressed
 signal team_voice_released
@@ -1447,6 +1448,7 @@ func show_profile() -> void:
 	box.add_child(_button("EDIT PROFILE", func(): profile_completion_requested.emit(), 26, 84.0))
 	box.add_child(_button("PLAYER CONNECTIONS", func(): show_connections_screen(), 26, 86.0))
 	box.add_child(_button("CEREMONY HALL", func(): marriage_requested.emit(), 25, 82.0))
+	box.add_child(_button("CELEBRATION HALL", show_celebration_options, 25, 82.0))
 	var bio_heading := _label(23, ACCENT)
 	bio_heading.text = "ABOUT ME"
 	box.add_child(bio_heading)
@@ -1584,6 +1586,53 @@ func show_profile() -> void:
 	box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
 	call_deferred("_announce_screen_content")
 
+
+
+
+func show_celebration_options() -> void:
+	var box := _open_modal("celebration_options")
+	box.add_child(_head("CHOOSE A CELEBRATION", 38, ACCENT))
+	var intro := _label(21, Color.WHITE)
+	intro.text = "Choose an occasion to prepare the hall. You can celebrate with friends and family in the game."
+	box.add_child(intro)
+	var occasions := [
+		["Birthday Celebration", "birthday"],
+		["Wedding Reception", "wedding"],
+		["Engagement Celebration", "engagement"],
+		["Anniversary", "anniversary"],
+		["Graduation", "graduation"],
+		["Baby Shower", "baby_shower"],
+		["Family Reunion", "family_reunion"],
+		["Festival Gathering", "festival"],
+		["Housewarming", "housewarming"],
+		["Farewell Celebration", "farewell"]
+	]
+	for occasion in occasions:
+		var kind := String(occasion[1])
+		box.add_child(_button(String(occasion[0]), func(): ceremony_hall_requested.emit(kind), 23, 76.0))
+	box.add_child(_button("Back to Profile", show_profile, 24, 78.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_ceremony_hall_controls(hall: Node) -> void:
+	var box := _open_modal("ceremony_hall_controls")
+	box.add_child(_head("CELEBRATION HALL", 38, ACCENT))
+	var info := _label(21, Color.WHITE)
+	info.text = "The hall is ready. Enjoy the celebration food, cake and refreshments."
+	box.add_child(info)
+	box.add_child(_button("Enjoy a Slice of Cake", func():
+		if is_instance_valid(hall): show_feedback(String(hall.enjoy_cake()), true, 4.0)
+	, 23, 76.0))
+	box.add_child(_button("Enjoy Celebration Meal", func():
+		if is_instance_valid(hall): show_feedback(String(hall.enjoy_food()), true, 4.0)
+	, 23, 76.0))
+	box.add_child(_button("Enjoy a Refreshing Drink", func():
+		if is_instance_valid(hall): show_feedback(String(hall.enjoy_drink()), true, 4.0)
+	, 23, 76.0))
+	box.add_child(_button("End Celebration and Leave Hall", func():
+		if is_instance_valid(hall): hall.finish_ceremony()
+	, 24, 82.0))
+	call_deferred("_announce_screen_content")
 
 
 func _add_guardian_profile_preview(parent: Control) -> void:
