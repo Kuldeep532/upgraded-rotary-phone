@@ -20,7 +20,7 @@ Each building receives 5–9 stock entries, plus up to 3 entries for additional 
 
 The same world seed and coordinates reproduce the same building. Generating a different cell does not depend on how many other cells were generated first.
 
-`ProceduralCityDistrict.build(parent, seed, radius)` remains the convenience method for creating a complete small district. Its default radius of 3 creates 7 × 7 blocks with 4 buildings per block: 196 buildings.
+`ProceduralCityDistrict.build(parent, seed, radius)` creates a deterministic city area. Its default radius of 1 creates 3 × 3 blocks with 4 buildings per block: 36 buildings. A radius of 3 can still generate 196 buildings when a larger static district is explicitly required.
 
 ## Scaling to very large worlds
 
@@ -70,9 +70,9 @@ Godot's MultiMesh approach is intended for large numbers of repeated meshes and 
 
 Every generated district building now receives a deterministic side-mission record based on its building type. Homes and apartments can contain a resident to evacuate or an emergency radio to recover; hotels provide guest evacuation or first-aid recovery; shops and markets provide food and water supply pickups; hospitals provide medical supply or patient-transfer tasks; police stations provide dispatch-log or radio recovery; fire stations provide equipment recovery; schools provide student evacuation or first-aid pickup; workshops provide repair-tool recovery; transport buildings provide battery recovery; and community centres provide water distribution.
 
-The city no longer creates the extra row of 17 buildings along the central road because those buildings overlapped the 7 × 7 district catalogue and added no unique mission role. The district catalogue remains at 196 buildings. The Ranger Station and Vehicle Workshop remain because they provide distinct services: mission briefing, rest, first aid, supplies and ammunition preparation at the Ranger Station, plus vehicle repair at the workshop.
+The city no longer creates the extra row of 17 buildings along the central road because those buildings overlapped the district and added no unique mission role. The city now renders only the nearby 3 × 3 block area (36 buildings) and regenerates the district as the player travels. Each block is deterministic, so the same coordinates reproduce the same building and mission. The Ranger Station and Vehicle Workshop remain because they provide distinct services: mission briefing, rest, first aid, supplies and ammunition preparation at the Ranger Station, plus vehicle repair at the workshop.
 
-Every normal generated building now returns its entrance position, dimensions, inventory and side-mission data. The player can approach the entrance, enter the building, inspect its room-specific furniture and stock props, then complete its marked objective. Rescue missions have two steps: make contact with the waiting person, then escort them back to the front entrance and confirm the safe hand-off. Collect, evidence, medical, recovery and repair tasks are completed at their marked object. Rewards are recorded once per generated building in the current city visit.
+Every normal generated building now returns its entrance position, dimensions, inventory and side-mission data. The player can approach the entrance, enter the building, inspect its room-specific furniture and stock props, then complete its marked objective. Rescue missions have two steps: make contact with the waiting person, then escort them back to the front entrance and confirm the safe hand-off. Collect, evidence, medical, recovery and repair tasks are completed at their marked object. Rewards and in-progress rescue hand-offs are recorded by stable building identity while the city visit is active, so leaving a streamed block and returning does not reset a completed task.
 
 ## Interior detail and mobile memory
 
@@ -81,3 +81,10 @@ Detailed room furniture is no longer created for all 196 buildings during city g
 The building mission controls are announced by name and have screen-reader descriptions. A building's mission cannot be claimed repeatedly after completion. The central Ranger Station remains a special service hub rather than a generic side-mission building.
 
 These are code-built, low-poly props. No Call of Duty assets, proprietary models, maps or extracted textures have been copied. The design uses familiar tactical-map principles—readable room roles, cover, interior routes, supply points and objectives—without copying protected content.
+
+
+## City district streaming
+
+The main city scene no longer creates all 196 district buildings at once. It creates a 3 × 3 block window around the player's current block, containing 36 buildings, and shifts that window as the player travels. Old district visuals are released and their collision/entrance records are replaced. The coordinate-based building identity keeps the same type, inventory and side mission when the player returns to a block. Completed tasks and rescue hand-offs are retained in a compact in-memory record for the current city visit.
+
+This is a mobile-friendly first streaming layer. It avoids rendering hundreds of buildings at once, while still allowing the city to extend through deterministic block coordinates. The Ranger Station and Vehicle Workshop remain fixed service locations.
