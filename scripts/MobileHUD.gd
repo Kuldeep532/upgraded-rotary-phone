@@ -1421,20 +1421,9 @@ func _continue_campaign() -> void:
 			close_modal()
 			story_chosen.emit(i)
 			return
-	var box := _open_modal("campaign_complete")
-	box.add_child(_head("THE LIVING STORY CONTINUES", 42, GOOD))
-	var finished := _label(28, Color.WHITE)
-	finished.text = "All eight original story chapters are complete. Your journey now continues through an evolving wilderness story, with new rescues, changing routes and fresh decisions."
-	box.add_child(finished)
-	box.add_child(_button("Enter Living Story", func():
-		close_modal()
-		story_chosen.emit(-2)
-	, 28, 92.0))
-	box.add_child(_button("Replay Chapter One", func():
-		close_modal()
-		story_chosen.emit(0)
-	, 26, 84.0))
-	call_deferred("_announce_screen_content")
+	close_modal()
+	story_chosen.emit(-7)
+	return
 
 
 func show_achievements() -> void:
