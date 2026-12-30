@@ -272,6 +272,32 @@ func play_wildlife_call(species: String, distance: float = 0.0) -> void:
 	elif name.contains("monkey") or name.contains("langur") or name.contains("macaque"):
 		_voice(680.0, 0.24, gain, 0.0, 10)
 		_voice(880.0, 0.18, gain * 0.72, 0.28, 10)
+	elif name.contains("fox") or name.contains("dhole") or name.contains("otter") or name.contains("civet") or name.contains("mongoose"):
+		_voice(310.0, 0.24, gain * 0.72, 0.0, 7)
+		_voice(470.0, 0.18, gain * 0.48, 0.19, 8)
+		_voice(245.0, 0.28, gain * 0.36, 0.42, 7)
+	elif name.contains("leopard") or name.contains("fishing cat") or name.contains("rusty-spotted cat"):
+		_voice(92.0, 0.48, gain * 0.72, 0.0, 6)
+		_voice(185.0, 0.25, gain * 0.52, 0.16, 7)
+		_voice(340.0, 0.16, gain * 0.24, 0.38, 8)
+	elif name.contains("bison") or name.contains("gaur") or name.contains("tahr") or name.contains("nilgai") or name.contains("blackbuck"):
+		_voice(88.0, 0.62, gain * 0.7, 0.0, 6)
+		_voice(142.0, 0.32, gain * 0.46, 0.22, 3)
+	elif name.contains("stag") or name.contains("barasingha") or name.contains("musk deer") or name.contains("swamp deer"):
+		_voice(560.0, 0.20, gain * 0.6, 0.0, 9)
+		_voice(720.0, 0.13, gain * 0.36, 0.23, 9)
+	elif name.contains("turtle") or name.contains("tortoise"):
+		_voice(190.0, 0.12, gain * 0.26, 0.0, 3)
+	elif name.contains("lizard") or name.contains("monitor"):
+		_voice(260.0, 0.11, gain * 0.34, 0.0, 4)
+		_voice(390.0, 0.08, gain * 0.18, 0.12, 4)
+	elif name.contains("eagle") or name.contains("kite") or name.contains("shikra") or name.contains("griffon") or name.contains("raptor"):
+		_bird_phrase([880.0, 1160.0, 940.0], gain * 0.68, 0.9)
+	elif name.contains("crane") or name.contains("stork") or name.contains("heron") or name.contains("cormorant") or name.contains("skimmer"):
+		_bird_phrase([620.0, 840.0, 690.0], gain * 0.62, 1.08)
+	elif name.contains("moth") or name.contains("butterfly") or name.contains("dragonfly") or name.contains("firefly"):
+		_voice(1500.0, 0.045, gain * 0.16, 0.0, 5)
+		_voice(1820.0, 0.035, gain * 0.12, 0.16, 5)
 	else:
 		_bird_phrase([1540.0, 2120.0, 1760.0], gain * 0.72, 0.64)
 
@@ -516,6 +542,24 @@ func play_cue(cue_name: String) -> void:
 			_notes([[440.0, 0.07], [554.0, 0.09]], 0.30)
 		"open":
 			_notes([[392.0, 0.09], [587.0, 0.12]], 0.26)
+		"door_open":
+			# Procedural wooden latch, hinge creak and a soft door movement tail.
+			_voice(118.0, 0.22, 0.19, 0.0, 3)
+			_voice(245.0, 0.34, 0.12, 0.045, 8)
+			_voice(620.0, 0.08, 0.07, 0.24, 4)
+		"door_close":
+			# A restrained wooden thump with a short latch click.
+			_voice(74.0, 0.16, 0.22, 0.0, 2)
+			_voice(155.0, 0.10, 0.12, 0.025, 3)
+			_voice(720.0, 0.035, 0.08, 0.10, 5)
+		"gate_open":
+			_voice(92.0, 0.28, 0.16, 0.0, 3)
+			_voice(185.0, 0.22, 0.12, 0.06, 4)
+			_voice(440.0, 0.07, 0.08, 0.22, 5)
+		"gate_close":
+			_voice(68.0, 0.20, 0.20, 0.0, 2)
+			_voice(138.0, 0.13, 0.12, 0.04, 3)
+			_voice(520.0, 0.04, 0.07, 0.12, 5)
 		"menu_open":
 			_notes([[392.0, 0.07], [523.0, 0.09]], 0.22)
 		"menu_back":
