@@ -1,0 +1,38 @@
+# Jungle Survivor Release Readiness
+
+## Work included in the current building update
+
+- The reusable building catalogue contains 20 archetypes.
+- Temple, heritage temple and meditation hall exteriors use a dedicated temple silhouette.
+- Temple and meditation interiors now receive purpose-specific furnishings: prayer mats, lamps, a bell, flower offerings and a water pot.
+- Libraries, museums, power stations, rescue centres, community centres and rail stations now receive matching interior furniture sets instead of falling through to the generic room layout.
+- Existing real-time entry, objective interaction and hand-off flow is reused. Peaceful temple visits do not become combat encounters.
+- Temple inventory items now have distinct low-cost 3D props.
+- Building detail remains limited to the active interior rather than instantiating every interior at once.
+
+## Release gates still requiring device verification
+
+These items must not be described as complete until verified in the actual Android game:
+
+1. Enter and exit each building type repeatedly; confirm the player returns to the correct exterior position.
+2. Complete rescue and item-delivery missions, leave and re-enter, and confirm the mission state and reward are not duplicated.
+3. Check collisions around furniture, mission props, entrances and hand-off points.
+4. Check that multi-floor exteriors do not imply inaccessible upper-floor gameplay. Upper-floor navigation is not confirmed by the current single-room interior flow.
+5. Test jungle regions, rivers, waterfalls, swimming, wildlife encounters, combat, vehicles and region transitions on the target phone.
+6. Check HUD button placement, normal-mode navigation, TalkBack compatibility and optional in-game Screen Reader Mode.
+7. Audit every player-facing string across the complete repository and remove or replace any Hindi text as requested. A partial search is not proof of a complete audit.
+8. Confirm save continuity, no duplicate mission rewards, no soft locks and acceptable memory/frame rate during long play.
+9. Run the user's manual Android build and playtest before publishing. No build or device test is performed by this change.
+
+## Campaign identity and mission balance
+
+1. Start the solo journey and confirm the main identity is Jungle Survivor, with the wildlands as the primary campaign.
+2. Generate five consecutive procedural operations and confirm the order is four wildlands operations followed by one settlement-support operation.
+3. Confirm the next operation returns to the wildlands after a city/settlement assignment.
+4. Visit a city freely outside a scheduled city mission and confirm exploration remains available.
+5. Confirm all 20 building archetypes remain in the catalogue, including temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations.
+6. Confirm city buildings support their intended missions and do not appear as empty, mandatory destinations.
+
+## Release status
+
+**Not yet certified release-ready.** Source changes can be reviewed in the pull request, but a release decision requires the device checks above. No automatic build or deployment workflow is introduced.

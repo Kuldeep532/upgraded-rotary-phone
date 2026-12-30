@@ -5,10 +5,10 @@
 The endless-world campaign uses compact procedural data rather than storing 10,000 separate scene files.
 
 Current source catalogue:
-- 202 mission operation categories, including 16 newly added city operations and 9 additional wilderness or mountain operations.
-- 80 learning-focused variation templates.
-- 16,160 distinct base category-and-template pairings (202 × 80).
-- The category index changes every mission; the variation index advances after each complete pass through all 202 categories. This covers the full Cartesian product before a catalogue cycle repeats.
+- 262 mission operation categories: 171 wildlands themes and 91 settlement/city themes, including 12 newly added wildlands operations.
+- 144 field variation templates.
+- 37,728 theoretical base category-and-template pairings (262 × 144).
+- The mission scheduler selects four wildlands operations followed by one settlement-support operation. Each category rotates through the field variation catalogue. The theoretical category-and-variation space is 37,728 pairings before tactical encounter and scene variations; generated combinations are not separately authored levels.
 - Three distinct action prompts rotate through the action library for each new mission.
 - The tactical encounter rotation now contains 17 operation scenarios, including hostage rescue, night-market robbery response, mountain blockade, river-ferry interception, high-rise rescue under hostile fire, island outpost defence and emergency convoy protection. These scenarios use the existing non-graphic, rescue-first encounter system rather than introducing a separate battle mode.
 - Hostile field encounters now have three opponents with different restraint requirements: a lookout, an armoured guard and an outpost captain. Close-range restraint and the non-lethal rescue net reduce restraint progress; the mission's combat objective unlocks only after all three are secured. Wildlife deterrence cannot falsely complete a human-hostile objective.
@@ -19,7 +19,9 @@ The 16,160 count means distinct base category-and-template recipes, not separate
 
 ## City and urban mission expansion
 
-The catalogue now includes 70 city-oriented categories, including hospital coordination, apartment evacuation, metro and railway incidents, airport operations, night-market emergencies, transit accessibility, wildlife rescue near traffic, power-outage response, ambulance-route clearance, animal-shelter deliveries and public-event crowd support.
+City operations are support assignments within the Jungle Survivor expedition, not a separate campaign. The scheduler deliberately limits them to one operation after every four wildlands operations. Players may still explore cities freely outside the mission schedule.
+
+The catalogue includes 91 settlement/city-oriented categories, including hospital coordination, apartment evacuation, metro and railway incidents, airport operations, night-market emergencies, transit accessibility, wildlife rescue near traffic, power-outage response, ambulance-route clearance, animal-shelter deliveries and public-event crowd support.
 
 ## High-pressure mission flow
 
@@ -89,3 +91,8 @@ These findings are not proof of cheating, but they are relevant account and data
 ## Honest guarantee
 
 No online or offline game can honestly promise that cheating is impossible. The practical target is to make abuse difficult, limit what a modified client can gain, detect suspicious results, and protect other players from unfair rewards.
+
+
+## Reusable building mission catalogue
+
+The city building generator now uses 20 deterministic archetypes. The catalogue includes homes, apartments, shops, hospitals, police and fire stations, schools, workshops, transport hubs, markets, community centres, hotels, temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations. Each archetype selects a matching mission family and compact inventory profile. Temple missions are peaceful care, caretaker assistance, heritage recovery and restoration tasks. Buildings retain stable coordinate-derived IDs so completed side missions can be restored when a streamed district is rebuilt. Full world scale, streaming and real-time building visit rules are documented in `WORLD_GENERATION_ARCHITECTURE.md`.
