@@ -1107,9 +1107,12 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 		var data: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 		var error_key := String(data.get("error", ""))
 		if error_key == "MISSION_NOT_RELEASED":
-			var seconds_left := int(data.get("next_release_in_seconds", 0))
-			var hours_left := maxi(1, int(ceil(float(seconds_left) / 3600.0)))
-			hud.show_feedback("Your next Niharika Earth expedition is scheduled for a later release. Please return in about %d hours. The campaign is designed to unfold over 730 days." % hours_left, false, 8.0)
+			if int(data.get("completed_missions", 0)) >= 10000:
+				hud.show_feedback("You have completed all 10,000 Niharika Earth expeditions. Your campaign is complete.", true, 9.0)
+			else:
+				var seconds_left := int(data.get("next_release_in_seconds", 0))
+				var hours_left := maxi(1, int(ceil(float(seconds_left) / 3600.0)))
+				hud.show_feedback("Your next Niharika Earth expedition is scheduled for a later release. Please return in about %d hours. The campaign is designed to unfold over 730 days." % hours_left, false, 8.0)
 		elif error_key == "MISSION_COMPLETION_TOO_EARLY":
 			hud.show_feedback("The expedition result needs a little more time before it can be recorded. Your mission remains saved.", false, 7.0)
 		elif error_key == "ANOTHER_MISSION_ACTIVE":
@@ -1121,7 +1124,7 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 	if action == "status":
 		var active_mission := int(data.get("active_mission", 0))
 		var next_mission := active_mission if active_mission > 0 else int(data.get("next_mission", 1))
-		_send_campaign_request("begin", next_mission)
+		call_deferred("_send_campaign_request", "begin", next_mission)
 	elif action == "begin":
 		_campaign_active_mission_index = int(data.get("mission_index", 0))
 		GameManager.server_campaign_mission_index = _campaign_active_mission_index
