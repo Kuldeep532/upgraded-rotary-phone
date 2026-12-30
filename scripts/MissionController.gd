@@ -230,6 +230,7 @@ func _show(id: String) -> void:
 	# used to remove important route or safety instructions from multi-sentence tasks.
 	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. Mission choices open automatically when you reach it."
 	scene_text = "MISSION OBJECTIVE: " + objective + "\n\nROUTE: " + guidance + "\n\n" + scene_text
+	scene_text = _without_companion_name(scene_text)
 	var ch: Array = s["c"]
 	var order: Array[int] = []
 	for choice_index in range(ch.size()):
@@ -273,17 +274,17 @@ func _show(id: String) -> void:
 		"choices": opts,
 		"calm": bool(s.get("calm", false)),
 		"setting": _setting,
-		"header": String(story["title"]),
-		"status": status_text(),
+		"header": _without_companion_name(String(story["title"])),
+		"status": _without_companion_name(status_text()),
 		"scene_id": id,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
 		"mission_chapter": story_index + 1 if story_index >= 0 else 0,
 		"mission_kind": "FIELD OPERATION",
 		"fresh_adventure": _free_adventure,
-		"field_challenge": String(story.get("field_challenge", "")),
-		"learning_card": String(story.get("learning_card", "")),
-		"completion_prompt": String(story.get("completion_prompt", "")),
+		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
+		"learning_card": _without_companion_name(String(story.get("learning_card", ""))),
+		"completion_prompt": _without_companion_name(String(story.get("completion_prompt", ""))),
 		"estimated_minutes": int(story.get("estimated_minutes", 0)),
 		"child_line": _without_companion_name(String(s.get("child_line", ""))),
 		"female_line": _without_companion_name(String(s.get("female_line", ""))),
