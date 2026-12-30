@@ -1423,6 +1423,16 @@ func show_profile() -> void:
 	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
 	var username := String(GameManager.settings.get("account_username", GameManager.get_player_name()))
 	var full_name := String(GameManager.settings.get("account_full_name", ""))
+	if account_mode != "online":
+		var guest_note := _label(24, Color.WHITE)
+		guest_note.text = "You are playing as a guest. Sign in to see your player profile, connections and online progress."
+		box.add_child(guest_note)
+		box.add_child(_button("Settings", show_settings, 28, 88.0))
+		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
+		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
+		box.add_child(_button("Back to Main Menu", func(): show_menu(_in_story), 26, 84.0))
+		call_deferred("_announce_screen_content")
+		return
 	var status := _label(25, Color.WHITE)
 	status.text = "Player: " + (full_name if not full_name.is_empty() else username if not username.is_empty() else "Guest")
 	status.text += "\nUsername: " + (username if not username.is_empty() else "Guest")
@@ -1432,7 +1442,9 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
-	box.add_child(_button("MARRIAGE AND WEDDING CEREMONY", func(): marriage_requested.emit(), 25, 86.0))
+	box.add_child(_button("EDIT PROFILE", func(): profile_completion_requested.emit(), 26, 84.0))
+	box.add_child(_button("PLAYER CONNECTIONS", func(): show_connections_screen(), 26, 86.0))
+	box.add_child(_button("CEREMONY HALL", func(): marriage_requested.emit(), 25, 82.0))
 	var bio_heading := _label(23, ACCENT)
 	bio_heading.text = "ABOUT ME"
 	box.add_child(bio_heading)
@@ -1455,7 +1467,8 @@ func show_profile() -> void:
 		show_profile()
 	, 24, 78.0))
 	box.add_child(_button("ADD CONNECTIONS", func(): show_connections_screen(), 26, 90.0))
-	box.add_child(_button("FOLLOWERS AND FOLLOWING", func(): show_connections_screen(), 24, 82.0))
+	box.add_child(_button("FOLLOWERS", func(): show_connections_screen_for_tab("followers"), 25, 78.0))
+	box.add_child(_button("FOLLOWING", func(): show_connections_screen_for_tab("following"), 25, 78.0))
 	var story_partner: Dictionary = GameManager.get_story_partner_profile()
 	var partner_heading := _label(24, ACCENT)
 	partner_heading.text = "MAIN STORY CHARACTER"
@@ -2540,6 +2553,12 @@ func set_team_access_token(token: String) -> void:
 	_team_poll_timer.start()
 	_poll_team_status()
 	_send_marriage_presence()
+
+
+func show_connections_screen_for_tab(tab_name: String) -> void:
+	show_connections_screen()
+	if is_instance_valid(_connection_status_label):
+		_connection_status_label.text = "Showing " + ("your followers" if tab_name == "followers" else "players you follow") + ". Use the matching list below."
 
 
 func show_connections_screen() -> void:
