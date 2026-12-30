@@ -20,6 +20,7 @@ This is a manual Android phone test. It does not start an automatic build.
 4. Direction buttons are single-tap walking controls.
 5. Touch Interact, Jump, Rescue, More or a mission choice once to hear its name. Double tap the same control to activate it.
 6. The double-tap window is 1.8 seconds. A first tap only focuses and announces the control; it must not accidentally activate it.
+7. Use one screen-reader gesture system at a time during gameplay: Android TalkBack with the standard accessible controls, or the game's built-in Game Screen Reader. Their touch gestures can compete if both are active together. The game never enables or disables Android TalkBack.
 7. Follow the spoken directions to the glowing gold mission marker. Interact must not open choices before the player reaches the marked location.
 8. Movement should be about 20 percent slower than normal mode, while remaining responsive.
 9. The game pauses while mission choices are open. The choices must remain available until the player deliberately selects one.
@@ -39,8 +40,8 @@ This is a manual Android phone test. It does not start an automatic build.
 ## Android TalkBack
 
 - TalkBack remains controlled from Android settings. The game never turns it on or off.
-- TalkBack can be used for setup and menu navigation. The fast accessible gameplay scheme uses the game's built-in reader.
-- If TalkBack and the game's reader are both active during gameplay, their touch gestures may compete. Test the game's reader by itself first.
+- Android TalkBack can be used with the standard accessible controls. The game's built-in reader provides its own fast gameplay gesture scheme.
+- Use one reader gesture system at a time during gameplay. If both TalkBack and the game's reader are active, their touch gestures may compete. The game never changes the Android TalkBack setting.
 
 ## Report a problem
 
