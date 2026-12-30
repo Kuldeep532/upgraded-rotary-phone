@@ -1331,7 +1331,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(operations_heading)
 	var solo := _button("START GAME", show_start_game_screen, 30, 108.0)
 	solo.accessibility_name = "Start Game"
-	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
+	solo.accessibility_description = "Start the Endless Survival Adventure immediately at the protected landing lobby. No mode selection or team setup is needed."
 	box.add_child(solo)
 	var team := _button("PLAY WITH TEAM", func(): team_requested.emit(), 28, 100.0)
 	team.accessibility_name = "Play with Team"
