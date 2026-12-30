@@ -4072,19 +4072,27 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
 		_interior_root.add_child(furniture_prop)
 	var mission_data: Dictionary = building_data.get("mission", {})
-	_active_building_service_position = _interior_root.position + Vector3(0.0, 0.0, depth * 0.25)
 	var mission_kind := String(mission_data.get("kind", "collect"))
-	if mission_kind == "rescue":
-		_build_building_survivor(_interior_root, Vector3(0.0, 0.0, depth * 0.25))
-	else:
-		var mission_item := String(mission_data.get("item", "supply crate"))
-		var mission_prop := ProceduralInventoryProps.create_item_prop(mission_item, Vector3(0.0, 0.0, depth * 0.25), 1.15)
-		mission_prop.name = "BuildingMissionObjective"
-		_interior_root.add_child(mission_prop)
+	var rescue_stage := int(mission_data.get("rescue_stage", 0))
+	var objective_local := Vector3(0.0, 0.0, depth * 0.25)
+	if mission_kind == "rescue" and rescue_stage == 1:
+		objective_local = Vector3(0.0, 0.0, -depth * 0.5 + 1.6)
+	_active_building_service_position = _interior_root.position + objective_local
+	if not bool(mission_data.get("completed", false)):
+		if mission_kind == "rescue":
+			_build_building_survivor(_interior_root, objective_local)
+			var survivor_node := _interior_root.get_node_or_null("WaitingForRescue")
+			if rescue_stage == 1 and survivor_node != null:
+				survivor_node.name = "PersonReadyForSafeHandoff"
+		else:
+			var mission_item := String(mission_data.get("item", "supply crate"))
+			var mission_prop := ProceduralInventoryProps.create_item_prop(mission_item, objective_local, 1.15)
+			mission_prop.name = "BuildingMissionObjective"
+			_interior_root.add_child(mission_prop)
 	var marker := SphereMesh.new()
 	marker.radius = 0.16
 	marker.height = 0.32
-	var marker_node := _add_endless_mesh(_interior_root, marker, Color(1.0, 0.72, 0.12), Vector3(0.0, 1.8, depth * 0.25))
+	var marker_node := _add_endless_mesh(_interior_root, marker, Color(1.0, 0.72, 0.12), objective_local + Vector3(0.0, 1.8, 0.0))
 	marker_node.name = "BuildingMissionMarker"
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, 3.0, 0.0)
