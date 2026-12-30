@@ -1370,9 +1370,9 @@ func show_start_game_screen() -> void:
 	else:
 		_start_online_players.add_child(_label(20, Color(0.82, 0.9, 0.86)))
 		call_deferred("_team_request", "following_online_players")
-	var story_button := _button("PLAY ALONE", _continue_campaign, 29, 100.0)
-	story_button.accessibility_name = "Play Alone"
-	story_button.accessibility_description = "Start or resume your own story missions. No other player will join this game."
+	var story_button := _button("SOLO MISSIONS", show_solo_journey_options, 29, 100.0)
+	story_button.accessibility_name = "Solo Missions"
+	story_button.accessibility_description = "Open your own story campaign. If a journey was saved, choose whether to resume it or start a fresh journey. No other player will join this game."
 	box.add_child(story_button)
 	var others_button := _button("PLAY WITH PEOPLE", func():
 		close_modal()
@@ -1401,6 +1401,41 @@ func show_start_game_screen() -> void:
 	box.add_child(survival_button)
 	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
+
+func show_solo_journey_options() -> void:
+	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
+	var saved_index := int(checkpoint.get("story_index", -1))
+	var has_saved_journey := saved_index >= 0 and saved_index < StoryData.count()
+	if not has_saved_journey:
+		_continue_campaign()
+		return
+	var box := _open_modal("solo_journey")
+	box.add_child(_head("YOUR SOLO JOURNEY", 42, ACCENT))
+	var intro := _label(24, Color.WHITE)
+	intro.text = "A previous journey is saved. You can continue from your last checkpoint or begin a fresh journey. Your completed chapters, achievements and profile will remain saved."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var resume := _button("RESUME WITH PREVIOUS", _resume_saved_journey, 28, 96.0)
+	resume.accessibility_name = "Resume with Previous"
+	resume.accessibility_description = "Continue the saved chapter from its previous checkpoint without resetting progress."
+	box.add_child(resume)
+	var fresh := _button("START A FRESH GAME", _start_fresh_journey, 28, 96.0)
+	fresh.accessibility_name = "Start a Fresh Game"
+	fresh.accessibility_description = "Start a new story journey from the beginning. Your achievements and completed chapter records remain saved."
+	box.add_child(fresh)
+	box.add_child(_button("BACK", show_start_game_screen, 24, 78.0))
+	call_deferred("_announce_screen_content")
+
+
+func _start_fresh_journey() -> void:
+	GameManager.clear_journey_checkpoint()
+	var first_available := 0
+	for i in StoryData.count():
+		if GameManager.is_story_unlocked(i) and not GameManager.is_story_completed(i):
+			first_available = i
+			break
+	close_modal()
+	story_chosen.emit(first_available)
 
 
 func show_free_adventure_screen() -> void:
