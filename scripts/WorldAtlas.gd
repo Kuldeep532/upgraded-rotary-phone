@@ -4,8 +4,8 @@ extends RefCounted
 ## It maps procedural world chunks to a global latitude/longitude grid without storing map tiles.
 
 const WORLD_NAME := "Niharika Earth"
-const EARTH_CHUNKS_WIDE := 140625
-const EARTH_CHUNKS_HIGH := 78125
+const EARTH_CHUNKS_WIDE := 156543
+const EARTH_CHUNKS_HIGH := 78272
 const DEGREES_PER_CHUNK := 360.0 / float(EARTH_CHUNKS_WIDE)
 
 static func location_for_chunk(chunk_x: int, chunk_z: int) -> Dictionary:
@@ -34,10 +34,10 @@ static func _continent_for(latitude: float, longitude: float) -> String:
 		return "Africa"
 	if latitude >= 34.0 and latitude <= 72.0 and longitude >= -26.0 and longitude <= 61.0:
 		return "Europe"
-	if latitude >= -48.0 and latitude <= 82.0 and longitude >= 25.0 and longitude <= 180.0:
-		return "Asia"
 	if latitude >= -50.0 and latitude <= 0.0 and longitude >= 110.0 and longitude <= 180.0:
 		return "Oceania"
+	if latitude >= -48.0 and latitude <= 82.0 and longitude >= 25.0 and longitude <= 180.0:
+		return "Asia"
 	if latitude < -35.0:
 		return "Southern Ocean"
 	return "Open Ocean"
