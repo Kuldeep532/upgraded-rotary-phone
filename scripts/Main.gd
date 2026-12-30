@@ -813,25 +813,12 @@ func _on_equip_requested() -> void:
 	_show_world_action_result(world.pickup_nearby_weapon(), "open")
 
 
+
 func _on_attack_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.attack_nearby_bandit()
-	_show_world_action_result(result, "combat_swing")
-	if bool(result.get("success", false)):
-		await get_tree().create_timer(0.09).timeout
-		if mission == null or not mission.active:
-			return
-		if bool(result.get("defeated", false)):
-			if bool(result.get("hostile_person", false)):
-				GameManager.record_hostile_defeat()
-				GameManager.award_survival_points(45)
-				audio.play_cue("combat_enemy_down")
-			else:
-				audio.play_cue("combat_block")
-		else:
-			audio.play_cue("combat_hit")
-
+	_show_world_action_result(result, "web_shot")
 
 func _on_vehicle_travel_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
@@ -920,25 +907,12 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 	hud.announce_action(message)
 
 
+
 func _on_fire_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	var result := world.fire_at_bandit()
-	_show_world_action_result(result, String(result.get("sound", "gunshot_realistic")))
-	if bool(result.get("success", false)):
-		await get_tree().create_timer(0.07).timeout
-		if mission == null or not mission.active:
-			return
-		if bool(result.get("defeated", false)):
-			if bool(result.get("hostile_person", false)):
-				GameManager.record_hostile_defeat()
-				GameManager.award_survival_points(45)
-				audio.play_cue("combat_enemy_down")
-			else:
-				audio.play_cue("combat_block")
-		else:
-			audio.play_cue("combat_hit")
-
+	_show_world_action_result(result, String(result.get("sound", "warning_soft")))
 
 func _on_weapon_cycle_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
