@@ -3870,6 +3870,15 @@ func _build_ranger_station_interior() -> void:
 	var supply_case := BoxMesh.new()
 	supply_case.size = Vector3(0.9, 0.55, 0.7)
 	_add_endless_mesh(_interior_root, supply_case, Color(0.18, 0.32, 0.22), Vector3(-5.7, 0.45, 1.0))
+	var workbench := BoxMesh.new()
+	workbench.size = Vector3(2.6, 0.85, 1.35)
+	_add_endless_mesh(_interior_root, workbench, Color(0.25, 0.19, 0.12), Vector3(0.0, 0.43, -1.0))
+	var workbench_top := BoxMesh.new()
+	workbench_top.size = Vector3(2.8, 0.14, 1.5)
+	_add_endless_mesh(_interior_root, workbench_top, Color(0.48, 0.36, 0.22), Vector3(0.0, 0.92, -1.0))
+	var tool_case := BoxMesh.new()
+	tool_case.size = Vector3(0.7, 0.28, 0.42)
+	_add_endless_mesh(_interior_root, tool_case, Color(0.16, 0.24, 0.28), Vector3(-0.45, 1.13, -1.0))
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, 3.6, 0.0)
 	light.light_color = Color(1.0, 0.84, 0.58)
@@ -3927,7 +3936,8 @@ func _nearest_station_service() -> String:
 		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
 		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
 		{"id":"first_aid","position":Vector3(5.7, 0.0, 1.4)},
-		{"id":"supplies","position":Vector3(-5.7, 0.0, 1.0)}
+		{"id":"supplies","position":Vector3(-5.7, 0.0, 1.0)},
+		{"id":"workbench","position":Vector3(0.0, 0.0, -1.0)}
 	]
 	var nearest_id := ""
 	var nearest_distance := 3.4
@@ -3968,6 +3978,14 @@ func perform_station_service(service_id: String) -> Dictionary:
 			var mission_name := String(_scene_info.get("header", "Current field operation")).strip_edges()
 			var objective := String(_scene_info.get("objective", "Follow the marked route and complete the field operation.")).strip_edges()
 			return {"success":true,"message":"Ranger Station mission board. " + mission_name + ". Current objective: " + objective + " The board does not change mission progress. Return outside when ready."}
+		"workbench":
+			if _owned_weapons.is_empty() or _selected_weapon.is_empty():
+				return {"success":false,"message":"Collect and equip a ranger weapon before using the ammunition workbench."}
+			if _recovered_supply_count <= 0:
+				return {"success":false,"message":"Ammunition crafting requires one recovered supply crate. Find and collect a supply crate during a field operation first."}
+			_recovered_supply_count -= 1
+			_weapon_ammo += 12
+			return {"success":true,"message":"You used one recovered supply crate at the workbench to prepare 12 rounds for " + _selected_weapon + ". Ammunition now available: " + str(_weapon_ammo) + ". Recovered supply crates remaining: " + str(_recovered_supply_count) + "."}
 	return {"success":false,"message":"That station service is not available."}
 
 
