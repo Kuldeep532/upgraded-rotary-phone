@@ -25,7 +25,10 @@ NIGHTRIFT uses a coordinate-generated world, not a finite list of manually autho
 
 ## Buildings must have a purpose
 
-Each building archetype has a mission family that matches its function. A building is not considered useful merely because its exterior exists.
+Jungle Survivor is jungle-first. City districts are support hubs in the same expedition, not a separate equal campaign. The procedural mission scheduler runs four wildlands operations for every settlement-support operation. Free exploration and building entry remain available when the player chooses to visit a city.
+
+
+Each building archetype has a mission family that matches its function. A building is not considered useful merely because its exterior exists. Building missions should support a wider wildlands operation through rescue, supplies, repairs, communications, evidence handover or safe shelter.
 
 - Homes and apartments: resident assistance, safe evacuation and emergency radio recovery.
 - Shops and markets: food, water and emergency supply recovery.
