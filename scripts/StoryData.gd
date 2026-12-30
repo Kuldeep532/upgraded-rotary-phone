@@ -451,7 +451,7 @@ static func _build_main_campaign() -> Dictionary:
 					if chapter_index + 1 < _legacy_count():
 						choice[1] = "campaign_transition_%02d" % [chapter_index + 1]
 					else:
-						choice[1] = "END"
+						choice[1] = "campaign_operation_01_briefing"
 				elif id_map.has(next_id):
 					choice[1] = id_map[next_id]
 				choices[choice_index] = choice
@@ -482,6 +482,104 @@ static func _build_main_campaign() -> Dictionary:
 			"title": String(chapter.get("title", "Field Operation")),
 			"scene_count": chapter_scenes.size()
 		})
+	var operation_chapter_index := _legacy_count() + 1
+	var operations_scenes: Array = [
+		{
+			"id": "campaign_operation_01_briefing", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Reach the emergency district and locate the missing rescue convoy.",
+			"text": "A new emergency interrupts the field radio. A city district has gone dark after the mysterious signal appeared near its communications tower. A civilian rescue convoy is missing, and families are waiting at an evacuation point. Your Guardian remains beside you. The operations desk marks the district as the next stage of the same investigation.",
+			"female_line": "पहले लोगों की सुरक्षा और निकासी का रास्ता सुनिश्चित करेंगे। फिर संकेत के स्रोत तक पहुँचेंगे।",
+			"male_line": "टीम तैयार है। हमें बचाव दल को ढूँढ़ना है और इस संकेत का कारण पता करना है।",
+			"c": [["Accept the emergency operation and move to the district", "campaign_operation_02_arrival", 3]]
+		},
+		{
+			"id": "campaign_operation_02_arrival", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Secure a safe route for civilians before approaching the signal tower.",
+			"text": "You reach the outer district. Several streets are blocked, emergency lights are still working, and frightened residents are gathering near a school shelter. A hostile patrol is watching the main road. Your first job is to open a safe route without leading civilians into danger.",
+			"female_line": "भीड़ को मुख्य सड़क से दूर रखते हैं। पहले सुरक्षित गलियों का रास्ता जाँचते हैं।",
+			"male_line": "मैं टीम को दो हिस्सों में बाँटकर सुरक्षित रास्ते की जाँच करूँगा।",
+			"c": [["Guide residents to the marked shelter and check the side street", "campaign_operation_03_shelter", 3], ["Ask the rescue team to secure the crossing first", "campaign_operation_03_shelter", 2], ["Rush toward the tower alone", "campaign_operation_03_shelter", 1]]
+		},
+		{
+			"id": "campaign_operation_03_shelter", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Rescue the people trapped inside the school shelter.",
+			"text": "A caretaker reports that two families and a medic are still inside the school building. A fallen sign has jammed the side entrance. You hear someone calling from an upper room. The Guardian checks the doorway while you choose a safe way to reach them.",
+			"female_line": "पहले इमारत की हालत जाँचेंगे। किसी को भी असुरक्षित सीढ़ियों पर नहीं भेजना है।",
+			"male_line": "मैं अंदर फँसे लोगों से बात करूँगा और बचाव दल को सही जगह बताऊँगा।",
+			"c": [["Use the clear service entrance and guide everyone out calmly", "campaign_operation_04_rescue", 3], ["Ask the medic to lead the families while you clear the entrance", "campaign_operation_04_rescue", 2], ["Try to force the damaged stairwell", "campaign_operation_04_rescue", 0]]
+		},
+		{
+			"id": "campaign_operation_04_rescue", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Complete the civilian rescue and account for every person.",
+			"text": "The families reach the safe zone. One older resident is missing, and the medic says the person may have gone back for a neighbour. Your Guardian's protective presence helps keep the group calm while the rescue team checks the building list.",
+			"female_line": "नाम पुकारकर सबकी गिनती करेंगे। कोई पीछे छूटना नहीं चाहिए।",
+			"male_line": "मैं आखिरी कमरे और निकासी सूची का मिलान करता हूँ।",
+			"c": [["Check the rooms with the rescue team and confirm every name", "campaign_operation_05_patrol", 3], ["Ask the medic to recheck the shelter list", "campaign_operation_05_patrol", 2], ["Leave before the headcount is complete", "campaign_operation_05_patrol", 0]]
+		},
+		{
+			"id": "campaign_operation_05_patrol", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Stop a hostile patrol from reaching the evacuation shelter.",
+			"text": "A hostile patrol vehicle turns toward the shelter road. The team has cover behind a concrete barrier, and civilians are already moving away. This is a defensive operation: protect the evacuation route, avoid crossfire near the shelter, and keep the road open for the rescue convoy.",
+			"female_line": "नागरिकों को सुरक्षित दूरी पर रखो। हम केवल बचाव मार्ग की रक्षा करेंगे।",
+			"male_line": "कवर लेकर टीम के साथ आगे बढ़ो। किसी भी नागरिक को खतरे में नहीं डालना है।",
+			"c": [["Coordinate a defensive response from cover", "campaign_operation_06_convoy", 3], ["Signal the patrol to move away while the team holds position", "campaign_operation_06_convoy", 2], ["Chase the vehicle through the crowded street", "campaign_operation_06_convoy", 0]]
+		},
+		{
+			"id": "campaign_operation_06_convoy", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "storm",
+			"objective": "Locate the missing rescue convoy and recover its emergency supplies.",
+			"text": "The patrol withdraws. A radio fragment points to an underpass where the missing rescue convoy stopped. Rain is building over the city. The convoy's supplies are needed at the shelter, and the signal seems strongest near a damaged relay station.",
+			"female_line": "पहले वाहन और लोगों की स्थिति पता करते हैं। बारिश से पहले सामान सुरक्षित निकालना है।",
+			"male_line": "रेडियो पर संपर्क बनाए रखो। हम अंडरपास की जाँच करेंगे।",
+			"c": [["Approach from the raised service road and inspect the convoy", "campaign_operation_07_relay", 3], ["Send the rescue pilot a location update and wait for support", "campaign_operation_07_relay", 2], ["Enter the flooded underpass directly", "campaign_operation_07_relay", 0]]
+		},
+		{
+			"id": "campaign_operation_07_relay", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Secure the relay station and identify the source of the signal.",
+			"text": "The convoy is found and its crew is safe. The relay station nearby is still active, although its control room is damaged. A repeating signal is being transmitted from a protected cabinet. You need the station engineer to isolate the power before the team can inspect it.",
+			"female_line": "बिना बिजली अलग किए कैबिनेट नहीं खोलेंगे। इंजीनियर की जाँच ज़रूरी है।",
+			"male_line": "मैं सुरक्षा घेरा बनाता हूँ। इंजीनियर के तैयार होने पर ही आगे बढ़ेंगे।",
+			"c": [["Secure the room and let the engineer isolate the power", "campaign_operation_08_evidence", 3], ["Record the signal pattern from a safe distance", "campaign_operation_08_evidence", 2], ["Open the cabinet while it is live", "campaign_operation_08_evidence", 0]]
+		},
+		{
+			"id": "campaign_operation_08_evidence", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "city",
+			"objective": "Recover the signal record without damaging evidence.",
+			"text": "The cabinet is safe. Inside is a relay log showing that the same signal has appeared near several remote settlements and jungle routes. Someone has been moving equipment between these locations. The record is incomplete, but it gives the team its next lead.",
+			"female_line": "रिकॉर्ड की कॉपी बनाओ और मूल उपकरण को सुरक्षित रखो।",
+			"male_line": "अब हमारे पास अगली जगह का सुराग है। इसे सुरक्षित रूप से मुख्यालय भेजते हैं।",
+			"c": [["Copy the log, seal the original and report the next location", "campaign_operation_09_evacuation", 3], ["Photograph the records and leave the equipment untouched", "campaign_operation_09_evacuation", 2], ["Remove the cabinet before documenting it", "campaign_operation_09_evacuation", 0]]
+		},
+		{
+			"id": "campaign_operation_09_evacuation", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "storm",
+			"objective": "Move the rescued families and convoy crew to the safe landing zone.",
+			"text": "The weather worsens. The rescue pilot reports a safe landing window near the stadium. Families, medics and the convoy crew must be moved before the road becomes unsafe. The Guardian stays with you as the team coordinates the final evacuation.",
+			"female_line": "सबको समूह में लेकर सुरक्षित लैंडिंग ज़ोन तक पहुँचाओ। कोई अकेला न जाए।",
+			"male_line": "मैं आखिरी वाहन की जाँच करूँगा और फिर टीम के साथ निकलूँगा।",
+			"c": [["Move in organised groups and confirm the final headcount", "campaign_operation_10_debrief", 3], ["Use the rescue vehicles and keep radio contact", "campaign_operation_10_debrief", 2], ["Leave without checking the last vehicle", "campaign_operation_10_debrief", 0]]
+		},
+		{
+			"id": "campaign_operation_10_debrief", "campaign_chapter": operation_chapter_index,
+			"campaign_chapter_title": "The Signal Corridor", "set": "dawn",
+			"objective": "Complete the operation report and prepare for the next signal location.",
+			"text": "The evacuation is complete. The convoy supplies reach the shelter, the missing people are safe, and the relay log is secured. The operation has revealed that the signal is part of a much wider network. A new location appears on the operations map. This was one rescue, not the end of the journey.",
+			"female_line": "सभी लोग सुरक्षित हैं। अब अगली सूचना के लिए टीम और सामान तैयार रखते हैं।",
+			"male_line": "हमने लोगों को बचा लिया, लेकिन संकेत का पूरा रहस्य अभी बाकी है। अगला अभियान शुरू होगा।",
+			"c": [["Complete the operation and continue the main campaign", "END", 3]]
+		}
+	]
+	campaign["scenes"].append_array(operations_scenes)
+	chapters.append({
+		"title": "The Signal Corridor",
+		"scene_count": operations_scenes.size()
+	})
 	campaign["chapters"] = chapters
 	campaign["target_seconds"] = 0.0
 	return campaign
