@@ -1330,13 +1330,13 @@ func show_menu(in_story: bool) -> void:
 	var operations_heading := _label(22, ACCENT)
 	operations_heading.text = "SELECT YOUR OPERATION"
 	box.add_child(operations_heading)
-	var solo := _button("START GAME — SOLO MISSIONS", _continue_campaign, 30, 108.0)
-	solo.accessibility_name = "Start Game, Solo Missions"
-	solo.accessibility_description = "Start or resume the normal mission campaign immediately. Online friends never join unless you choose Play with Teams."
+	var solo := _button("START GAME", show_start_game_screen, 30, 108.0)
+	solo.accessibility_name = "Start Game"
+	solo.accessibility_description = "Choose to play alone, explore the world, or join other players. Your private guardian companions remain with your profile."
 	box.add_child(solo)
-	var team := _button("PLAY WITH TEAMS / ONLINE", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Teams or Online"
-	team.accessibility_description = "Open a separate team lobby. Create a team, add players you follow or search for a connected player, then start together."
+	var team := _button("PLAY WITH OTHERS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Others"
+	team.accessibility_description = "Open the online player room to invite people you follow or find another connected player."
 	box.add_child(team)
 	var profile := _button("SETTINGS AND PROFILE", show_profile, 26, 88.0)
 	profile.accessibility_name = "Settings and Profile"
@@ -1344,21 +1344,28 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
-		resume_note.text = "Your current operation is saved. Open Solo Operations to return to it."
+		resume_note.text = "Your current journey is saved. Choose Start Game to continue."
 		box.add_child(resume_note)
 	call_deferred("_announce_screen_content")
 
 
 func show_start_game_screen() -> void:
 	var box := _open_modal("operation_select")
-	box.add_child(_head("CHOOSE YOUR ADVENTURE", 44, ACCENT))
+	box.add_child(_head("CHOOSE HOW TO PLAY", 44, ACCENT))
 	var intro := _label(25, Color.WHITE)
 	intro.text = "Start Game follows the main story and its action missions. Explore the World opens the larger living world: travel between forests, rivers, mountains and the city, discover places, and receive rescue, supply and safety assignments. You may explore first and return to the mission beacon whenever you are ready."
 	box.add_child(intro)
-	var story_button := _button("START GAME — STORY CAMPAIGN", _continue_campaign, 29, 108.0)
-	story_button.accessibility_name = "Start Game, Story Campaign"
-	story_button.accessibility_description = "Begin or resume the main action story. Missions and story objectives guide your progress."
+	var story_button := _button("PLAY ALONE", _continue_campaign, 29, 100.0)
+	story_button.accessibility_name = "Play Alone"
+	story_button.accessibility_description = "Start or resume your own story missions. No other player will join this game."
 	box.add_child(story_button)
+	var others_button := _button("PLAY WITH PEOPLE", func():
+		close_modal()
+		team_requested.emit()
+	, 28, 96.0)
+	others_button.accessibility_name = "Play with People"
+	others_button.accessibility_description = "Open the online player room. You can invite connected people you follow. Online play needs an internet connection."
+	box.add_child(others_button)
 	var explore_button := _button("EXPLORE THE WORLD", func():
 		close_modal()
 		story_chosen.emit(-3)
@@ -1366,47 +1373,47 @@ func show_start_game_screen() -> void:
 	explore_button.accessibility_name = "Explore the World"
 	explore_button.accessibility_description = "Explore the jungle, river, mountains and city. Explore freely and return to the mission beacon when ready. Completing the generated rescue, supply or safety assignment earns progress."
 	box.add_child(explore_button)
-	var free_adventure := _button("FREE ADVENTURE AND RACING", show_free_adventure_screen, 28, 96.0)
+	var free_adventure := _button("DRIVE AND FLY", show_free_adventure_screen, 28, 96.0)
 	free_adventure.accessibility_name = "Free Adventure and Racing"
 	free_adventure.accessibility_description = "Choose car racing, bike racing or airport airplane flight. These activities do not require story mission completion."
 	box.add_child(free_adventure)
-	var survival_button := _button("ENDLESS SURVIVAL CHALLENGE", func():
+	var survival_button := _button("SURVIVAL CHALLENGE", func():
 		close_modal()
 		story_chosen.emit(-1)
 	, 27, 100.0)
 	survival_button.accessibility_name = "Endless Survival Challenge"
 	survival_button.accessibility_description = "Enter the continuing survival mode where a generated survival mission is active from the beginning."
 	box.add_child(survival_button)
-	box.add_child(_button("BACK TO MAIN LOBBY", func(): show_menu(_in_story), 24, 82.0))
+	box.add_child(_button("BACK TO MAIN MENU", func(): show_menu(_in_story), 24, 82.0))
 	call_deferred("_announce_screen_content")
 
 
 func show_free_adventure_screen() -> void:
 	var box := _open_modal("free_adventure")
-	box.add_child(_head("FREE ADVENTURE", 42, ACCENT))
+	box.add_child(_head("DRIVING AND FLYING", 42, ACCENT))
 	var intro := _label(24, Color.WHITE)
-	intro.text = "Choose how you want to explore. Car and bike modes let you drive with the movement pad. Airport Flight lets you travel above the landscape. These activities are separate from the story missions."
+	intro.text = "Choose a vehicle, steer through five glowing route gates and reach the finish. Your time is recorded for each run."
 	box.add_child(intro)
-	var car := _button("CAR RACING", func():
+	var car := _button("CAR RACE", func():
 		close_modal()
 		story_chosen.emit(-4)
 	, 28, 94.0)
 	car.accessibility_name = "Car racing"
-	car.accessibility_description = "Drive a ranger sports car, follow the road and complete a timed driving circuit."
+	car.accessibility_description = "Drive through five visible route gates, steer between lanes and reach the finish. Your time is recorded."
 	box.add_child(car)
-	var bike := _button("BIKE RACING", func():
+	var bike := _button("BIKE RIDE", func():
 		close_modal()
 		story_chosen.emit(-5)
 	, 28, 94.0)
 	bike.accessibility_name = "Bike racing"
-	bike.accessibility_description = "Ride a dirt bike, accelerate along the route and complete a timed bike circuit."
+	bike.accessibility_description = "Ride through five visible route gates, steer between lanes and reach the finish. Your time is recorded."
 	box.add_child(bike)
-	var flight := _button("AIRPORT AND AIRPLANE FLIGHT", func():
+	var flight := _button("AIRPLANE FLIGHT", func():
 		close_modal()
 		story_chosen.emit(-6)
 	, 27, 94.0)
 	flight.accessibility_name = "Airport and airplane flight"
-	flight.accessibility_description = "Visit the airport and take an airplane above the world. Use the movement pad to steer and travel."
+	flight.accessibility_description = "Fly through five sky gates, steer the aircraft and reach the finish. Your flight time is recorded."
 	box.add_child(flight)
 	box.add_child(_button("BACK", show_start_game_screen, 24, 78.0))
 	call_deferred("_announce_screen_content")
@@ -3005,9 +3012,9 @@ func show_team_screen(access_token: String = "") -> void:
 	if not access_token.is_empty():
 		set_team_access_token(access_token)
 	var box := _open_modal("team")
-	box.add_child(_head("TEAM OPERATIONS LOBBY", 42, ACCENT))
+	box.add_child(_head("PLAY WITH OTHERS", 42, ACCENT))
 	var team_help := _label(20, Color(0.82, 0.92, 0.88))
-	team_help.text = "Team play is always optional. First create a team, then select up to three people you follow or search for a connected player. Invitations must be accepted and every member must be ready before the team starts. Solo missions remain separate."
+	team_help.text = "Playing with others is optional. Create a team, choose people you follow or find a player by name, send invitations and start when everyone is ready. Your own story and private guardian companions remain separate."
 	box.add_child(team_help)
 	_team_status_label = _label(23, Color.WHITE)
 	_team_status_label.text = "Checking your online team…"
@@ -3017,12 +3024,12 @@ func show_team_screen(access_token: String = "") -> void:
 		box.add_child(_button("Back to Profile", show_profile, 26, 84.0))
 		call_deferred("_announce_screen_content")
 		return
-	_team_create_button = _button("1. CREATE TEAM", func(): _team_request("create_team"), 26, 84.0)
+	_team_create_button = _button("CREATE A TEAM", func(): _team_request("create_team"), 26, 84.0)
 	box.add_child(_team_create_button)
 	var following_heading := _label(24, ACCENT)
-	following_heading.text = "2. ADD MEMBERS — PEOPLE YOU FOLLOW"
+	following_heading.text = "PEOPLE YOU FOLLOW"
 	box.add_child(following_heading)
-	box.add_child(_button("ADD MEMBERS — LOAD FOLLOWING", func(): _team_request("following_players"), 23, 76.0))
+	box.add_child(_button("SHOW PEOPLE I FOLLOW", func(): _team_request("following_players"), 23, 76.0))
 	_team_following = VBoxContainer.new()
 	_team_following.add_theme_constant_override("separation", 8)
 	box.add_child(_team_following)
@@ -3056,14 +3063,14 @@ func show_team_screen(access_token: String = "") -> void:
 	_team_members = VBoxContainer.new()
 	_team_members.add_theme_constant_override("separation", 8)
 	box.add_child(_team_members)
-	_team_ready_button = _button("READY CHECK", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
+	_team_ready_button = _button("I AM READY", func(): _team_request("ready", {"ready": not _team_is_ready}), 26, 84.0)
 	_team_ready_button.visible = false
 	box.add_child(_team_ready_button)
-	_team_play_button = _button("ADD AND PLAY — START TEAM MISSION", func(): _team_request("start"), 28, 96.0)
+	_team_play_button = _button("START TEAM GAME", func(): _team_request("start"), 28, 96.0)
 	_team_play_button.visible = false
 	_team_play_button.disabled = true
 	box.add_child(_team_play_button)
-	_team_leave_button = _button("LEAVE SQUAD", func(): _team_request("leave_team"), 24, 78.0)
+	_team_leave_button = _button("LEAVE TEAM", func(): _team_request("leave_team"), 24, 78.0)
 	_team_leave_button.visible = false
 	box.add_child(_team_leave_button)
 	box.add_child(_button("Back to Menu", func():
@@ -3196,7 +3203,7 @@ func _render_following_players(players: Array) -> void:
 		member_check.accessibility_name = "Select " + username + " for your team"
 		member_check.toggled.connect(_on_following_member_toggled.bind(username))
 		_team_following.add_child(member_check)
-	_team_following.add_child(_button("ADD SELECTED MEMBERS", _queue_selected_team_members, 24, 82.0))
+	_team_following.add_child(_button("INVITE SELECTED PEOPLE", _queue_selected_team_members, 24, 82.0))
 
 
 func _on_following_member_toggled(selected: bool, username: String) -> void:
