@@ -42,6 +42,134 @@ async function handle(req: Request, body: Record<string, unknown>) {
     if (error) throw error;
     return reply({ success: true, online_players: count ?? 0 });
   }
+  if (action === "follow_player") {
+    const username = clean(body.username, 20);
+    const relation = clean(body.relationship_type, 24);
+    const allowed = ["Friend","Brother","Sister","Father","Mother","Son","Daughter","Parent","Child","Spouse","Grandfather","Grandmother","Grandchild","Other"];
+    if (!allowed.includes(relation)) return reply({error:"RELATIONSHIP_NOT_SUPPORTED"},400);
+    const { data: target, error: targetError } = await admin.from("game_profiles").select("user_id,username,profile_kind").ilike("username",username).maybeSingle();
+    if (targetError) throw targetError;
+    if (!target || target.profile_kind === "guest" || target.user_id === user.id) return reply({error:"PLAYER_NOT_FOUND"},404);
+    const { error } = await admin.from("game_player_connections").upsert({follower_id:user.id,followed_id:target.user_id,relationship_type:relation,updated_at:new Date().toISOString()},{onConflict:"follower_id,followed_id"});
+    if (error) throw error;
+    return reply({success:true,followed_username:target.username,relationship_type:relation});
+  }
+  if (action === "unfollow_player") {
+    const username = clean(body.username,20);
+    const { data: target, error: targetError } = await admin.from("game_profiles").select("user_id").ilike("username",username).maybeSingle();
+    if (targetError) throw targetError;
+    if (!target) return reply({error:"PLAYER_NOT_FOUND"},404);
+    const { error } = await admin.from("game_player_connections").delete().eq("follower_id",user.id).eq("followed_id",target.user_id);
+    if (error) throw error;
+    return reply({success:true});
+  }
+  if (action === "connections") {
+    const { data, error } = await admin.from("game_player_connections").select("relationship_type,created_at,followed_id,follower_id").or("follower_id.eq."+user.id+",followed_id.eq."+user.id).order("created_at",{ascending:false}).limit(100);
+    if (error) throw error;
+    const rows = data ?? [];
+    const ids = [...new Set(rows.map((r:any)=>r.follower_id === user.id ? r.followed_id : r.follower_id))];
+    const { data: profiles, error: profileError } = ids.length ? await admin.from("game_profiles").select("user_id,username").in("user_id",ids) : {data:[],error:null};
+    if (profileError) throw profileError;
+    const names = new Map((profiles ?? []).map((p:any)=>[p.user_id,p.username]));
+    return reply({success:true,connections:rows.map((r:any)=>({username:names.get(r.follower_id === user.id ? r.followed_id : r.follower_id) ?? "Player",relationship_type:r.relationship_type,following:r.follower_id === user.id,followed_by:r.followed_id === user.id}))});
+  }
+  if (action === "story_partner_profile") {
+    const { data: marriage, error } = await admin.from("game_story_marriages").select("*")
+      .eq("player_id", user.id).eq("story_character_id", "niharika_story_partner").maybeSingle();
+    if (error) throw error;
+    return reply({ success: true, character_id: "niharika_story_partner", is_fictional_character: true, has_login: false, follows_player: true, player_follows_character: true, marriage });
+  }
+  if (action === "story_marriage_start") {
+    const { data: existing, error: existingError } = await admin.from("game_story_marriages").select("*")
+      .eq("player_id", user.id).eq("story_character_id", "niharika_story_partner").maybeSingle();
+    if (existingError) throw existingError;
+    if (existing && existing.status !== "cancelled") return reply({ success: true, marriage: existing, already_exists: true });
+    const { data: marriage, error } = await admin.from("game_story_marriages").insert({
+      player_id: user.id, story_character_id: "niharika_story_partner", status: "scheduled"
+    }).select("*").single();
+    if (error) throw error;
+    const onlineSince = new Date(Date.now() - 90000).toISOString();
+    const { data: online, error: onlineError } = await admin.from("game_online_presence").select("user_id").gte("last_seen_at", onlineSince);
+    if (onlineError) throw onlineError;
+    const guests = (online ?? []).filter(p => p.user_id !== user.id);
+    if (guests.length) {
+      const { error: inviteError } = await admin.from("game_story_marriage_invitations").upsert(
+        guests.map(p => ({ story_marriage_id: marriage.id, invitee_id: p.user_id, status: "invited" })),
+        { onConflict: "story_marriage_id,invitee_id", ignoreDuplicates: true });
+      if (inviteError) throw inviteError;
+    }
+    return reply({ success: true, marriage, invited_players: guests.length, is_fictional_character: true });
+  }
+  if (action === "story_marriage_advance") {
+    const marriageId = clean(body.marriage_id, 64);
+    const { data: marriage, error } = await admin.from("game_story_marriages").select("*")
+      .eq("id", marriageId).eq("player_id", user.id).maybeSingle();
+    if (error) throw error;
+    if (!marriage || marriage.status !== "live") return reply({ error: "STORY_MARRIAGE_NOT_LIVE" }, 404);
+    const step = Number(marriage.ceremony_step) + 1;
+    if (step > 7) return reply({ error: "ALL_RITUAL_STAGES_COMPLETE" }, 409);
+    const { error: updateError } = await admin.from("game_story_marriages").update({ ceremony_step: step })
+      .eq("id", marriageId).eq("player_id", user.id).eq("ceremony_step", step - 1);
+    if (updateError) throw updateError;
+    return reply({ success: true, ceremony_step: step });
+  }
+  if (action === "story_marriage_complete") {
+    const marriageId = clean(body.marriage_id, 64);
+    const { data: marriage, error } = await admin.from("game_story_marriages").select("*")
+      .eq("id", marriageId).eq("player_id", user.id).maybeSingle();
+    if (error) throw error;
+    const started = Date.parse(String(marriage?.ceremony_started_at ?? ""));
+    if (!marriage || marriage.status !== "live" || Number(marriage.ceremony_step) < 7 || !Number.isFinite(started) || Date.now() - started < 60000)
+      return reply({ error: "CEREMONY_NOT_READY" }, 409);
+    const { error: updateError } = await admin.from("game_story_marriages").update({ status: "completed", ceremony_completed_at: new Date().toISOString() }).eq("id", marriageId);
+    if (updateError) throw updateError;
+    return reply({ success: true, status: "completed" });
+  }
+  if (action === "story_marriage_begin") {
+    const marriageId = clean(body.marriage_id, 64);
+    const { data: marriage, error } = await admin.from("game_story_marriages").select("*")
+      .eq("id", marriageId).eq("player_id", user.id).eq("status", "scheduled").maybeSingle();
+    if (error) throw error;
+    if (!marriage) return reply({ error: "STORY_MARRIAGE_NOT_AVAILABLE" }, 404);
+    const { error: updateError } = await admin.from("game_story_marriages").update({ status: "live", ceremony_started_at: new Date().toISOString() }).eq("id", marriageId);
+    if (updateError) throw updateError;
+    return reply({ success: true });
+  }
+  if (action === "story_invitations") {
+    const { data, error } = await admin.from("game_story_marriage_invitations").select("id,story_marriage_id,status,created_at")
+      .eq("invitee_id", user.id).in("status", ["invited","viewed","blessed"]).order("created_at",{ascending:false}).limit(30);
+    if (error) throw error;
+    return reply({success:true,invitations:data ?? []});
+  }
+  if (action === "story_bless") {
+    const marriageId = clean(body.marriage_id,64);
+    const blessing = clean(body.blessing,180) || "May this story journey be filled with kindness, courage and respect.";
+    const { data: invite, error } = await admin.from("game_story_marriage_invitations").select("id")
+      .eq("story_marriage_id",marriageId).eq("invitee_id",user.id).in("status",["invited","viewed","blessed"]).maybeSingle();
+    if (error) throw error;
+    if (!invite) return reply({error:"WEDDING_INVITATION_REQUIRED"},403);
+    const { error: saveError } = await admin.from("game_story_marriage_blessings").upsert(
+      {story_marriage_id:marriageId,sender_id:user.id,blessing},{onConflict:"story_marriage_id,sender_id"});
+    if (saveError) throw saveError;
+    await admin.from("game_story_marriage_invitations").update({status:"blessed"}).eq("id",invite.id);
+    return reply({success:true});
+  }
+  if (action === "story_marriage_status") {
+    const { data: marriages, error } = await admin.from("game_story_marriages").select("*").eq("player_id", user.id).eq("story_character_id", "niharika_story_partner").limit(1);
+    if (error) throw error;
+    const marriage = marriages?.[0] ?? null;
+    let invitations: unknown[] = [];
+    let blessings = 0;
+    if (marriage) {
+      const { data: inviteRows, error: inviteError } = await admin.from("game_story_marriage_invitations").select("*").eq("story_marriage_id", marriage.id).eq("invitee_id", user.id);
+      if (inviteError) throw inviteError;
+      invitations = inviteRows ?? [];
+      const { count, error: blessingError } = await admin.from("game_story_marriage_blessings").select("id", {count:"exact",head:true}).eq("story_marriage_id", marriage.id);
+      if (blessingError) throw blessingError;
+      blessings = count ?? 0;
+    }
+    return reply({ success: true, marriage, invitations, blessings, character_id: "niharika_story_partner", is_fictional_character: true });
+  }
   if (action === "search_players") {
     const query = clean(body.query, 24);
     if (query.length < 2) return reply({ players: [] });
