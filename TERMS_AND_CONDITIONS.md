@@ -1,8 +1,8 @@
-# Jungle Survival Terms and Conditions
+# NIGHTRIFT Terms and Conditions
 
-**Last updated: 27 December 2026**
+**Last updated: 30 December 2026**
 
-Jungle Survival is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional.
+NIGHTRIFT is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional.
 
 ## Safety and real-world guidance
 
