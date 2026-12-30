@@ -74,6 +74,7 @@ var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
+var completed_mission_run_ids: Array[String] = []
 var server_campaign_mission_index: int = 0
 var karma_score: int = 0
 var settings: Dictionary = {}
@@ -506,7 +507,12 @@ func award_survival_points(points: int) -> Dictionary:
 	return {"level": new_level, "old_level": old_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
-func record_survival_run(score: int, scenes_completed: int) -> Dictionary:
+func record_survival_run(score: int, scenes_completed: int, mission_run_id: String = "") -> Dictionary:
+	var clean_run_id := mission_run_id.strip_edges()
+	if not clean_run_id.is_empty() and completed_mission_run_ids.has(clean_run_id):
+		return {"duplicate": true, "earned": 0, "total": survival_score, "level": get_survival_level(), "level_up": false, "to_next": get_survival_score_to_next_level()}
+	if not clean_run_id.is_empty():
+		_remember_completed_mission_run(clean_run_id)
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
 	var old_level := get_survival_level()
@@ -611,12 +617,26 @@ func get_journey_checkpoint() -> Dictionary:
 	return journey_checkpoint.duplicate(true)
 
 
+func _remember_completed_mission_run(run_id: String) -> void:
+	if run_id.is_empty() or completed_mission_run_ids.has(run_id):
+		return
+	completed_mission_run_ids.append(run_id)
+	# Keep a bounded history while comfortably covering recent interrupted sessions.
+	while completed_mission_run_ids.size() > 512:
+		completed_mission_run_ids.pop_front()
+
+
 func clear_journey_checkpoint() -> void:
 	journey_checkpoint.clear()
 	save_game()
 
 
 func record_story_result(story_id: String, result: Dictionary) -> Array:
+	var run_id := String(result.get("mission_run_id", "")).strip_edges()
+	if not run_id.is_empty() and completed_mission_run_ids.has(run_id):
+		return []
+	if not run_id.is_empty():
+		_remember_completed_mission_run(run_id)
 	var newly_unlocked: Array = []
 	var prev: Dictionary = story_results.get(story_id, {})
 	var t: float = float(result.get("time", 0.0))
@@ -781,6 +801,7 @@ func save_game() -> bool:
 		"achievements": achievements,
 		"survival_score": survival_score,
 		"survival_runs": survival_runs,
+		"completed_mission_run_ids": completed_mission_run_ids,
 		"karma_score": karma_score,
 		"settings": settings,
 	}
@@ -841,6 +862,13 @@ func load_game() -> bool:
 		achievements.erase("field_discoveries")
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
+	completed_mission_run_ids.clear()
+	var saved_run_ids: Variant = d.get("completed_mission_run_ids", [])
+	if typeof(saved_run_ids) == TYPE_ARRAY:
+		for saved_run_id in saved_run_ids:
+			var clean_run_id := String(saved_run_id).strip_edges()
+			if not clean_run_id.is_empty() and not completed_mission_run_ids.has(clean_run_id):
+				completed_mission_run_ids.append(clean_run_id)
 	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
 	# Preserve the old score-based level when upgrading saves created before mission-based levels.
 	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
