@@ -57,7 +57,6 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	var furniture_kind := String(data.get("furniture", "office"))
 	_build_interior(parent, rng, origin, width, depth, actual_height, furniture_kind)
 	var generated_inventory := generate_inventory(rng, furniture_kind, floors)
-	parent.set_meta("last_generated_building_inventory", generated_inventory)
 	# Exterior details: wall lights, planters and a small public seating area.
 	for side in [-1.0, 1.0]:
 		_add_box(parent, Vector3(0.16, 0.55, 0.16), trim_colour, origin + Vector3(side * (half_w + 0.28), 2.8, -half_d - 0.2))
