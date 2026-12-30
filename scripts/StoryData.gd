@@ -396,12 +396,18 @@ const EXTRA_STORIES: Array = [
 
 ]
 
-static func count() -> int:
+# The player now follows one continuous campaign. The original authored
+# adventures are retained as sequential operation chapters inside that story.
+static func _legacy_count() -> int:
 	return STORIES.size() + EXTRA_STORIES.size()
 
 
-static func get_story(index: int) -> Dictionary:
-	var i: int = clampi(index, 0, count() - 1)
+static func count() -> int:
+	return 1
+
+
+static func _get_legacy_story(index: int) -> Dictionary:
+	var i: int = clampi(index, 0, _legacy_count() - 1)
 	if i >= STORIES.size():
 		return EXTRA_STORIES[i - STORIES.size()].duplicate(true)
 	var s: Dictionary = STORIES[i].duplicate(true)
@@ -410,8 +416,64 @@ static func get_story(index: int) -> Dictionary:
 	return s
 
 
+static func _build_main_campaign() -> Dictionary:
+	var campaign := {
+		"id": "unified_guardian_campaign",
+		"title": "Jungle Survivor: The Verdant Signal",
+		"summary": "One continuous journey: investigate a mysterious signal, protect communities, rescue missing people, stop hostile operations and uncover the force threatening the living world.",
+		"target_seconds": 0.0,
+		"setting": "jungle",
+		"start": "",
+		"fact": "Every region is connected. The choices made in one operation can affect the safety and resources available in the next.",
+		"scenes": []
+	}
+	var chapters: Array[Dictionary] = []
+	for chapter_index in range(_legacy_count()):
+		var chapter := _get_legacy_story(chapter_index)
+		var chapter_scenes: Array = chapter.get("scenes", []).duplicate(true)
+		if chapter_scenes.is_empty():
+			continue
+		var id_map: Dictionary = {}
+		for scene in chapter_scenes:
+			var old_id := String(scene.get("id", ""))
+			id_map[old_id] = "chapter_%02d_%s" % [chapter_index + 1, old_id]
+		for scene_index in range(chapter_scenes.size()):
+			var scene: Dictionary = chapter_scenes[scene_index]
+			var old_id := String(scene.get("id", ""))
+			scene["id"] = String(id_map.get(old_id, "chapter_%02d_scene_%03d" % [chapter_index + 1, scene_index + 1]))
+			var choices: Array = scene.get("c", []).duplicate(true)
+			for choice_index in range(choices.size()):
+				var choice: Array = choices[choice_index].duplicate(true)
+				var next_id := String(choice[1])
+				if next_id == "END":
+					if chapter_index + 1 < _legacy_count():
+						var next_chapter := _get_legacy_story(chapter_index + 1)
+						var next_scenes: Array = next_chapter.get("scenes", [])
+						if not next_scenes.is_empty():
+							choice[1] = "chapter_%02d_%s" % [chapter_index + 2, String(next_chapter.get("start", next_scenes[0].get("id", "")))]
+					else:
+						choice[1] = "END"
+				elif id_map.has(next_id):
+					choice[1] = id_map[next_id]
+				choices[choice_index] = choice
+			scene["c"] = choices
+			chapter_scenes[scene_index] = scene
+		var chapter_start := String(chapter.get("start", chapter_scenes[0].get("id", "")))
+		if campaign["start"].is_empty():
+			campaign["start"] = String(id_map.get(chapter_start, chapter_scenes[0].get("id", "")))
+		campaign["scenes"].append_array(chapter_scenes)
+		chapters.append({
+			"title": String(chapter.get("title", "Field Operation")),
+			"scene_count": chapter_scenes.size()
+		})
+	campaign["chapters"] = chapters
+	campaign["target_seconds"] = 0.0
+	return campaign
+
+
+static func get_story(_index: int = 0) -> Dictionary:
+	return _build_main_campaign()
+
+
 static func get_all() -> Array:
-	var all_stories: Array = []
-	for i in count():
-		all_stories.append(get_story(i))
-	return all_stories
+	return [_build_main_campaign()]
