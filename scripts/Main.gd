@@ -26,6 +26,10 @@ var _accessibility_poll_elapsed: float = 0.0
 var _context_action_elapsed: float = 0.0
 var _recent_blocked_moves: int = 0
 var _last_reported_health: int = -1
+var _campaign_http: HTTPRequest
+var _campaign_request_kind: String = ""
+var _campaign_return_index: int = -1
+var _campaign_active_mission_index: int = 0
 
 
 func _process(delta: float) -> void:
@@ -214,6 +218,10 @@ func _ready() -> void:
 	hud.power_assignment_requested.connect(_on_power_assignment_requested)
 	hud.power_review_requested.connect(_on_power_review_requested)
 	add_child(account_gate)
+	_campaign_http = HTTPRequest.new()
+	_campaign_http.name = "CampaignProgressRequest"
+	_campaign_http.request_completed.connect(_on_campaign_request_completed)
+	add_child(_campaign_http)
 	_setup_location_plugin()
 	_on_play_offline_requested()
 
@@ -1018,7 +1026,21 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	# Guest Mode keeps the basic story campaign. Endless and advanced mission runs require an invited account.
+	if index < 0:
+		if String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
+			hud.show_feedback("The two-year Niharika Earth expedition requires your invited online account. Your original story campaign remains available in Guest Mode.", false, 7.0)
+			hud.show_profile()
+			return
+		_campaign_return_index = index
+		_send_campaign_request("status", 0)
+		return
+	_launch_story(index)
+
+
+func _launch_story(index: int) -> void:
+	if GameManager.get_safety_remaining() > 0:
+		hud.show_safety_break()
+		return
 	if index < 0 and String(GameManager.settings.get("account_mode", "guest")).to_lower() != "online":
 		hud.show_feedback("Advanced Adventure requires a private invited player account. Open Profile and sign in to continue. Your basic Guest Mode story remains available.", false, 7.0)
 		hud.show_profile()
@@ -1043,6 +1065,64 @@ func _begin_story(index: int) -> void:
 		world.consume_endless_region_change()
 	else:
 		mission.start_story(index)
+
+
+func _send_campaign_request(action: String, mission_index: int) -> void:
+	if _campaign_http == null or _campaign_http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		hud.show_feedback("Your expedition service is still responding. Please wait a moment and try again.", false, 5.0)
+		return
+	if account_gate == null or account_gate.get_access_token().is_empty():
+		hud.show_feedback("Your online session has expired. Please sign in again.", false, 6.0)
+		hud.show_profile()
+		return
+	_campaign_request_kind = action
+	var payload := {"action": action}
+	if mission_index > 0:
+		payload["mission_index"] = mission_index
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"apikey: sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3",
+		"Authorization: Bearer " + account_gate.get_access_token()
+	])
+	var request_error := _campaign_http.request("https://cpbwiarqlvtlnwbkmpws.supabase.co/functions/v1/jungle-campaign", headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if request_error != OK:
+		_campaign_request_kind = ""
+		hud.show_feedback("The expedition service could not be reached. Check your internet connection and try again.", false, 6.0)
+
+
+func _on_campaign_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var action := _campaign_request_kind
+	_campaign_request_kind = ""
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if response_code < 200 or response_code >= 300 or typeof(parsed) != TYPE_DICTIONARY:
+		var data: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+		var error_key := String(data.get("error", ""))
+		if error_key == "MISSION_NOT_RELEASED":
+			var seconds_left := int(data.get("next_release_in_seconds", 0))
+			var hours_left := maxi(1, int(ceil(float(seconds_left) / 3600.0)))
+			hud.show_feedback("Your next Niharika Earth expedition is scheduled for a later release. Please return in about %d hours. The campaign is designed to unfold over 730 days." % hours_left, false, 8.0)
+		elif error_key == "MISSION_COMPLETION_TOO_EARLY":
+			hud.show_feedback("The expedition result needs a little more time before it can be recorded. Your mission remains saved.", false, 7.0)
+		elif error_key == "ANOTHER_MISSION_ACTIVE":
+			hud.show_feedback("Your previous expedition is still active. Reopen it to continue before starting another.", false, 7.0)
+		else:
+			hud.show_feedback("The expedition could not be verified. Please check your connection and try again.", false, 7.0)
+		return
+	var data: Dictionary = parsed
+	if action == "status":
+		var active_mission := int(data.get("active_mission", 0))
+		var next_mission := active_mission if active_mission > 0 else int(data.get("next_mission", 1))
+		_send_campaign_request("begin", next_mission)
+	elif action == "begin":
+		_campaign_active_mission_index = int(data.get("mission_index", 0))
+		GameManager.server_campaign_mission_index = _campaign_active_mission_index
+		if _campaign_active_mission_index > 0:
+			hud.show_feedback("Niharika Earth expedition %d of 10,000 is ready." % _campaign_active_mission_index, true, 4.0)
+			_launch_story(_campaign_return_index)
+	elif action == "complete":
+		_campaign_active_mission_index = 0
+		GameManager.server_campaign_mission_index = 0
+		hud.show_feedback("Your expedition result has been recorded on Niharika Earth.", true, 4.0)
 
 
 func _on_choice(index: int) -> void:
@@ -1259,6 +1339,8 @@ func _on_story_failed(result: Dictionary) -> void:
 
 
 func _on_story_finished(result: Dictionary) -> void:
+	if _campaign_active_mission_index > 0:
+		_send_campaign_request("complete", _campaign_active_mission_index)
 	if _team_mission_active:
 		hud.finish_team_mission(true)
 		_team_mission_active = false
