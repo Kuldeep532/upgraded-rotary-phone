@@ -1135,6 +1135,7 @@ func _on_campaign_request_completed(_result: int, response_code: int, _headers: 
 		if _campaign_active_mission_index > 0:
 			hud.show_feedback("Niharika Earth expedition %d of 10,000 is ready." % _campaign_active_mission_index, true, 4.0)
 			if _campaign_return_index == -3:
+				_campaign_return_index = -1
 				_launch_team_mission(_campaign_pending_team_seed)
 			else:
 				_launch_story(_campaign_return_index)
