@@ -4216,7 +4216,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		surrounding_water.size = Vector2(chunk_size, chunk_size)
 		var sea := _add_endless_mesh(chunk, surrounding_water, Color(0.035, 0.28, 0.48), center + Vector3(0.0, -0.24, 0.0))
 		sea.name = "IslandSurroundingSea"
-	for i in range(28):
+	for i in range(0 if region_setting == "city" else (9 if region_setting == "island" else 28)):
 		var local_x := rng.randf_range(-116.0, 116.0)
 		var local_z := rng.randf_range(-116.0, 116.0)
 		var trunk := CylinderMesh.new()
