@@ -388,6 +388,11 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		announce_action(announcement)
 		accessibility_sound_requested.emit("action_ready")
 	_last_contextual_actions = actions.duplicate(true)
+	if _firecraft_button != null:
+		var kavya_fire_action := String(GameManager.settings.get("avatar", "kuldeep")).to_lower() == "kavya"
+		_firecraft_button.text = "FLAME BURST" if kavya_fire_action else "FIRE"
+		_firecraft_button.tooltip_text = "Use Kavya's controlled fantasy flame burst against a nearby hostile attacker only. It never targets civilians or wildlife." if kavya_fire_action else "Light a controlled signal fire at a marked dry and sheltered camp or rescue point. It never harms people or wildlife."
+		_firecraft_button.accessibility_name = "Kavya flame burst against hostile attacker" if kavya_fire_action else "Light signal fire"
 	if _pickup_button != null: _pickup_button.visible = bool(actions.get("pickup", false))
 	if _equip_button != null: _equip_button.visible = bool(actions.get("equip", false))
 	if _attack_button != null: _attack_button.visible = bool(actions.get("attack", false))
