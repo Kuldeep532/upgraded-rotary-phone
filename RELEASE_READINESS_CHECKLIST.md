@@ -35,6 +35,9 @@ These items must not be described as complete until verified in the actual Andro
 
 1. Start the solo journey and confirm the main identity is Jungle Survivor, with the wildlands as the primary campaign.
 2. Generate five consecutive procedural operations and confirm the order is four wildlands operations followed by one settlement-support operation.
+3. Confirm one of every four wildlands operations becomes a tactical set-piece, without changing the four-to-one world schedule.
+4. Check that tactical mission types rotate between rescue, convoy interception, outpost security, blockade clearance and stolen-supply recovery; do not show the same generic cargo objective for every type.
+5. Confirm the tactical encounter requires the real in-world hostile encounter action, that civilians and wildlife cannot be targeted, and that the mission only closes after safe extraction.
 3. Confirm the next operation returns to the wildlands after a city/settlement assignment.
 4. Visit a city freely outside a scheduled city mission and confirm exploration remains available.
 5. Confirm all 20 building archetypes remain in the catalogue, including temples, heritage temples, meditation halls, libraries, museums, power stations, rescue centres and rail stations.
