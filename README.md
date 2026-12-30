@@ -187,3 +187,8 @@ The Niharika Earth coordinate atlas remains the global location foundation. The 
 The optional Hindu wedding feature is available from Profile and Settings for signed-in players. It supports mutual proposals, a seven-stage ceremony, invitations to players with active online presence, ceremony viewing and blessings. It is a family-friendly in-game celebration, not a legal marriage or a real-world commitment. Solo and guest play remain available without taking part.
 
 See [Marriage and Wedding System](MARRIAGE_AND_WEDDING_SYSTEM.md) and [Niharika Earth World Map Design](NIHARIKA_EARTH_WORLD_MAP_DESIGN.md) for implementation boundaries and remaining presentation work.
+
+
+## Story partner and player relationships
+
+Niharika is a fictional main story character with no account, username or password. Her story profile follows the player's profile and mirrors the player's survival level. The first story wedding is an in-game narrative event, separate from player-to-player weddings, which require two real accounts and mutual consent. Players can follow one another and choose a relationship label such as friend, sibling, parent, child or spouse. See [Story Partner and Player Relationships](STORY_PARTNER_AND_PLAYER_RELATIONSHIPS.md).
