@@ -792,8 +792,6 @@ func activate_guardian_power(level: int, niharika_guardian_access: bool = false,
 	var hero_id := avatar_id.strip_edges().to_lower()
 	if hero_id == "sahadiya":
 		return {"success":false,"message":"Survivor Mode has no superpowers. Use equipment, vehicles, cover and rescue skills to complete the mission."}
-	if hero_id == "kavya":
-		return _activate_kavya_support(level)
 	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
 		return {"success":false,"message":"This character uses standard adventure skills. Choose equipment and work with the rescue team."}
 	# Kuldeep, Kavyanshu and Kavya can use the advanced hero movement set. Kuldeep-only guardian bonds remain separate.
