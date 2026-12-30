@@ -3981,7 +3981,12 @@ func use_building_door() -> Dictionary:
 	var mission_data: Dictionary = _active_building_data.get("mission", {})
 	var building_name := String(_active_building_data.get("name", "Building"))
 	var objective := String(mission_data.get("objective", "Complete the marked building task."))
-	return {"success":true,"inside":true,"message":"You entered " + building_name + ". Building side mission: " + String(mission_data.get("title", "Building task")) + ". " + objective + " Move toward the marked object or person and use Complete Building Mission. All interior props are created only while this building is active."}
+	var mission_status := "Building side mission: " + String(mission_data.get("title", "Building task")) + ". " + objective + " Move toward the marked object or person and use the announced building action."
+	if bool(mission_data.get("completed", false)):
+		mission_status = "This building's side mission has already been completed. The interior remains available, but the reward cannot be claimed again."
+	elif String(mission_data.get("kind", "")) == "rescue" and int(mission_data.get("rescue_stage", 0)) == 1:
+		mission_status = "The rescue has started. Guide the person to the front entrance and confirm the safe hand-off."
+	return {"success":true,"inside":true,"message":"You entered " + building_name + ". " + mission_status + " Interior furniture and mission props are created only while this building is active."}
 
 
 func _build_generic_building_interior(building_data: Dictionary) -> void:
