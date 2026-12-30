@@ -4517,8 +4517,8 @@ func get_contextual_actions() -> Dictionary:
 	actions["rest"] = nearest_hostile > 12.0 and _wildlife_threat_state == "clear" and current not in ["deep_river", "storm"] and _food_count > 0 and _water_count > 0
 	var wildlife_threat_active := _wildlife_threat_state in ["stalking", "charging", "attack"] and nearest_dangerous_wildlife <= 24.0
 	var hostile_target_in_range := nearest_bandit <= 24.0 or wildlife_threat_active
-	actions["fire"] = hostile_target_in_range and not _selected_weapon.is_empty() and _weapon_ammo > 0
-	actions["weapons"] = not _owned_weapons.is_empty() and hostile_target_in_range
+	actions["fire"] = hostile_target_in_range and not is_in_safe_lobby() and not _selected_weapon.is_empty() and _weapon_ammo > 0
+	actions["weapons"] = not is_in_safe_lobby() and not _owned_weapons.is_empty() and hostile_target_in_range
 	return actions
 
 
