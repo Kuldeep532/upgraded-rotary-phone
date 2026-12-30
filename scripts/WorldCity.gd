@@ -354,6 +354,9 @@ func show_setting(setting_name: String) -> void:
 	# The active expedition chooses its environment automatically.
 	# No player-facing environment picker is used.
 	_safe_lobby_built = false
+	_travel_history.clear()
+	_boarded_vehicle = null
+	_boarded_vehicle_kind = ""
 	var scene_key := String(_scene_info.get("scene_id", "opening"))
 	_endless_roaming = scene_key.begins_with("s")
 	_endless_chunks.clear()
@@ -534,6 +537,7 @@ func show_setting(setting_name: String) -> void:
 	var avatar_z := 10.0 if scene_id.begins_with("c") and bool(_cfg.get("river", false)) else 3.0
 	if not _endless_roaming or _player_position == Vector3.ZERO:
 		_player_position = Vector3(avatar_x, 0.0, avatar_z)
+	_record_travel_position()
 	_build_aira_companion()
 	_avatar_rig = ProceduralRanger.new()
 	_avatar_rig.name = "StoryRanger"
