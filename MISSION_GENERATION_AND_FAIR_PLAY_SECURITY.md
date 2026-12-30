@@ -5,7 +5,7 @@
 The endless-world campaign uses compact procedural data rather than storing 10,000 separate scene files.
 
 Current source catalogue:
-- 202 mission operation categories, including 18 newly added city operations and 7 additional wilderness or mountain operations.
+- 202 mission operation categories, including 16 newly added city operations and 9 additional wilderness or mountain operations.
 - 80 learning-focused variation templates.
 - 16,160 distinct base category-and-template pairings (202 × 80).
 - The category index changes every mission; the variation index advances after each complete pass through all 202 categories. This covers the full Cartesian product before a catalogue cycle repeats.
