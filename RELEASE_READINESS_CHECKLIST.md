@@ -28,9 +28,10 @@ These items must not be described as complete until verified in the actual Andro
 5. Test jungle regions, rivers, waterfalls, swimming, wildlife encounters, combat, vehicles and region transitions on the target phone.
 6. Check HUD button placement, normal-mode navigation, TalkBack compatibility and optional in-game Screen Reader Mode.
 7. Confirm mission destination titles appear as readable 3D world-space labels above the physical gold marker, with no persistent objective paragraph covering gameplay; spoken guidance must remain available.
-7. Audit every player-facing string across the complete repository and remove or replace any Hindi text as requested. A partial search is not proof of a complete audit.
-8. Confirm save continuity, no duplicate mission rewards, no soft locks and acceptable memory/frame rate during long play.
-9. Run the user's manual Android build and playtest before publishing. No build or device test is performed by this change.
+8. Confirm 3D story scenes start by default for new players, can be skipped, and respect a player's saved visual/accessibility preference.
+9. Audit every player-facing string across the complete repository and remove or replace any Hindi text as requested. A partial search is not proof of a complete audit.
+10. Confirm save continuity, no duplicate mission rewards, no soft locks and acceptable memory/frame rate during long play.
+11. Run the user's manual Android build and playtest before publishing. No build or device test is performed by this change.
 
 ## Campaign identity and mission balance
 
