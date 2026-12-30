@@ -171,7 +171,12 @@ var _free_vehicle_distance: float = 0.0
 var _free_vehicle_elapsed: float = 0.0
 var _free_vehicle_race_finished: bool = false
 var _free_vehicle_audio_cooldown: float = 0.0
+var _free_vehicle_checkpoints: Array[Vector3] = []
+var _free_vehicle_checkpoint_nodes: Array[Node3D] = []
+var _free_vehicle_checkpoint_index: int = 0
+var _free_vehicle_propellers: Array[Node3D] = []
 const FREE_RACE_DISTANCE := 850.0
+const FREE_RACE_CHECKPOINT_COUNT := 5
 
 
 func _ready() -> void:
@@ -2462,6 +2467,10 @@ func _process(delta: float) -> void:
 	if is_free_vehicle_mode_active():
 		_free_vehicle_elapsed += delta
 		_free_vehicle_audio_cooldown = maxf(0.0, _free_vehicle_audio_cooldown - delta)
+		if _free_vehicle_mode == "aircraft":
+			for propeller in _free_vehicle_propellers:
+				if is_instance_valid(propeller):
+					propeller.rotate_object_local(Vector3.RIGHT, delta * 28.0)
 	if is_instance_valid(_mission_site_marker):
 		_mission_site_marker.rotation.y += delta * 0.42
 		_mission_site_marker.position.y = _mission_site_position.y + 0.22 + sin(_world_time * 2.0) * 0.045
@@ -2562,11 +2571,13 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 		var travel_result := move_player(direction, travel_distance)
 		if last_move_succeeded and is_free_vehicle_mode_active():
 			_free_vehicle_distance += travel_distance
-			if _free_vehicle_mode != "aircraft" and _free_vehicle_distance >= FREE_RACE_DISTANCE and not _free_vehicle_race_finished:
-				_free_vehicle_race_finished = true
+			_update_free_vehicle_route()
 			if is_instance_valid(_free_vehicle_root):
 				_free_vehicle_root.position = _player_position
 				_free_vehicle_root.rotation.y = atan2(direction.x, direction.y)
+				if _free_vehicle_mode == "aircraft":
+					_free_vehicle_root.rotation.z = clampf(-direction.x * 0.22, -0.28, 0.28)
+					_free_vehicle_root.rotation.x = clampf(direction.y * 0.08, -0.12, 0.12)
 		return travel_result
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("river", false)):
@@ -3761,8 +3772,9 @@ func _make_vehicle_model(root: Node3D, kind: String, colour: Color) -> void:
 		root.add_child(beacon_node)
 
 
-func _make_aircraft_model(root: Node3D) -> void:
-	_aircraft_propellers.clear()
+func _make_aircraft_model(root: Node3D, track_for_overhead: bool = true) -> void:
+	var propeller_target: Array[Node3D] = _aircraft_propellers if track_for_overhead else _free_vehicle_propellers
+	propeller_target.clear()
 	root.rotation.y = PI * 0.5
 	var metal := StandardMaterial3D.new()
 	metal.albedo_color = Color(0.78,0.82,0.84)
@@ -3819,7 +3831,7 @@ func _make_aircraft_model(root: Node3D) -> void:
 			blade_node.rotation.x = blade_rotation
 			blade_node.material_override = metal
 			propeller.add_child(blade_node)
-		_aircraft_propellers.append(propeller)
+		propeller_target.append(propeller)
 
 
 func _update_vehicle_activity(delta: float) -> void:
@@ -3995,6 +4007,64 @@ func _spawn_water_ripple(world_position: Vector3) -> void:
 
 
 
+func _build_free_vehicle_route() -> void:
+	_free_vehicle_checkpoints.clear()
+	for old_gate in _free_vehicle_checkpoint_nodes:
+		if is_instance_valid(old_gate):
+			old_gate.queue_free()
+	_free_vehicle_checkpoint_nodes.clear()
+	_free_vehicle_checkpoint_index = 0
+	var lane_offsets := [0.0, 7.0, -7.0, 5.0, 0.0]
+	for index in range(FREE_RACE_CHECKPOINT_COUNT):
+		var gate_position := _player_position + Vector3(lane_offsets[index], 0.0, -170.0 * float(index + 1))
+		_free_vehicle_checkpoints.append(gate_position)
+		var gate := Node3D.new()
+		gate.name = "RouteGate_%d" % (index + 1)
+		gate.position = gate_position
+		var gate_material := StandardMaterial3D.new()
+		gate_material.albedo_color = Color(1.0, 0.72, 0.12) if index == 0 else Color(0.28, 0.56, 0.68)
+		gate_material.emission_enabled = true
+		gate_material.emission = gate_material.albedo_color * 0.32
+		for side in [-1.0, 1.0]:
+			var post_mesh := BoxMesh.new()
+			post_mesh.size = Vector3(0.55, 6.0, 0.55)
+			var post := MeshInstance3D.new()
+			post.mesh = post_mesh
+			post.position = Vector3(side * 6.0, 3.0, 0.0)
+			post.material_override = gate_material
+			gate.add_child(post)
+		var top_mesh := BoxMesh.new()
+		top_mesh.size = Vector3(12.5, 0.55, 0.55)
+		var top := MeshInstance3D.new()
+		top.mesh = top_mesh
+		top.position = Vector3(0.0, 6.0, 0.0)
+		top.material_override = gate_material
+		gate.add_child(top)
+		_stage.add_child(gate)
+		_free_vehicle_checkpoint_nodes.append(gate)
+
+
+func _update_free_vehicle_route() -> void:
+	if _free_vehicle_race_finished or _free_vehicle_checkpoint_index >= _free_vehicle_checkpoints.size():
+		return
+	var target: Vector3 = _free_vehicle_checkpoints[_free_vehicle_checkpoint_index]
+	var flat_distance := Vector2(target.x - _player_position.x, target.z - _player_position.z).length()
+	if flat_distance > 13.0 or absf(target.y - _player_position.y) > 8.0:
+		return
+	_free_vehicle_checkpoint_nodes[_free_vehicle_checkpoint_index].visible = false
+	_free_vehicle_checkpoint_index += 1
+	if _free_vehicle_checkpoint_index < _free_vehicle_checkpoint_nodes.size():
+		var next_gate := _free_vehicle_checkpoint_nodes[_free_vehicle_checkpoint_index]
+		for child in next_gate.get_children():
+			if child is MeshInstance3D and child.material_override is StandardMaterial3D:
+				var bright_material := (child.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+				bright_material.albedo_color = Color(1.0, 0.72, 0.12)
+				bright_material.emission = bright_material.albedo_color * 0.32
+				child.material_override = bright_material
+	else:
+		_free_vehicle_race_finished = true
+
+
 func begin_free_vehicle_mode(kind: String) -> Dictionary:
 	var selected := kind.to_lower()
 	if selected not in ["car", "bike", "aircraft"]:
@@ -4008,23 +4078,31 @@ func begin_free_vehicle_mode(kind: String) -> Dictionary:
 	_free_vehicle_race_finished = false
 	_free_vehicle_audio_cooldown = 0.0
 	_player_position.y = 19.0 if selected == "aircraft" else 0.0
+	_free_vehicle_propellers.clear()
 	_free_vehicle_root = Node3D.new()
 	_free_vehicle_root.name = "Player_" + selected.capitalize()
 	_stage.add_child(_free_vehicle_root)
 	if selected == "aircraft":
-		_make_aircraft_model(_free_vehicle_root)
+		_make_aircraft_model(_free_vehicle_root, false)
 	else:
 		_make_vehicle_model(_free_vehicle_root, "jeep" if selected == "car" else "bike", Color(0.88,0.42,0.12) if selected == "car" else Color(0.18,0.48,0.82))
 	_free_vehicle_root.position = _player_position
+	_build_free_vehicle_route()
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.visible = false
-	return {"success":true,"message":"" + ("Airport flight" if selected == "aircraft" else ("Car race" if selected == "car" else "Bike race")) + " is ready. Use the movement pad to steer. Keep moving to build distance; your race progress and time are tracked."}
+	return {"success":true,"message":("Airplane route challenge is ready. Fly through five marked sky gates to complete the route." if selected == "aircraft" else ("Car race is ready. Drive through five marked gates, steering between lanes, to reach the finish." if selected == "car" else "Bike race is ready. Ride through five marked gates to reach the finish."))}
 
 func end_free_vehicle_mode() -> void:
 	_free_vehicle_mode = ""
 	if is_instance_valid(_free_vehicle_root):
 		_free_vehicle_root.queue_free()
 	_free_vehicle_root = null
+	for gate in _free_vehicle_checkpoint_nodes:
+		if is_instance_valid(gate):
+			gate.queue_free()
+	_free_vehicle_checkpoint_nodes.clear()
+	_free_vehicle_checkpoints.clear()
+	_free_vehicle_propellers.clear()
 	_player_position.y = 0.0
 	if is_instance_valid(_avatar_rig):
 		_avatar_rig.visible = true
@@ -4040,8 +4118,8 @@ func get_free_vehicle_audio_cue() -> String:
 		_: return "vehicle_engine"
 
 func get_free_vehicle_status() -> Dictionary:
-	var label := "Car race" if _free_vehicle_mode == "car" else ("Bike race" if _free_vehicle_mode == "bike" else "Airplane flight")
-	return {"active":is_free_vehicle_mode_active(),"kind":_free_vehicle_mode,"label":label,"distance":_free_vehicle_distance,"elapsed":_free_vehicle_elapsed,"finished":_free_vehicle_race_finished,"target":FREE_RACE_DISTANCE,"progress":clampf(_free_vehicle_distance / FREE_RACE_DISTANCE,0.0,1.0)}
+	var label := "Car race" if _free_vehicle_mode == "car" else ("Bike ride" if _free_vehicle_mode == "bike" else "Airplane route")
+	return {"active":is_free_vehicle_mode_active(),"kind":_free_vehicle_mode,"label":label,"distance":_free_vehicle_distance,"elapsed":_free_vehicle_elapsed,"finished":_free_vehicle_race_finished,"target":FREE_RACE_DISTANCE,"progress":float(_free_vehicle_checkpoint_index) / float(FREE_RACE_CHECKPOINT_COUNT),"checkpoints":_free_vehicle_checkpoint_index,"checkpoint_total":FREE_RACE_CHECKPOINT_COUNT}
 
 func begin_endless_exploration() -> Dictionary:
 	_endless_roaming = true
