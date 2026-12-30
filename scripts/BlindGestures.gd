@@ -102,14 +102,10 @@ func _handle_builtin_reader_input(event: InputEvent) -> void:
 			_gesture_started_in_swipe_area = false
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag and _points.has(event.index):
-		var previous_position: Vector2 = _points[event.index]
+		# One-finger movement is reserved for the single virtual joystick.
+		# Keep tracking other gestures without moving the player by swiping.
 		_points[event.index] = event.position
 		_gesture_end = _centroid(_points)
-		if _points.size() == 1 and _gesture_started_in_swipe_area and hud._in_story and not hud._blocked and not hud._decision_active:
-			_drag_accumulator += event.position - previous_position
-			if _drag_accumulator.length() >= 22.0:
-				_move_reader_by_drag(_drag_accumulator)
-				_drag_accumulator = Vector2.ZERO
 		get_viewport().set_input_as_handled()
 
 
@@ -202,26 +198,6 @@ func _activate_focused_control(control: Control = null) -> void:
 		hud.announce_action(String(focused.accessibility_name))
 
 
-func _move_reader_by_drag(delta: Vector2) -> void:
-	var direction := delta.normalized()
-	var report := world.move_with_direction(direction, 0.8)
-	var direction_name := ""
-	if absf(direction.x) >= absf(direction.y):
-		direction_name = "right" if direction.x > 0.0 else "left"
-	else:
-		direction_name = "back" if direction.y > 0.0 else "forward"
-	_drag_moved = true
-	_drag_last_direction = direction_name
-	_drag_last_report = report
-	if audio != null and world.last_move_succeeded:
-		if report.to_lower().contains("jump") or report.to_lower().contains("crossed the river"):
-			audio.play_cue("splash")
-		else:
-			audio.play_cue("footstep")
-	_last_surroundings = report
-	_announce_navigation_change(report)
-
-
 
 func _announce_navigation_change(report: String) -> void:
 	var clean := report.strip_edges()
@@ -290,28 +266,11 @@ func _handle_reader_swipe(delta: Vector2, fingers: int) -> void:
 		return
 	if fingers == 1:
 		_last_reader_tap_msec = 0
-		if hud._in_story and not hud._blocked and not hud._decision_active:
-			# Free-roam movement is immediate: no button focus or confirmation step.
-			var direction := Vector2.ZERO
-			var direction_name := ""
-			if absf(delta.x) >= absf(delta.y):
-				direction = Vector2.LEFT if delta.x < 0.0 else Vector2.RIGHT
-				direction_name = "left" if delta.x < 0.0 else "right"
-			else:
-				direction = Vector2.UP if delta.y < 0.0 else Vector2.DOWN
-				direction_name = "forward" if delta.y < 0.0 else "back"
-			var report := world.move_with_direction(direction, 0.8)
-			if audio != null and world.last_move_succeeded:
-				if report.to_lower().contains("jump") or report.to_lower().contains("crossed the river"):
-					audio.play_cue("splash")
-				else:
-					audio.play_cue("footstep")
-			_last_surroundings = report
-			_announce_navigation_change(report)
-			return
-		# During a decision, swipes browse the choices; no movement is possible.
-		var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
-		_move_focus(1 if next else -1)
+		# During a mission decision, one-finger swipes browse choices.
+		# During free-roam, movement is only through the single joystick.
+		if hud._decision_active:
+			var next := delta.x > 0.0 if absf(delta.x) >= absf(delta.y) else delta.y > 0.0
+			_move_focus(1 if next else -1)
 
 
 
