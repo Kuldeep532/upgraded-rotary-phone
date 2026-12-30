@@ -3926,7 +3926,7 @@ func _build_vehicle_fleet() -> void:
 	_last_vehicle_nearby_name = ""
 	var fleet := [
 		{"name":"Ranger 4x4 Jeep","kind":"jeep","colour":Color(0.18,0.34,0.22),"position":Vector3(-16.0,0.0,8.0)},
-		{"name":"Forest Patrol SUV","kind":"suv","colour":Color(0.18,0.24,0.32),"position":Vector3(16.0,0.0,8.0)},
+		{"name":"Forest Patrol SUV","kind":"suv","colour":Color(0.18,0.24,0.32),"position":Vector3(28.0,0.0,8.0)},
 		{"name":"Wildlife Rescue Ambulance","kind":"van","colour":Color(0.82,0.84,0.78),"position":Vector3(-18.0,0.0,-8.0)},
 		{"name":"Supply Pickup Truck","kind":"pickup","colour":Color(0.56,0.34,0.16),"position":Vector3(28.0,0.0,-8.0)},
 		{"name":"Fire Response Truck","kind":"truck","colour":Color(0.68,0.12,0.08),"position":Vector3(-21.0,0.0,15.0)},
