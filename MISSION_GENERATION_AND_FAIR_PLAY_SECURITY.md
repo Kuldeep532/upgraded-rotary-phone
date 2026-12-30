@@ -5,7 +5,7 @@
 The endless-world campaign uses compact procedural data rather than storing 10,000 separate scene files.
 
 Current source catalogue:
-- 262 mission operation categories: 178 wildlands themes and 84 settlement/city themes, including 12 newly added wildlands operations.
+- 262 mission operation categories: 171 wildlands themes and 91 settlement/city themes, including 12 newly added wildlands operations.
 - 144 field variation templates.
 - 37,728 theoretical base category-and-template pairings (262 × 144).
 - The mission scheduler selects four wildlands operations followed by one settlement-support operation. Each category rotates through the field variation catalogue. The theoretical category-and-variation space is 37,728 pairings before tactical encounter and scene variations; generated combinations are not separately authored levels.
@@ -21,7 +21,7 @@ The 16,160 count means distinct base category-and-template recipes, not separate
 
 City operations are support assignments within the Jungle Survivor expedition, not a separate campaign. The scheduler deliberately limits them to one operation after every four wildlands operations. Players may still explore cities freely outside the mission schedule.
 
-The catalogue includes 84 settlement/city-oriented categories, including hospital coordination, apartment evacuation, metro and railway incidents, airport operations, night-market emergencies, transit accessibility, wildlife rescue near traffic, power-outage response, ambulance-route clearance, animal-shelter deliveries and public-event crowd support.
+The catalogue includes 91 settlement/city-oriented categories, including hospital coordination, apartment evacuation, metro and railway incidents, airport operations, night-market emergencies, transit accessibility, wildlife rescue near traffic, power-outage response, ambulance-route clearance, animal-shelter deliveries and public-event crowd support.
 
 ## High-pressure mission flow
 
