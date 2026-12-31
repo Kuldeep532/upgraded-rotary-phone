@@ -34,7 +34,7 @@ Jungle Survivor is a private-group jungle survival and tactical adventure game. 
 - Never drink untreated water. Use the clean-water supplies provided by the game.
 
 ## Jobs and operations
-Operations rotate through forest rescue, missing-person searches, wildlife protection, supply delivery, repairs, navigation, storm response, hostile-threat response and city emergency support. Buildings can contain a local task such as collecting an item, helping a person, or delivering recovered supplies to the entrance. Enter a building when its contextual button appears, complete its local objective, then return to the entrance and confirm the hand-off.
+The mission catalogue contains 330 operation themes and 17 tactical encounter templates. Operations rotate through forest rescue, missing-person searches, wildlife protection, supply delivery, repairs, navigation, storm response, hostile-threat response and city emergency support. Generated operations also include a changing critical incident and an optional field challenge; the optional challenge can be skipped without blocking the main objective. Buildings can contain a local task such as collecting an item, helping a person, or delivering recovered supplies to the entrance. Enter a building when its contextual button appears, complete its local objective, then return to the entrance and confirm the hand-off.
 
 ## Mission completion
 1. Reach the gold marker and complete any required field action.
