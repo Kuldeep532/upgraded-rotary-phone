@@ -354,7 +354,91 @@ const SPECIAL_MISSION_ACTIONS := {
 const CITY_NAME_PREFIXES := ["Ash","Silver","North","East","West","South","Golden","River","Cedar","Crystal","Grand","New","Old","Harbour","Highland","Meadow","Stone","Blue","Green","Sun","Moon","Lake","Iron","Maple","Coral","Pine","Cloud","Red","Bright","Willow","Amber","Summit","Valley","Port","Garden","Metro","Crown","Royal","Vista","Central"]
 const CITY_NAME_SUFFIXES := ["haven","ford","bridge","crest","field","port","gate","view","heights","point","falls","bay","cross","ridge","park","meadows","harbour","junction","gardens","square","quarter","terrace","valley","shore","district"]
 
+const WORLD_CITY_REFERENCES := [
+	"India|Mumbai|Delhi|Bengaluru",
+	"United States|New York|Los Angeles|Chicago",
+	"United Kingdom|London|Manchester|Edinburgh",
+	"France|Paris|Marseille|Lyon",
+	"Germany|Berlin|Munich|Hamburg",
+	"Japan|Tokyo|Osaka|Kyoto",
+	"China|Beijing|Shanghai|Shenzhen",
+	"Canada|Toronto|Vancouver|Montreal",
+	"Australia|Sydney|Melbourne|Brisbane",
+	"Brazil|Sao Paulo|Rio de Janeiro|Brasilia",
+	"South Africa|Johannesburg|Cape Town|Durban",
+	"Italy|Rome|Milan|Florence",
+	"Spain|Madrid|Barcelona|Valencia",
+	"Mexico|Mexico City|Guadalajara|Monterrey",
+	"Russia|Moscow|Saint Petersburg|Kazan",
+	"South Korea|Seoul|Busan|Incheon",
+	"Indonesia|Jakarta|Surabaya|Bandung",
+	"Thailand|Bangkok|Chiang Mai|Phuket",
+	"Malaysia|Kuala Lumpur|George Town|Johor Bahru",
+	"United Arab Emirates|Dubai|Abu Dhabi|Sharjah",
+	"Saudi Arabia|Riyadh|Jeddah|Mecca",
+	"Turkey|Istanbul|Ankara|Izmir",
+	"Egypt|Cairo|Alexandria|Giza",
+	"Nigeria|Lagos|Abuja|Kano",
+	"Kenya|Nairobi|Mombasa|Kisumu",
+	"Argentina|Buenos Aires|Cordoba|Rosario",
+	"Chile|Santiago|Valparaiso|Concepcion",
+	"Colombia|Bogota|Medellin|Cali",
+	"Peru|Lima|Cusco|Arequipa",
+	"Netherlands|Amsterdam|Rotterdam|The Hague",
+	"Switzerland|Zurich|Geneva|Basel",
+	"Sweden|Stockholm|Gothenburg|Malmo",
+	"Norway|Oslo|Bergen|Trondheim",
+	"Denmark|Copenhagen|Aarhus|Odense",
+	"Finland|Helsinki|Tampere|Turku",
+	"Poland|Warsaw|Krakow|Gdansk",
+	"Ukraine|Kyiv|Lviv|Odesa",
+	"Greece|Athens|Thessaloniki|Patras",
+	"Portugal|Lisbon|Porto|Braga",
+	"Ireland|Dublin|Cork|Galway",
+	"Belgium|Brussels|Antwerp|Ghent",
+	"Austria|Vienna|Salzburg|Graz",
+	"Czechia|Prague|Brno|Ostrava",
+	"Hungary|Budapest|Debrecen|Szeged",
+	"Romania|Bucharest|Cluj-Napoca|Timisoara",
+	"New Zealand|Auckland|Wellington|Christchurch",
+	"Philippines|Manila|Cebu City|Davao City",
+	"Vietnam|Ho Chi Minh City|Hanoi|Da Nang",
+	"Pakistan|Karachi|Lahore|Islamabad",
+	"Bangladesh|Dhaka|Chattogram|Khulna",
+	"Sri Lanka|Colombo|Kandy|Galle",
+	"Nepal|Kathmandu|Pokhara|Lalitpur",
+	"Israel|Jerusalem|Tel Aviv|Haifa",
+	"Morocco|Casablanca|Marrakesh|Rabat",
+	"Ghana|Accra|Kumasi|Tamale",
+	"Ethiopia|Addis Ababa|Dire Dawa|Mekelle",
+	"Tanzania|Dar es Salaam|Dodoma|Arusha",
+	"Algeria|Algiers|Oran|Constantine",
+	"Tunisia|Tunis|Sfax|Sousse",
+	"Iraq|Baghdad|Basra|Erbil",
+	"Qatar|Doha|Al Rayyan|Lusail",
+	"Oman|Muscat|Salalah|Sohar",
+	"Kazakhstan|Almaty|Astana|Shymkent",
+	"Uzbekistan|Tashkent|Samarkand|Bukhara",
+	"Mongolia|Ulaanbaatar|Erdenet|Darkhan",
+	"Cambodia|Phnom Penh|Siem Reap|Battambang",
+	"Myanmar|Yangon|Mandalay|Naypyidaw",
+	"Ecuador|Quito|Guayaquil|Cuenca",
+	"Venezuela|Caracas|Maracaibo|Valencia",
+	"Uruguay|Montevideo|Salto|Paysandu",
+	"Bolivia|La Paz|Santa Cruz|Cochabamba"
+]
 static func generated_city_name(chunk_x: int, chunk_z: int) -> String:
+	var city_index := posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000)
+	var reference_index := posmod(city_index, WORLD_CITY_REFERENCES.size())
+	var district_number := int(city_index / WORLD_CITY_REFERENCES.size()) + 1
+	var fields := String(WORLD_CITY_REFERENCES[reference_index]).split("|")
+	var city_name := String(fields[1 + posmod(district_number - 1, 3)])
+	return city_name + " District " + str(district_number)
+
+static func generated_city_country(chunk_x: int, chunk_z: int) -> String:
+	var city_index := posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000)
+	var fields := String(WORLD_CITY_REFERENCES[posmod(city_index, WORLD_CITY_REFERENCES.size())]).split("|")
+	return String(fields[0])
 	var city_index := posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000)
 	var prefix := CITY_NAME_PREFIXES[int(city_index / CITY_NAME_SUFFIXES.size()) % CITY_NAME_PREFIXES.size()]
 	var suffix := CITY_NAME_SUFFIXES[city_index % CITY_NAME_SUFFIXES.size()]
@@ -372,7 +456,13 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	var global_location := WorldAtlas.location_for_chunk(chunk_x, chunk_z)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(key.hash())
-	var biome: Dictionary = BIOMES[rng.randi_range(0, BIOMES.size() - 1)]
+	var biome_pool: Array = []
+	var choose_city := rng.randf() < 0.20
+	for biome_entry in BIOMES:
+		var is_city_biome := String(biome_entry.get("setting", "")) == "city"
+		if is_city_biome == choose_city:
+			biome_pool.append(biome_entry)
+	var biome: Dictionary = biome_pool[rng.randi_range(0, biome_pool.size() - 1)]
 	var prefix: String = PLACE_PREFIXES[rng.randi_range(0, PLACE_PREFIXES.size() - 1)]
 	var suffix: String = PLACE_SUFFIXES[rng.randi_range(0, PLACE_SUFFIXES.size() - 1)]
 	var water_name: String = WATER_NAMES[rng.randi_range(0, WATER_NAMES.size() - 1)]
@@ -407,7 +497,9 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 		"chunk_z": chunk_z,
 		"region_name": generated_city_name(chunk_x, chunk_z) if String(biome["setting"]) == "city" else prefix + " " + suffix,
 		"city_name": generated_city_name(chunk_x, chunk_z) if String(biome["setting"]) == "city" else "",
-		"city_index": posmod(abs(key.hash()), 1000) if String(biome["setting"]) == "city" else -1,
+		"city_index": posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000) if String(biome["setting"]) == "city" else -1,
+		"city_country": generated_city_country(chunk_x, chunk_z) if String(biome["setting"]) == "city" else "",
+		"world_region_share": "city_20_percent" if String(biome["setting"]) == "city" else "wilderness_80_percent",
 		"biome_id": String(biome["id"]),
 		"biome_name": String(biome["name"]),
 		"setting": String(biome["setting"]),
