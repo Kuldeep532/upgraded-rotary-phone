@@ -25,13 +25,13 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 	var setting := String(region.get("setting", "jungle"))
 	var city := setting == "city"
 	var baseline_count := rng.randi_range(4, 6) if city else rng.randi_range(2, 4)
-var logical_population := baseline_count * 100
-var count := rng.randi_range(12, 16) if city else rng.randi_range(6, 9)
-var crowd_count := mini(logical_population, 96 if city else 56)
-set_meta("human_population_multiplier", 100)
-set_meta("human_population_virtual_count", logical_population)
-set_meta("human_population_visible_detail_count", count)
-set_meta("human_population_low_detail_count", crowd_count)
+	var logical_population := baseline_count * 100
+	var count := rng.randi_range(12, 16) if city else rng.randi_range(6, 9)
+	var crowd_count := mini(logical_population, 96 if city else 56)
+	set_meta("human_population_multiplier", 100)
+	set_meta("human_population_virtual_count", logical_population)
+	set_meta("human_population_visible_detail_count", count)
+	set_meta("human_population_low_detail_count", crowd_count)
 	_scene_name = String(LIFE_SCENES[rng.randi_range(0, LIFE_SCENES.size() - 1)])
 	set_meta("life_scene_name", _scene_name)
 	set_meta("life_scene_catalogue_size", LIFE_SCENES.size())
