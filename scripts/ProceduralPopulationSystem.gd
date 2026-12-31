@@ -29,11 +29,10 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 	set_meta("life_scene_name", _scene_name)
 	set_meta("life_scene_catalogue_size", LIFE_SCENES.size())
 	set_meta("human_population_seed", int(region.get("seed", 1)))
-	var roles: Array = CITY_ROLES if city else WILDERNESS_ROLES
+	var roles: Array = _roles_for_scene(_scene_name, city)
+	set_meta("life_scene_category", _scene_category(_scene_name))
 	for index in range(count):
 		var role := String(roles[rng.randi_range(0, roles.size() - 1)])
-		if not city and role in ["school_boy","school_girl","tara","veer"]:
-			role = "male_volunteer" if index % 2 == 0 else "female_volunteer"
 		var actor := ProceduralRanger.new()
 		actor.name = "Civilian_" + str(index + 1) + "_" + role
 		add_child(actor)
@@ -46,6 +45,29 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 		actor.rotation.y = rng.randf_range(0.0, TAU)
 		var target := start + Vector3(rng.randf_range(-14.0, 14.0), 0.0, rng.randf_range(-14.0, 14.0))
 		_walkers.append({"actor":actor,"target":target,"speed":rng.randf_range(0.35,0.72),"rng_seed":rng.randi()})
+
+
+func _roles_for_scene(scene_name: String, city: bool) -> Array:
+	var scene := scene_name.to_lower()
+	if scene.contains("school") or scene.contains("student") or scene.contains("child") or scene.contains("playground") or scene.contains("parent_child") or scene.contains("grandparent"):
+		return ["teacher","school_boy","school_girl","tara","veer","female_volunteer","male_volunteer"]
+	if scene.contains("hospital") or scene.contains("clinic") or scene.contains("medical") or scene.contains("nurse") or scene.contains("first_aid") or scene.contains("patient"):
+		return ["female_volunteer","male_volunteer","elder_man","elder_woman","visitor_woman"]
+	if scene.contains("family") or scene.contains("neighbour") or scene.contains("shelter") or scene.contains("festival"):
+		return ["male_volunteer","female_volunteer","school_boy","school_girl","elder_man","elder_woman"]
+	if scene.contains("forest") or scene.contains("ranger") or scene.contains("hiker") or scene.contains("camp") or scene.contains("mountain") or scene.contains("cave") or scene.contains("wildlife") or scene.contains("birdwatch"):
+		return WILDERNESS_ROLES
+	if scene.contains("airport") or scene.contains("metro") or scene.contains("rail") or scene.contains("bus") or scene.contains("commuter") or scene.contains("taxi"):
+		return ["male_volunteer","female_volunteer","visitor_woman","elder_man","elder_woman"]
+	return CITY_ROLES if city else WILDERNESS_ROLES
+
+
+func _scene_category(scene_name: String) -> String:
+	var scene := scene_name.to_lower()
+	for category in ["school","medical","family","shelter","forest","transport","market","rescue","coastal","community"]:
+		if scene.contains(category):
+			return category
+	return "daily_life"
 
 func _process(delta: float) -> void:
 	_elapsed += delta
