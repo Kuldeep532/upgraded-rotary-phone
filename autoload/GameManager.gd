@@ -406,12 +406,16 @@ func get_safety_remaining() -> int:
 	if OS.has_feature("debug") or has_niharika_guardian_access():
 		return 0
 	var now: int = int(Time.get_unix_time_from_system())
-	if safety_window_started_unix > 0 and now - safety_window_started_unix >= SAFETY_WINDOW_SECONDS:
+	# Keep the full 24-hour rest period measured from the moment the lock began.
+	# Do not shorten it by resetting at the start of the daily play window.
+	if safety_break_until_unix > 0 and now >= safety_break_until_unix:
 		safety_window_started_unix = 0
 		safety_sessions_completed = 0
 		session_play_seconds = 0.0
 		_safety_warning_sent = false
 		safety_break_until_unix = 0
+		safety_last_active_unix = 0
+		_safety_lock_was_active = false
 	if safety_sessions_completed >= SAFETY_MAX_SESSIONS and safety_window_started_unix > 0:
 		safety_break_until_unix = maxi(safety_break_until_unix, safety_window_started_unix + SAFETY_WINDOW_SECONDS)
 	var remaining: int = maxi(0, safety_break_until_unix - now)
