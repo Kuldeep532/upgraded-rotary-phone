@@ -5664,8 +5664,12 @@ func _update_bandits(delta: float) -> void:
 			actor.rotation.y = atan2(offset.x, offset.z)
 		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
 			_bandit_attack_cooldown = 2.4
-			var bandit_damage := 4 if is_instance_valid(_niharika_rig) else 8
-			_apply_guardian_damage(bandit_damage)
+			# Solid environmental cover must matter during close encounters too.
+			# A blocked strike still spends the enemy's attack window, giving the
+			# player a fair chance to reposition instead of taking unavoidable damage.
+			if not _has_cover_from(actor.position):
+				var bandit_damage := 4 if is_instance_valid(_niharika_rig) else 8
+				_apply_guardian_damage(bandit_damage)
 
 
 
