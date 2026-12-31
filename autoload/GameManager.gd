@@ -76,7 +76,6 @@ var achievements: Dictionary = {}
 var survival_score: int = 0
 var survival_runs: int = 0
 var completed_mission_run_ids: Array[String] = []
-var server_campaign_mission_index: int = 0
 var karma_score: int = 0
 var settings: Dictionary = {}
 var clock_running: bool = false
@@ -669,17 +668,12 @@ func get_chapter_label() -> String:
 
 
 func get_pacing_report() -> Dictionary:
-	var done_target := 0.0
-	for i in StoryData.count():
-		if is_story_completed(i):
-			var s: Dictionary = StoryData.get_story(i)
-			done_target += float(s["target_seconds"])
 	return {
-		"chapter": mini(completed_count() + 1, StoryData.count()),
-		"chapters": StoryData.count(),
+		"operation": survival_runs + 1,
+		"completed_operations": survival_runs,
 		"played": total_play_seconds,
 		"target": TOTAL_TARGET_SECONDS,
-		"percent": clampf(done_target / TOTAL_TARGET_SECONDS, 0.0, 1.0) * 100.0,
+		"percent": clampf(total_play_seconds / TOTAL_TARGET_SECONDS, 0.0, 1.0) * 100.0,
 	}
 
 

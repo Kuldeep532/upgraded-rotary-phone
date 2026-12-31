@@ -2585,7 +2585,7 @@ func show_summary(r: Dictionary) -> void:
 		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nSurvival Level: %d\nMissions to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
 	box.add_child(body)
 	var fact := _label(28, Color(0.8, 0.95, 1.0))
-	fact.text = "Nature note: " + String(r.get("fact", ""))
+	fact.text = "OPERATION INTEL: " + String(r.get("fact", ""))
 	box.add_child(fact)
 	var learning_card := String(r.get("learning_card", "")).strip_edges()
 	if not learning_card.is_empty():

@@ -75,14 +75,9 @@ func _ready() -> void:
 	_decision_rng.randomize()
 
 
-func start_story(index: int) -> void:
-	_free_adventure = false
-	story_index = clampi(index, 0, StoryData.count() - 1)
-	var saved: Dictionary = GameManager.get_journey_checkpoint()
-	if not saved.is_empty() and int(saved.get("story_index", -2)) == story_index and typeof(saved.get("story", null)) == TYPE_DICTIONARY:
-		_restore_checkpoint(saved)
-		return
-	_begin_story_data(ProceduralAdventure.append_to_story(StoryData.get_story(story_index)))
+func start_story(_index: int) -> void:
+	# Compatibility entry point: old callers now receive an independent operation.
+	start_free_adventure()
 
 
 func _restore_checkpoint(saved: Dictionary) -> void:
