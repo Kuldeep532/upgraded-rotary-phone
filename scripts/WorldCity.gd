@@ -123,6 +123,7 @@ const VEHICLE_MAX_CONDITION := 100
 var _avatar_moving_timer: float = 0.0
 var _avatar_move_tween: Tween
 var _player_position := Vector3.ZERO
+var _last_non_city_position := Vector3.ZERO
 var _tree_positions: Array[Vector3] = []
 var _building_collision_obstacles: Array[Dictionary] = []
 var _city_district_root: Node3D
@@ -5079,6 +5080,23 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 	var center := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
 	if not force and center == _endless_center_chunk:
 		return
+	var requested_region := EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
+	var requested_setting := String(requested_region.get("setting", "jungle"))
+	var was_in_city := String(_endless_region.get("setting", "")) == "city"
+	if requested_setting == "city" and not was_in_city:
+		if not GameManager.pay_city_access_fee():
+			_player_position = _last_non_city_position
+			_sync_avatar()
+			daisy_alert_requested.emit("You need 80 Nihara Credits for city entry. Earn money from missions or use your bank balance after withdrawing cash.")
+			center = Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
+			if center == _endless_center_chunk:
+				return
+			requested_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
+			requested_setting = String(requested_region.get("setting", "jungle"))
+		else:
+			daisy_alert_requested.emit("City entry fee paid: 80 Nihara Credits.")
+	elif requested_setting != "city":
+		_last_non_city_position = _player_position
 	_endless_center_chunk = center
 	for x in range(center.x - EndlessWorldDirector.ACTIVE_RADIUS, center.x + EndlessWorldDirector.ACTIVE_RADIUS + 1):
 		for z in range(center.y - EndlessWorldDirector.ACTIVE_RADIUS, center.y + EndlessWorldDirector.ACTIVE_RADIUS + 1):
