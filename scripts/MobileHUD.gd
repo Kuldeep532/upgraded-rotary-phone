@@ -257,7 +257,7 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "Move and activate", "body": "In Game Screen Reader Mode, use the same single joystick as normal mode. Keep one finger on the joystick and hold it while moving from the centre toward the direction you want to travel. Slide the same finger to steer without lifting it; release to stop. There are no separate directional movement buttons. The right side has action controls. Tap an action once to hear its name, then double tap that same action to activate it. During a mission decision, swipe up or down to move through choices and double tap the selected choice."},
 	{"title": "Screen reader safety gestures", "body": "Use the single joystick for all player movement; one-finger swipes do not move the player. Two-finger swipes browse or repeat spoken guidance. Four-finger swipe left turns the game reader off; right opens exit confirmation; down opens Quick Actions; up reads the Mission Guide. The Android hardware Back button opens the game's back or pause confirmation. Touching an action control never moves the player. Use one screen reader gesture system at a time during gameplay: Android TalkBack or the built-in Game Screen Reader. You can switch between them in Android or the game settings; the game never changes Android TalkBack."},
 	{"title": "Play and explore", "body": "Walk toward the glowing gold mission marker. Mission choices open automatically when you arrive. In Game Screen Reader Mode, use the same single joystick on the left and double tap right-side action controls. In normal mode, hold and move the joystick on the left to travel, and tap action controls once on the right. Movement and action areas are kept separate so a quick movement gesture does not trigger an action. The world pauses while choices are open."},
-	{"title": "Story speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
+	{"title": "Mission speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
 
@@ -1601,7 +1601,7 @@ func show_profile() -> void:
 	box.add_child(_button("FOLLOWING", func(): show_connections_screen_for_tab("following"), 25, 78.0))
 	var story_partner: Dictionary = GameManager.get_story_partner_profile()
 	var partner_heading := _label(24, ACCENT)
-	partner_heading.text = "MAIN STORY CHARACTER"
+	partner_heading.text = "GUARDIAN COMPANION"
 	box.add_child(partner_heading)
 	var partner_info := _label(21, Color.WHITE)
 	partner_info.text = "Niharika\nFictional Game Character — not a real player.\nNo username or password.\nFollows you: Yes. You follow her: Yes.\nLevel: %d — %s (mirrors your level).\n\n%s" % [int(story_partner.get("level", 1)), String(story_partner.get("rank", "Trail Scout")), String(story_partner.get("bio", ""))]
@@ -2091,13 +2091,13 @@ func show_audio_settings() -> void:
 	var box := _open_modal("audio_settings")
 	box.add_child(_head("AUDIO AND COMFORT", 42, ACCENT))
 	_add_toggle(box, "Reduce movement and visual effects", "reduce_motion")
-	_add_toggle(box, "Optional 3D story scenes", "view_3d")
+	_add_toggle(box, "Optional 3D mission scenes", "view_3d")
 	_add_toggle(box, "Gentle rest reminders", "rest_cues")
 	_add_toggle(box, "Sound and background music", "sound")
 	_add_toggle(box, "Vibration feedback", "vibration")
 	_add_toggle(box, "Action button vibration", "action_vibration")
 	_add_toggle(box, "Warning vibration", "warning_vibration")
-	_add_toggle(box, "Story spoken audio", "live_narration_enabled")
+	_add_toggle(box, "Mission spoken audio", "live_narration_enabled")
 	var volume_label := _label(25, Color.WHITE)
 	volume_label.text = "Sound volume"
 	box.add_child(volume_label)
