@@ -69,7 +69,15 @@ const TACTICAL_MISSION_TYPES := [
 	"high-rise rescue under hostile fire",
 	"island ranger outpost defence",
 	"city hospital supply convoy ambush",
-	"research station hostage rescue"
+	"research station hostage rescue",
+	"forest bandit ambush response",
+	"jungle raider outpost clearance",
+	"forest smuggler interception",
+	"jungle hostile camp defence",
+	"wildlife poacher patrol confrontation",
+	"ranger camp hostage rescue",
+	"jungle convoy ambush response",
+	"forest bridge blockade"
 ]
 
 const LANDMARKS := ["City Rescue Station","Metro Overpass","Riverside Emergency Shelter","Urban Fire Station","City Hospital Helipad","Community Safety Centre","Ranger Rest Stop","Old Watchtower","Wildlife Observation Deck","Rescue Hut","Footbridge","Hilltop Beacon","Research Shelter","Forest Archive","Waterfall Lookout","Mountain Camp","Birdwatching Platform","Medic Station","Ancient Stone Gate","Crystal Overlook","Canopy Rope Bridge","Hidden Cave Entrance","Lost Explorer Camp","Zipline Lookout Tower","Abandoned Ranger Outpost","Monsoon Weather Station","River Ecology Lab","Canopy Research Platform","Community Seed Library","Mountain Radio Relay","Wetland Bird Hide","Forest Learning Centre","Old River Ferry Landing","Crystal Cave Observatory","Ranger Supply Depot"]
@@ -548,7 +556,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		mission_type = field_mission_types[posmod(field_operation_index, field_mission_types.size())]
 	# Regularly mix tactical encounters into wilderness and settlement operations.
 	# Rescue, survival and exploration assignments remain in the same endless rotation.
-	var tactical_slot := operation_slot in [2, 3] or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
+	var tactical_slot := operation_slot in [1, 2, 3] or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
 	if tactical_slot:
 		var tactical_pool: Array[String] = []
 		for tactical_candidate in TACTICAL_MISSION_TYPES:
