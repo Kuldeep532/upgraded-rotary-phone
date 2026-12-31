@@ -1,7 +1,7 @@
 NIGHTRIFT
 
-Godot 4.8 or newer. Mobile-friendly, offline story campaign and endless
-forest adventure with third-person action gameplay.
+Godot 4.8 or newer. Mobile-friendly jungle survival and tactical adventure.
+The generated world is designed around 80% named forest regions and 20% city regions.
 
 HOW TO RUN
 1. Open Godot and select project.godot.
@@ -9,22 +9,38 @@ HOW TO RUN
 3. Android export is available from the Godot project settings.
 
 GAMEPLAY
-The original story campaign remains available alongside Endless Survival.
-Explore procedurally generated regions, complete rescue and ranger missions,
-protect people and wildlife, and continue exploring without a fixed ending.
+Start at the safe base camp, take the active operation, follow the gold marker,
+complete the field objective and any extraction hand-off, then review your
+score and stars. Operations include rescue, survival, wildlife protection,
+supply delivery, repairs, navigation and tactical threat response. Buildings
+have local side tasks. Food, clean water, first aid, safe rest, equipment and
+vehicles support survival.
+
+TRAVEL
+Walk to the world-map terminal beside the starting base camp. The map opens
+when you get close. Choose North, South, East or West to travel to a neighbouring
+generated region, or return to Base Camp. The map stays open after each trip.
+For the current mission, follow the single gold marker.
+
+PLAYER GUIDE
+See PLAYER_GUIDE.md for controls, food and water, building tasks, travel,
+mission completion and private sharing instructions.
 
 ACCESSIBILITY
-Large controls, high contrast, reduced motion, spoken menus, TalkBack support
-and screen-reader guidance are available. The game uses the phone's installed
-speech engine for accessibility guidance.
+Large controls, high contrast, reduced motion, optional spoken menus, TalkBack
+support and screen-reader guidance are available. Game Screen Reader mode is
+off by default and can be enabled from the welcome screen or settings.
 
 AUDIO
 Natural forest, river, rain and storm recordings are mixed with procedural
 sound. Existing story dialogue and offline narration assets are preserved.
 
-ONLINE FEATURES
-Guest play does not require an account. Sign-in is available for invited
-players who want online team features. Public account registration is closed.
+PRIVATE SHARING
+Public account registration is closed. Online accounts are created by the
+administrator for invited players. Team play requires an invited signed-in
+account. Basic guest/offline play remains available to anyone who already has
+the game file, so share the APK only through a private channel. The public
+source repository is not a private download gate.
 
 The story, characters and action gameplay remain original. Third-party assets
 remain subject to their respective licences.
