@@ -1,6 +1,17 @@
 class_name ProceduralAdventure
 extends RefCounted
-## Builds a fresh, repeatable NIGHTRIFT operation from the current world region.
+## Builds a fresh, repeatable Jungle Survivor operation from the current world region.
+
+
+static func _make_solo_variant(generated: Dictionary) -> Dictionary:
+	# Preserve the full mission catalogue and all authored objectives. Solo mode
+	# changes the party guidance only; it must never delete rescue or action content.
+	var solo_mission := generated.duplicate(true)
+	solo_mission["solo_mode"] = true
+	solo_mission["party_mode"] = "solo"
+	solo_mission["recommended_party_size"] = 1
+	solo_mission["team_required"] = false
+	return solo_mission
 
 static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode: bool = true) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -18,7 +29,10 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 		region = EndlessWorldDirector.region_for(region_seed, region_x, region_z)
 	var mission_sequence := GameManager.survival_runs + 1
 	var generated: Dictionary = EndlessWorldDirector.create_mission(region, mission_sequence, GameManager.get_player_name())
-	var mission_data: Dictionary = _make_solo_variant(generated) if solo_mode else generated
+	var mission_data: Dictionary = _make_solo_variant(generated) if solo_mode else generated.duplicate(true)
+	mission_data["solo_mode"] = solo_mode
+	mission_data["party_mode"] = "solo" if solo_mode else "team"
+	mission_data["recommended_party_size"] = 1 if solo_mode else 4
 	# Rotate required travel styles across generated operations. Every method is
 	# completed in the world before the mission decision can be accepted.
 	var travel_modes := ["walk", "vehicle", "aircraft"]
