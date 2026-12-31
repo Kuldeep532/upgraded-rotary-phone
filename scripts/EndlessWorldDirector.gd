@@ -448,7 +448,7 @@ static func generated_city_country(chunk_x: int, chunk_z: int) -> String:
 
 
 static func _is_city_mission_type(mission_type: String) -> bool:
-	for keyword in ["city", "bank", "ATM", "debit card", "cash courier", "market", "shop", "urban", "rail-yard", "high-rise", "marriage hall", "celebration hall", "festival", "bus depot", "railway", "airport", "aircraft", "public park", "community kitchen", "repair shop", "hospital", "police station", "fire station", "school evacuation", "community clean-water", "community first-aid", "community water purification", "clinic", "apartment", "library", "museum", "power station", "rescue centre", "rail station", "hotel", "settlement"]:
+	for keyword in ["city", "bank", "atm", "debit card", "cash courier", "market", "shop", "urban", "rail-yard", "high-rise", "skyscraper", "marriage hall", "celebration hall", "festival", "bus depot", "railway", "metro", "tram", "airport", "aircraft", "public park", "community kitchen", "repair shop", "hospital", "police station", "fire station", "school evacuation", "community clean-water", "community first-aid", "community water purification", "clinic", "apartment", "library", "museum", "power station", "power-grid", "rescue centre", "rail station", "hotel", "settlement", "stadium", "tunnel", "parking", "underpass", "rooftop", "port", "highway", "traffic signal", "terminal", "courthouse", "university", "cinema", "theatre", "gallery", "aquarium", "fuel station", "data centre", "factory", "warehouse", "greenhouse", "water treatment", "recycling centre", "construction site", "pedestrian bridge", "neighbourhood", "neighborhood"]:
 		if mission_type.contains(keyword):
 			return true
 	return false
