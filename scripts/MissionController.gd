@@ -524,13 +524,16 @@ func _finish() -> void:
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes, "mission_run_id": _mission_run_id}
 	var unlocked: Array = []
+	var wallet_before := GameManager.wallet_cash
 	if _free_adventure:
 		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count, _mission_run_id, String(story.get("size", story.get("difficulty", "small"))))
 		result["survival_progress"] = survival_progress
+		result["cash_reward"] = int(survival_progress.get("cash_reward", 0))
 		if bool(survival_progress.get("level_up", false)):
 			unlocked.append("Survival Level %d unlocked." % int(survival_progress.get("level", 1)))
 	else:
 		unlocked = GameManager.record_story_result(String(story["id"]), result)
+		result["cash_reward"] = maxi(0, GameManager.wallet_cash - wallet_before)
 	result["new_achievements"] = unlocked
 	GameManager.clear_journey_checkpoint()
 	var nxt: int = -1
