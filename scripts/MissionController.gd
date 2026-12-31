@@ -88,17 +88,38 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_presented_choice_indices.clear()
 	_last_choice_orders.clear()
 	var saved_story: Dictionary = saved.get("story", {})
+	if saved_story.is_empty() or typeof(saved_story.get("scenes", null)) != TYPE_ARRAY:
+		active = false
+		paused = false
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		feedback.emit("The saved operation could not be restored. Your completed progress is safe; start a new operation to continue.", false)
+		return
 	story = saved_story.duplicate(true)
 	_scenes.clear()
 	for item in story.get("scenes", []):
-		_scenes[String(item.get("id", ""))] = item
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var scene_id := String(item.get("id", "")).strip_edges()
+		if not scene_id.is_empty():
+			_scenes[scene_id] = item
 	var saved_runtime_scenes: Variant = saved.get("runtime_scenes", [])
 	if typeof(saved_runtime_scenes) == TYPE_ARRAY:
 		for runtime_item in saved_runtime_scenes:
 			if typeof(runtime_item) == TYPE_DICTIONARY:
-				var runtime_id := String(runtime_item.get("id", ""))
+				var runtime_id := String(runtime_item.get("id", "")).strip_edges()
 				if not runtime_id.is_empty():
 					_scenes[runtime_id] = runtime_item
+	var saved_current := String(saved.get("current", story.get("start", ""))).strip_edges()
+	if not _scenes.has(saved_current):
+		saved_current = String(story.get("start", "")).strip_edges()
+	if not _scenes.has(saved_current):
+		active = false
+		paused = false
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		feedback.emit("The saved operation is incomplete and could not be reopened. Your completed progress is safe; start a new operation.", false)
+		return
 	_earned = int(saved.get("earned", 0))
 	_possible = int(saved.get("possible", 0))
 	_tips = int(saved.get("tips", 0))
@@ -110,7 +131,7 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_mission_run_id = String(saved.get("mission_run_id", ""))
 	if _mission_run_id.is_empty():
 		_mission_run_id = _create_mission_run_id()
-	_current = String(saved.get("current", story.get("start", "")))
+	_current = saved_current
 	_setting = String(saved.get("setting", story.get("setting", "jungle")))
 	paused = false
 	active = true
@@ -165,11 +186,27 @@ func _begin_story_data(data: Dictionary) -> void:
 	_decision_rng.randomize()
 	_presented_choice_indices.clear()
 	_last_choice_orders.clear()
-	story = data
+	if data.is_empty() or typeof(data.get("scenes", null)) != TYPE_ARRAY:
+		active = false
+		paused = false
+		GameManager.set_clock_running(false)
+		feedback.emit("A new operation could not be prepared. Your saved progress is unchanged; please start the operation again.", false)
+		return
+	story = data.duplicate(true)
 	_scenes.clear()
-	for s in story["scenes"]:
-		var sd: Dictionary = s
-		_scenes[String(sd["id"])] = sd
+	for scene_data in story.get("scenes", []):
+		if typeof(scene_data) != TYPE_DICTIONARY:
+			continue
+		var scene_id := String(scene_data.get("id", "")).strip_edges()
+		if not scene_id.is_empty():
+			_scenes[scene_id] = scene_data
+	var start_id := String(story.get("start", "")).strip_edges()
+	if not _scenes.has(start_id):
+		active = false
+		paused = false
+		GameManager.set_clock_running(false)
+		feedback.emit("The operation route is incomplete and could not be started. Your completed progress is unchanged.", false)
+		return
 	_earned = 0
 	_possible = 0
 	_tips = 0
@@ -229,10 +266,29 @@ func status_text() -> String:
 
 
 func _show(id: String, restore_action_state: bool = false) -> void:
-	_current = id
+	var resolved_id := id.strip_edges()
+	if not _scenes.has(resolved_id):
+		resolved_id = String(story.get("start", "")).strip_edges()
+	if not _scenes.has(resolved_id) or typeof(_scenes.get(resolved_id)) != TYPE_DICTIONARY:
+		active = false
+		paused = false
+		_current = ""
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		feedback.emit("This operation route is incomplete. The operation has been safely stopped; your completed progress remains saved.", false)
+		return
+	var s: Dictionary = _scenes[resolved_id]
+	if typeof(s.get("c", null)) != TYPE_ARRAY:
+		active = false
+		paused = false
+		_current = ""
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		feedback.emit("This mission stage is incomplete. The operation has been safely stopped; your completed progress remains saved.", false)
+		return
+	_current = resolved_id
 	if not restore_action_state:
 		_required_action_complete = false
-	var s: Dictionary = _scenes[id]
 	if s.has("set"):
 		_setting = String(s["set"])
 	_scene_count += 1
