@@ -1506,6 +1506,51 @@ func show_achievements() -> void:
 	call_deferred("_announce_screen_content")
 
 
+func show_bank_screen() -> void:
+	var box := _open_modal("bank")
+	box.add_child(_head("NIGHTRIFT BANK", 42, ACCENT))
+	var account := _label(23, Color.WHITE)
+	var card: Dictionary = GameManager.get_debit_card_details()
+	account.text = "Account holder: " + GameManager.get_player_name()
+	account.text += "\nAccount number: " + String(GameManager.bank_account_id)
+	account.text += "\nWallet cash: " + str(GameManager.wallet_cash) + " " + GameManager.get_currency_name()
+	account.text += "\nBank balance: " + str(GameManager.bank_balance) + " " + GameManager.get_currency_name()
+	account.text += "\nDebit card: " + String(card.get("name", "NIGHTRIFT Debit Card"))
+	account.text += "\nCard ending: " + String(card.get("last_four", "0000"))
+	account.text += "\nCard type: Debit"
+	account.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(account)
+	var amount_label := _label(22, Color.WHITE)
+	amount_label.text = "Enter the amount to deposit or withdraw"
+	box.add_child(amount_label)
+	var amount_input := LineEdit.new()
+	amount_input.placeholder_text = "Amount in Nihara Credits"
+	amount_input.accessibility_name = "Transaction amount"
+	amount_input.custom_minimum_size = Vector2(0, 64)
+	amount_input.add_theme_font_size_override("font_size", 24)
+	amount_input.keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	box.add_child(amount_input)
+	var status := _label(21, GOOD)
+	status.text = "Your card is available for in-game bank transactions. No real money is involved."
+	box.add_child(status)
+	box.add_child(_button("DEPOSIT CASH", func():
+		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
+		if GameManager.deposit_cash(amount):
+			show_bank_screen()
+		else:
+			status.text = "Enter a valid amount that does not exceed your wallet cash."
+	, 24, 76.0))
+	box.add_child(_button("WITHDRAW CASH", func():
+		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
+		if GameManager.withdraw_cash(amount):
+			show_bank_screen()
+		else:
+			status.text = "Enter a valid amount that does not exceed your bank balance."
+	, 24, 76.0))
+	box.add_child(_button("BACK TO PROFILE", show_profile, 24, 76.0))
+	call_deferred("_announce_screen_content")
+
+
 func show_profile() -> void:
 	var box := _open_modal("profile")
 	box.add_child(_head("MY ACCOUNT", 44, ACCENT))
@@ -1516,6 +1561,7 @@ func show_profile() -> void:
 		var guest_note := _label(24, Color.WHITE)
 		guest_note.text = "You are playing as a guest. Sign in to see your player profile, connections and online progress."
 		box.add_child(guest_note)
+		box.add_child(_button("NIGHTRIFT BANK", show_bank_screen, 28, 88.0))
 		box.add_child(_button("Settings", show_settings, 28, 88.0))
 		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
@@ -1532,6 +1578,7 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
+	box.add_child(_button("NIGHTRIFT BANK", show_bank_screen, 28, 88.0))
 	box.add_child(_button("EDIT PROFILE", func(): profile_completion_requested.emit(), 26, 84.0))
 	box.add_child(_button("PLAYER CONNECTIONS", func(): show_connections_screen(), 26, 86.0))
 	box.add_child(_button("CEREMONY HALL", func(): marriage_requested.emit(), 25, 82.0))
