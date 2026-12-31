@@ -4220,6 +4220,61 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 				{"item":"chair","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
 				{"item":"water crate","position":Vector3(0.0, 0.0, -depth * 0.22)}
 			]
+		"bank", "courthouse", "university", "post_office", "data_centre", "research_lab", "weather_station":
+			furniture_set = [
+				{"item":"service desk","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"computer","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"filing cabinet","position":Vector3(width * 0.28, 0.0, depth * 0.2)},
+				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"restaurant", "bakery":
+			furniture_set = [
+				{"item":"food counter","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"food crate","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
+				{"item":"shelf","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"pharmacy", "clinic":
+			furniture_set = [
+				{"item":"medical counter","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"medicine box","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
+				{"item":"first aid kit","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"warehouse", "factory", "recycling_centre", "water_treatment":
+			furniture_set = [
+				{"item":"supply pallet","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
+				{"item":"toolbox","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
+				{"item":"control unit","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"stadium", "cinema", "theatre", "gallery", "aquarium":
+			furniture_set = [
+				{"item":"visitor bench","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
+				{"item":"public information desk","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
+				{"item":"emergency exit sign","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"bus_depot", "metro_station", "parking_garage", "fuel_station", "marina", "rail_station", "transport":
+			furniture_set = [
+				{"item":"service counter","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
+				{"item":"radio battery","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
+				{"item":"locker","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"ranger_lodge", "farmhouse", "emergency_shelter":
+			furniture_set = [
+				{"item":"bed","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
+				{"item":"food crate","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
+				{"item":"water bottle","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"greenhouse":
+			furniture_set = [
+				{"item":"seed tray","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
+				{"item":"watering can","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
+				{"item":"plant pot","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
+		"lighthouse":
+			furniture_set = [
+				{"item":"beacon control","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"radio","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
+				{"item":"toolbox","position":Vector3(0.0, 0.0, -depth * 0.24)}
+			]
 		_:
 			furniture_set = [
 				{"item":"sofa","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
