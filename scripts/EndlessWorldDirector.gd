@@ -436,10 +436,7 @@ static func generated_city_country(chunk_x: int, chunk_z: int) -> String:
 	var city_index := posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000)
 	var fields := String(WORLD_CITY_REFERENCES[posmod(city_index, WORLD_CITY_REFERENCES.size())]).split("|")
 	return String(fields[0])
-	var city_index := posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000)
-	var prefix := CITY_NAME_PREFIXES[int(city_index / CITY_NAME_SUFFIXES.size()) % CITY_NAME_PREFIXES.size()]
-	var suffix := CITY_NAME_SUFFIXES[city_index % CITY_NAME_SUFFIXES.size()]
-	return prefix + suffix
+
 
 static func _is_city_mission_type(mission_type: String) -> bool:
 	for keyword in ["city", "market", "shop", "urban", "rail-yard", "high-rise", "marriage hall", "celebration hall", "festival", "bus depot", "railway", "airport", "aircraft", "public park", "community kitchen", "repair shop", "hospital", "police station", "fire station", "school evacuation", "community clean-water", "community first-aid", "community water purification", "clinic", "apartment", "library", "museum", "power station", "rescue centre", "rail station", "hotel", "settlement"]:
