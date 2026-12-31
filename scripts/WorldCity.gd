@@ -5543,13 +5543,20 @@ func _refresh_bandit_encounter() -> void:
 			break
 	if not is_hostile_mission:
 		return
-	var names := ["Gang lookout","Outpost guard","Outpost captain"]
+	var names := ["Gang lookout","Outpost guard","Outpost captain","Flank scout","Supply route blocker","Veteran enforcer","Perimeter watcher","Armoured patrol","Field commander","Second lookout","Heavy guard","Operations leader"]
+	var roles := ["Lookout","Armoured guard","Elite leader"]
 	var restraint_points := [1, 2, 3]
-	for index in range(3):
-		var angle := (TAU / 3.0) * float(index)
-		var spawn_position := _player_position + Vector3(cos(angle) * 13.0, 0.0, sin(angle) * 13.0 - 5.0)
+	# Hostile operations scale from six opponents and grow gradually with
+	# survival progression, up to twelve. This makes larger operations feel
+	# populated without spawning an uncontrolled crowd at the start.
+	var hostile_count := clampi(6 + int(floor(float(GameManager.get_survival_level()) / 3.0)), 6, 12)
+	for index in range(hostile_count):
+		var angle := (TAU / float(hostile_count)) * float(index)
+		var spawn_radius := 12.0 + float(index % 3) * 1.25
+		var spawn_position := _player_position + Vector3(cos(angle) * spawn_radius, 0.0, sin(angle) * spawn_radius - 5.0)
 		var actor := _create_bandit_actor(spawn_position, index)
-		_bandit_nodes.append({"node":actor,"restraint_points":restraint_points[index],"name":names[index],"phase":float(index) * 1.7,"role":"Elite leader" if index == 2 else ("Armoured guard" if index == 1 else "Lookout")})
+		var role_index := index % roles.size()
+		_bandit_nodes.append({"node":actor,"restraint_points":restraint_points[role_index],"name":names[index],"phase":float(index) * 1.7,"role":roles[role_index]})
 	var cache := Node3D.new()
 	cache.name = "RangerWeaponCache"
 	cache.position = _player_position + Vector3(3.2, 0.0, 2.5)
