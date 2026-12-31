@@ -924,8 +924,16 @@ func get_current_discovered_world_region() -> Dictionary:
 # ---------------------------------------------------------------- local save
 
 func save_game() -> bool:
-	if clock_running and not OS.has_feature("debug") and not has_niharika_guardian_access():
-		safety_last_active_unix = int(Time.get_unix_time_from_system())
+	if not OS.has_feature("debug") and not has_niharika_guardian_access():
+		if clock_running:
+			safety_last_active_unix = int(Time.get_unix_time_from_system())
+		safety_accounts[_active_economy_key] = {
+			"session_play_seconds": session_play_seconds,
+			"safety_break_until_unix": safety_break_until_unix,
+			"safety_window_started_unix": safety_window_started_unix,
+			"safety_sessions_completed": safety_sessions_completed,
+			"safety_last_active_unix": safety_last_active_unix
+		}
 	var user_directory := ProjectSettings.globalize_path("user://")
 	var directory_result := DirAccess.make_dir_recursive_absolute(user_directory)
 	if directory_result != OK and directory_result != ERR_ALREADY_EXISTS:
