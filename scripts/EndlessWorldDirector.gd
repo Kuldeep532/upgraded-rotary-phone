@@ -351,9 +351,6 @@ const SPECIAL_MISSION_ACTIONS := {
 }
 
 
-const CITY_NAME_PREFIXES := ["Ash","Silver","North","East","West","South","Golden","River","Cedar","Crystal","Grand","New","Old","Harbour","Highland","Meadow","Stone","Blue","Green","Sun","Moon","Lake","Iron","Maple","Coral","Pine","Cloud","Red","Bright","Willow","Amber","Summit","Valley","Port","Garden","Metro","Crown","Royal","Vista","Central"]
-const CITY_NAME_SUFFIXES := ["haven","ford","bridge","crest","field","port","gate","view","heights","point","falls","bay","cross","ridge","park","meadows","harbour","junction","gardens","square","quarter","terrace","valley","shore","district"]
-
 const WORLD_CITY_REFERENCES := [
 	"India|Mumbai|Delhi|Bengaluru",
 	"United States|New York|Los Angeles|Chicago",
