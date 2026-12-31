@@ -1,5 +1,5 @@
 extends Node
-## Autoload "GameManager": offline campaign state, healthy play-time tracker,
+## Autoload "GameManager": offline operation progress, healthy play-time tracker,
 ## local JSON save/load in user://, accessibility settings, and a no-op online-sync stub.
 
 signal story_started(index: int)
@@ -136,7 +136,7 @@ func _default_settings() -> Dictionary:
 		"offline_profile_is_admin": false,
 		"selected_power": "verdant_rift",
 		"player_name": "",
-		"profile_bio": "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of Niharika Earth — here for discovery, kindness, and the next great adventure.",
+		"profile_bio": "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of NIGHTRIFT — here for discovery, courage, kindness and the next operation.",
 		"profile_connections": {},
 		"gameplay_portrait_mode": false,
 		"setup_completed": false,
@@ -214,7 +214,7 @@ func get_story_partner_profile() -> Dictionary:
 	return {
 		"id": "niharika_story_partner",
 		"display_name": "Niharika",
-		"label": "Main Story Character · Fictional Game Character",
+		"label": "Squad Companion · Fictional Game Character",
 		"is_real_player": false,
 		"has_username": false,
 		"has_password": false,
@@ -222,7 +222,7 @@ func get_story_partner_profile() -> Dictionary:
 		"player_follows_character": true,
 		"level": get_survival_level(),
 		"rank": get_survival_rank_name(),
-		"bio": "I am the quiet compass of Niharika Earth — a keeper of courage, kindness and the promises that guide every journey. I walk beside the guardian, grow with every level, and remind every explorer that even the wildest world needs a gentle heart. I am a fictional story character, not a real player."
+		"bio": "I am a recurring squad companion in NIGHTRIFT. I stand beside the field team during combat, rescue, survival and exploration operations. I am a fictional game character, not a real player."
 	}
 
 
@@ -665,8 +665,7 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 
 
 func get_chapter_label() -> String:
-	var ch: int = mini(completed_count() + 1, StoryData.count())
-	return "Chapter %d of %d" % [ch, StoryData.count()]
+	return "Operation %d" % (survival_runs + 1)
 
 
 func get_pacing_report() -> Dictionary:
