@@ -13,7 +13,7 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_BACKUP := "user://jungle_guardian_save.backup"
-const SAVE_VERSION := 10
+const SAVE_VERSION := 11
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -62,11 +62,12 @@ const SURVIVAL_RANK_NAMES := [
 	"Diamond Guardian"
 ]
 const REST_CUE_INTERVAL := 600.0
-const SAFETY_WARNING_SECONDS := 900.0
-const SAFETY_LIMIT_SECONDS := 1500.0
-const SAFETY_BREAK_SECONDS := 3600
-const SAFETY_MAX_SESSIONS := 2
+const SAFETY_WARNING_SECONDS := 1200.0
+const SAFETY_LIMIT_SECONDS := 1800.0
+const SAFETY_BREAK_SECONDS := 86400
+const SAFETY_MAX_SESSIONS := 1
 const SAFETY_WINDOW_SECONDS := 86400
+const SAFETY_IDLE_RESET_SECONDS := 7200
 
 var current_story_index: int = 0
 var total_play_seconds: float = 0.0
@@ -88,6 +89,8 @@ var session_play_seconds: float = 0.0
 var safety_break_until_unix: int = 0
 var safety_window_started_unix: int = 0
 var safety_sessions_completed: int = 0
+var safety_last_active_unix: int = 0
+var safety_accounts: Dictionary = {}
 var _safety_warning_sent: bool = false
 var _safety_lock_was_active: bool = false
 
@@ -346,7 +349,7 @@ func has_selected_avatar() -> bool:
 
 
 func _process(delta: float) -> void:
-	var release_safety_enabled := not OS.has_feature("debug")
+	var release_safety_enabled := not OS.has_feature("debug") and not has_niharika_guardian_access()
 	if release_safety_enabled and get_safety_remaining() > 0:
 		return
 	if release_safety_enabled and _safety_lock_was_active:
@@ -400,7 +403,7 @@ func use_safety_extension() -> bool:
 
 
 func get_safety_remaining() -> int:
-	if OS.has_feature("debug"):
+	if OS.has_feature("debug") or has_niharika_guardian_access():
 		return 0
 	var now: int = int(Time.get_unix_time_from_system())
 	if safety_window_started_unix > 0 and now - safety_window_started_unix >= SAFETY_WINDOW_SECONDS:
@@ -423,17 +426,27 @@ func _notification(what: int) -> void:
 
 
 func set_clock_running(value: bool) -> void:
-	if OS.has_feature("debug"):
+	var now := int(Time.get_unix_time_from_system())
+	if OS.has_feature("debug") or has_niharika_guardian_access():
 		clock_running = value
 		return
 	if not value:
+		if clock_running:
+			safety_last_active_unix = now
 		clock_running = false
+		save_game()
 		return
 	if get_safety_remaining() > 0:
 		clock_running = false
 		return
+	# A genuine two-hour break starts a fresh play session. Short pauses keep
+	# the remaining minutes, so stopping at 20 minutes never triggers a lock.
+	if safety_last_active_unix > 0 and now - safety_last_active_unix >= SAFETY_IDLE_RESET_SECONDS:
+		session_play_seconds = 0.0
+		_safety_warning_sent = false
 	if safety_window_started_unix == 0:
-		safety_window_started_unix = int(Time.get_unix_time_from_system())
+		safety_window_started_unix = now
+	safety_last_active_unix = now
 	clock_running = safety_sessions_completed < SAFETY_MAX_SESSIONS
 
 
@@ -648,6 +661,14 @@ func bind_economy_to_account(account_username: String) -> void:
 			bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 		save_game()
 		return
+	# Keep play-time limits separate for each profile on this device.
+	safety_accounts[_active_economy_key] = {
+		"session_play_seconds": session_play_seconds,
+		"safety_break_until_unix": safety_break_until_unix,
+		"safety_window_started_unix": safety_window_started_unix,
+		"safety_sessions_completed": safety_sessions_completed,
+		"safety_last_active_unix": safety_last_active_unix
+	}
 	# Save the previous player's wallet separately before switching identities.
 	economy_accounts[_active_economy_key] = {
 		"wallet_cash": wallet_cash,
@@ -669,6 +690,24 @@ func bind_economy_to_account(account_username: String) -> void:
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
+	var account_safety: Dictionary = safety_accounts.get(account_key, {})
+	if account_safety.is_empty() and account_key == String(settings.get("account_username", "")).strip_edges().to_lower():
+		# Migrate the existing device timer into the account that is signing in.
+		account_safety = {
+			"session_play_seconds": session_play_seconds,
+			"safety_break_until_unix": safety_break_until_unix,
+			"safety_window_started_unix": safety_window_started_unix,
+			"safety_sessions_completed": safety_sessions_completed,
+			"safety_last_active_unix": safety_last_active_unix
+		}
+	safety_accounts[account_key] = account_safety
+	session_play_seconds = maxf(0.0, float(account_safety.get("session_play_seconds", 0.0)))
+	safety_break_until_unix = maxi(0, int(account_safety.get("safety_break_until_unix", 0)))
+	safety_window_started_unix = maxi(0, int(account_safety.get("safety_window_started_unix", 0)))
+	safety_sessions_completed = clampi(int(account_safety.get("safety_sessions_completed", 0)), 0, SAFETY_MAX_SESSIONS)
+	safety_last_active_unix = maxi(0, int(account_safety.get("safety_last_active_unix", 0)))
+	_safety_warning_sent = session_play_seconds >= SAFETY_WARNING_SECONDS
+	_safety_lock_was_active = get_safety_remaining() > 0
 	save_game()
 
 
@@ -894,6 +933,8 @@ func get_current_discovered_world_region() -> Dictionary:
 # ---------------------------------------------------------------- local save
 
 func save_game() -> bool:
+	if clock_running and not OS.has_feature("debug") and not has_niharika_guardian_access():
+		safety_last_active_unix = int(Time.get_unix_time_from_system())
 	var user_directory := ProjectSettings.globalize_path("user://")
 	var directory_result := DirAccess.make_dir_recursive_absolute(user_directory)
 	if directory_result != OK and directory_result != ERR_ALREADY_EXISTS:
@@ -907,6 +948,8 @@ func save_game() -> bool:
 		"safety_break_until_unix": safety_break_until_unix,
 		"safety_window_started_unix": safety_window_started_unix,
 		"safety_sessions_completed": safety_sessions_completed,
+		"safety_last_active_unix": safety_last_active_unix,
+		"safety_accounts": safety_accounts,
 		"story_results": story_results,
 		"journey_checkpoint": journey_checkpoint,
 		"achievements": achievements,
@@ -971,6 +1014,10 @@ func load_game() -> bool:
 	safety_break_until_unix = maxi(0, int(d.get("safety_break_until_unix", 0)))
 	safety_window_started_unix = maxi(0, int(d.get("safety_window_started_unix", 0)))
 	safety_sessions_completed = clampi(int(d.get("safety_sessions_completed", 0)), 0, SAFETY_MAX_SESSIONS)
+	safety_last_active_unix = maxi(0, int(d.get("safety_last_active_unix", 0)))
+	var saved_safety_accounts: Variant = d.get("safety_accounts", {})
+	if typeof(saved_safety_accounts) == TYPE_DICTIONARY:
+		safety_accounts = saved_safety_accounts
 	_safety_lock_was_active = get_safety_remaining() > 0
 	if not _safety_lock_was_active and session_play_seconds >= SAFETY_LIMIT_SECONDS:
 		session_play_seconds = 0.0
