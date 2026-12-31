@@ -150,15 +150,16 @@ async function handle(req: Request, body: Record<string, unknown>) {
   if (action === "create_team") {
     const existing = await currentTeam(user.id);
     if (existing) return reply({ error: "ALREADY_IN_TEAM" }, 409);
-    const activeTeams = await activeTeamCount();
-    if (activeTeams >= MAX_ACTIVE_TEAMS) {
-      return reply({ error: "TEAM_CAPACITY_REACHED", message: "All four online team rooms are currently in use. Please try again when a team finishes." }, 409);
+    const { data, error } = await admin.rpc("create_jungle_team_with_limit", { p_leader_id: user.id });
+    if (error) {
+      if (String(error.message ?? "").includes("TEAM_CAPACITY_REACHED")) {
+        return reply({ error: "TEAM_CAPACITY_REACHED", message: "All four online team rooms are currently in use. Please try again when a team finishes." }, 409);
+      }
+      throw error;
     }
-    const { data: team, error } = await admin.from("game_teams").insert({ leader_id: user.id }).select("*").single();
-    if (error) throw error;
-    const { error: memberError } = await admin.from("game_team_members").insert({ team_id: team.id, user_id: user.id, member_state: "accepted" });
-    if (memberError) throw memberError;
-    return reply({ team_id: team.id, status: "lobby" });
+    const team = Array.isArray(data) ? data[0] : data;
+    if (!team?.team_id) throw new Error("Team room was not created.");
+    return reply({ team_id: team.team_id, status: team.team_status ?? "lobby" });
   }
   if (action === "invite") {
     const team = await currentTeam(user.id);
