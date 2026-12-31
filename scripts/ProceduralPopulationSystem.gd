@@ -24,7 +24,14 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 	rng.seed = int(region.get("seed", 1)) ^ 0x5A17C3
 	var setting := String(region.get("setting", "jungle"))
 	var city := setting == "city"
-	var count := rng.randi_range(4, 6) if city else rng.randi_range(2, 4)
+	var baseline_count := rng.randi_range(4, 6) if city else rng.randi_range(2, 4)
+var logical_population := baseline_count * 100
+var count := rng.randi_range(12, 16) if city else rng.randi_range(6, 9)
+var crowd_count := mini(logical_population, 96 if city else 56)
+set_meta("human_population_multiplier", 100)
+set_meta("human_population_virtual_count", logical_population)
+set_meta("human_population_visible_detail_count", count)
+set_meta("human_population_low_detail_count", crowd_count)
 	_scene_name = String(LIFE_SCENES[rng.randi_range(0, LIFE_SCENES.size() - 1)])
 	set_meta("life_scene_name", _scene_name)
 	set_meta("life_scene_catalogue_size", LIFE_SCENES.size())
@@ -45,6 +52,54 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 		actor.rotation.y = rng.randf_range(0.0, TAU)
 		var target := start + Vector3(rng.randf_range(-14.0, 14.0), 0.0, rng.randf_range(-14.0, 14.0))
 		_walkers.append({"actor":actor,"target":target,"speed":rng.randf_range(0.35,0.72),"rng_seed":rng.randi()})
+	_build_background_crowd(rng, crowd_count)
+
+
+func _build_background_crowd(rng: RandomNumberGenerator, crowd_count: int) -> void:
+	if crowd_count <= 0:
+		return
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.19
+	body_mesh.height = 0.78
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.15
+	head_mesh.height = 0.3
+	var body_multi := MultiMesh.new()
+	body_multi.transform_format = MultiMesh.TRANSFORM_3D
+	body_multi.use_colors = true
+	body_multi.mesh = body_mesh
+	body_multi.instance_count = crowd_count
+	var head_multi := MultiMesh.new()
+	head_multi.transform_format = MultiMesh.TRANSFORM_3D
+	head_multi.use_colors = true
+	head_multi.mesh = head_mesh
+	head_multi.instance_count = crowd_count
+	var clothing := [Color(0.16,0.28,0.42),Color(0.34,0.22,0.16),Color(0.18,0.38,0.26),Color(0.46,0.32,0.22),Color(0.36,0.24,0.42),Color(0.55,0.42,0.24)]
+	for index in range(crowd_count):
+		var point := Vector3(rng.randf_range(-100.0,100.0),0.0,rng.randf_range(-100.0,100.0))
+		var scale_value := rng.randf_range(0.78,1.12)
+		var body_basis := Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(Vector3(scale_value,scale_value,scale_value))
+		body_multi.set_instance_transform(index,Transform3D(body_basis,point+Vector3(0.0,0.83*scale_value,0.0)))
+		head_multi.set_instance_transform(index,Transform3D(Basis().scaled(Vector3.ONE*scale_value),point+Vector3(0.0,1.48*scale_value,0.0)))
+		var shade: Color = clothing[rng.randi_range(0,clothing.size()-1)]
+		body_multi.set_instance_color(index,shade)
+		head_multi.set_instance_color(index,Color(0.48,0.32,0.23).lerp(Color(0.76,0.56,0.4),rng.randf()))
+	var body_instance := MultiMeshInstance3D.new()
+	body_instance.name = "DistantHumanCrowdBodies"
+	body_instance.multimesh = body_multi
+	var body_material := StandardMaterial3D.new()
+	body_material.vertex_color_use_as_albedo = true
+	body_material.roughness = 0.95
+	body_instance.material_override = body_material
+	add_child(body_instance)
+	var head_instance := MultiMeshInstance3D.new()
+	head_instance.name = "DistantHumanCrowdHeads"
+	head_instance.multimesh = head_multi
+	var head_material := StandardMaterial3D.new()
+	head_material.vertex_color_use_as_albedo = true
+	head_material.roughness = 0.95
+	head_instance.material_override = head_material
+	add_child(head_instance)
 
 
 func _roles_for_scene(scene_name: String, city: bool) -> Array:
