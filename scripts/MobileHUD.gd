@@ -420,7 +420,8 @@ func update_contextual_actions(actions: Dictionary) -> void:
 		"teleport_return":"Teleport Back",
 		"flight":"Fly Over",
 		"firecraft":"Signal Fire",
-		"fire":"Shoot"
+		"fire":"Tactical net",
+		"attack":"Close defence"
 	}
 	for action_id in action_names.keys():
 		if bool(actions.get(action_id, false)) and not bool(_last_contextual_actions.get(action_id, false)):
