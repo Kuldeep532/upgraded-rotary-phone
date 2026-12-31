@@ -132,28 +132,45 @@ func _build_transport_hub() -> void:
 	airport_sign.position = Vector3(112.0,10.0,122.0)
 	airport_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(airport_sign)
-	# Four broad road strips form a simple circuit with a visible start/finish marker.
-	var track_colour := Color(0.075,0.085,0.1)
-	var track_parts := [
-		{"size":Vector3(76.0,0.12,7.0),"pos":Vector3(-112.0,0.08,112.0)},
-		{"size":Vector3(76.0,0.12,7.0),"pos":Vector3(-112.0,0.08,158.0)},
-		{"size":Vector3(7.0,0.12,52.0),"pos":Vector3(-146.0,0.08,135.0)},
-		{"size":Vector3(7.0,0.12,52.0),"pos":Vector3(-78.0,0.08,135.0)}
-	]
-	for part in track_parts:
-		var track := BoxMesh.new()
-		track.size = part.size
-		_add_mesh(self,track,track_colour,part.pos)
-	var start_line := BoxMesh.new()
-	start_line.size = Vector3(0.3,0.16,7.0)
-	_add_mesh(self,start_line,Color(0.95,0.95,0.9),Vector3(-112.0,0.2,112.0))
-	var race_sign := Label3D.new()
-	race_sign.text = "RACING CIRCUIT\\nCAR AND BIKE TRACK"
-	race_sign.font_size = 30
-	race_sign.pixel_size = 0.012
-	race_sign.position = Vector3(-112.0,4.0,104.0)
-	race_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(race_sign)
+	# Replace the unrelated racing circuit with a practical rescue-vehicle
+	# staging and driving-skills yard for convoy, ambulance and ranger missions.
+	var yard := BoxMesh.new()
+	yard.size = Vector3(82.0,0.12,58.0)
+	_add_mesh(self,yard,Color(0.16,0.18,0.18),Vector3(-112.0,0.08,135.0))
+	var lane_marking := StandardMaterial3D.new()
+	lane_marking.albedo_color = Color(0.88,0.84,0.68)
+	for lane_z in [112.0,135.0,158.0]:
+		var lane := BoxMesh.new()
+		lane.size = Vector3(74.0,0.035,0.18)
+		var lane_node := _add_mesh(self,lane,lane_marking.albedo_color,Vector3(-112.0,0.17,lane_z))
+		lane_node.material_override = lane_marking
+	for obstacle_index in range(8):
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.08
+		cone.bottom_radius = 0.42
+		cone.height = 0.9
+		cone.radial_segments = 8
+		var x_pos := -142.0 + float(obstacle_index) * 8.5
+		var z_pos := 124.0 if obstacle_index % 2 == 0 else 146.0
+		_add_mesh(self,cone,Color(0.92,0.34,0.12),Vector3(x_pos,0.62,z_pos))
+	for bay_index in range(3):
+		var bay := BoxMesh.new()
+		bay.size = Vector3(15.0,0.08,8.0)
+		_add_mesh(self,bay,Color(0.24,0.28,0.25),Vector3(-137.0 + float(bay_index) * 25.0,0.2,176.0))
+		var bay_label := Label3D.new()
+		bay_label.text = ["AMBULANCE","RANGER","SUPPLY"][bay_index]
+		bay_label.font_size = 22
+		bay_label.pixel_size = 0.012
+		bay_label.position = Vector3(-137.0 + float(bay_index) * 25.0,2.0,176.0)
+		bay_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		add_child(bay_label)
+	var yard_sign := Label3D.new()
+	yard_sign.text = "RESCUE VEHICLE TRAINING YARD\\nCONVOY AND EMERGENCY RESPONSE"
+	yard_sign.font_size = 28
+	yard_sign.pixel_size = 0.012
+	yard_sign.position = Vector3(-112.0,4.0,102.0)
+	yard_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(yard_sign)
 
 func _build_traffic() -> void:
 	var fleet := [
