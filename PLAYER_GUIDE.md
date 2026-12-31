@@ -1,10 +1,10 @@
-# Jungle Survivor — Player Guide
+# NIGHTRIFT — Player Guide
 
 ## What the game is
-Jungle Survivor is a private-group jungle survival and tactical adventure game. Its main world mix is designed around 80% named forest regions and 20% city regions. Operations are standalone: you can complete one, see the result, and start another without following a fixed campaign order.
+NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its main world mix is designed around 80% named forest regions and 20% city regions. Operations are standalone: you can complete one, see the result, and start another without following a fixed campaign order.
 
 ## Start playing
-1. Open Jungle Survivor and choose the offline/guest option for solo play, or sign in with an invited account for team features.
+1. Open NIGHTRIFT and choose the offline/guest option for solo play, or sign in with an invited account for team features.
 2. Choose Start Game / Endless Operations.
 3. The game begins at the safe base camp and creates an operation for the current region.
 4. Read or listen to the mission briefing and its single gold marker objective.
