@@ -3482,10 +3482,10 @@ func _populate_wildlife(scene_id: String) -> void:
 	rng.seed = ProceduralAssetSeeds.seed_for(current, scene_id, "wildlife")
 	# A fresh natural community is selected per story scene. Density is capped
 	# for mobile performance, while the species library itself is intentionally broad.
-	var spawn_count := mini(rng.randi_range(12, 19), candidates.size())
+	var spawn_count := mini(rng.randi_range(18, 26), candidates.size())
 	var survival_level := GameManager.get_survival_level()
 	if scene_id.begins_with("s"):
-		spawn_count = mini(candidates.size(), mini(24, maxi(spawn_count, 12 + int(survival_level / 4))))
+		spawn_count = mini(candidates.size(), mini(30, maxi(spawn_count, 18 + int(survival_level / 4))))
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
@@ -3889,7 +3889,7 @@ func _ensure_city_district(force: bool = false) -> void:
 	for index in range(_building_collision_obstacles.size() - 1, -1, -1):
 		if bool(_building_collision_obstacles[index].get("district", false)):
 			_building_collision_obstacles.remove_at(index)
-	var district_entries := ProceduralCityDistrict.build(_city_district_root, _city_district_seed, 1, center_block.x, center_block.y)
+	var district_entries := ProceduralCityDistrict.build(_city_district_root, _city_district_seed, 2, center_block.x, center_block.y)
 	for entry in district_entries:
 		var building: Dictionary = entry
 		var building_id := String(building.get("building_id", ""))
