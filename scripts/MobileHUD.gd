@@ -1057,11 +1057,9 @@ func show_scene(info: Dictionary) -> void:
 	_current_text = String(info["text"])
 	_current_scene_id = String(info.get("scene_id", ""))
 	if _objective_label != null:
-		var chapter_number := int(info.get("mission_chapter", 0))
-		var chapter_text := ("CAMPAIGN " + str(chapter_number) + "  |  " if chapter_number > 0 else "")
-		var mission_title := String(info.get("header", "Forest mission"))
+		var mission_title := String(info.get("header", "NIGHTRIFT Operation"))
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
-		_current_objective_display = chapter_text + mission_title + "\n" + objective_text
+		_current_objective_display = mission_title + "\n" + objective_text
 		_objective_label.text = _current_objective_display
 		_objective_panel.visible = false
 	var context_actions: Array = info.get("available_actions", ["interact"])
@@ -1444,16 +1442,16 @@ func show_solo_journey_options() -> void:
 	var box := _open_modal("solo_journey")
 	box.add_child(_head("YOUR SOLO JOURNEY", 42, ACCENT))
 	var intro := _label(24, Color.WHITE)
-	intro.text = "A previous journey is saved. You can continue from your last checkpoint or begin a fresh journey. Your completed chapters, achievements and profile will remain saved."
+	intro.text = "A previous operation checkpoint is available. Continue it, or begin a new independent operation. Your survival rank, achievements and profile remain saved."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 	var resume := _button("RESUME WITH PREVIOUS", _resume_saved_journey, 28, 96.0)
 	resume.accessibility_name = "Resume with Previous"
-	resume.accessibility_description = "Continue the saved chapter from its previous checkpoint without resetting progress."
+	resume.accessibility_description = "Continue the saved operation from its last checkpoint without resetting your profile progress."
 	box.add_child(resume)
 	var fresh := _button("START A FRESH GAME", _start_fresh_journey, 28, 96.0)
 	fresh.accessibility_name = "Start a Fresh Game"
-	fresh.accessibility_description = "Start a new story journey from the beginning. Your achievements and completed chapter records remain saved."
+	fresh.accessibility_description = "Start a new standalone operation. Your survival rank and achievements remain saved."
 	box.add_child(fresh)
 	box.add_child(_button("BACK", show_start_game_screen, 24, 78.0))
 	call_deferred("_announce_screen_content")
@@ -1501,19 +1499,8 @@ func show_free_adventure_screen() -> void:
 	call_deferred("_announce_screen_content")
 
 func _continue_campaign() -> void:
-	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
-	var saved_index := int(checkpoint.get("story_index", -1))
-	if saved_index >= 0 and saved_index < StoryData.count():
-		_resume_saved_journey()
-		return
-	for i in StoryData.count():
-		if GameManager.is_story_unlocked(i) and not GameManager.is_story_completed(i):
-			close_modal()
-			story_chosen.emit(i)
-			return
 	close_modal()
-	story_chosen.emit(-7)
-	return
+	story_chosen.emit(-3)
 
 
 func show_achievements() -> void:
@@ -2248,7 +2235,7 @@ func _show_about() -> void:
 	var box := _open_modal("about")
 	box.add_child(_head("ABOUT US", 42, ACCENT))
 	var intro := _label(26, Color.WHITE)
-	intro.text = "NIGHTRIFT is an endless action-adventure game built around repeatable missions, exploration, survival, combat and rescue operations. There is no fixed story campaign or final chapter. Each completed mission leads into another adventure. Protect people, respect wildlife and make thoughtful choices."
+	intro.text = "NIGHTRIFT is an endless action-adventure built around standalone story-driven operations. Every operation has its own briefing, squad roles, objectives and extraction. Take on combat, rescue, survival and exploration missions. There is no fixed campaign or final chapter. Your strength is for surviving and protecting others, not eliminating every other player."
 	box.add_child(intro)
 	var features := _label(24, Color(0.82, 0.94, 0.9))
 	features.text = "Explore forests, cities, mountains and islands. Sprint, climb, swim, use vehicles, fly, teleport and complete action-led rescue objectives. Play solo or join invited friends in shared missions. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
@@ -2600,12 +2587,11 @@ func show_failure(result: Dictionary) -> void:
 	lesson.text = "REAL-LIFE LESSON\n" + String(result.get("lesson", "Pause, check the situation and ask trained people for help."))
 	box.add_child(lesson)
 	if String(result.get("failure_kind", "")) == "survival":
-		box.add_child(_button("Retry Survival Mission", _on_next, 28, 96.0))
+		box.add_child(_button("RETRY OPERATION", _on_next, 28, 96.0))
 	else:
-		var retry_level := clampi(int(result.get("level_number", 1)) - 1, 0, StoryData.count() - 1)
-		box.add_child(_button("Retry this level from the beginning", func():
+		box.add_child(_button("RETRY OPERATION", func():
 			close_modal()
-			story_chosen.emit(retry_level)
+			story_chosen.emit(-3)
 		, 28, 96.0))
 	box.add_child(_button("Return to main menu", func(): show_menu(false), 26, 84.0))
 	call_deferred("_announce_screen_content")
@@ -2614,11 +2600,11 @@ func show_failure(result: Dictionary) -> void:
 func show_summary(r: Dictionary) -> void:
 	_in_story = false
 	var box := _open_modal("summary")
-	box.add_child(_head("VICTORY — SURVIVAL COMPLETE" if bool(r.get("fresh_adventure", false)) else "VICTORY — STORY COMPLETE", 46, GOOD))
+	box.add_child(_head("VICTORY — OPERATION COMPLETE", 46, GOOD))
 	box.add_child(_head(String(r.get("title", "")), 34, ACCENT))
 	var stars: int = int(r.get("stars", 1))
 	var body := _label(30, Color.WHITE)
-	body.text = ("Mission performance: %d%%  (%s%s)\nMission time: %s\nHelpful hints used: %d" if bool(r.get("fresh_adventure", false)) else "Safety skills learned: %d%%  (%s%s)\nJourney time: %s\nHelpful hints used: %d") % [
+	body.text = "Operation performance: %d%%  (%s%s)\nOperation time: %s\nHelpful guidance used: %d" % [
 		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
 		GameManager.format_time(float(r.get("time", 0.0))),
 		int(r.get("tips", 0))]
@@ -2644,25 +2630,8 @@ func show_summary(r: Dictionary) -> void:
 		var award := _label(28, GOOD)
 		award.text = "New achievement unlocked:\n" + "\n".join(PackedStringArray(unlocked))
 		box.add_child(award)
-	if bool(r.get("all_done", false)):
-		var fin := _label(32, GOOD)
-		fin.text = "You finished all eight original stories. Endless survival missions remain available."
-		box.add_child(fin)
-		box.add_child(_button("Continue to Endless Survival", _on_next, 28, 96.0))
-	elif bool(r.get("fresh_adventure", false)):
-		box.add_child(_button("Next Survival Mission", _on_next, 28, 96.0))
-	if not bool(r.get("fresh_adventure", false)) and int(r.get("next_index", -1)) >= 0:
-		var next_note := _label(25, Color(0.8, 0.95, 1.0))
-		next_note.text = "The next level will start automatically in 20 seconds. You can continue sooner."
-		box.add_child(next_note)
-		box.add_child(_button("Continue now", _on_next, 28, 100.0))
-		_summary_auto_advance = create_tween()
-		_summary_auto_advance.tween_interval(20.0)
-		_summary_auto_advance.tween_callback(func():
-			if _modal_kind == "summary":
-				_on_next()
-		)
-	box.add_child(_button("Replay this level", _on_replay, 24, 84.0))
+	box.add_child(_button("NEXT OPERATION", _on_next, 28, 96.0))
+	box.add_child(_button("REPLAY OPERATION", _on_replay, 24, 84.0))
 
 	call_deferred("_announce_screen_content")
 
