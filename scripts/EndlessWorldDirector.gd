@@ -750,6 +750,38 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	var scenes: Array = mission.get("scenes", [])
 	var mission_setting := String(mission.get("setting", region.get("setting", "jungle")))
 	var is_city_mission := mission_setting in ["city", "urban", "forest_city", "city_edge"]
+	# Make the actual mission stages describe the generated environment. The
+	# operation graph and choices remain intact; only mismatched generic field
+	# narration is replaced with a location-appropriate objective.
+	for scene_index in range(scenes.size()):
+		var contextual_scene: Dictionary = scenes[scene_index].duplicate(true)
+		var contextual_id := String(contextual_scene.get("id", ""))
+		contextual_scene["set"] = mission_setting
+		if contextual_id == "s2":
+			if is_city_mission:
+				contextual_scene["objective"] = "Inspect the assigned public site, confirm the request and keep the visitor route clear."
+				contextual_scene["text"] = "The team reaches the public site near %s. Check the service entrance, speak with the responsible staff and identify the safest accessible route. Your protector keeps the visitor area clear, Kavyanshu checks the radio and Daisy watches the team." % String(region.get("landmark", "the community centre"))
+			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake"]:
+				contextual_scene["objective"] = "Survey the water-side route from firm ground and identify the safe access and exit points."
+				contextual_scene["text"] = "The team reaches %s beside %s. Check the bank, current warnings and the marked exit before approaching the water. Keep the rescue equipment ready and observe wildlife from a safe distance." % [String(region.get("landmark", "the river marker")), String(region.get("water_name", "the nearby waterway"))]
+			elif mission_setting in ["mountain", "sunset_ridge", "canopy_highlands", "hidden_caves", "crystal_canyon"]:
+				contextual_scene["objective"] = "Check the marked highland route, slope conditions and the safe return point."
+				contextual_scene["text"] = "The team reaches %s. Check the trail markers, loose ground and weather before moving supplies or approaching the landmark. Keep the radio link open and use the approved route." % String(region.get("landmark", "the ridge shelter"))
+			else:
+				contextual_scene["objective"] = "Investigate the field clue from the marked trail without disturbing wildlife."
+				contextual_scene["text"] = "Daisy gives a short alert near %s. Fresh signs of a %s have been found. Observe from the marked path, record the clue and leave the animal undisturbed." % [String(region.get("water_name", "the nearby pond")), String(region.get("species", ["forest animal"])[0])]
+		elif contextual_id == "s4":
+			if is_city_mission:
+				contextual_scene["objective"] = "Confirm the public site is safe, account for the people and hand over the completed task."
+				contextual_scene["text"] = "The site team confirms the work near %s. Check that visitors can use the clear route, confirm supplies and report the result to the responsible staff." % String(region.get("landmark", "the public site"))
+			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake"]:
+				contextual_scene["objective"] = "Confirm the water-side task is complete and guide the team back by the marked dry route."
+				contextual_scene["text"] = "The water-side task near %s is complete. Account for every team member, secure the equipment and return by the marked bank route. Do not enter unchecked water." % String(region.get("water_name", "the nearby waterway"))
+			elif mission_setting in ["mountain", "sunset_ridge", "canopy_highlands", "hidden_caves", "crystal_canyon"]:
+				contextual_scene["objective"] = "Secure the equipment and confirm everyone can return along the checked highland trail."
+				contextual_scene["text"] = "The highland task is complete near %s. Check the weather, count the team and use the marked return trail rather than an unknown shortcut." % String(region.get("landmark", "the ridge shelter"))
+		scenes[scene_index] = contextual_scene
+	mission["scenes"] = scenes
 	var pressure_pool: Array = CITY_PRESSURE_EVENTS if is_city_mission else FIELD_PRESSURE_EVENTS
 	var pressure_event: Dictionary = pressure_pool[posmod(sequence - 1, pressure_pool.size())].duplicate(true)
 	var pressure_next_scene := "s3"
