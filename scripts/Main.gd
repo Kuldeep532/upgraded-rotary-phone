@@ -591,6 +591,7 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	if not character_id.is_empty():
 		GameManager.set_setting("avatar", character_id, false)
 	GameManager.set_setting("player_name", username, false)
+	GameManager.bind_economy_to_account(username)
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
 	hud.set_team_access_token("")
@@ -622,6 +623,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	if username.to_lower() == "kuldeep":
 		profile_character = "kuldeep"
 	GameManager.set_setting("player_name", username, false)
+	GameManager.bind_economy_to_account(username)
 	GameManager.set_setting("avatar", profile_character, false)
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
 	var assigned_animal := String(profile.get("animal_companion", ""))
@@ -654,6 +656,7 @@ func _on_play_offline_requested() -> void:
 		return
 	GameManager.set_setting("account_mode", "guest", false)
 	GameManager.set_setting("account_username", "Guest", false)
+	GameManager.bind_economy_to_account("guest")
 	GameManager.set_setting("account_full_name", "", false)
 	GameManager.set_setting("account_email", "", false)
 	GameManager.set_setting("is_admin", false, false)
