@@ -554,7 +554,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 10)
 	vb.add_child(top)
 	_title = _label(32, ACCENT)
-	_title.text = "NIGHTRIFT"
+	_title.text = "Jungle Survivor"
 	top.add_child(_title)
 	var menu_btn := _button("GAME MENU", toggle_menu, 26, 72.0)
 	menu_btn.custom_minimum_size = Vector2(150, 72)
@@ -1063,7 +1063,7 @@ func show_scene(info: Dictionary) -> void:
 	_current_text = String(info["text"])
 	_current_scene_id = String(info.get("scene_id", ""))
 	if _objective_label != null:
-		var mission_title := String(info.get("header", "NIGHTRIFT Operation"))
+		var mission_title := String(info.get("header", "Jungle Survivor Operation"))
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
 		_current_objective_display = mission_title + "\n" + objective_text
 		_objective_label.text = _current_objective_display
@@ -1397,7 +1397,7 @@ func show_menu(in_story: bool) -> void:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	_erase_armed = false
 	var box := _open_modal("menu")
-	box.add_child(_head("NIGHTRIFT", 48, ACCENT))
+	box.add_child(_head("Jungle Survivor", 48, ACCENT))
 	var info := _label(24, Color(0.82, 0.94, 0.86))
 	info.text = "Player: %s  |  Guardian Rank: %s  |  Missions completed: %d" % [
 		GameManager.get_player_name(), GameManager.get_survival_rank_name(), GameManager.survival_runs]
@@ -1412,18 +1412,18 @@ func show_menu(in_story: bool) -> void:
 	var operations_heading := _label(22, ACCENT)
 	operations_heading.text = "WHAT WOULD YOU LIKE TO DO?"
 	box.add_child(operations_heading)
+	var profile := _button("SETTINGS", show_profile, 28, 96.0)
+	profile.accessibility_name = "Settings"
+	profile.accessibility_description = "Open player profile, achievements, accessibility, privacy and game settings."
+	box.add_child(profile)
 	var solo := _button("START GAME", show_start_game_screen, 30, 108.0)
 	solo.accessibility_name = "Start Game"
-	solo.accessibility_description = "Start a new NIGHTRIFT operation immediately. No campaign selection or extra setup is needed."
+	solo.accessibility_description = "Start a new Jungle Survivor operation immediately. No campaign selection or extra setup is needed."
 	box.add_child(solo)
-	var team := _button("PLAY WITH TEAM", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Team"
+	var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
+	team.accessibility_name = "Play with Teams"
 	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
 	box.add_child(team)
-	var profile := _button("PROFILE & SETTINGS", show_profile, 26, 88.0)
-	profile.accessibility_name = "Profile and Settings"
-	profile.accessibility_description = "Open settings, player profile, achievements, accessibility, privacy and game information."
-	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
 		resume_note.text = "Your current operation is active. Choose Start Game to continue exploring."
@@ -1438,7 +1438,7 @@ func show_start_game_screen() -> void:
 
 
 func show_solo_journey_options() -> void:
-	# Kept for older menu calls; NIGHTRIFT has no chapter-selection screen.
+	# Kept for older menu calls; Jungle Survivor has no chapter-selection screen.
 	show_start_game_screen()
 
 
@@ -1514,14 +1514,14 @@ func show_achievements() -> void:
 
 func show_bank_screen() -> void:
 	var box := _open_modal("bank")
-	box.add_child(_head("NIGHTRIFT BANK", 42, ACCENT))
+	box.add_child(_head("Survivor Bank", 42, ACCENT))
 	var account := _label(23, Color.WHITE)
 	var card: Dictionary = GameManager.get_debit_card_details()
 	account.text = "Account holder: " + GameManager.get_player_name()
 	account.text += "\nAccount number: " + String(GameManager.bank_account_id)
 	account.text += "\nWallet cash: " + str(GameManager.wallet_cash) + " " + GameManager.get_currency_name()
 	account.text += "\nBank balance: " + str(GameManager.bank_balance) + " " + GameManager.get_currency_name()
-	account.text += "\nDebit card: " + String(card.get("name", "NIGHTRIFT Debit Card"))
+	account.text += "\nDebit card: " + String(card.get("name", "Jungle Survivor Debit Card"))
 	account.text += "\nCard ending: " + String(card.get("last_four", "0000"))
 	account.text += "\nCard type: Debit"
 	account.text += "\nDigital banking: deposit and withdraw from anywhere. No bank visit is required."
@@ -1568,7 +1568,7 @@ func show_profile() -> void:
 		var guest_note := _label(24, Color.WHITE)
 		guest_note.text = "You are playing as a guest. Sign in to see your player profile, connections and online progress."
 		box.add_child(guest_note)
-		box.add_child(_button("NIGHTRIFT BANK", show_bank_screen, 28, 88.0))
+		box.add_child(_button("Survivor Bank", show_bank_screen, 28, 88.0))
 		box.add_child(_button("Settings", show_settings, 28, 88.0))
 		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
@@ -1585,7 +1585,7 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
-	box.add_child(_button("NIGHTRIFT BANK", show_bank_screen, 28, 88.0))
+	box.add_child(_button("Survivor Bank", show_bank_screen, 28, 88.0))
 	box.add_child(_button("EDIT PROFILE", func(): profile_completion_requested.emit(), 26, 84.0))
 	box.add_child(_button("PLAYER CONNECTIONS", func(): show_connections_screen(), 26, 86.0))
 	box.add_child(_button("CEREMONY HALL", func(): marriage_requested.emit(), 25, 82.0))
@@ -2252,18 +2252,18 @@ func _show_game_credits() -> void:
 
 func _show_privacy_policy() -> void:
 	_show_information_page("privacy", "PRIVACY POLICY",
-		"Last updated: 30 December 2026\n\nNIGHTRIFT is designed for offline-first play. You can explore and play solo without creating an online account. Local information such as player settings, accessibility and audio preferences, offline progress, achievements, discovered regions and healthy-play reminders is stored in the app's private storage on your device. It is not automatically uploaded during ordinary offline solo play. Clearing app storage or uninstalling the game may permanently remove it.\n\nPublic self-registration is disabled. If you use an invited online account, the game may process your username, account identifier, selected character, account status and access permissions. A name or recovery email is processed only if you choose to add it to your private profile. Online team features process team membership, invitations, readiness and shared mission-completion records. Power applications, reviews and approved assignments are linked to the relevant account. Passwords are handled by Supabase Authentication.\n\nOnline account, database and real-time team features use Supabase. The connected project is hosted in the Asia-Pacific region. Supabase processes information needed to provide authentication, database and real-time services under its own service terms and privacy practices. External websites and social services opened from the game are operated independently and follow their own privacy policies.\n\nMicrophone access is optional and is requested only when you choose push-to-talk during an online team mission. While you hold the control, live audio packets are sent to the private team room through Supabase Realtime so current team members can hear you. The game does not intentionally record or store voice messages. Other team members may independently record what they hear. Releasing the control stops transmission; leaving the team closes the voice session. Solo play does not need microphone permission.\n\nLocation access is optional. If you request your current location, the game can display the device-provided location on that device. The game does not add those coordinates to your online player profile or send them to your team. You can deny location permission and continue playing.\n\nNIGHTRIFT does not require your phone number, home address, contact list, personal photographs or off-game contact details for ordinary play. The fictional in-game wedding does not require legal identity documents or real-world marriage information.\n\nLocal information remains in app storage until you clear it or uninstall the game, subject to Android device and backup behaviour. Online account and game records are retained as needed to provide online features, maintain account security and meet applicable legal requirements. To ask about, correct or request deletion of an online game account and associated profile or team information, contact kuldeepky538@gmail.com. Some limited records may need to be retained for security, dispute handling or legal reasons. Deleting the app does not automatically delete an online account.\n\nKeep your password private. No internet service or device can be guaranteed completely secure. Public registration, public matchmaking and open public text chat are not available. Parents or guardians should supervise a child's use of invited online accounts and voice chat where appropriate.\n\nFor privacy questions or data requests, contact kuldeepky538@gmail.com. This policy may be updated when features or data practices change.")
+		"Last updated: 30 December 2026\n\nJungle Survivor is designed for offline-first play. You can explore and play solo without creating an online account. Local information such as player settings, accessibility and audio preferences, offline progress, achievements, discovered regions and healthy-play reminders is stored in the app's private storage on your device. It is not automatically uploaded during ordinary offline solo play. Clearing app storage or uninstalling the game may permanently remove it.\n\nPublic self-registration is disabled. If you use an invited online account, the game may process your username, account identifier, selected character, account status and access permissions. A name or recovery email is processed only if you choose to add it to your private profile. Online team features process team membership, invitations, readiness and shared mission-completion records. Power applications, reviews and approved assignments are linked to the relevant account. Passwords are handled by Supabase Authentication.\n\nOnline account, database and real-time team features use Supabase. The connected project is hosted in the Asia-Pacific region. Supabase processes information needed to provide authentication, database and real-time services under its own service terms and privacy practices. External websites and social services opened from the game are operated independently and follow their own privacy policies.\n\nMicrophone access is optional and is requested only when you choose push-to-talk during an online team mission. While you hold the control, live audio packets are sent to the private team room through Supabase Realtime so current team members can hear you. The game does not intentionally record or store voice messages. Other team members may independently record what they hear. Releasing the control stops transmission; leaving the team closes the voice session. Solo play does not need microphone permission.\n\nLocation access is optional. If you request your current location, the game can display the device-provided location on that device. The game does not add those coordinates to your online player profile or send them to your team. You can deny location permission and continue playing.\n\nJungle Survivor does not require your phone number, home address, contact list, personal photographs or off-game contact details for ordinary play. The fictional in-game wedding does not require legal identity documents or real-world marriage information.\n\nLocal information remains in app storage until you clear it or uninstall the game, subject to Android device and backup behaviour. Online account and game records are retained as needed to provide online features, maintain account security and meet applicable legal requirements. To ask about, correct or request deletion of an online game account and associated profile or team information, contact kuldeepky538@gmail.com. Some limited records may need to be retained for security, dispute handling or legal reasons. Deleting the app does not automatically delete an online account.\n\nKeep your password private. No internet service or device can be guaranteed completely secure. Public registration, public matchmaking and open public text chat are not available. Parents or guardians should supervise a child's use of invited online accounts and voice chat where appropriate.\n\nFor privacy questions or data requests, contact kuldeepky538@gmail.com. This policy may be updated when features or data practices change.")
 
 func _show_terms() -> void:
 	_show_information_page("terms", "TERMS AND CONDITIONS",
-		"Last updated: 27 December 2026\n\nNIGHTRIFT is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional. The game is not professional training, and its guidance is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate trained responders.\n\nGuest Mode provides endless solo missions and local progress. Online teams and account-linked powers require an invited account and any required approval or entitlement. Public registration is disabled. Keep your password private and do not use another player's account without permission. Access to advanced features may be suspended if account security or fair play is compromised.\n\nCombat is designed as stylised defensive action to protect people, companions and the environment. Do not use the game to encourage real-world violence, harassment, threats or harm to peaceful wildlife. Treat other players respectfully. Do not share passwords, private addresses or sensitive information in team chat.\n\nPush-to-talk voice chat is optional. You control when your microphone transmits, but other team members can hear and may independently record live audio. Do not transmit private or sensitive information. You are responsible for having permission to use the microphone and for following applicable laws.\n\nDo not attempt to break into accounts, bypass access controls, exploit online services, disrupt other players or misuse the game. Online access may be limited when needed to protect players, accounts or the service.\n\nYour local progress and settings are stored on your device. Online account, team and power information is processed by the game's service providers when you use those features. Clearing app storage or uninstalling the game may remove local progress. External links are provided for convenience; their content and availability are controlled by their owners.\n\nThe game is provided as available. Features may change, be unavailable on some devices or require an internet connection. You are responsible for using the game in a way that is appropriate for your age, health and surroundings. Do not play while driving, crossing roads or doing anything that requires your full attention. Take breaks and stop if you feel discomfort.\n\nThese terms apply subject to applicable law. For questions, contact kuldeepky538@gmail.com.")
+		"Last updated: 27 December 2026\n\nJungle Survivor is a fictional adventure game for entertainment, exploration and general learning. Its characters, missions, wildlife encounters and action scenes are fictional. The game is not professional training, and its guidance is not a substitute for emergency services, medical advice, wildlife experts or instructions from local authorities. Never copy a risky action from a game scene. In a real emergency, move to safety and contact the appropriate trained responders.\n\nGuest Mode provides endless solo missions and local progress. Online teams and account-linked powers require an invited account and any required approval or entitlement. Public registration is disabled. Keep your password private and do not use another player's account without permission. Access to advanced features may be suspended if account security or fair play is compromised.\n\nCombat is designed as stylised defensive action to protect people, companions and the environment. Do not use the game to encourage real-world violence, harassment, threats or harm to peaceful wildlife. Treat other players respectfully. Do not share passwords, private addresses or sensitive information in team chat.\n\nPush-to-talk voice chat is optional. You control when your microphone transmits, but other team members can hear and may independently record live audio. Do not transmit private or sensitive information. You are responsible for having permission to use the microphone and for following applicable laws.\n\nDo not attempt to break into accounts, bypass access controls, exploit online services, disrupt other players or misuse the game. Online access may be limited when needed to protect players, accounts or the service.\n\nYour local progress and settings are stored on your device. Online account, team and power information is processed by the game's service providers when you use those features. Clearing app storage or uninstalling the game may remove local progress. External links are provided for convenience; their content and availability are controlled by their owners.\n\nThe game is provided as available. Features may change, be unavailable on some devices or require an internet connection. You are responsible for using the game in a way that is appropriate for your age, health and surroundings. Do not play while driving, crossing roads or doing anything that requires your full attention. Take breaks and stop if you feel discomfort.\n\nThese terms apply subject to applicable law. For questions, contact kuldeepky538@gmail.com.")
 
 
 func _show_about() -> void:
 	var box := _open_modal("about")
 	box.add_child(_head("ABOUT US", 42, ACCENT))
 	var intro := _label(26, Color.WHITE)
-	intro.text = "NIGHTRIFT is an endless action-adventure built around standalone story-driven operations. Every operation has its own briefing, squad roles, objectives and extraction. Take on combat, rescue, survival and exploration missions. There is no fixed campaign or final chapter. Your strength is for surviving and protecting others, not eliminating every other player."
+	intro.text = "Jungle Survivor is an endless action-adventure built around standalone story-driven operations. Every operation has its own briefing, squad roles, objectives and extraction. Take on combat, rescue, survival and exploration missions. There is no fixed campaign or final chapter. Your strength is for surviving and protecting others, not eliminating every other player."
 	box.add_child(intro)
 	var features := _label(24, Color(0.82, 0.94, 0.9))
 	features.text = "Explore forests, cities, mountains and islands. Sprint, climb, swim, use vehicles, fly, teleport and complete action-led rescue objectives. Play solo or join invited friends in shared missions. Use spoken guidance, clear controls, adjustable text and reduced-motion options."
@@ -2299,7 +2299,7 @@ func _show_contact() -> void:
 
 func show_accessibility_setup() -> void:
 	var box := _open_modal("welcome")
-	box.add_child(_head("WELCOME TO NIGHTRIFT", 42, ACCENT))
+	box.add_child(_head("WELCOME TO Jungle Survivor", 42, ACCENT))
 	var intro := _label(28, Color.WHITE)
 	intro.text = "Welcome. Choose Keep Screen Reader ON for spoken controls and guided movement. Android TalkBack remains independent and is never switched off by the game. You can change this setting later in Profile."
 	box.add_child(intro)
@@ -2323,7 +2323,7 @@ func _focus_setup_reader_choice(control: Control) -> void:
 
 
 func _announce_welcome_screen() -> void:
-	_speak_system_voice("Welcome to NIGHTRIFT. The game's built-in screen reader can be enabled for spoken controls. Choose Keep Screen Reader On for spoken gameplay guidance, Disable Screen Reader for normal touch controls, or Enter Name to continue setup.", 0.82)
+	_speak_system_voice("Welcome to Jungle Survivor. The game's built-in screen reader can be enabled for spoken controls. Choose Keep Screen Reader On for spoken gameplay guidance, Disable Screen Reader for normal touch controls, or Enter Name to continue setup.", 0.82)
 
 
 func _continue_in_normal_mode() -> void:
