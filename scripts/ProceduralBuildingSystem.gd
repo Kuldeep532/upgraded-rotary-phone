@@ -23,7 +23,38 @@ const BUILDING_TYPES := [
 	{"id":"museum","name":"Museum","wall":Color(0.62,0.61,0.55),"trim":Color(0.29,0.28,0.24),"sign":Color(0.35,0.34,0.25),"floors":2,"furniture":"office"},
 	{"id":"power_station","name":"Power Station","wall":Color(0.43,0.49,0.52),"trim":Color(0.18,0.23,0.26),"sign":Color(0.72,0.56,0.2),"floors":1,"furniture":"garage"},
 	{"id":"rescue_centre","name":"Rescue Centre","wall":Color(0.55,0.63,0.58),"trim":Color(0.2,0.31,0.27),"sign":Color(0.16,0.43,0.34),"floors":2,"furniture":"medical"},
-	{"id":"rail_station","name":"Rail Station","wall":Color(0.49,0.56,0.61),"trim":Color(0.2,0.28,0.32),"sign":Color(0.14,0.36,0.5),"floors":2,"furniture":"office"}
+	{"id":"rail_station","name":"Rail Station","wall":Color(0.49,0.56,0.61),"trim":Color(0.2,0.28,0.32),"sign":Color(0.14,0.36,0.5),"floors":2,"furniture":"office"},
+
+	{"id":"bank","name":"Bank","wall":Color(0.58,0.62,0.61),"trim":Color(0.22,0.27,0.29),"sign":Color(0.62,0.52,0.22),"floors":3,"furniture":"office"},
+	{"id":"courthouse","name":"Courthouse","wall":Color(0.72,0.7,0.62),"trim":Color(0.32,0.3,0.26),"sign":Color(0.35,0.34,0.28),"floors":3,"furniture":"office"},
+	{"id":"university","name":"University","wall":Color(0.65,0.62,0.52),"trim":Color(0.25,0.29,0.3),"sign":Color(0.18,0.34,0.42),"floors":4,"furniture":"school"},
+	{"id":"post_office","name":"Post Office","wall":Color(0.68,0.54,0.38),"trim":Color(0.27,0.23,0.18),"sign":Color(0.68,0.32,0.16),"floors":2,"furniture":"office"},
+	{"id":"restaurant","name":"Restaurant","wall":Color(0.62,0.42,0.3),"trim":Color(0.25,0.18,0.15),"sign":Color(0.72,0.38,0.12),"floors":2,"furniture":"shop"},
+	{"id":"bakery","name":"Bakery","wall":Color(0.72,0.58,0.4),"trim":Color(0.32,0.22,0.16),"sign":Color(0.78,0.48,0.18),"floors":1,"furniture":"shop"},
+	{"id":"pharmacy","name":"Pharmacy","wall":Color(0.72,0.76,0.7),"trim":Color(0.2,0.34,0.28),"sign":Color(0.12,0.52,0.34),"floors":2,"furniture":"medical"},
+	{"id":"clinic","name":"Clinic","wall":Color(0.76,0.78,0.72),"trim":Color(0.25,0.37,0.38),"sign":Color(0.14,0.48,0.4),"floors":2,"furniture":"medical"},
+	{"id":"warehouse","name":"Warehouse","wall":Color(0.42,0.46,0.48),"trim":Color(0.2,0.24,0.26),"sign":Color(0.62,0.42,0.16),"floors":1,"furniture":"garage"},
+	{"id":"factory","name":"Factory","wall":Color(0.45,0.48,0.49),"trim":Color(0.2,0.23,0.25),"sign":Color(0.68,0.34,0.16),"floors":2,"furniture":"garage"},
+	{"id":"data_centre","name":"Data Centre","wall":Color(0.35,0.43,0.52),"trim":Color(0.16,0.22,0.3),"sign":Color(0.12,0.58,0.72),"floors":3,"furniture":"office"},
+	{"id":"stadium","name":"Stadium","wall":Color(0.42,0.5,0.42),"trim":Color(0.2,0.27,0.22),"sign":Color(0.76,0.62,0.22),"floors":3,"furniture":"office"},
+	{"id":"cinema","name":"Cinema","wall":Color(0.34,0.36,0.43),"trim":Color(0.18,0.18,0.24),"sign":Color(0.68,0.2,0.24),"floors":3,"furniture":"office"},
+	{"id":"theatre","name":"Theatre","wall":Color(0.52,0.38,0.35),"trim":Color(0.24,0.18,0.18),"sign":Color(0.72,0.52,0.2),"floors":2,"furniture":"office"},
+	{"id":"gallery","name":"Art Gallery","wall":Color(0.72,0.7,0.65),"trim":Color(0.3,0.29,0.26),"sign":Color(0.34,0.48,0.58),"floors":2,"furniture":"office"},
+	{"id":"aquarium","name":"Aquarium","wall":Color(0.34,0.54,0.62),"trim":Color(0.16,0.28,0.34),"sign":Color(0.12,0.58,0.72),"floors":2,"furniture":"office"},
+	{"id":"bus_depot","name":"Bus Depot","wall":Color(0.48,0.54,0.58),"trim":Color(0.2,0.26,0.3),"sign":Color(0.16,0.38,0.62),"floors":1,"furniture":"garage"},
+	{"id":"metro_station","name":"Metro Station","wall":Color(0.46,0.52,0.58),"trim":Color(0.18,0.24,0.3),"sign":Color(0.14,0.44,0.62),"floors":2,"furniture":"office"},
+	{"id":"parking_garage","name":"Parking Garage","wall":Color(0.46,0.48,0.5),"trim":Color(0.2,0.22,0.24),"sign":Color(0.72,0.58,0.2),"floors":4,"furniture":"garage"},
+	{"id":"fuel_station","name":"Fuel Station","wall":Color(0.58,0.56,0.45),"trim":Color(0.24,0.24,0.2),"sign":Color(0.72,0.34,0.12),"floors":1,"furniture":"garage"},
+	{"id":"marina","name":"Marina","wall":Color(0.48,0.58,0.62),"trim":Color(0.2,0.3,0.34),"sign":Color(0.12,0.44,0.62),"floors":2,"furniture":"garage"},
+	{"id":"lighthouse","name":"Lighthouse","wall":Color(0.78,0.76,0.66),"trim":Color(0.28,0.26,0.22),"sign":Color(0.72,0.24,0.16),"floors":4,"furniture":"office"},
+	{"id":"research_lab","name":"Research Laboratory","wall":Color(0.62,0.7,0.72),"trim":Color(0.22,0.3,0.34),"sign":Color(0.16,0.48,0.58),"floors":3,"furniture":"office"},
+	{"id":"weather_station","name":"Weather Station","wall":Color(0.48,0.56,0.58),"trim":Color(0.2,0.26,0.28),"sign":Color(0.72,0.58,0.2),"floors":2,"furniture":"office"},
+	{"id":"ranger_lodge","name":"Ranger Lodge","wall":Color(0.42,0.38,0.28),"trim":Color(0.22,0.18,0.12),"sign":Color(0.18,0.4,0.24),"floors":2,"furniture":"home"},
+	{"id":"farmhouse","name":"Farmhouse","wall":Color(0.66,0.54,0.38),"trim":Color(0.3,0.22,0.14),"sign":Color(0.3,0.42,0.2),"floors":1,"furniture":"home"},
+	{"id":"greenhouse","name":"Greenhouse","wall":Color(0.48,0.62,0.52),"trim":Color(0.2,0.32,0.24),"sign":Color(0.26,0.5,0.28),"floors":1,"furniture":"school"},
+	{"id":"water_treatment","name":"Water Treatment Plant","wall":Color(0.5,0.62,0.65),"trim":Color(0.2,0.3,0.34),"sign":Color(0.14,0.5,0.66),"floors":2,"furniture":"garage"},
+	{"id":"recycling_centre","name":"Recycling Centre","wall":Color(0.48,0.56,0.46),"trim":Color(0.2,0.28,0.2),"sign":Color(0.24,0.58,0.28),"floors":1,"furniture":"garage"},
+	{"id":"emergency_shelter","name":"Emergency Shelter","wall":Color(0.58,0.62,0.56),"trim":Color(0.24,0.3,0.24),"sign":Color(0.18,0.46,0.34),"floors":2,"furniture":"medical"}
 ]
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, requested_type: String = "", width: float = 10.0, depth: float = 9.0, height: float = 14.0) -> Dictionary:
@@ -154,6 +185,37 @@ static func mission_for_type(building_type: String, inventory: Dictionary, rng: 
 		"power_station": [{"kind":"repair","item":"repair toolkit","title":"Power station repair","objective":"Collect the repair toolkit and restore the marked emergency backup unit."}],
 		"rescue_centre": [{"kind":"medical","item":"medical kit","title":"Rescue centre medical supplies","objective":"Recover the marked medical kit and deliver it to the field medic."}],
 		"rail_station": [{"kind":"rescue","item":"traveller","title":"Rail station assistance","objective":"Find the waiting traveller and guide them to the safe help point."}]
+		,"bank": [{"kind":"recover","item":"emergency cash box","title":"Bank emergency recovery","objective":"Recover the protected emergency supply box and deliver it to the response team."}]
+		,"courthouse": [{"kind":"evidence","item":"public records","title":"Courthouse record protection","objective":"Secure the marked public records and hand them to the preservation officer."}]
+		,"university": [{"kind":"rescue","item":"student group","title":"Campus safe-return support","objective":"Guide the waiting students to the marked safe assembly point."}]
+		,"post_office": [{"kind":"recover","item":"dispatch parcel","title":"Postal dispatch recovery","objective":"Recover the emergency dispatch parcel and deliver it to the ranger station."}]
+		,"restaurant": [{"kind":"collect","item":"food supplies","title":"Community meal supply run","objective":"Collect the sealed food supplies and take them to the nearby shelter."}]
+		,"bakery": [{"kind":"collect","item":"bread crates","title":"Bakery shelter delivery","objective":"Collect the marked bread crates and deliver them to the evacuation shelter."}]
+		,"pharmacy": [{"kind":"medical","item":"medicine box","title":"Pharmacy medicine recovery","objective":"Collect the sealed medicine box and deliver it to the field medic."}]
+		,"clinic": [{"kind":"rescue","item":"patient","title":"Clinic patient assistance","objective":"Help the waiting patient reach the safe medical transfer point."}]
+		,"warehouse": [{"kind":"recover","item":"supply pallet","title":"Warehouse supply recovery","objective":"Locate the marked supply pallet and return it to the response convoy."}]
+		,"factory": [{"kind":"repair","item":"control unit","title":"Factory safety repair","objective":"Collect the repair kit and restore the marked safety control unit."}]
+		,"data_centre": [{"kind":"repair","item":"backup unit","title":"Data centre backup recovery","objective":"Restore the emergency backup unit and confirm the building is safe."}]
+		,"stadium": [{"kind":"rescue","item":"spectators","title":"Stadium evacuation","objective":"Guide the waiting spectators through the marked safe exit."}]
+		,"cinema": [{"kind":"rescue","item":"visitors","title":"Cinema visitor evacuation","objective":"Check the public hall and guide visitors to the safe assembly point."}]
+		,"theatre": [{"kind":"rescue","item":"performers","title":"Theatre evacuation support","objective":"Guide the performers and staff to the marked safe exit."}]
+		,"gallery": [{"kind":"evidence","item":"artwork register","title":"Gallery collection protection","objective":"Recover the collection register and deliver it to the preservation team."}]
+		,"aquarium": [{"kind":"rescue","item":"aquarium staff","title":"Aquarium staff assistance","objective":"Help the aquarium staff secure the visitor route and reach the safe exit."}]
+		,"bus_depot": [{"kind":"repair","item":"bus repair kit","title":"Bus depot vehicle recovery","objective":"Collect the repair kit and prepare the marked rescue bus."}]
+		,"metro_station": [{"kind":"rescue","item":"commuters","title":"Metro station assistance","objective":"Guide waiting commuters to the marked safe surface exit."}]
+		,"parking_garage": [{"kind":"rescue","item":"motorists","title":"Parking garage evacuation","objective":"Guide the waiting motorists to the marked safe ground-level exit."}]
+		,"fuel_station": [{"kind":"repair","item":"safety kit","title":"Fuel station safety check","objective":"Collect the safety kit and secure the marked service area."}]
+		,"marina": [{"kind":"rescue","item":"boat crew","title":"Marina crew assistance","objective":"Help the waiting boat crew reach the safe dock and hand-off point."}]
+		,"lighthouse": [{"kind":"repair","item":"beacon unit","title":"Lighthouse beacon repair","objective":"Collect the repair kit and restore the coastal navigation beacon."}]
+		,"research_lab": [{"kind":"recover","item":"research case","title":"Research sample recovery","objective":"Recover the protected research case and deliver it to the field team."}]
+		,"weather_station": [{"kind":"repair","item":"weather radio","title":"Weather station repair","objective":"Restore the weather radio and send the safety report."}]
+		,"ranger_lodge": [{"kind":"rescue","item":"ranger","title":"Ranger lodge assistance","objective":"Find the waiting ranger and guide them to the marked safe point."}]
+		,"farmhouse": [{"kind":"rescue","item":"farm family","title":"Farmhouse safe return","objective":"Guide the waiting family to the marked shelter route."}]
+		,"greenhouse": [{"kind":"collect","item":"seed trays","title":"Greenhouse seed recovery","objective":"Collect the protected seed trays for the community nursery."}]
+		,"water_treatment": [{"kind":"repair","item":"water filter unit","title":"Water treatment repair","objective":"Restore the marked clean-water filter unit."}]
+		,"recycling_centre": [{"kind":"collect","item":"recovery supplies","title":"Recycling centre supply task","objective":"Collect the marked reusable supplies for the community response team."}]
+		,"emergency_shelter": [{"kind":"rescue","item":"shelter residents","title":"Shelter resident assistance","objective":"Check the shelter and guide residents to the marked safe assembly area."}]
+
 	}
 	var options: Array = mission_pool.get(building_type, mission_pool["home"])
 	var chosen: Dictionary = options[rng.randi_range(0, options.size() - 1)].duplicate(true)

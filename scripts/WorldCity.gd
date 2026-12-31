@@ -5154,10 +5154,22 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		surrounding_water.size = Vector2(chunk_size, chunk_size)
 		var sea := _add_endless_mesh(chunk, surrounding_water, Color(0.035, 0.28, 0.48), center + Vector3(0.0, -0.24, 0.0))
 		sea.name = "IslandSurroundingSea"
+		var ocean_shader := Shader.new()
+		ocean_shader.code = "shader_type spatial; render_mode unshaded, cull_disabled; uniform vec3 ocean_tint = vec3(0.025, 0.28, 0.48); void fragment() { float wave = sin(UV.x * 34.0 + TIME * 0.65) * 0.025 + cos(UV.y * 27.0 - TIME * 0.48) * 0.018; ALBEDO = ocean_tint + vec3(wave, wave * 1.25, wave * 1.5); ROUGHNESS = 0.22; }"
+		var ocean_material := ShaderMaterial.new()
+		ocean_material.shader = ocean_shader
+		sea.material_override = ocean_material
+		sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# One deterministic generator replaces dozens of individual scene nodes.
 	# Repeated trees, rocks and ground details are drawn in a small number of batches.
 	var object_summary := ProceduralWorldObjectGenerator.build_region(chunk, region, center, rng)
 	chunk.set_meta("procedural_object_summary", object_summary)
+	# Every streamed region receives a small, living human population. The
+	# region catalogue contains 120 ambient life scenes, selected deterministically.
+	var population := ProceduralPopulationSystem.new()
+	population.name = "LivingPopulation"
+	population.configure(region)
+	chunk.add_child(population)
 	if region_setting == "city":
 		# City regions draw from the same reusable building catalogue.
 		for building_index in range(16):

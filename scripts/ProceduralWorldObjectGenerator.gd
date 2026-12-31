@@ -5,18 +5,26 @@ extends RefCounted
 ## region's compact batches are rendered, never one Node3D per repeated object.
 
 const FOREST_SETTINGS := {
-	"jungle": {"trees": 28, "bushes": 18, "rocks": 16, "logs": 5, "mushrooms": 12},
-	"bamboo_grove": {"trees": 16, "bushes": 22, "rocks": 12, "logs": 4, "mushrooms": 8},
-	"autumn_forest": {"trees": 26, "bushes": 16, "rocks": 14, "logs": 6, "mushrooms": 14},
-	"forest_night": {"trees": 30, "bushes": 16, "rocks": 16, "logs": 5, "mushrooms": 10},
-	"lakeside": {"trees": 18, "bushes": 12, "rocks": 12, "logs": 3, "mushrooms": 6},
-	"river": {"trees": 20, "bushes": 12, "rocks": 14, "logs": 4, "mushrooms": 5},
-	"deep_river": {"trees": 14, "bushes": 8, "rocks": 18, "logs": 3, "mushrooms": 3},
-	"mountain": {"trees": 12, "bushes": 8, "rocks": 24, "logs": 2, "mushrooms": 4},
-	"meadow": {"trees": 8, "bushes": 20, "rocks": 8, "logs": 1, "mushrooms": 8},
+	"jungle": {"trees": 76, "bushes": 48, "rocks": 30, "logs": 12, "mushrooms": 18},
+	"bamboo_grove": {"trees": 58, "bushes": 54, "rocks": 24, "logs": 10, "mushrooms": 16},
+	"autumn_forest": {"trees": 70, "bushes": 42, "rocks": 26, "logs": 12, "mushrooms": 20},
+	"forest_night": {"trees": 72, "bushes": 38, "rocks": 30, "logs": 10, "mushrooms": 16},
+	"lakeside": {"trees": 48, "bushes": 36, "rocks": 26, "logs": 8, "mushrooms": 12},
+	"river": {"trees": 54, "bushes": 34, "rocks": 30, "logs": 9, "mushrooms": 10},
+	"deep_river": {"trees": 38, "bushes": 22, "rocks": 42, "logs": 6, "mushrooms": 6},
+	"mountain": {"trees": 34, "bushes": 24, "rocks": 48, "logs": 5, "mushrooms": 6},
+	"meadow": {"trees": 20, "bushes": 48, "rocks": 18, "logs": 4, "mushrooms": 16},
 	"bamboo_grove": {"trees": 10, "bushes": 18, "rocks": 12, "logs": 3, "mushrooms": 8},
-	"island": {"trees": 0, "bushes": 8, "rocks": 12, "logs": 2, "mushrooms": 4},
-	"city": {"trees": 0, "bushes": 0, "rocks": 0, "logs": 0, "mushrooms": 0}
+	"island": {"trees": 0, "bushes": 22, "rocks": 28, "logs": 6, "mushrooms": 8},
+	"city": {"trees": 0, "bushes": 0, "rocks": 0, "logs": 0, "mushrooms": 0},
+	"waterfall": {"trees": 58, "bushes": 42, "rocks": 34, "logs": 10, "mushrooms": 16},
+	"hut": {"trees": 54, "bushes": 36, "rocks": 28, "logs": 12, "mushrooms": 14},
+	"sunset_ridge": {"trees": 22, "bushes": 24, "rocks": 38, "logs": 5, "mushrooms": 4},
+	"crystal_lake": {"trees": 42, "bushes": 34, "rocks": 28, "logs": 8, "mushrooms": 12},
+	"ancient_ruins": {"trees": 26, "bushes": 28, "rocks": 42, "logs": 8, "mushrooms": 10},
+	"crystal_canyon": {"trees": 10, "bushes": 18, "rocks": 54, "logs": 2, "mushrooms": 3},
+	"canopy_highlands": {"trees": 68, "bushes": 42, "rocks": 22, "logs": 12, "mushrooms": 16},
+	"hidden_caves": {"trees": 8, "bushes": 10, "rocks": 48, "logs": 2, "mushrooms": 8}
 }
 
 static func build_region(parent: Node3D, region: Dictionary, center: Vector3, rng: RandomNumberGenerator) -> Dictionary:
