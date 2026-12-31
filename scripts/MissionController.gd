@@ -225,7 +225,7 @@ func mastery() -> int:
 func status_text() -> String:
 	var mission_number := GameManager.survival_runs + 1
 	var time_left := GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed))
-	return "NIGHTRIFT | Endless Operations | Operation %d | Level %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [mission_number, GameManager.get_survival_level(), GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
+	return "Jungle Survivor | Endless Operations | Operation %d | Level %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [mission_number, GameManager.get_survival_level(), GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
 
 
 func _show(id: String, restore_action_state: bool = false) -> void:
