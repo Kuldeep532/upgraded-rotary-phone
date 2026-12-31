@@ -3483,10 +3483,10 @@ func _populate_wildlife(scene_id: String) -> void:
 	rng.seed = ProceduralAssetSeeds.seed_for(current, scene_id, "wildlife")
 	# A fresh natural community is selected per story scene. Density is capped
 	# for mobile performance, while the species library itself is intentionally broad.
-	var spawn_count := mini(rng.randi_range(18, 26), candidates.size())
+	var spawn_count := mini(rng.randi_range(20, 28), candidates.size())
 	var survival_level := GameManager.get_survival_level()
 	if scene_id.begins_with("s"):
-		spawn_count = mini(candidates.size(), mini(30, maxi(spawn_count, 18 + int(survival_level / 4))))
+		spawn_count = mini(candidates.size(), mini(32, maxi(spawn_count, 22 + int(survival_level / 4))))
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
