@@ -49,6 +49,15 @@ PLAYER GUIDE
 Use the in-game guide and spoken accessibility prompts for controls, food and water,
 building tasks, travel, mission completion and private sharing instructions.
 
+HEALTHY PLAY TIME
+Standard player profiles receive a reminder after 20 minutes of active play.
+Continuing to 30 minutes pauses the game for a 24-hour rest period. Stopping
+before 30 minutes does not trigger the lock; two hours away resets the partial
+timer, while shorter pauses preserve the remaining time. The verified owner
+administrator profile is exempt. Limits are stored separately per profile on
+this device and are not yet synchronised across devices. Debug/testing builds
+do not enforce the release limit.
+
 ACCESSIBILITY
 Large controls, high contrast, reduced motion, optional spoken menus, TalkBack
 support and screen-reader guidance are available. Game Screen Reader mode is
