@@ -1524,6 +1524,7 @@ func show_bank_screen() -> void:
 	account.text += "\nDebit card: " + String(card.get("name", "NIGHTRIFT Debit Card"))
 	account.text += "\nCard ending: " + String(card.get("last_four", "0000"))
 	account.text += "\nCard type: Debit"
+	account.text += "\nDigital banking: deposit and withdraw from anywhere. No bank visit is required."
 	account.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(account)
 	var amount_label := _label(22, Color.WHITE)
@@ -1537,7 +1538,7 @@ func show_bank_screen() -> void:
 	amount_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	box.add_child(amount_input)
 	var status := _label(21, GOOD)
-	status.text = "Your card is available for in-game bank transactions. No real money is involved."
+	status.text = "Digital banking is available from your profile anywhere in the game. No bank visit is needed. This is virtual game money only."
 	box.add_child(status)
 	box.add_child(_button("DEPOSIT CASH", func():
 		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
