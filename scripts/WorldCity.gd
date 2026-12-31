@@ -5645,8 +5645,21 @@ func _update_bandits(delta: float) -> void:
 		offset.y = 0.0
 		var distance := offset.length()
 		if distance > 3.8 and distance < 20.0:
-			# Hostiles approach from their own lanes instead of stacking on one
-			# point. This keeps each opponent readable and leaves room to evade.
+			# Each hostile role uses a different approach pattern. The lookout
+			# circles to pressure the player's route, the armoured guard advances
+			# steadily, and the leader uses faster flanking movement.
+			var role := String(entry.get("role", "Lookout"))
+			var approach_speed := 0.55
+			var flank_strength := 0.0
+			if role == "Lookout":
+				approach_speed = 0.48
+				flank_strength = 0.62
+			elif role == "Armoured guard":
+				approach_speed = 0.40
+				flank_strength = 0.12
+			elif role == "Elite leader":
+				approach_speed = 0.68
+				flank_strength = 0.52
 			var separation := Vector3.ZERO
 			for other_index in range(_bandit_nodes.size()):
 				if other_index == index:
@@ -5659,8 +5672,12 @@ func _update_bandits(delta: float) -> void:
 				var spacing := away.length()
 				if spacing > 0.01 and spacing < 1.8:
 					separation += away.normalized() * ((1.8 - spacing) / 1.8)
-			var move_direction := (offset.normalized() + separation * 1.25).normalized()
-			actor.position += move_direction * delta * 0.55
+			var approach_direction := offset.normalized()
+			var flank_direction := Vector3(-approach_direction.z, 0.0, approach_direction.x)
+			if int(round(float(entry.get("phase", 0.0)) * 10.0)) % 2 == 0:
+				flank_direction = -flank_direction
+			var move_direction := (approach_direction + flank_direction * flank_strength + separation * 1.25).normalized()
+			actor.position += move_direction * delta * approach_speed
 			actor.rotation.y = atan2(offset.x, offset.z)
 		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
 			_bandit_attack_cooldown = 2.4
