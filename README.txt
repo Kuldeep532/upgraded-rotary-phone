@@ -12,10 +12,15 @@ GAMEPLAY
 Start at the safe base camp, take the active operation, follow the gold marker,
 complete the field objective and any extraction hand-off, then review your
 score and stars. Operations include rescue, survival, wildlife protection,
-supply delivery, repairs, navigation and tactical threat response. Buildings
-have local side tasks. Food, clean water, first aid, safe rest, equipment and
-vehicles support survival. Forest fruit trees provide free food; city entry
-uses in-game cash.
+supply delivery, repairs, navigation and tactical threat response. Every
+generated city building has a building-specific ground-floor interior, stock
+props and a local rescue, recovery, repair or supply mission. Completing a
+building side mission awards 120–220 Nihara Credits plus its mission supplies
+or recovery benefit. The airport remains available for rescue flights; the
+unrelated racing circuit has been replaced with a rescue-vehicle training and
+staging yard. Food, clean water, first aid, safe rest, equipment and vehicles
+support survival. Forest fruit trees provide free food; city entry uses
+in-game cash.
 
 ECONOMY AND BANK
 The game currency is Nihara Credits. New local profiles start with 1,500 credits.
