@@ -5394,23 +5394,25 @@ func _update_fish_school(delta: float) -> void:
 
 
 func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenerator) -> void:
-	var fruit_trees := [
-		{"id":"apple_tree","tree":"Apple tree","fruit":"fresh apples","colour":Color(0.82,0.16,0.12)},
-		{"id":"banana_tree","tree":"Banana tree","fruit":"ripe bananas","colour":Color(0.96,0.78,0.16)},
-		{"id":"orange_tree","tree":"Orange tree","fruit":"fresh oranges","colour":Color(0.96,0.42,0.08)},
-		{"id":"mango_tree","tree":"Mango tree","fruit":"ripe mangoes","colour":Color(0.96,0.58,0.12)},
-		{"id":"guava_tree","tree":"Guava tree","fruit":"ripe guavas","colour":Color(0.48,0.68,0.24)},
-		{"id":"papaya_tree","tree":"Papaya tree","fruit":"ripe papayas","colour":Color(0.96,0.48,0.12)},
-		{"id":"jamun_tree","tree":"Jamun tree","fruit":"jamun fruit","colour":Color(0.32,0.18,0.48)},
-		{"id":"lemon_tree","tree":"Lemon tree","fruit":"lemons","colour":Color(0.92,0.84,0.18)}
-	]
 	var logical_forest: Array[Dictionary] = GameManager.get_forest_food_resources(int(parent.get_meta("region_seed", rng.seed)), 1200)
 	parent.set_meta("forage_resources", logical_forest)
 	for index in range(rng.randi_range(12, 18)):
-		var tree_data: Dictionary = fruit_trees[rng.randi_range(0, fruit_trees.size() - 1)]
+		var tree_data: Dictionary = logical_forest[rng.randi_range(0, logical_forest.size() - 1)]
+		var tree_id := String(tree_data.get("id", "apple_tree"))
+		var tree_name := String(tree_data.get("name", "Apple tree"))
+		var fruit_name := String(tree_data.get("fruit", "Apple"))
+		var fruit_colour := Color(0.82,0.16,0.12)
+		match tree_id:
+			"banana_tree": fruit_colour = Color(0.96,0.78,0.16)
+			"orange_tree": fruit_colour = Color(0.96,0.42,0.08)
+			"mango_tree": fruit_colour = Color(0.96,0.58,0.12)
+			"guava_tree": fruit_colour = Color(0.48,0.68,0.24)
+			"papaya_tree": fruit_colour = Color(0.96,0.48,0.12)
+			"jamun_tree": fruit_colour = Color(0.32,0.18,0.48)
+			"lemon_tree": fruit_colour = Color(0.92,0.84,0.18)
 		var tree_position := center + Vector3(rng.randf_range(-104.0, 104.0), 0.0, rng.randf_range(-104.0, 104.0))
 		var tree_root := Node3D.new()
-		tree_root.name = String(tree_data["id"]).capitalize() + "_" + str(index)
+		tree_root.name = tree_id.capitalize() + "_" + str(index)
 		tree_root.position = tree_position
 		var trunk := CylinderMesh.new()
 		trunk.top_radius = 0.18
@@ -5430,9 +5432,9 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 			fruit_mesh.height = 0.22
 			var angle := TAU * float(fruit_index) / 4.0
 			var fruit_position := Vector3(cos(angle) * 0.92, 2.35 + float(fruit_index % 2) * 0.45, sin(angle) * 0.92)
-			_add_endless_mesh(tree_root, fruit_mesh, tree_data["colour"], fruit_position)
+			_add_endless_mesh(tree_root, fruit_mesh, fruit_colour, fruit_position)
 		parent.add_child(tree_root)
-		_pickup_nodes.append({"node":tree_root,"type":"food","name":String(tree_data["fruit"]) + " from " + String(tree_data["tree"])})
+		_pickup_nodes.append({"node":tree_root,"type":"food","name":fruit_name + " from " + tree_name, "resource_id":String(tree_data.get("resource_id", tree_id + "_" + str(index))), "nutrition":int(tree_data.get("nutrition", 18))})
 	var water_node := Node3D.new()
 	water_node.name = "CleanWaterFlask"
 	water_node.position = center + Vector3(rng.randf_range(-20.0, 20.0), 0.25, rng.randf_range(-20.0, 20.0))
