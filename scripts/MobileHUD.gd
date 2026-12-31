@@ -755,7 +755,13 @@ func _build() -> void:
 	_action_column.add_child(_vehicle_button)
 	_building_button = _context_button("ENTER RANGER STATION", "Enter the nearby Ranger Station. The same control lets you leave from inside.", func(): building_requested.emit())
 	_action_column.add_child(_building_button)
-	_station_service_button = _context_button("STATION SERVICE", "Use the nearby Ranger Station facility. The available service is announced when you approach it.", func(): station_service_requested.emit(String(_last_contextual_actions.get("station_service", ""))))
+	_station_service_button = _context_button("STATION SERVICE", "Use the nearby Ranger Station facility. The available service is announced when you approach it.", func():
+		var service := String(_last_contextual_actions.get("station_service", ""))
+		if service == "bank":
+			show_bank_screen()
+		else:
+			station_service_requested.emit(service)
+	)
 	_action_column.add_child(_station_service_button)
 	_power_button = _context_button("GUARDIAN POWER", "Use the guardian action unlocked for your current level.", func(): guardian_power_requested.emit())
 	_power_button.visible = false
