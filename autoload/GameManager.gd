@@ -431,7 +431,7 @@ func set_clock_running(value: bool) -> void:
 	clock_running = safety_sessions_completed < SAFETY_MAX_SESSIONS
 
 
-# ---------------------------------------------------------------- campaign
+# ---------------------------------------------------------------- progression and ranks
 
 func add_karma(points: int, reason: String = "") -> Dictionary:
 	var before := karma_title()
@@ -557,19 +557,15 @@ func record_rescue_completed() -> void:
 
 
 func get_achievement_entries() -> Array:
-	var completed_stories := completed_count()
 	var runs := survival_runs
 	var kills := int(achievements.get("hostiles_defeated", 0))
 	var rescues := int(achievements.get("rescues_completed", 0))
 	var activities := int(achievements.get("world_activities_completed", 0))
 	return [
-		{"name":"First Guardian","description":"Complete your first original story journey.","unlocked":bool(achievements.get("first_journey", false)),"progress":str(completed_stories) + "/" + str(StoryData.count()) + " stories"},
-		{"name":"Careful Guardian","description":"Earn three stars in a story journey.","unlocked":bool(achievements.get("three_star", false)),"progress":"Earn a three-star result"},
-		{"name":"Forest Friend","description":"Complete three original story journeys.","unlocked":bool(achievements.get("halfway_guardian", false)),"progress":str(completed_stories) + "/3 stories"},
-		{"name":"Guardian of the Forest","description":"Complete all original story journeys.","unlocked":bool(achievements.get("all_journeys", false)),"progress":str(completed_stories) + "/" + str(StoryData.count()) + " stories"},
-		{"name":"First Expedition","description":"Complete an Endless Adventure mission.","unlocked":runs >= 1,"progress":str(runs) + "/1 missions"},
-		{"name":"Seasoned Explorer","description":"Complete five Endless Adventure missions.","unlocked":runs >= 5,"progress":str(runs) + "/5 missions"},
-		{"name":"Veteran Explorer","description":"Complete twenty-five Endless Adventure missions.","unlocked":runs >= 25,"progress":str(runs) + "/25 missions"},
+		{"name":"First Mission","description":"Complete your first endless operation.","unlocked":runs >= 1,"progress":str(runs) + "/1 missions"},
+		{"name":"Seasoned Explorer","description":"Complete five endless operations.","unlocked":runs >= 5,"progress":str(runs) + "/5 missions"},
+		{"name":"Veteran Explorer","description":"Complete twenty-five endless operations.","unlocked":runs >= 25,"progress":str(runs) + "/25 missions"},
+		{"name":"Master Pathfinder","description":"Complete one hundred endless operations.","unlocked":runs >= 100,"progress":str(runs) + "/100 missions"},
 		{"name":"First Rescue","description":"Complete a rescue operation.","unlocked":rescues >= 1,"progress":str(rescues) + "/1 rescues"},
 		{"name":"Rescue Specialist","description":"Complete five rescue operations.","unlocked":rescues >= 5,"progress":str(rescues) + "/5 rescues"},
 		{"name":"Defender","description":"Defeat ten hostile attackers.","unlocked":kills >= 10,"progress":str(kills) + "/10 hostile attackers"},
