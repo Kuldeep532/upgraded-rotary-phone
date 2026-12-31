@@ -36,6 +36,15 @@ NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its ma
 ## Jobs and operations
 The mission catalogue contains 330 operation themes and 17 tactical encounter templates. Operations rotate through forest rescue, missing-person searches, wildlife protection, supply delivery, repairs, navigation, storm response, hostile-threat response and city emergency support. Generated operations also include a changing critical incident and an optional field challenge; the optional challenge can be skipped without blocking the main objective. Buildings can contain a local task such as collecting an item, helping a person, or delivering recovered supplies to the entrance. Enter a building when its contextual button appears, complete its local objective, then return to the entrance and confirm the hand-off.
 
+## Hostile encounters
+Hostile encounters appear only in operations that identify a hostile group, such as a raider, gang, smuggler or poacher operation. The group is larger than a few opponents: the encounter generates 8 to 16 hostile characters, with the number increasing as survival levels rise.
+
+1. Read the mission objective and collect the ranger equipment case when its action appears. It supplies the restraint tool and charges.
+2. Use cover and keep civilians, rescued people and wildlife away from the encounter.
+3. Use Close Defence when a hostile attacker is within reach, or Tactical Net when the target is farther away. Tactical Net charges are limited, so use them carefully.
+4. Some tougher opponents need more than one successful restraint. The combat objective completes only after every hostile attacker has been secured.
+5. Return to the gold marker and continue the operation. The game presents the encounter without graphic injury; wildlife is never a combat target.
+
 ## Mission completion
 1. Reach the gold marker and complete any required field action.
 2. Choose the safest suitable mission decision.
