@@ -14,7 +14,16 @@ complete the field objective and any extraction hand-off, then review your
 score and stars. Operations include rescue, survival, wildlife protection,
 supply delivery, repairs, navigation and tactical threat response. Buildings
 have local side tasks. Food, clean water, first aid, safe rest, equipment and
-vehicles support survival.
+vehicles support survival. Forest fruit trees provide free food; city entry
+uses in-game cash.
+
+ECONOMY AND BANK
+The game currency is Nihara Credits. New local profiles start with 1,500 credits.
+Completed small and large operations award cash. The NIGHTRIFT Bank keeps a
+separate wallet and bank balance and provides an in-game NIGHTRIFT Debit Card.
+Players can deposit and withdraw game cash at the bank screen. Entering a city
+costs 80 credits; forest survival resources remain free. The configured game
+cash-supply ceiling is 8.32 quintillion credits (832 billion crore).
 
 TRAVEL
 Walk to the world-map terminal beside the starting base camp. The map opens
@@ -23,8 +32,8 @@ generated region, or return to Base Camp. The map stays open after each trip.
 For the current mission, follow the single gold marker.
 
 PLAYER GUIDE
-See PLAYER_GUIDE.md for controls, food and water, building tasks, travel,
-mission completion and private sharing instructions.
+Use the in-game guide and spoken accessibility prompts for controls, food and water,
+building tasks, travel, mission completion and private sharing instructions.
 
 ACCESSIBILITY
 Large controls, high contrast, reduced motion, optional spoken menus, TalkBack
