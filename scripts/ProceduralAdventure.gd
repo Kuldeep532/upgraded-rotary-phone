@@ -1,7 +1,6 @@
 class_name ProceduralAdventure
 extends RefCounted
-## Builds a fresh endless mission from randomized wildlife-survival and wildlife-rescue story patterns.
-## Procedural adventures remain a separate mode from the unified authored main campaign.
+## Builds a fresh, repeatable NIGHTRIFT operation from the current world region.
 
 static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode: bool = true) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -17,7 +16,7 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 		var region_x := rng.randi_range(-1000000, 1000000)
 		var region_z := rng.randi_range(-1000000, 1000000)
 		region = EndlessWorldDirector.region_for(region_seed, region_x, region_z)
-	var mission_sequence := GameManager.server_campaign_mission_index if GameManager.server_campaign_mission_index > 0 else GameManager.survival_runs + 1
+	var mission_sequence := GameManager.survival_runs + 1
 	var generated: Dictionary = EndlessWorldDirector.create_mission(region, mission_sequence, GameManager.get_player_name())
 	var mission_data: Dictionary = _make_solo_variant(generated) if solo_mode else generated
 	# Rotate required travel styles across generated operations. Every method is
@@ -41,7 +40,3 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 	return mission_data
 
 
-static func append_to_story(story: Dictionary) -> Dictionary:
-	# Keep the authored campaign intact. Procedural operations remain available
-	# through the separate endless-adventure entry point, not mixed into the main plot.
-	return story.duplicate(true)
