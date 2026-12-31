@@ -1,4 +1,4 @@
-JUNGLE SURVIVOR
+NIGHTRIFT
 
 Godot 4.8 or newer. Mobile-friendly jungle survival and tactical adventure.
 The generated world is designed around 80% named forest regions and 20% city regions.
