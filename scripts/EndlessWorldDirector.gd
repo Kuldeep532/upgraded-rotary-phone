@@ -547,24 +547,26 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		else:
 			field_mission_types.append(candidate_name)
 	var operation_slot := posmod(sequence - 1, 5)
+	# Mission category follows the generated world region, not an unrelated
+	# sequence slot. This keeps city assignments inside city regions and field
+	# operations inside wilderness regions while preserving the world mix.
+	var region_is_city := String(region.get("setting", "jungle")) == "city"
 	var mission_type := "wildlife rescue"
-	if operation_slot == 4 and not city_mission_types.is_empty():
-		var city_operation_index := int((sequence - 1) / 5)
-		mission_type = city_mission_types[posmod(city_operation_index, city_mission_types.size())]
+	if region_is_city and not city_mission_types.is_empty():
+		mission_type = city_mission_types[posmod(sequence - 1, city_mission_types.size())]
 	elif not field_mission_types.is_empty():
-		var field_operation_index := sequence - 1 - int((sequence - 1) / 5)
-		mission_type = field_mission_types[posmod(field_operation_index, field_mission_types.size())]
-	# Regularly mix tactical encounters into wilderness and settlement operations.
-	# Rescue, survival and exploration assignments remain in the same endless rotation.
+		mission_type = field_mission_types[posmod(sequence - 1, field_mission_types.size())]
+	# Regularly mix tactical encounters into the same region category.
+	# Rescue, survival and exploration assignments remain in the endless rotation.
 	var tactical_slot := operation_slot in [1, 2, 3] or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
 	if tactical_slot:
 		var tactical_pool: Array[String] = []
 		for tactical_candidate in TACTICAL_MISSION_TYPES:
 			var tactical_name := String(tactical_candidate)
-			if _is_city_mission_type(tactical_name) == (operation_slot == 4):
+			if _is_city_mission_type(tactical_name) == region_is_city:
 				tactical_pool.append(tactical_name)
 		if not tactical_pool.is_empty():
-			mission_type = tactical_pool[posmod(int((sequence - 1) / 5), tactical_pool.size())]
+			mission_type = tactical_pool[posmod(sequence - 1, tactical_pool.size())]
 	# Every catalogue entry keeps its own category; special operations are
 	# part of the 330 operation themes and 17 tactical encounter templates with 144 field variations rather than replacing other entries.
 	if mission_type.contains("signal fire"):
