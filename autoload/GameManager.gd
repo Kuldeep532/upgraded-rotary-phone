@@ -633,6 +633,8 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		return []
 	if not run_id.is_empty():
 		_remember_completed_mission_run(run_id)
+	var reward := NightriftEconomy.mission_reward(result)
+	add_wallet_cash(reward)
 	var newly_unlocked: Array = []
 	var prev: Dictionary = story_results.get(story_id, {})
 	var t: float = float(result.get("time", 0.0))
@@ -879,6 +881,9 @@ func load_game() -> bool:
 			if not clean_run_id.is_empty() and not completed_mission_run_ids.has(clean_run_id):
 				completed_mission_run_ids.append(clean_run_id)
 	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
+	wallet_cash = maxi(0, int(d.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
+	bank_balance = maxi(0, int(d.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
+	bank_account_id = String(d.get("bank_account_id", ""))
 	# Preserve the old score-based level when upgrading saves created before mission-based levels.
 	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
 		survival_runs = int(floor(float(survival_score) / 250.0)) * SURVIVAL_MISSIONS_PER_LEVEL
@@ -887,6 +892,12 @@ func load_game() -> bool:
 		for k in st:
 			if settings.has(k):
 				settings[k] = st[k]
+	if not bool(settings.get("economy_initialized", false)):
+		settings["economy_initialized"] = true
+		if not d.has("wallet_cash"):
+			wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
+	if bank_account_id.is_empty():
+		bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower()))).pad_zeros(10)
 	var saved_avatar := String(settings.get("avatar", ""))
 	if saved_avatar in ["male", "female"]:
 		settings["avatar"] = normalize_avatar_id(saved_avatar)
