@@ -87,7 +87,15 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 		_decision_rng.randomize()
 	_presented_choice_indices.clear()
 	_last_choice_orders.clear()
-	var saved_story: Dictionary = saved.get("story", {})
+	var saved_story_value: Variant = saved.get("story", {})
+	if typeof(saved_story_value) != TYPE_DICTIONARY:
+		active = false
+		paused = false
+		GameManager.set_clock_running(false)
+		GameManager.clear_journey_checkpoint()
+		feedback.emit("The saved operation could not be restored. Your completed progress is safe; start a new operation to continue.", false)
+		return
+	var saved_story: Dictionary = saved_story_value
 	if saved_story.is_empty() or typeof(saved_story.get("scenes", null)) != TYPE_ARRAY:
 		active = false
 		paused = false
@@ -278,7 +286,8 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		feedback.emit("This operation route is incomplete. The operation has been safely stopped; your completed progress remains saved.", false)
 		return
 	var s: Dictionary = _scenes[resolved_id]
-	if typeof(s.get("c", null)) != TYPE_ARRAY:
+	var scene_choices: Variant = s.get("c", null)
+	if not s.has("text") or typeof(scene_choices) != TYPE_ARRAY or scene_choices.is_empty():
 		active = false
 		paused = false
 		_current = ""
@@ -322,7 +331,9 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	var ch: Array = s["c"]
 	var order: Array[int] = []
 	for choice_index in range(ch.size()):
-		order.append(choice_index)
+		var choice_data: Variant = ch[choice_index]
+		if typeof(choice_data) == TYPE_ARRAY and choice_data.size() >= 3:
+			order.append(choice_index)
 	for i in range(order.size() - 1, 0, -1):
 		var j := _decision_rng.randi_range(0, i)
 		var swap_value := order[i]
@@ -397,7 +408,11 @@ func choose(index: int) -> void:
 	var original_index: int = _presented_choice_indices[index]
 	if original_index < 0 or original_index >= ch.size():
 		return
-	var c: Array = ch[original_index]
+	var selected_choice: Variant = ch[original_index]
+	if typeof(selected_choice) != TYPE_ARRAY or selected_choice.size() < 3:
+		feedback.emit("That mission choice is unavailable. Please choose one of the options currently announced.", false)
+		return
+	var c: Array = selected_choice
 	var best := 0
 	for x in ch:
 		var xa: Array = x
