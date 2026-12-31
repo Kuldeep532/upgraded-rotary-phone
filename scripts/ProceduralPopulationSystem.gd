@@ -39,7 +39,7 @@ func configure(region: Dictionary, center: Vector3 = Vector3.ZERO) -> void:
 		actor.build(role)
 		actor.set_expression(["calm","curious","focused","happy"][rng.randi_range(0, 3)])
 		if role in ["male_volunteer","female_volunteer","forest_guide"]:
-			actor.set_equipment(["water_bottle","radio","map"][rng.randi_range(0, 2)])
+			actor.set_equipment([String(["water_bottle","radio","map"][rng.randi_range(0, 2)])])
 		var start := center + Vector3(rng.randf_range(-88.0, 88.0), 0.0, rng.randf_range(-88.0, 88.0))
 		actor.position = start
 		actor.rotation.y = rng.randf_range(0.0, TAU)
