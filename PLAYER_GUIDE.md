@@ -53,5 +53,12 @@ Operations rotate through forest rescue, missing-person searches, wildlife prote
 ## Private sharing
 Public account registration is closed. Online accounts are created by the game administrator for invited players. Team play requires an invited signed-in account. Basic guest/offline play is still available to anyone who already has the game file, so distribute the APK only through a private channel to the friends and family you choose. The public source repository is not itself a private download gate.
 
+## Healthy play-time limits
+- Standard player profiles receive a reminder after 20 minutes of active gameplay.
+- If play continues until 30 minutes, the game pauses and a 24-hour rest period begins. The saved profile and completed progress remain on the device.
+- Stopping before the 30-minute point does not trigger the 24-hour lock. After two hours away from active play, the unfinished timer starts fresh; shorter pauses keep the remaining time.
+- The verified owner administrator profile is exempt. The limit is stored separately for each profile on this device. It is not yet synchronised across multiple devices, so it should not be treated as an account-wide parental-control service.
+- Debug/testing builds do not enforce the release play-time limit.
+
 ## Accessibility
 Large controls, high contrast, reduced motion, optional spoken guidance and TalkBack-friendly interaction are available. In Game Screen Reader mode, touch a control once to hear its name and double-tap to activate it. The screen reader is off by default and can be enabled in the welcome screen or settings.
