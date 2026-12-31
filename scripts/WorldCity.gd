@@ -5580,6 +5580,10 @@ func _refresh_bandit_encounter() -> void:
 	_add_endless_mesh(cache, case_mesh, Color(0.12, 0.3, 0.22), Vector3(0.0, 0.28, 0.0))
 	_stage.add_child(cache)
 	_pickup_nodes.append({"node":cache,"type":"weapon","name":"ranger equipment case"})
+	combat_event.emit(
+		"Hostile group detected. %d attackers are active. Collect the ranger equipment case, use cover and secure every attacker. Keep civilians and wildlife clear." % hostile_count,
+		"warning_soft"
+	)
 
 
 func _create_bandit_actor(spawn_position: Vector3, index: int) -> Node3D:
