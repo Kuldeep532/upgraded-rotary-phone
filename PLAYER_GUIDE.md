@@ -43,6 +43,13 @@ Operations rotate through forest rescue, missing-person searches, wildlife prote
 4. At extraction, account for rescued people, companions and supplies, then confirm the safe hand-off.
 5. The completion screen reports the result, score and star rating. Your completed operation and survival progress are saved locally. Start another operation when ready.
 
+## Friends, family and couples
+- Solo play remains available offline as a guest.
+- Invited signed-in players can connect with friends and family, label a connection (for example friend, sibling, parent or spouse), and invite connected players to a private team.
+- A team can contain up to four players. To keep the small online service manageable, no more than four team rooms can be active at once. A room becomes available again after its team finishes or leaves.
+- The optional in-game marriage feature is separate from mission progress. Both players must have accounts and an existing player connection; one player can send a proposal and the other must accept it. The ceremony is optional and can be attended by invited online players. No real-world legal marriage is created or implied.
+- Keep personal details private. Only connect with people you know, and never share account passwords.
+
 ## Private sharing
 Public account registration is closed. Online accounts are created by the game administrator for invited players. Team play requires an invited signed-in account. Basic guest/offline play is still available to anyone who already has the game file, so distribute the APK only through a private channel to the friends and family you choose. The public source repository is not itself a private download gate.
 
