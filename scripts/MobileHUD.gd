@@ -1166,7 +1166,7 @@ func show_safety_break() -> void:
 	_safety_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_safety_label)
 	var remaining: int = GameManager.get_safety_remaining()
-	var rest_message := "You have reached today's play limit. Your saved journey will be ready tomorrow." if GameManager.safety_sessions_completed >= GameManager.SAFETY_MAX_SESSIONS else "A one-hour rest is required before your next session. Your journey is saved on this device."
+	var rest_message := "You have reached your daily play limit. Your saved journey will be ready after a 24-hour rest. Your progress is safe on this device."
 	_safety_label.text = rest_message + "\nTime remaining: %d hours, %d minutes and %d seconds." % [remaining / 3600, (remaining % 3600) / 60, remaining % 60]
 
 
