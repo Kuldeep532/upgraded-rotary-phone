@@ -296,8 +296,8 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	var bandit_context := context_text.contains("iron veil") or context_text.contains("bandit") or context_text.contains("gang") or context_text.contains("raider") or context_text.contains("poacher") or context_text.contains("smuggler") or context_text.contains("robber") or context_text.contains("stolen supplies") or context_text.contains("hostile outpost") or context_text.contains("armed intruder") or context_text.contains("convoy interception") or context_text.contains("hostile patrol") or context_text.contains("hostile fire")
 	if required_action == "combat" or bandit_context:
 		available_actions.append("combat")
-	elif context_text.contains("dinosaur") or context_text.contains("crocodile") or context_text.contains("wild boar") or context_text.contains("raptor"):
-		available_actions.append("shoot")
+	# Dangerous wildlife is handled through distance, cover and non-harmful
+	# deterrence. Never advertise a firearm action against an animal.
 	if ch.size() > 1:
 		available_actions.append("decide")
 	scene_shown.emit({
