@@ -1432,39 +1432,14 @@ func show_start_game_screen() -> void:
 
 
 func show_solo_journey_options() -> void:
-	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
-	var saved_index := int(checkpoint.get("story_index", -1))
-	var has_saved_journey := saved_index >= 0 and saved_index < StoryData.count()
-	if not has_saved_journey:
-		_continue_campaign()
-		return
-	var box := _open_modal("solo_journey")
-	box.add_child(_head("YOUR SOLO JOURNEY", 42, ACCENT))
-	var intro := _label(24, Color.WHITE)
-	intro.text = "A previous operation checkpoint is available. Continue it, or begin a new independent operation. Your survival rank, achievements and profile remain saved."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(intro)
-	var resume := _button("RESUME WITH PREVIOUS", _resume_saved_journey, 28, 96.0)
-	resume.accessibility_name = "Resume with Previous"
-	resume.accessibility_description = "Continue the saved operation from its last checkpoint without resetting your profile progress."
-	box.add_child(resume)
-	var fresh := _button("START A FRESH GAME", _start_fresh_journey, 28, 96.0)
-	fresh.accessibility_name = "Start a Fresh Game"
-	fresh.accessibility_description = "Start a new standalone operation. Your survival rank and achievements remain saved."
-	box.add_child(fresh)
-	box.add_child(_button("BACK", show_start_game_screen, 24, 78.0))
-	call_deferred("_announce_screen_content")
+	# Kept for older menu calls; NIGHTRIFT has no chapter-selection screen.
+	show_start_game_screen()
 
 
 func _start_fresh_journey() -> void:
 	GameManager.clear_journey_checkpoint()
-	var first_available := 0
-	for i in StoryData.count():
-		if GameManager.is_story_unlocked(i) and not GameManager.is_story_completed(i):
-			first_available = i
-			break
 	close_modal()
-	story_chosen.emit(first_available)
+	story_chosen.emit(-3)
 
 
 func show_free_adventure_screen() -> void:
@@ -2414,11 +2389,9 @@ func _open_after_game_tutorial() -> void:
 
 
 func _resume_saved_journey() -> void:
-	var checkpoint: Dictionary = GameManager.get_journey_checkpoint()
-	var index: int = int(checkpoint.get("story_index", -1))
-	if index >= 0 and index < StoryData.count():
-		close_modal()
-		story_chosen.emit(index)
+	# Legacy story checkpoints are not resumed as fixed chapters.
+	close_modal()
+	story_chosen.emit(-3)
 
 
 func _open_gameplay_tutorial_from_menu() -> void:
