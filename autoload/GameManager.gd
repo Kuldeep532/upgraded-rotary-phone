@@ -13,7 +13,7 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_BACKUP := "user://jungle_guardian_save.backup"
-const SAVE_VERSION := 9
+const SAVE_VERSION := 10
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -80,6 +80,8 @@ var karma_score: int = 0
 var wallet_cash: int = NightriftEconomy.STARTING_WALLET_CASH
 var bank_balance: int = NightriftEconomy.STARTING_BANK_BALANCE
 var bank_account_id: String = ""
+var economy_accounts: Dictionary = {}
+var _active_economy_key: String = "guest"
 var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
@@ -625,7 +627,7 @@ func initialize_economy() -> void:
 		return
 	wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
 	bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
-	bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower() + str(Time.get_unix_time_from_system())))).pad_zeros(10)
+	bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:guest"))).pad_zeros(10)
 	settings["economy_initialized"] = true
 
 
@@ -637,9 +639,42 @@ func get_debit_card_name() -> String:
 	return NightriftEconomy.CARD_NAME
 
 
+func bind_economy_to_account(account_username: String) -> void:
+	var account_key := account_username.strip_edges().to_lower()
+	if account_key.is_empty():
+		account_key = "guest"
+	if account_key == _active_economy_key:
+		if bank_account_id.is_empty():
+			bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
+		save_game()
+		return
+	# Save the previous player's wallet separately before switching identities.
+	economy_accounts[_active_economy_key] = {
+		"wallet_cash": wallet_cash,
+		"bank_balance": bank_balance,
+		"bank_account_id": bank_account_id
+	}
+	if economy_accounts.has(account_key):
+		var saved_account: Dictionary = economy_accounts[account_key]
+		wallet_cash = maxi(0, int(saved_account.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
+		bank_balance = maxi(0, int(saved_account.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
+		bank_account_id = String(saved_account.get("bank_account_id", ""))
+	else:
+		# First sign-in adopts the existing starter wallet. Every later new
+		# profile receives its own independent starter balance on this device.
+		if not economy_accounts.is_empty():
+			wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
+			bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
+		bank_account_id = ""
+	if bank_account_id.is_empty():
+		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
+	_active_economy_key = account_key
+	save_game()
+
+
 func get_debit_card_details() -> Dictionary:
 	if bank_account_id.is_empty():
-		bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower()))).pad_zeros(10)
+		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + _active_economy_key))).pad_zeros(10)
 	return NightriftEconomy.card_details(bank_account_id)
 
 
@@ -882,6 +917,8 @@ func save_game() -> bool:
 		"wallet_cash": wallet_cash,
 		"bank_balance": bank_balance,
 		"bank_account_id": bank_account_id,
+		"active_economy_key": _active_economy_key,
+		"economy_accounts": economy_accounts,
 		"settings": settings,
 	}
 	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
@@ -970,6 +1007,12 @@ func load_game() -> bool:
 	wallet_cash = maxi(0, int(d.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
 	bank_balance = maxi(0, int(d.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
 	bank_account_id = String(d.get("bank_account_id", ""))
+	_active_economy_key = String(d.get("active_economy_key", "guest")).strip_edges().to_lower()
+	if _active_economy_key.is_empty():
+		_active_economy_key = "guest"
+	var saved_economy_accounts: Variant = d.get("economy_accounts", {})
+	if typeof(saved_economy_accounts) == TYPE_DICTIONARY:
+		economy_accounts = saved_economy_accounts
 	# Preserve the old score-based level when upgrading saves created before mission-based levels.
 	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
 		survival_runs = int(floor(float(survival_score) / 250.0)) * SURVIVAL_MISSIONS_PER_LEVEL
@@ -983,7 +1026,7 @@ func load_game() -> bool:
 		if not d.has("wallet_cash"):
 			wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
 	if bank_account_id.is_empty():
-		bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower()))).pad_zeros(10)
+		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + _active_economy_key))).pad_zeros(10)
 	var saved_avatar := String(settings.get("avatar", ""))
 	if saved_avatar in ["male", "female"]:
 		settings["avatar"] = normalize_avatar_id(saved_avatar)
