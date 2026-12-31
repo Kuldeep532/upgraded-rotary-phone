@@ -5543,16 +5543,15 @@ func _refresh_bandit_encounter() -> void:
 			break
 	if not is_hostile_mission:
 		return
-	var names := ["Gang lookout","Outpost guard","Outpost captain","Flank scout","Supply route blocker","Veteran enforcer","Perimeter watcher","Armoured patrol","Field commander","Second lookout","Heavy guard","Operations leader"]
-	var roles := ["Lookout","Armoured guard","Elite leader"]
-	var restraint_points := [1, 2, 3]
-	# Hostile operations scale from six opponents and grow gradually with
-	# survival progression, up to twelve. This makes larger operations feel
-	# populated without spawning an uncontrolled crowd at the start.
-	var hostile_count := clampi(6 + int(floor(float(GameManager.get_survival_level()) / 3.0)), 6, 12)
+	var names := ["Gang lookout","Outpost guard","Outpost captain","Flank scout","Supply route blocker","Veteran enforcer","Perimeter watcher","Armoured patrol","Field commander","Second lookout","Heavy guard","Operations leader","Trail interceptor","Rear-guard scout","Tactical enforcer","Squad coordinator"]
+	var roles := ["Lookout","Armoured guard","Elite leader","Flanker","Scout"]
+	var restraint_points := [1, 2, 3, 2, 1]
+	# Larger encounters use a mixed squad rather than a few repeated opponents.
+	# The cap keeps mobile performance predictable while progression adds pressure.
+	var hostile_count := clampi(8 + int(floor(float(GameManager.get_survival_level()) / 2.0)), 8, 16)
 	for index in range(hostile_count):
 		var angle := (TAU / float(hostile_count)) * float(index)
-		var spawn_radius := 12.0 + float(index % 3) * 1.25
+		var spawn_radius := 13.5 + float(index % 4) * 1.4
 		var spawn_position := _player_position + Vector3(cos(angle) * spawn_radius, 0.0, sin(angle) * spawn_radius - 5.0)
 		var actor := _create_bandit_actor(spawn_position, index)
 		var role_index := index % roles.size()
@@ -5667,6 +5666,12 @@ func _update_bandits(delta: float) -> void:
 			elif role == "Elite leader":
 				approach_speed = 0.68
 				flank_strength = 0.52
+			elif role == "Flanker":
+				approach_speed = 0.76
+				flank_strength = 0.92
+			elif role == "Scout":
+				approach_speed = 0.62
+				flank_strength = 0.78
 			var separation := Vector3.ZERO
 			for other_index in range(_bandit_nodes.size()):
 				if other_index == index:
