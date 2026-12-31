@@ -1408,7 +1408,7 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(operations_heading)
 	var solo := _button("START GAME", show_start_game_screen, 30, 108.0)
 	solo.accessibility_name = "Start Game"
-	solo.accessibility_description = "Start the Endless Survival Adventure immediately at the protected landing lobby. No mode selection or team setup is needed."
+	solo.accessibility_description = "Start a new NIGHTRIFT operation immediately. No campaign selection or extra setup is needed."
 	box.add_child(solo)
 	var team := _button("PLAY WITH TEAM", func(): team_requested.emit(), 28, 100.0)
 	team.accessibility_name = "Play with Team"
@@ -1420,14 +1420,13 @@ func show_menu(in_story: bool) -> void:
 	box.add_child(profile)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
-		resume_note.text = "Your current journey is saved. Choose Start Game to continue."
+		resume_note.text = "Your current operation is active. Choose Start Game to continue exploring."
 		box.add_child(resume_note)
 	call_deferred("_announce_screen_content")
 
 
 func show_start_game_screen() -> void:
-	# One tap starts the single Endless Survival Adventure. No mode picker,
-	# destination menu, or extra setup screen sits between the player and play.
+	# One tap starts a new standalone operation. No campaign or chapter selection is needed.
 	close_modal()
 	story_chosen.emit(-3)
 

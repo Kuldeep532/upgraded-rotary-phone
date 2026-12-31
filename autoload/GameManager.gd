@@ -200,7 +200,7 @@ func get_player_name() -> String:
 func get_profile_bio() -> String:
 	var bio := String(settings.get("profile_bio", "")).strip_edges()
 	if bio.is_empty():
-		bio = "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of Niharika Earth — here for discovery, kindness, and the next great adventure."
+		bio = "I explore with courage, build with purpose, and believe every journey is better when we protect one another. Guardian of NIGHTRIFT — here for discovery, kindness and the next operation."
 	return bio
 
 

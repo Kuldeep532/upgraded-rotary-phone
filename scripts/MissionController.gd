@@ -251,20 +251,6 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	if not replay_detail_line.is_empty():
 		scene_text += "\n\n" + replay_detail_line
 	if _scene_count == 1:
-		var opening_hooks := [
-			"A sharp whistle cuts through the canopy. A school group is waiting at the first fork, and storm clouds are moving in. Your first decision starts the adventure.",
-			"A visitor calls from the waterfall deck. The safety inspection begins now, before the rising mist hides the warning signs.",
-			"The river route has changed overnight. A family needs the clinic path, and the current is already moving faster.",
-			"A lightning warning crackles over the radio. Visitors are still on the open ridge, and the storm is closing in.",
-			"After the storm, a cracked riverbank and a damaged wildlife habitat need attention before the volunteers arrive.",
-			"A strange symbol appears in every field log. The ranger team needs your help to uncover the Northwatch mystery.",
-			"A bell rings once from the Northwatch ridge, although the station log says nobody is there. Kavya asks you to verify the signal safely.",
-			"A new voice answers beyond the old bell. The final chapter begins with one rule: record what is heard, verify every clue and protect the team.",
-			"A distress call comes from a high mountain pass. Niharika joins you to find the hikers, respect the wildlife and guide everyone back safely.",
-			"A green aurora wakes beneath the Sal forest. {PLAYER} and Niharika discover the Verdant Signal and the first protective power of the Canopy Guardians."
-		]
-		if story_index >= 0 and story_index < opening_hooks.size():
-			scene_text = opening_hooks[story_index] + "\n\n" + scene_text
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
 	var required_action := String(s.get("required_action", "")).to_lower()
@@ -334,8 +320,6 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"time_limit_seconds": _time_limit_seconds,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
-		"mission_chapter": int(s.get("campaign_chapter", story_index + 1)) if story_index >= 0 else 0,
-		"mission_chapter_title": String(s.get("campaign_chapter_title", "")),
 		"mission_kind": "COMBAT OPERATION" if required_action == "combat" else ("RESCUE OPERATION" if context_text.contains("rescue") or context_text.contains("evacuation") else ("SURVIVAL OPERATION" if context_text.contains("survival") or context_text.contains("storm") or context_text.contains("shelter") else "FIELD OPERATION")),
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),

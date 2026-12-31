@@ -1178,8 +1178,8 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	# NIGHTRIFT has no authored story campaign. Legacy positive indices and old
-	# continuation values safely enter the endless mission loop instead.
+	# Each standard start opens a standalone, story-driven NIGHTRIFT operation.
+	# Older saved story indices are accepted only as compatibility inputs.
 	var activity_index := index if index in [-4, -5, -6] else -3
 	_launch_story(activity_index)
 

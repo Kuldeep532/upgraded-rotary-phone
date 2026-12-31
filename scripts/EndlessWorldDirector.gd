@@ -456,34 +456,6 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 				tactical_pool.append(tactical_name)
 		if not tactical_pool.is_empty():
 			mission_type = tactical_pool[posmod(int((sequence - 1) / 5), tactical_pool.size())]
-	var completed_field_missions := int(GameManager.survival_runs)
-	var advanced_city_operations := [
-		"city hospital patient transport coordination",
-		"urban apartment block evacuation support",
-		"city metro lost commuter reunion",
-		"city storm drain inspection",
-		"city ambulance route clearance",
-		"city emergency radio relay restoration",
-		"urban construction site public safety report",
-		"city airport terminal emergency supply check"
-	]
-	var elite_city_operations := [
-		"city power outage neighbourhood welfare check",
-		"urban rooftop water tank safety inspection",
-		"urban pedestrian bridge safety patrol",
-		"city night market crowd assistance",
-		"city railway lost property recovery"
-	]
-	var city_operation_locked := false
-	var city_unlock_requirement := 0
-	if mission_type in advanced_city_operations and completed_field_missions < 5:
-		city_operation_locked = true
-		city_unlock_requirement = 5
-		mission_type = "city market supply delivery"
-	elif mission_type in elite_city_operations and completed_field_missions < 12:
-		city_operation_locked = true
-		city_unlock_requirement = 12
-		mission_type = "city market supply delivery"
 	# Every catalogue entry keeps its own category; special operations are
 	# part of the 262 operation themes with 144 field variations rather than replacing other entries.
 	if mission_type.contains("signal fire"):
