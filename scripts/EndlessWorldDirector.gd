@@ -758,7 +758,10 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 		var contextual_id := String(contextual_scene.get("id", ""))
 		var local_species: Array = region.get("species", ["forest animal"])
 		var species_name := String(local_species[0]) if not local_species.is_empty() else "forest animal"
-		contextual_scene["set"] = mission_setting
+		# Preserve authored scene locations (for example the dedicated river-crossing stage).
+		# Only the two generic context stages inherit the operation location.
+		if contextual_id in ["s2", "s4"]:
+			contextual_scene["set"] = mission_setting
 		if contextual_id == "s2":
 			if is_city_mission:
 				contextual_scene["objective"] = "Inspect the assigned public site, confirm the request and keep the visitor route clear."
