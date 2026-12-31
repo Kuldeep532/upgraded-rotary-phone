@@ -21,7 +21,7 @@ ECONOMY AND BANK
 The game currency is Nihara Credits. New local profiles start with 1,500 credits.
 Completed small and large operations award cash. The NIGHTRIFT Bank keeps a
 separate wallet and bank balance and provides an in-game NIGHTRIFT Debit Card.
-Players can deposit and withdraw game cash at the bank screen. Entering a city
+Players can open digital banking from My Account anywhere in the game; no physical bank visit is needed. Deposits and withdrawals move credits instantly between that player's wallet and bank balance. Each signed-in profile has a separate local wallet on the device. Online login is used for identity and team play; the game world and economy remain offline, and wallet balances are not yet synced between devices. Entering a city
 costs 80 credits; forest survival resources remain free. The configured game
 cash-supply ceiling is 8.32 quintillion credits (832 billion crore).
 
