@@ -691,15 +691,6 @@ func bind_economy_to_account(account_username: String) -> void:
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
 	var account_safety: Dictionary = safety_accounts.get(account_key, {})
-	if account_safety.is_empty() and account_key == String(settings.get("account_username", "")).strip_edges().to_lower():
-		# Migrate the existing device timer into the account that is signing in.
-		account_safety = {
-			"session_play_seconds": session_play_seconds,
-			"safety_break_until_unix": safety_break_until_unix,
-			"safety_window_started_unix": safety_window_started_unix,
-			"safety_sessions_completed": safety_sessions_completed,
-			"safety_last_active_unix": safety_last_active_unix
-		}
 	safety_accounts[account_key] = account_safety
 	session_play_seconds = maxf(0.0, float(account_safety.get("session_play_seconds", 0.0)))
 	safety_break_until_unix = maxi(0, int(account_safety.get("safety_break_until_unix", 0)))
@@ -1060,6 +1051,14 @@ func load_game() -> bool:
 	var saved_economy_accounts: Variant = d.get("economy_accounts", {})
 	if typeof(saved_economy_accounts) == TYPE_DICTIONARY:
 		economy_accounts = saved_economy_accounts
+	if safety_accounts.is_empty():
+		safety_accounts[_active_economy_key] = {
+			"session_play_seconds": session_play_seconds,
+			"safety_break_until_unix": safety_break_until_unix,
+			"safety_window_started_unix": safety_window_started_unix,
+			"safety_sessions_completed": safety_sessions_completed,
+			"safety_last_active_unix": safety_last_active_unix
+		}
 	# Preserve the old score-based level when upgrading saves created before mission-based levels.
 	if int(d.get("version", 1)) < 3 and survival_runs == 0 and survival_score >= 250:
 		survival_runs = int(floor(float(survival_score) / 250.0)) * SURVIVAL_MISSIONS_PER_LEVEL
