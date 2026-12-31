@@ -50,6 +50,7 @@ const BIOMES := [
 
 const PLACE_PREFIXES := ["Silver","Whispering","Emerald","Moon","Golden","Hidden","Cedar","Cloud","River","Moss","Thunder","Crystal","Dawn","Shadow","Fern","Star","Blue","Amber","Quiet","Wild","Rainfall","Sunrise","Wildflower","Echoing","Starlight","Banyan","Lotus","Monsoon","Ivory","Verdant"]
 const PLACE_SUFFIXES := ["Hollow","Basin","Crossing","Sanctuary","Lookout","Valley","Glen","Pass","Meadow","Reserve","Ravine","Springs","Reach","Trail","Marsh","Lake","Canopy","Terrace","Delta","Estuary","Cove","Plateau","Garden","Frontier","Labyrinth"]
+const FOREST_NAMES := ["Emerald Heartwood","Whispering Salwood","Moonfern Forest","Silver Canopy","Banyan Crown Forest","Monsoon Greenbelt","Cloudveil Rainforest","Tigershade Reserve","Riverbend Woodland","Golden Mahua Forest","Mosslight Grove","Dawnmist Forest","Thunderleaf Jungle","Bluebell Canopy","Hidden Teakwood","Rainshadow Forest","Wildflower Woodland","Ivory Bark Forest","Sunbird Sanctuary","Starfall Timberland","Lotusroot Jungle","Cedarwind Forest","Fernhollow Reserve","Kingfisher Grove","Mistveil Canopy","Amberleaf Forest","Verdant Crown Jungle","Quietwater Woodland","Shadewood Reserve","Firefly Forest","Jade Canopy","Pinewhisper Forest","Bamboo Lantern Grove","Silverroot Jungle","Dewdrop Woodland","Cloudsong Forest","Raintree Sanctuary","Sundappled Canopy","Nightjar Forest","Mossbank Jungle","Green Horizon Forest","Moonshadow Woodland","Wild Orchid Forest","Riverstone Grove","Monsoon Crown Jungle","Golden Fern Reserve","Whitetail Woodland","Deep Canopy Forest","Blue Mist Jungle","Briarwood Sanctuary","Sunrise Sal Forest","Echofern Forest","Rainbell Grove","Copperleaf Woodland","Hidden Spring Forest","Emerald River Canopy","Bamboo Whisper Forest","Frostfern Woodland","Duskleaf Jungle","Silver Banyan Reserve","Treetop Haven","Misty Teak Forest","Lotus Canopy Woodland","Rainfall Ridge Forest","Jungle Lantern Reserve","Crescent Moon Forest","Kingfisher Canopy","Amberwood Jungle","Greenveil Woodland","Wild Mango Forest","Sapphire Fern Grove","Dawn Chorus Forest","Monsoon Heart Jungle","Forest of Seven Streams","Whispering Bamboo Reserve","Cloudroot Woodland","Sunbeam Sal Forest","Mossy Crown Jungle","Riverlight Forest","Hummingbird Grove","Shadow Fern Reserve","Golden Canopy Jungle","Silver Creek Woodland","Rainforest of Echoes","Banyan Shade Forest","Mistwood Sanctuary","Emerald Monsoon Grove","Nightfall Canopy","Wild Tamarind Forest","Fernlight Jungle","Quiet Ridge Woodland","Crystal Dew Forest","Tiger Lily Grove","Moonlit Sal Reserve","Blue Heron Forest","Green Ember Jungle","Sunset Mahua Woodland","Deep River Forest","Canopy of a Thousand Leaves","Whispering Rainforest","Starflower Grove","Old Banyan Wilds","Emerald Trail Forest","Rainbird Sanctuary","Silver Mist Jungle","Golden Stream Woodland","Hidden Valley Forest","Forest of the Long Dawn","Mosslight Rainforest","Bamboo Crown Wilds","Jade River Forest","Moonfern Sanctuary","Wildwood Frontier"]
 const WATER_NAMES := ["Mirror Pond","Lotus Pool","Silver Tarn","Fern Lake","Bluebell Basin","Quiet Waters","Deerfall Pond","Cloudspring Lake","Hidden Reservoir","Willowmere","Moonwater Pool","Crystal Lagoon","Mossbank Pond","Rainfall Tarn","Kingfisher Lake","Pebblewater","Emerald Mere","Whisper Pool","Golden Reed Lake","Frostglass Tarn","Singing Reed Lagoon","Banyan Root Pool","Monsoon Mirror","Otter Bend","Starfall Reservoir","Hidden Springwell","Dawnlight Lake","Riverglass Basin"]
 const TACTICAL_MISSION_TYPES := [
 	"night ranger outpost infiltration",
@@ -452,15 +453,27 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	rng.seed = abs(key.hash())
 	var biome_pool: Array = []
 	var choose_city := rng.randf() < 0.20
+	# Keep the world composition aligned with the game's 80/20 identity:
+	# 80% forest and jungle regions, 20% city regions. Rivers, waterfalls,
+	# wetlands and mountain features remain available inside forest regions.
+	var forest_settings := ["jungle", "bamboo_grove", "autumn_forest", "forest_night", "canopy_highlands"]
 	for biome_entry in BIOMES:
-		var is_city_biome := String(biome_entry.get("setting", "")) == "city"
-		if is_city_biome == choose_city:
+		var biome_setting := String(biome_entry.get("setting", ""))
+		var is_city_biome := biome_setting == "city"
+		var is_forest_biome := forest_settings.has(biome_setting)
+		if (choose_city and is_city_biome) or (not choose_city and is_forest_biome):
 			biome_pool.append(biome_entry)
 	var biome: Dictionary = biome_pool[rng.randi_range(0, biome_pool.size() - 1)]
 	var prefix: String = PLACE_PREFIXES[rng.randi_range(0, PLACE_PREFIXES.size() - 1)]
 	var suffix: String = PLACE_SUFFIXES[rng.randi_range(0, PLACE_SUFFIXES.size() - 1)]
 	var water_name: String = WATER_NAMES[rng.randi_range(0, WATER_NAMES.size() - 1)]
 	var landmark: String = LANDMARKS[rng.randi_range(0, LANDMARKS.size() - 1)]
+	var forest_name := ""
+	var forest_sector := 0
+	if not choose_city:
+		var forest_hash := abs(("%d:%d:%d" % [world_seed, chunk_x, chunk_z]).hash())
+		forest_name = String(FOREST_NAMES[posmod(forest_hash, FOREST_NAMES.size())])
+		forest_sector = posmod(forest_hash / FOREST_NAMES.size(), 9999) + 1
 	var species: Array[String] = []
 	var species_pool: Array = SPECIES.duplicate()
 	species_pool.shuffle()
@@ -489,7 +502,9 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 		"seed": abs(key.hash()),
 		"chunk_x": chunk_x,
 		"chunk_z": chunk_z,
-		"region_name": generated_city_name(chunk_x, chunk_z) if String(biome["setting"]) == "city" else prefix + " " + suffix,
+		"region_name": generated_city_name(chunk_x, chunk_z) if choose_city else forest_name + " Sector " + str(forest_sector),
+		"forest_name": forest_name,
+		"forest_sector": forest_sector,
 		"city_name": generated_city_name(chunk_x, chunk_z) if String(biome["setting"]) == "city" else "",
 		"city_index": posmod(abs(("%d:%d" % [chunk_x, chunk_z]).hash()), 1000) if String(biome["setting"]) == "city" else -1,
 		"city_country": generated_city_country(chunk_x, chunk_z) if String(biome["setting"]) == "city" else "",
