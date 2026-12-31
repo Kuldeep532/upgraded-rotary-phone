@@ -2627,6 +2627,7 @@ func show_summary(r: Dictionary) -> void:
 		int(r.get("score", 0)), "*".repeat(stars), "-".repeat(3 - stars),
 		GameManager.format_time(float(r.get("time", 0.0))),
 		int(r.get("tips", 0))]
+	body.text += "\nCash reward: %d %s\nWallet balance: %d %s" % [int(r.get("cash_reward", 0)), GameManager.get_currency_name(), GameManager.wallet_cash, GameManager.get_currency_name()]
 	if bool(r.get("fresh_adventure", false)):
 		var progress: Dictionary = r.get("survival_progress", {})
 		body.text += "\nSurvival points earned: %d\nTotal survival score: %d\nSurvival Level: %d\nMissions to next level: %d" % [int(progress.get("earned", 0)), GameManager.survival_score, GameManager.get_survival_level(), GameManager.get_survival_score_to_next_level()]
