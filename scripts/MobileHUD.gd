@@ -436,7 +436,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	var service_id := String(actions.get("station_service", ""))
 	var previous_service_id := String(_last_contextual_actions.get("station_service", ""))
 	if not service_id.is_empty() and service_id != previous_service_id:
-		var service_names := {"mission_board":"mission board","rest":"resting bed","first_aid":"first-aid cabinet","supplies":"supply locker","workbench":"ammunition workbench","building_task":"building mission objective","building_rescue":"person waiting for rescue","building_handoff":"safe rescue hand-off","building_delivery":"item hand-off"}
+		var service_names := {"mission_board":"mission board","bank":"bank desk","rest":"resting bed","first_aid":"first-aid cabinet","supplies":"supply locker","workbench":"ammunition workbench","building_task":"building mission objective","building_rescue":"person waiting for rescue","building_handoff":"safe rescue hand-off","building_delivery":"item hand-off"}
 		newly_available.append(building_name + " " + String(service_names.get(service_id, "service")) )
 	if not newly_available.is_empty():
 		var announcement := ", ".join(PackedStringArray(newly_available)) + " now available for this mission."
@@ -470,7 +470,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	if _rest_button != null: _rest_button.visible = bool(actions.get("rest", false))
 	if _station_service_button != null:
 		var service_id := String(actions.get("station_service", ""))
-		var service_labels := {"mission_board":"READ MISSION BOARD","rest":"REST AT STATION","first_aid":"USE FIRST AID KIT","supplies":"COLLECT STATION SUPPLIES","workbench":"CRAFT AMMUNITION","building_task":"PICK UP MISSION ITEM","building_rescue":"START BUILDING RESCUE","building_handoff":"CONFIRM SAFE HANDOFF","building_delivery":"CONFIRM ITEM HANDOFF"}
+		var service_labels := {"mission_board":"READ MISSION BOARD","bank":"OPEN BANK DETAILS","rest":"REST AT STATION","first_aid":"USE FIRST AID KIT","supplies":"COLLECT STATION SUPPLIES","workbench":"CRAFT AMMUNITION","building_task":"PICK UP MISSION ITEM","building_rescue":"START BUILDING RESCUE","building_handoff":"CONFIRM SAFE HANDOFF","building_delivery":"CONFIRM ITEM HANDOFF"}
 		var service_descriptions := {"mission_board":"Read the current field operation and objective aloud. This does not change mission progress.","rest":"Rest on the station bed. This uses one food portion and one clean-water flask and restores up to 30 health, if the area is safe.","first_aid":"Use the station first-aid kit to restore up to 35 health. One kit is available per field operation.","supplies":"Collect one food portion and one sealed clean-water flask. The station locker can be collected once per field operation.","workbench":"Use one recovered supply crate to craft 12 rounds for your currently equipped ranger weapon. A weapon and one recovered supply crate are required.","building_task":"Pick up the highlighted mission item. Carry it to the front entrance and confirm the hand-off to finish the mission.","building_rescue":"Reach the waiting person and begin the rescue. After contact, guide them to the front entrance and confirm the hand-off.","building_handoff":"Confirm the rescued person has reached the front entrance. This completes the rescue mission.","building_delivery":"Carry the recovered item to the front entrance and confirm the hand-off to complete this mission."}
 		_station_service_button.visible = not service_id.is_empty()
 		_station_service_button.text = String(service_labels.get(service_id, "STATION SERVICE"))
@@ -1528,7 +1528,7 @@ func show_bank_screen() -> void:
 	amount_input.accessibility_name = "Transaction amount"
 	amount_input.custom_minimum_size = Vector2(0, 64)
 	amount_input.add_theme_font_size_override("font_size", 24)
-	amount_input.keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	amount_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	box.add_child(amount_input)
 	var status := _label(21, GOOD)
 	status.text = "Your card is available for in-game bank transactions. No real money is involved."
