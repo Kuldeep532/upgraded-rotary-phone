@@ -558,7 +558,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		if not tactical_pool.is_empty():
 			mission_type = tactical_pool[posmod(int((sequence - 1) / 5), tactical_pool.size())]
 	# Every catalogue entry keeps its own category; special operations are
-	# part of the 262 operation themes with 144 field variations rather than replacing other entries.
+	# part of the 330 operation themes and 17 tactical encounter templates with 144 field variations rather than replacing other entries.
 	if mission_type.contains("signal fire"):
 		region["setting"] = "jungle"
 	if mission_type.contains("island") or mission_type.contains("lagoon") or mission_type.contains("reef") or mission_type.contains("coastal village"):
