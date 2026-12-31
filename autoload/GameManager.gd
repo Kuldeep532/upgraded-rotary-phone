@@ -13,7 +13,7 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_BACKUP := "user://jungle_guardian_save.backup"
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -77,6 +77,9 @@ var survival_score: int = 0
 var survival_runs: int = 0
 var completed_mission_run_ids: Array[String] = []
 var karma_score: int = 0
+var wallet_cash: int = NightriftEconomy.STARTING_WALLET_CASH
+var bank_balance: int = NightriftEconomy.STARTING_BANK_BALANCE
+var bank_account_id: String = ""
 var settings: Dictionary = {}
 var clock_running: bool = false
 var session_play_seconds: float = 0.0
@@ -106,6 +109,7 @@ func _ready() -> void:
 		save_game()
 	# Create local storage on first launch, before the player finishes setup.
 	if not FileAccess.file_exists(SAVE_PATH):
+		initialize_economy()
 		save_game()
 
 
@@ -139,6 +143,7 @@ func _default_settings() -> Dictionary:
 		"profile_connections": {},
 		"gameplay_portrait_mode": false,
 		"setup_completed": false,
+		"economy_initialized": false,
 		"accessibility_enabled": false,
 		"voice_enabled": false,
 		"live_narration_enabled": true,
@@ -613,6 +618,82 @@ func get_journey_checkpoint() -> Dictionary:
 	return journey_checkpoint.duplicate(true)
 
 
+func initialize_economy() -> void:
+	if bool(settings.get("economy_initialized", false)):
+		return
+	wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
+	bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
+	bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower() + str(Time.get_unix_time_from_system())))).pad_zeros(10)
+	settings["economy_initialized"] = true
+
+
+func get_currency_name() -> String:
+	return NightriftEconomy.CURRENCY_NAME
+
+
+func get_debit_card_name() -> String:
+	return NightriftEconomy.CARD_NAME
+
+
+func get_debit_card_details() -> Dictionary:
+	if bank_account_id.is_empty():
+		bank_account_id = "NR-" + str(abs(hash(get_player_name().to_lower()))).pad_zeros(10)
+	return NightriftEconomy.card_details(bank_account_id)
+
+
+func get_total_cash_supply() -> int:
+	return NightriftEconomy.TOTAL_CASH_SUPPLY
+
+
+func add_wallet_cash(amount: int) -> int:
+	var available := maxi(0, NightriftEconomy.TOTAL_CASH_SUPPLY - wallet_cash - bank_balance)
+	var credited := mini(maxi(0, amount), available)
+	wallet_cash += credited
+	save_game()
+	return credited
+
+
+func deposit_cash(amount: int) -> bool:
+	var value := maxi(0, amount)
+	if value == 0 or wallet_cash < value:
+		return false
+	wallet_cash -= value
+	bank_balance += value
+	save_game()
+	return true
+
+
+func withdraw_cash(amount: int) -> bool:
+	var value := maxi(0, amount)
+	if value == 0 or bank_balance < value:
+		return false
+	bank_balance -= value
+	wallet_cash += value
+	save_game()
+	return true
+
+
+func pay_city_access_fee() -> bool:
+	if wallet_cash < NightriftEconomy.CITY_ENTRY_FEE:
+		return false
+	wallet_cash -= NightriftEconomy.CITY_ENTRY_FEE
+	save_game()
+	return true
+
+
+func pay_city_purchase(amount: int) -> bool:
+	var value := maxi(0, amount)
+	if value == 0 or wallet_cash < value:
+		return false
+	wallet_cash -= value
+	save_game()
+	return true
+
+
+func get_forest_food_resources(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
+	return NightriftEconomy.generated_forest_food(region_seed, tree_count)
+
+
 func _remember_completed_mission_run(run_id: String) -> void:
 	if run_id.is_empty() or completed_mission_run_ids.has(run_id):
 		return
@@ -796,6 +877,9 @@ func save_game() -> bool:
 		"survival_runs": survival_runs,
 		"completed_mission_run_ids": completed_mission_run_ids,
 		"karma_score": karma_score,
+		"wallet_cash": wallet_cash,
+		"bank_balance": bank_balance,
+		"bank_account_id": bank_account_id,
 		"settings": settings,
 	}
 	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
