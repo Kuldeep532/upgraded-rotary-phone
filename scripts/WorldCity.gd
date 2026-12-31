@@ -5375,20 +5375,45 @@ func _update_fish_school(delta: float) -> void:
 
 
 func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenerator) -> void:
-	var foods := ["forest berries","wild guava","edible roots","forest fruit"]
-	for index in range(rng.randi_range(1, 3)):
-		var food_name := String(foods[rng.randi_range(0, foods.size() - 1)])
-		var position := center + Vector3(rng.randf_range(-112.0, 112.0), 0.35, rng.randf_range(-112.0, 112.0))
-		var plant := Node3D.new()
-		plant.name = "Gatherable_" + food_name.replace(" ", "_")
-		plant.position = position
-		var fruit := SphereMesh.new()
-		fruit.radius = 0.22
-		fruit.height = 0.34
-		var fruit_colour := Color(0.68, 0.16, 0.24) if food_name == "forest berries" else (Color(0.3, 0.62, 0.18) if food_name == "edible roots" else Color(0.9, 0.68, 0.18))
-		_add_endless_mesh(plant, fruit, fruit_colour, Vector3(0.0, 0.3, 0.0))
-		parent.add_child(plant)
-		_pickup_nodes.append({"node":plant,"type":"food","name":food_name})
+	var fruit_trees := [
+		{"id":"apple_tree","tree":"Apple tree","fruit":"fresh apples","colour":Color(0.82,0.16,0.12)},
+		{"id":"banana_tree","tree":"Banana tree","fruit":"ripe bananas","colour":Color(0.96,0.78,0.16)},
+		{"id":"orange_tree","tree":"Orange tree","fruit":"fresh oranges","colour":Color(0.96,0.42,0.08)},
+		{"id":"mango_tree","tree":"Mango tree","fruit":"ripe mangoes","colour":Color(0.96,0.58,0.12)},
+		{"id":"guava_tree","tree":"Guava tree","fruit":"ripe guavas","colour":Color(0.48,0.68,0.24)},
+		{"id":"papaya_tree","tree":"Papaya tree","fruit":"ripe papayas","colour":Color(0.96,0.48,0.12)},
+		{"id":"jamun_tree","tree":"Jamun tree","fruit":"jamun fruit","colour":Color(0.32,0.18,0.48)},
+		{"id":"lemon_tree","tree":"Lemon tree","fruit":"lemons","colour":Color(0.92,0.84,0.18)}
+	]
+	var logical_forest: Array[Dictionary] = GameManager.get_forest_food_resources(int(parent.get_meta("region_seed", rng.seed)), 1200)
+	parent.set_meta("forage_resources", logical_forest)
+	for index in range(rng.randi_range(12, 18)):
+		var tree_data: Dictionary = fruit_trees[rng.randi_range(0, fruit_trees.size() - 1)]
+		var tree_position := center + Vector3(rng.randf_range(-104.0, 104.0), 0.0, rng.randf_range(-104.0, 104.0))
+		var tree_root := Node3D.new()
+		tree_root.name = String(tree_data["id"]).capitalize() + "_" + str(index)
+		tree_root.position = tree_position
+		var trunk := CylinderMesh.new()
+		trunk.top_radius = 0.18
+		trunk.bottom_radius = 0.28
+		trunk.height = 2.4
+		trunk.radial_segments = 7
+		_add_endless_mesh(tree_root, trunk, Color(0.30,0.19,0.10), Vector3(0.0,1.2,0.0))
+		var canopy := SphereMesh.new()
+		canopy.radius = 1.45
+		canopy.height = 2.1
+		canopy.radial_segments = 8
+		canopy.rings = 5
+		_add_endless_mesh(tree_root, canopy, Color(0.12,0.36,0.16), Vector3(0.0,2.65,0.0))
+		for fruit_index in range(4):
+			var fruit_mesh := SphereMesh.new()
+			fruit_mesh.radius = 0.16
+			fruit_mesh.height = 0.22
+			var angle := TAU * float(fruit_index) / 4.0
+			var fruit_position := Vector3(cos(angle) * 0.92, 2.35 + float(fruit_index % 2) * 0.45, sin(angle) * 0.92)
+			_add_endless_mesh(tree_root, fruit_mesh, tree_data["colour"], fruit_position)
+		parent.add_child(tree_root)
+		_pickup_nodes.append({"node":tree_root,"type":"food","name":String(tree_data["fruit"]) + " from " + String(tree_data["tree"])})
 	var water_node := Node3D.new()
 	water_node.name = "CleanWaterFlask"
 	water_node.position = center + Vector3(rng.randf_range(-20.0, 20.0), 0.25, rng.randf_range(-20.0, 20.0))
