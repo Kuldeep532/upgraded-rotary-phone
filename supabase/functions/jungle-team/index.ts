@@ -20,6 +20,16 @@ async function signedIn(req: Request) {
   const { data, error } = await admin.auth.getUser(token);
   return error || !data.user ? null : data.user;
 }
+const MAX_ACTIVE_TEAMS = 4;
+
+async function activeTeamCount() {
+  const { count, error } = await admin.from("game_teams")
+    .select("id", { count: "exact", head: true })
+    .in("status", ["lobby", "started"]);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 async function currentTeam(userId: string) {
   const { data: memberships, error } = await admin.from("game_team_members").select("team_id,member_state").eq("user_id", userId).limit(10);
   if (error) throw error;
@@ -140,6 +150,10 @@ async function handle(req: Request, body: Record<string, unknown>) {
   if (action === "create_team") {
     const existing = await currentTeam(user.id);
     if (existing) return reply({ error: "ALREADY_IN_TEAM" }, 409);
+    const activeTeams = await activeTeamCount();
+    if (activeTeams >= MAX_ACTIVE_TEAMS) {
+      return reply({ error: "TEAM_CAPACITY_REACHED", message: "All four online team rooms are currently in use. Please try again when a team finishes." }, 409);
+    }
     const { data: team, error } = await admin.from("game_teams").insert({ leader_id: user.id }).select("*").single();
     if (error) throw error;
     const { error: memberError } = await admin.from("game_team_members").insert({ team_id: team.id, user_id: user.id, member_state: "accepted" });
@@ -296,7 +310,7 @@ async function handle(req: Request, body: Record<string, unknown>) {
       ]);
       if (teamInfo?.status === "lobby") inviteRows.push({ ...inv, inviter_username: inviter?.username ?? "Player" });
     }
-    if (!team) return reply({ team: null, invitations: inviteRows });
+    if (!team) return reply({ team: null, invitations: inviteRows, active_teams: await activeTeamCount(), max_active_teams: MAX_ACTIVE_TEAMS });
     const { data: members, error: memberError } = await admin.from("game_team_members").select("user_id,member_state").eq("team_id", team.id);
     if (memberError) throw memberError;
     const memberRows = [];
@@ -313,6 +327,8 @@ async function handle(req: Request, body: Record<string, unknown>) {
         my_state: myMember?.member_state ?? "accepted", all_ready: allReady,
       },
       invitations: inviteRows,
+      active_teams: await activeTeamCount(),
+      max_active_teams: MAX_ACTIVE_TEAMS,
     });
   }
   return reply({ error: "ACTION_NOT_SUPPORTED" }, 400);
