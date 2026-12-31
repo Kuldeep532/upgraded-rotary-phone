@@ -5336,7 +5336,8 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		water_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		water_material.roughness = 0.18
 		_spawn_fish_school(chunk, pond_position, rng, int(region.get("water_depth", 1)), region.get("fish_species", []))
-	_spawn_forest_food(chunk, center, rng)
+	if region_setting != "city":
+		_spawn_forest_food(chunk, center, rng)
 	var beacon := CylinderMesh.new()
 	beacon.top_radius = 0.07
 	beacon.bottom_radius = 0.11
