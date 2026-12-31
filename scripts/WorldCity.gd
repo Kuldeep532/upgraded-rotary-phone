@@ -5160,6 +5160,33 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		ocean_material.shader = ocean_shader
 		sea.material_override = ocean_material
 		sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif region_setting in ["river","deep_river","lakeside","crystal_lake","waterfall"]:
+		var water_mesh: Mesh
+		var water_colour := Color(0.08,0.42,0.62)
+		var water_position := center + Vector3(0.0, -0.015, 0.0)
+		if region_setting in ["river","deep_river"]:
+			var channel := PlaneMesh.new()
+			channel.size = Vector2(42.0 if region_setting == "deep_river" else 25.0, 190.0)
+			water_mesh = channel
+			water_position.x += rng.randf_range(-12.0,12.0)
+			water_colour = Color(0.025,0.16,0.28) if region_setting == "deep_river" else Color(0.08,0.42,0.62)
+		else:
+			var lake := CylinderMesh.new()
+			lake.top_radius = 42.0 if region_setting == "crystal_lake" else (34.0 if region_setting == "lakeside" else 23.0)
+			lake.bottom_radius = lake.top_radius
+			lake.height = 0.12
+			lake.radial_segments = 48
+			water_mesh = lake
+			water_colour = Color(0.16,0.62,0.78) if region_setting == "crystal_lake" else Color(0.08,0.38,0.55)
+		var water_surface := _add_endless_mesh(chunk, water_mesh, water_colour, water_position)
+		water_surface.name = "LivingWaterSurface"
+		var water_shader := Shader.new()
+		water_shader.code = "shader_type spatial; render_mode unshaded, cull_disabled; uniform vec3 water_tint = vec3(0.08, 0.42, 0.62); void fragment() { float ripple = sin(UV.x * 42.0 + TIME * 1.1) * 0.018 + cos(UV.y * 31.0 - TIME * 0.8) * 0.014; ALBEDO = water_tint + vec3(ripple, ripple * 1.2, ripple * 1.5); ROUGHNESS = 0.18; }"
+		var water_material := ShaderMaterial.new()
+		water_shader.code = water_shader.code.replace("vec3(0.08, 0.42, 0.62)", "vec3(%s, %s, %s)" % [str(water_colour.r), str(water_colour.g), str(water_colour.b)])
+		water_material.shader = water_shader
+		water_surface.material_override = water_material
+		water_surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# One deterministic generator replaces dozens of individual scene nodes.
 	# Repeated trees, rocks and ground details are drawn in a small number of batches.
 	var object_summary := ProceduralWorldObjectGenerator.build_region(chunk, region, center, rng)
@@ -5200,12 +5227,12 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			fronds.height = 1.1
 			_add_endless_mesh(chunk, fronds, Color(0.12, 0.38, 0.18), palm_position + Vector3(0.0, palm.height * 0.58, 0.0))
 	elif region_setting == "mountain":
-		for peak_index in range(3):
+		for peak_index in range(7):
 			var peak := CylinderMesh.new()
 			peak.top_radius = 0.0
-			peak.bottom_radius = rng.randf_range(5.0, 9.0)
-			peak.height = rng.randf_range(12.0, 24.0)
-			_add_endless_mesh(chunk, peak, Color(0.28, 0.34, 0.34), center + Vector3(rng.randf_range(-22.0, 22.0), peak.height * 0.5 - 0.2, rng.randf_range(-22.0, 22.0)))
+			peak.bottom_radius = rng.randf_range(5.0, 12.0)
+			peak.height = rng.randf_range(12.0, 32.0)
+			_add_endless_mesh(chunk, peak, Color(0.28, 0.34, 0.34), center + Vector3(rng.randf_range(-72.0, 72.0), peak.height * 0.5 - 0.2, rng.randf_range(-72.0, 72.0)))
 	elif region_setting == "bamboo_grove":
 		for bamboo_index in range(14):
 			var bamboo := CylinderMesh.new()

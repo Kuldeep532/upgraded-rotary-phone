@@ -14,7 +14,7 @@ const FOREST_SETTINGS := {
 	"deep_river": {"trees": 38, "bushes": 22, "rocks": 42, "logs": 6, "mushrooms": 6},
 	"mountain": {"trees": 34, "bushes": 24, "rocks": 48, "logs": 5, "mushrooms": 6},
 	"meadow": {"trees": 20, "bushes": 48, "rocks": 18, "logs": 4, "mushrooms": 16},
-	"bamboo_grove": {"trees": 10, "bushes": 18, "rocks": 12, "logs": 3, "mushrooms": 8},
+	"bamboo_grove": {"trees": 58, "bushes": 54, "rocks": 24, "logs": 10, "mushrooms": 16},
 	"island": {"trees": 0, "bushes": 22, "rocks": 28, "logs": 6, "mushrooms": 8},
 	"city": {"trees": 0, "bushes": 0, "rocks": 0, "logs": 0, "mushrooms": 0},
 	"waterfall": {"trees": 58, "bushes": 42, "rocks": 34, "logs": 10, "mushrooms": 16},
