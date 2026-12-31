@@ -4486,7 +4486,7 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 				task_message = "You secured the marked medical supplies."
 		return {"success":true,"message":task_message + " Return to the front entrance and use Confirm Item Handoff to finish the building mission."}
 	if mission_kind != "rescue" and int(mission_data.get("stage", 0)) == 1 and service_id != "building_delivery":
-		return {"success":false,"message":"Carry the recovered item to the front entrance and confirm the safe hand-off."}
+		return {"success":false,"message":"Return to the front entrance and confirm the hand-off to finish this building mission."}
 	var mission_title := String(mission_data.get("title", "Building side mission"))
 	var building_name := String(_active_building_data.get("name", "Building"))
 	var reward_message := "One recovered supply crate was added to your supplies."
