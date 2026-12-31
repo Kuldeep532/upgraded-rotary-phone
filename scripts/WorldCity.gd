@@ -5409,6 +5409,8 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 			"guava_tree": fruit_colour = Color(0.48,0.68,0.24)
 			"papaya_tree": fruit_colour = Color(0.96,0.48,0.12)
 			"jamun_tree": fruit_colour = Color(0.32,0.18,0.48)
+			"wood_apple_tree": fruit_colour = Color(0.52,0.34,0.18)
+			"coconut_tree": fruit_colour = Color(0.35,0.52,0.22)
 			"lemon_tree": fruit_colour = Color(0.92,0.84,0.18)
 		var tree_position := center + Vector3(rng.randf_range(-104.0, 104.0), 0.0, rng.randf_range(-104.0, 104.0))
 		var tree_root := Node3D.new()
