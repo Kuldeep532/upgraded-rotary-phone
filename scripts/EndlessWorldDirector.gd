@@ -548,7 +548,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		mission_type = field_mission_types[posmod(field_operation_index, field_mission_types.size())]
 	# Regularly mix tactical encounters into wilderness and settlement operations.
 	# Rescue, survival and exploration assignments remain in the same endless rotation.
-	var tactical_slot := operation_slot == 3 or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
+	var tactical_slot := operation_slot in [2, 3] or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
 	if tactical_slot:
 		var tactical_pool: Array[String] = []
 		for tactical_candidate in TACTICAL_MISSION_TYPES:
