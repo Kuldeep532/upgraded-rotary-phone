@@ -5022,7 +5022,9 @@ func get_map_terminal_summary() -> String:
 	var biome_name := String(_endless_region.get("biome_name", current.replace("_", " ").capitalize()))
 	var landmark := String(_endless_region.get("landmark", "Safe landing lobby"))
 	var weather := String(_endless_region.get("weather", "Changing conditions"))
-	return "Regional world map. Current region: %s. Environment: %s. Nearby landmark: %s. Weather: %s. Choose North, South, East or West to travel to a neighbouring region, or return to Base Camp." % [region_name, biome_name, landmark, weather]
+	var forest_name := String(_endless_region.get("forest_name", ""))
+	var forest_detail := (" Forest: " + forest_name + ".") if not forest_name.is_empty() else ""
+	return "Regional world map. Current region: %s. Environment: %s.%s Nearby landmark: %s. Weather: %s. Choose North, South, East or West to travel to a neighbouring region, or return to Base Camp." % [region_name, biome_name, forest_detail, landmark, weather]
 
 
 func travel_to_adjacent_region(direction: Vector2i) -> String:
@@ -5062,7 +5064,9 @@ func get_endless_region_description() -> String:
 		return "The next region is being prepared."
 	var species: Array = _endless_region.get("species", [])
 	var wildlife := ", ".join(PackedStringArray(species.slice(0, 3)))
-	return "You are exploring The Wildlands. Current global region: %s, %s. Approximate coordinates: latitude %.3f degrees, longitude %.3f degrees. Local biome: %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Your guardian companion is checking the map, Kavyanshu is coordinating the radio and Daisy is listening for movement." % [String(_endless_region.get("continent", "Open Ocean")), String(_endless_region.get("region_name", "new region")), float(_endless_region.get("latitude", 0.0)), float(_endless_region.get("longitude", 0.0)), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
+	var forest_label := String(_endless_region.get("forest_name", ""))
+	var forest_detail := (" Forest zone: " + forest_label + ".") if not forest_label.is_empty() else ""
+	return "You are exploring The Wildlands. Current global region: %s, %s.%s Approximate coordinates: latitude %.3f degrees, longitude %.3f degrees. Local biome: %s. Nearby water: %s. Landmark: %s. Weather: %s. Wildlife signs include %s. Your guardian companion is checking the map, Kavyanshu is coordinating the radio and Daisy is listening for movement." % [String(_endless_region.get("continent", "Open Ocean")), String(_endless_region.get("region_name", "new region")), forest_detail, float(_endless_region.get("latitude", 0.0)), float(_endless_region.get("longitude", 0.0)), String(_endless_region.get("biome_name", "wild area")), String(_endless_region.get("water_name", "a water source")), String(_endless_region.get("landmark", "a ranger landmark")), String(_endless_region.get("weather", "changing weather")), wildlife]
 
 
 func _ensure_endless_chunks(force: bool = false) -> void:
