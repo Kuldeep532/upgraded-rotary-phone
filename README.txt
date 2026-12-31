@@ -1,4 +1,4 @@
-NIGHTRIFT
+JUNGLE SURVIVOR
 
 Godot 4.8 or newer. Mobile-friendly jungle survival and tactical adventure.
 The generated world is designed around 80% named forest regions and 20% city regions.
@@ -24,8 +24,8 @@ in-game cash.
 
 ECONOMY AND BANK
 The game currency is Nihara Credits. New local profiles start with 1,500 credits.
-Completed small and large operations award cash. The NIGHTRIFT Bank keeps a
-separate wallet and bank balance and provides an in-game NIGHTRIFT Debit Card.
+Completed small and large operations award cash. The Survivor Bank keeps a
+separate wallet and bank balance and provides an in-game Survivor Debit Card.
 Players can open digital banking from My Account anywhere in the game; no physical bank visit is needed. Deposits and withdrawals move credits instantly between that player's wallet and bank balance. Each signed-in profile has a separate local wallet on the device. Online login is used for identity and team play; the game world and economy remain offline, and wallet balances are not yet synced between devices. Entering a city
 costs 80 credits; forest survival resources remain free. The configured game
 cash-supply ceiling is 8.32 quintillion credits (832 billion crore).
