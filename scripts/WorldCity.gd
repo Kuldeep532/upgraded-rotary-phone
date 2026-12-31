@@ -4223,7 +4223,7 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 		"bank", "courthouse", "university", "post_office", "data_centre", "research_lab", "weather_station":
 			furniture_set = [
 				{"item":"service desk","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
-				{"item":"computer","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
+				{"item":"computer","position":Vector3(-width * 0.24 + 1.35, 0.0, depth * 0.18)},
 				{"item":"filing cabinet","position":Vector3(width * 0.28, 0.0, depth * 0.2)},
 				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.24)}
 			]
@@ -4251,7 +4251,7 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 				{"item":"public information desk","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
 				{"item":"emergency exit sign","position":Vector3(0.0, 0.0, -depth * 0.24)}
 			]
-		"bus_depot", "metro_station", "parking_garage", "fuel_station", "marina", "rail_station", "transport":
+		"bus_depot", "metro_station", "parking_garage", "fuel_station", "marina":
 			furniture_set = [
 				{"item":"service counter","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
 				{"item":"radio battery","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
