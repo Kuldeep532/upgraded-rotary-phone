@@ -473,7 +473,7 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	if not choose_city:
 		var forest_hash := abs(("%d:%d:%d" % [world_seed, chunk_x, chunk_z]).hash())
 		forest_name = String(FOREST_NAMES[posmod(forest_hash, FOREST_NAMES.size())])
-		forest_sector = posmod(forest_hash / FOREST_NAMES.size(), 9999) + 1
+		forest_sector = posmod(int(forest_hash / FOREST_NAMES.size()), 9999) + 1
 	var species: Array[String] = []
 	var species_pool: Array = SPECIES.duplicate()
 	species_pool.shuffle()
