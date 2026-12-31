@@ -1303,7 +1303,7 @@ func _on_scene(info: Dictionary) -> void:
 	if is_kuldeep_profile:
 		info["text"] = String(info.get("text", "")) + " Your guardian companion remains beside you as your protector and assistant in every solo and team mission. She stays assigned only to your Kuldeep character and never switches to another player."
 	if is_kuldeep_profile:
-		info["text"] = String(info.get("text", "")) + " Your profile carries the Guardian insignia. Your companion remains your permanent protector and her Aegis support stays exclusive to your character. Advanced hero movement and rescue abilities are available to the authorised Kuldeep, Kavyanshu and Kavya profiles. Kuldeep’s private Guardian bond remains exclusive to his character."
+		info["text"] = String(info.get("text", "")) + " Your profile carries the Guardian insignia. Your companion remains your permanent protector and her Aegis support stays exclusive to your character. Advanced hero movement and rescue abilities are available only to the authorised Kuldeep and Kavyanshu profiles. Kavya provides practical field support and team recovery without Spider-Man-style powers. Kuldeep’s private Guardian bond and permanent guardian companion remain exclusive to his character."
 	_current_scene_info = info.duplicate(true)
 	# A new scene replaces any unfinished narration from the previous scene.
 	if kitten_tts != null:
