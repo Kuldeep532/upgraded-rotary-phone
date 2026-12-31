@@ -3784,7 +3784,7 @@ func _update_wildlife_threat(delta: float) -> void:
 	var closest_node: Node3D = null
 	var is_human_threat := false
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if not _is_dangerous_wildlife(entry):
 			continue
 		var animal := entry.get("node") as Node3D
 		if not is_instance_valid(animal):
@@ -4792,7 +4792,7 @@ func _update_daisy_alerts() -> void:
 	var threat_name := "dangerous wildlife"
 	var threat_position := Vector3.ZERO
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if not _is_dangerous_wildlife(entry):
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
@@ -5609,6 +5609,17 @@ func _clear_bandits() -> void:
 	_bandit_nodes.clear()
 
 
+func _is_dangerous_wildlife(entry: Dictionary) -> bool:
+	var kind := String(entry.get("kind", "")).to_lower()
+	if kind in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid"]:
+		return true
+	# Small cats and red pandas are not treated as hostile threats. The
+	# large leopard species retain their wildlife-warning behaviour.
+	if kind == "cat":
+		return String(entry.get("species", "")).to_lower().contains("leopard")
+	return false
+
+
 func _update_bandits(delta: float) -> void:
 	if not active:
 		return
@@ -5714,7 +5725,7 @@ func get_contextual_actions() -> Dictionary:
 	
 	var nearest_dangerous_wildlife := 999.0
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if not _is_dangerous_wildlife(entry):
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal):
@@ -5724,7 +5735,7 @@ func get_contextual_actions() -> Dictionary:
 	# and no hostile person or dangerous wildlife close enough to interrupt.
 	var nearest_hostile := nearest_bandit
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if not _is_dangerous_wildlife(entry):
 			continue
 		var threat_node := entry.get("node") as Node3D
 		if is_instance_valid(threat_node):
@@ -6012,7 +6023,7 @@ func rest_at_safe_camp() -> Dictionary:
 		if is_instance_valid(hostile) and _player_position.distance_to(hostile.position) <= 12.0:
 			return {"success":false,"message":"A hostile threat is nearby. Move to safety before resting."}
 	for entry in _animal_roots:
-		if String(entry.get("kind", "")) not in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "cat"]:
+		if not _is_dangerous_wildlife(entry):
 			continue
 		var animal := entry.get("node") as Node3D
 		if is_instance_valid(animal) and _player_position.distance_to(animal.position) <= 12.0:
