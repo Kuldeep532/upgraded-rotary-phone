@@ -5642,15 +5642,31 @@ func _update_bandits(delta: float) -> void:
 			continue
 		actor.visible = true
 		var offset := _player_position - actor.position
+		offset.y = 0.0
 		var distance := offset.length()
 		if distance > 3.8 and distance < 20.0:
-			actor.position += offset.normalized() * delta * 0.55
+			# Hostiles approach from their own lanes instead of stacking on one
+			# point. This keeps each opponent readable and leaves room to evade.
+			var separation := Vector3.ZERO
+			for other_index in range(_bandit_nodes.size()):
+				if other_index == index:
+					continue
+				var other_actor := _bandit_nodes[other_index].get("node") as Node3D
+				if not is_instance_valid(other_actor):
+					continue
+				var away := actor.position - other_actor.position
+				away.y = 0.0
+				var spacing := away.length()
+				if spacing > 0.01 and spacing < 1.8:
+					separation += away.normalized() * ((1.8 - spacing) / 1.8)
+			var move_direction := (offset.normalized() + separation * 1.25).normalized()
+			actor.position += move_direction * delta * 0.55
 			actor.rotation.y = atan2(offset.x, offset.z)
 		elif distance <= 3.8 and _bandit_attack_cooldown <= 0.0:
 			_bandit_attack_cooldown = 2.4
 			var bandit_damage := 4 if is_instance_valid(_niharika_rig) else 8
 			_apply_guardian_damage(bandit_damage)
-			
+
 
 
 func get_contextual_actions() -> Dictionary:
