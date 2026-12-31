@@ -756,6 +756,8 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	for scene_index in range(scenes.size()):
 		var contextual_scene: Dictionary = scenes[scene_index].duplicate(true)
 		var contextual_id := String(contextual_scene.get("id", ""))
+		var local_species: Array = region.get("species", ["forest animal"])
+		var species_name := String(local_species[0]) if not local_species.is_empty() else "forest animal"
 		contextual_scene["set"] = mission_setting
 		if contextual_id == "s2":
 			if is_city_mission:
@@ -769,7 +771,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 				contextual_scene["text"] = "The team reaches %s. Check the trail markers, loose ground and weather before moving supplies or approaching the landmark. Keep the radio link open and use the approved route." % String(region.get("landmark", "the ridge shelter"))
 			else:
 				contextual_scene["objective"] = "Investigate the field clue from the marked trail without disturbing wildlife."
-				contextual_scene["text"] = "Daisy gives a short alert near %s. Fresh signs of a %s have been found. Observe from the marked path, record the clue and leave the animal undisturbed." % [String(region.get("water_name", "the nearby pond")), String(region.get("species", ["forest animal"])[0])]
+				contextual_scene["text"] = "Daisy gives a short alert near %s. Fresh signs of a %s have been found. Observe from the marked path, record the clue and leave the animal undisturbed." % [String(region.get("water_name", "the nearby pond")), species_name]
 		elif contextual_id == "s4":
 			if is_city_mission:
 				contextual_scene["objective"] = "Confirm the public site is safe, account for the people and hand over the completed task."
