@@ -30,6 +30,15 @@ Players can open digital banking from My Account anywhere in the game; no physic
 costs 80 credits; forest survival resources remain free. The configured game
 cash-supply ceiling is 8.32 quintillion credits (832 billion crore).
 
+SOCIAL PLAY
+Solo guest play works offline. Invited signed-in players can connect with
+friends and family, identify relationships such as friend, sibling, parent
+or spouse, and invite connected players to a private team. Each team supports
+up to four players, and the online service allows up to four active team rooms
+at a time. The optional in-game marriage ceremony requires a player connection
+and a proposal accepted by both players; it is a fictional in-game feature,
+not a real-world legal marriage. Online accounts are administrator-created.
+
 TRAVEL
 Walk to the world-map terminal beside the starting base camp. The map opens
 when you get close. Choose North, South, East or West to travel to a neighbouring
