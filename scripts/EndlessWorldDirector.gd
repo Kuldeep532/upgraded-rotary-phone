@@ -427,8 +427,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var seed_text := "%s:%d:%s" % [String(region.get("seed", 0)), sequence, String(region.get("region_name", ""))]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(seed_text.hash())
-	# One connected campaign: four wildlands operations for every settlement-support operation.
-	# Existing mission themes stay in the catalogue and rotate within their own pool.
+	# Standalone operations rotate between wilderness and settlement locations.
+	# Every operation has its own briefing, objectives, squad roles and extraction.
 	var field_mission_types: Array[String] = []
 	var city_mission_types: Array[String] = []
 	for candidate in MISSION_TYPES:
@@ -445,9 +445,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	elif not field_mission_types.is_empty():
 		var field_operation_index := sequence - 1 - int((sequence - 1) / 5)
 		mission_type = field_mission_types[posmod(field_operation_index, field_mission_types.size())]
-	# Make one of every four wildlands operations a tactical set-piece.
-	# Every second settlement-support operation may also become tactical,
-	# without changing the four-wildlands-to-one-settlement schedule.
+	# Regularly mix tactical encounters into wilderness and settlement operations.
+	# Rescue, survival and exploration assignments remain in the same endless rotation.
 	var tactical_slot := operation_slot == 3 or (operation_slot == 4 and posmod(int(sequence / 5), 2) == 0)
 	if tactical_slot:
 		var tactical_pool: Array[String] = []
@@ -649,8 +648,8 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		})
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
-		"title":("Jungle Survivor Support Operation %d: %s" if is_settlement_support else "Jungle Survivor Field Operation %d: %s") % [sequence, place],
-		"summary":task + " This assignment is part of one connected Jungle Survivor campaign. " + ("After this settlement response, the next operation returns to the wildlands network. " if is_settlement_support else "The wildlands expedition remains the main campaign. ") + "Region, wildlife, weather and field details are generated from stable world coordinates." + (" Advanced settlement operations are locked until you complete %d field missions. Progress: %d/%d." % [city_unlock_requirement, completed_field_missions, city_unlock_requirement] if city_operation_locked else (" Advanced settlement operations are unlocked." if is_settlement_support and completed_field_missions >= 5 else "")),
+		"title":"NIGHTRIFT Operation %d: %s" % [sequence, place],
+		"summary":task + " This is a standalone operation in the living NIGHTRIFT world. The briefing, squad roles, local conditions and extraction objective are generated for this assignment. Completing it unlocks another operation; there is no fixed campaign or final chapter. Region, wildlife and weather are generated from stable world coordinates.",
 		"target_seconds":0.0,
 		"setting":String(region.get("setting","jungle")),
 		"start":"s1",
@@ -755,7 +754,7 @@ static func _create_bandit_mission(region: Dictionary, sequence: int, player_nam
 	var gang_names := ["Blackthorn Gang", "Red Ridge Raiders", "Shadow Creek Bandits", "Ironwood Robbers", "Dust Trail Crew"]
 	var gang := String(gang_names[rng.randi_range(0, gang_names.size() - 1)])
 	# Tactical operations use a fixed, readable objective with more than one
-	# valid approach. Their story and setting remain original to Jungle Survivor.
+	# valid approach. Each operation keeps its own original NIGHTRIFT narrative.
 	var is_hostage_operation := mission_type.contains("hostage")
 	var is_convoy_operation := mission_type.contains("convoy") or mission_type.contains("interception")
 	var is_rescue_operation := mission_type.contains("rescue") and not is_hostage_operation and not is_convoy_operation
@@ -808,12 +807,12 @@ static func _create_bandit_mission(region: Dictionary, sequence: int, player_nam
 		{"id":"s2","set":String(region.get("setting","jungle")),"objective":"Prepare the team, check the equipment and choose an approach.","text":"STAGING AREA — Kavyanshu locates a ranger cache near %s. It contains first-aid supplies, protective gear and an authorised ranger equipment case. The hostile patrol is active near %s. You can approach using the marked quiet route or coordinate a direct ranger-unit response. Keep civilians away from the operation area." % [water, landmark],"female_line":"your protector says: I will stay with the families and keep the radio open. Choose your equipment carefully.","c":[["Collect the ranger equipment and check the safety status","s3",3],["Ask the trained ranger unit to bring the secured equipment","s3",3],["Leave the medical supplies behind","s3",0]],"tip":"Use only authorised ranger equipment. Keep medical supplies and an escape route ready."},
 		{"id":"s3","set":String(region.get("setting","jungle")),"objective":"Use cover, secure every hostile attacker and open the operation area.","required_action":"combat","text":"CONTACT — Daisy alerts the team. %s members are guarding %s near %s. They are armed and blocking the objective. Reach the marked perimeter, use nearby cover and restrain every hostile attacker with the approved ranger tool. The objective remains locked until the entire field encounter is resolved. Civilians and wildlife are never targets." % [gang, operation_target, landmark],"female_line":"your protector says: I am covering the safe exit. Use the approved rescue restraint, then guide everyone away from danger.","c":[["Use the ranger rescue tool from behind cover and secure the cargo","s4",3],["Coordinate with the ranger unit to surround and arrest the gang","s4",3],["Move villagers through the active confrontation area","s4",0]],"tip":"Use cover, restrain only hostile attackers and never target civilians or animals."},
 		{"id":"s4","set":String(region.get("setting","jungle")),"objective":"Complete the primary objective and confirm the area is secure.","text":"OBJECTIVE SECURED — The hostile group has been stopped. Any defeated attackers are shown without graphic injury. The team has reached %s near %s. your protector checks the rescued people, Kavyanshu confirms the ranger handover, and Daisy stays with the team. Do not leave evidence, equipment or rescued people behind." % [operation_target, water],"c":[["Complete the hand-over and confirm every person and item is accounted for","s5",3],["Ask the ranger unit to sweep the area before closing the operation","s5",3],["Leave the objective unsecured and abandon the team","s5",0]],"tip":"Recover stolen property, help the victims and let the proper authorities handle suspects."},
-		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Reach the safe extraction point and hand over the operation.","text":"EXTRACTION READY — %s your protector confirms the team is accounted for. Kavyanshu sends the completion report, and Daisy stays beside the group. The next Guardian signal is waiting beyond %s." % [operation_success, place],"female_line":"your protector says: This is what our strength is for: protecting people and making the world safer.","c":[["Record the mission and continue to the next adventure","END",3],["Restock the ranger supplies and help the village rebuild","END",3]],"tip":"Strength is for protecting life, helping others and stopping harm."}
+		{"id":"s5","set":String(region.get("setting","jungle")),"objective":"Reach the safe extraction point and hand over the operation.","text":"EXTRACTION READY — %s your protector confirms the team is accounted for. Kavyanshu sends the completion report, and Daisy stays beside the group. Command has another independent operation available when you are ready; this assignment is complete." % [operation_success],"female_line":"your protector says: This is what our strength is for: protecting people and making the world safer.","c":[["Record the mission and continue to the next adventure","END",3],["Restock the ranger supplies and help the village rebuild","END",3]],"tip":"Strength is for protecting life, helping others and stopping harm."}
 	]
 	return {
 		"id":"bandit_operation_%d_%d" % [int(region.get("seed",0)), sequence],
-		"title":"Guardian Operation %d: %s" % [sequence, mission_type.capitalize()],
-		"summary":"%s Primary objective: %s The operation offers a quiet coordinated approach or a direct ranger response. Complete the field encounter, secure the objective and reach safe extraction. Combat is non-graphic; civilians and wildlife are never targets." % [operation_brief, operation_goal],
+		"title":"NIGHTRIFT Operation %d: %s" % [sequence, mission_type.capitalize()],
+		"summary":"%s Primary objective: %s Your squad briefing outlines the threat, rescue priorities and extraction route. Choose a coordinated or direct defensive approach, complete the operation and account for everyone at extraction. Combat is non-graphic; civilians and wildlife are never targets. The next operation is a separate assignment, not another campaign chapter." % [operation_brief, operation_goal],
 		"target_seconds":0.0,
 		"setting":String(region.get("setting","jungle")),
 		"start":"s1",

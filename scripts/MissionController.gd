@@ -163,8 +163,6 @@ func start_free_adventure(seed_value: int = 0, region_data: Dictionary = {}, sol
 	_survival_status_elapsed = 0.0
 	story_index = -1
 	var fresh: Dictionary = ProceduralAdventure.create(seed_value, region_data, solo_mode)
-	if seed_value != 0:
-		fresh["title"] = "Endless Survival Adventure"
 	_begin_story_data(fresh)
 
 
@@ -230,16 +228,9 @@ func mastery() -> int:
 
 
 func status_text() -> String:
-	if _free_adventure:
-		var mission_number := posmod(GameManager.survival_runs, SURVIVAL_MISSIONS_PER_LEVEL) + 1
-		var time_left := GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed))
-		return "Endless Survival Adventure | 250 mission themes | Level %d | Mission %d of %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [GameManager.get_survival_level(), mission_number, SURVIVAL_MISSIONS_PER_LEVEL, GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
-	var chapter_count := maxi(1, story.get("chapters", []).size())
-	var current_chapter := 1
-	if _scenes.has(_current):
-		current_chapter = int(_scenes[_current].get("campaign_chapter", 1))
-	return "Main Campaign | Chapter %d of %d | Scene %d | Safety mastery %d%% | %s | Time left %s | Place: %s" % [
-		current_chapter, chapter_count, _scene_count, mastery(), GameManager.karma_status(), GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed)), _setting]
+	var mission_number := GameManager.survival_runs + 1
+	var time_left := GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed))
+	return "NIGHTRIFT | Endless Operations | Operation %d | Level %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [mission_number, GameManager.get_survival_level(), GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
 
 
 func _show(id: String, restore_action_state: bool = false) -> void:
@@ -282,7 +273,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		required_travel_mode = "walk"
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
 	if required_action == "combat":
-		objective += " Use the nearby non-lethal rescue restraint or approved rescue tool on a hostile attacker before choosing how to proceed."
+		objective += " Engage the hostile group using the approved defensive combat tools and available cover. Keep civilians, rescued people and wildlife outside the encounter."
 	objective = _without_companion_name(objective)
 	if objective.is_empty():
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
@@ -345,7 +336,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"mission_stage": _scene_count,
 		"mission_chapter": int(s.get("campaign_chapter", story_index + 1)) if story_index >= 0 else 0,
 		"mission_chapter_title": String(s.get("campaign_chapter_title", "")),
-		"mission_kind": "TACTICAL OPERATION" if required_action == "combat" else "FIELD OPERATION",
+		"mission_kind": "COMBAT OPERATION" if required_action == "combat" else ("RESCUE OPERATION" if context_text.contains("rescue") or context_text.contains("evacuation") else ("SURVIVAL OPERATION" if context_text.contains("survival") or context_text.contains("storm") or context_text.contains("shelter") else "FIELD OPERATION")),
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
 		"learning_card": _without_companion_name(String(story.get("learning_card", ""))),
@@ -482,7 +473,7 @@ func _fail_decision(scene: Dictionary, choice: Array, points: int) -> bool:
 		elif exhausted_risk and not explicit_critical:
 			consequence += " Several serious risks were ignored without correcting course. The team withdraws before anyone else is hurt."
 		story_failed.emit({
-			"title": String(story.get("title", "Forest journey")),
+			"title": String(story.get("title", "NIGHTRIFT Operation")),
 			"decision": decision,
 			"lesson": lesson,
 			"consequence": consequence,
@@ -513,7 +504,7 @@ func _fail_time_limit() -> void:
 	GameManager.set_clock_running(false)
 	GameManager.clear_journey_checkpoint()
 	story_failed.emit({
-		"title": String(story.get("title", "Field operation")),
+		"title": String(story.get("title", "NIGHTRIFT Operation")),
 		"decision": "The mission time limit expired.",
 		"lesson": "Plan the route, choose the correct transport and keep moving toward the active objective.",
 		"consequence": "The operation window has closed. Your previously completed missions remain saved; you can start this mission again and take a different route.",
@@ -535,7 +526,7 @@ func fail_survival_run() -> void:
 	GameManager.set_clock_running(false)
 	GameManager.clear_journey_checkpoint()
 	story_failed.emit({
-		"title": String(story.get("title", "Survival operation")),
+		"title": String(story.get("title", "NIGHTRIFT Operation")),
 		"decision": "The Guardian's health reached zero.",
 		"lesson": "Use cover, create distance and use a defensive response only when a dangerous animal or attacker leaves no safe escape.",
 		"consequence": "A dangerous animal reached the field Guardian. The mission has ended, but your survival score and unlocked level remain saved.",
@@ -563,8 +554,8 @@ func _finish() -> void:
 		unlocked = GameManager.record_story_result(String(story["id"]), result)
 	result["new_achievements"] = unlocked
 	GameManager.clear_journey_checkpoint()
-	var nxt: int = -1 if _free_adventure else GameManager.next_story_index_after(story_index)
-	GameManager.current_story_index = 0 if _free_adventure else (nxt if nxt >= 0 else story_index)
+	var nxt: int = -1
+	GameManager.current_story_index = 0
 	GameManager.set_clock_running(false)
 	GameManager.save_game()
 	if not _free_adventure:
@@ -576,7 +567,7 @@ func _finish() -> void:
 	out["completion_prompt"] = String(story.get("completion_prompt", ""))
 	out["target_seconds"] = story["target_seconds"]
 	out["next_index"] = nxt
-	out["all_done"] = (not _free_adventure) and GameManager.completed_count() >= StoryData.count()
+	out["all_done"] = false
 	out["fresh_adventure"] = _free_adventure
 	story_finished.emit(out)
 

@@ -290,7 +290,7 @@ func _ready() -> void:
 	hud.visible = false
 
 	# Online account sign-in is the first screen. Offline play remains available
-	# so the original single-player campaign can still be played without internet.
+	# so solo operations remain playable without an internet connection.
 	account_gate = load("res://scripts/AccountGate.gd").new()
 	account_gate.name = "AccountGate"
 	account_gate.authenticated.connect(_on_online_account_authenticated)
@@ -673,7 +673,7 @@ func _on_play_offline_requested() -> void:
 	else:
 		hud.show_accessibility_setup()
 	var offline_powers := GameManager.get_power_entitlement_ids()
-	var offline_message := "Story, solo adventures, wildlife and local progress work offline. Team invitations and shared missions need an internet connection."
+	var offline_message := "Solo operations, wildlife, exploration and local progress work offline. Team invitations and shared missions need an internet connection."
 	if not offline_powers.is_empty():
 		offline_message += " Your previously verified guardian powers are also available for this saved profile."
 	hud.show_feedback(offline_message, true, 7.0)
@@ -1448,15 +1448,8 @@ func _on_thunder() -> void:
 
 
 func _on_next_story() -> void:
-	if mission.story_index < 0:
-		# Endless adventures continue with a newly generated journey each time.
-		_start_story(-1)
-		return
-	var n: int = GameManager.next_story_index_after(mission.story_index)
-	if n >= 0:
-		_start_story(n)
-	else:
-		_start_story(-1)
+	# Each completed operation leads to a fresh standalone assignment.
+	_start_story(-3)
 
 
 func _on_replay() -> void:
