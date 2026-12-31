@@ -735,9 +735,9 @@ func _build() -> void:
 	_action_column.add_child(_pickup_button)
 	_equip_button = _context_button("COLLECT EQUIPMENT", "Collect the nearby ranger equipment case and equip its weapon.", func(): equip_requested.emit())
 	_action_column.add_child(_equip_button)
-	_attack_button = _context_button("RESTRAIN", "Use a safe close-range restraint to hold a hostile attacker without injury.", func(): attack_requested.emit())
+	_attack_button = _context_button("CLOSE DEFENCE", "Use the close-range defensive move to stop a hostile attacker. This action protects the player and nearby civilians.", func(): attack_requested.emit())
 	_action_column.add_child(_attack_button)
-	_fire_button = _context_button("RESCUE NET", "Launch a non-lethal restraint net at a hostile attacker. Use the sound-and-light deterrent to guide dangerous wildlife away. Never target civilians or animals.", func(): fire_requested.emit())
+	_fire_button = _context_button("TACTICAL NET", "Launch the restraint net at a hostile attacker from a safe distance. It is for hostile people only; never target civilians or wildlife.", func(): fire_requested.emit())
 	_action_column.add_child(_fire_button)
 	_teleport_button = _context_button("GUARDIAN TELEPORT", "Cross a marked blocked route or reach a stranded rescue point. This action appears only when the mission requires it.", func(): teleport_requested.emit())
 	_teleport_button.accessibility_name = "Teleport"
