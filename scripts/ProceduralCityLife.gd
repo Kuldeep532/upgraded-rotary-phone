@@ -16,6 +16,10 @@ var _elapsed := 0.0
 var _traffic_enabled := true
 
 func _ready() -> void:
+	var population := ProceduralPopulationSystem.new()
+	population.name = "CityResidents"
+	population.configure({"setting":"city","seed":hash("NIGHTRIFT.city.residents")}, Vector3.ZERO)
+	add_child(population)
 	_build_market()
 	_build_traffic()
 	_build_transport_hub()

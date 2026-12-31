@@ -91,6 +91,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	_add_box(parent, Vector3(width * 0.56, 0.72, 0.16), sign_colour, origin + Vector3(0.0, actual_height - 1.35, -half_d - 0.18))
 	if String(data.get("furniture", "")) == "temple":
 		_build_temple_exterior(parent, origin, width, depth, actual_height, trim_colour, sign_colour)
+	_build_type_signature(parent, origin, width, depth, actual_height, String(data.get("id", "")), trim_colour, sign_colour)
 	var furniture_kind := String(data.get("furniture", "office"))
 	var generated_inventory := generate_inventory(rng, furniture_kind, floors)
 	var building_mission := mission_for_type(String(data.get("id", "home")), generated_inventory, rng)
@@ -131,6 +132,50 @@ static func _build_temple_exterior(parent: Node3D, origin: Vector3, width: float
 		material.emission_enabled = true
 		material.emission = Color(0.92, 0.48, 0.12)
 	_add_box(parent, Vector3(width * 0.48, 0.22, 1.8), trim_colour, origin + Vector3(0.0, 0.12, -depth * 0.5 - 1.8))
+
+
+static func _build_type_signature(parent: Node3D, origin: Vector3, width: float, depth: float, height: float, building_type: String, trim_colour: Color, sign_colour: Color) -> void:
+	# Small silhouettes make public services recognisable from a distance.
+	if building_type in ["bank","courthouse","university","post_office","museum","gallery","library","theatre"]:
+		for column_index in range(4):
+			var column := CylinderMesh.new()
+			column.top_radius = 0.22
+			column.bottom_radius = 0.28
+			column.height = minf(3.8, height * 0.55)
+			_add(parent, column, trim_colour.lightened(0.12), origin + Vector3(-width * 0.34 + float(column_index) * width * 0.22, column.height * 0.5, -depth * 0.5 - 0.28))
+	elif building_type in ["factory","warehouse","power_station","water_treatment","recycling_centre"]:
+		for stack_index in range(2):
+			var stack := CylinderMesh.new()
+			stack.top_radius = 0.42
+			stack.bottom_radius = 0.62
+			stack.height = 3.0 + float(stack_index % 2)
+			_add(parent, stack, trim_colour, origin + Vector3(-width * 0.28 + float(stack_index) * width * 0.56, height + stack.height * 0.5, depth * 0.18))
+	elif building_type in ["lighthouse","weather_station","research_lab","data_centre"]:
+		var tower := BoxMesh.new()
+		tower.size = Vector3(width * 0.28, 4.2, depth * 0.28)
+		_add(parent, tower, trim_colour, origin + Vector3(width * 0.3, height + 2.1, depth * 0.22))
+		var beacon := SphereMesh.new()
+		beacon.radius = 0.42
+		beacon.height = 0.55
+		_add(parent, beacon, sign_colour.lightened(0.22), origin + Vector3(width * 0.3, height + 4.5, depth * 0.22))
+	elif building_type in ["restaurant","bakery","pharmacy","clinic","fuel_station","shop"]:
+		var canopy := BoxMesh.new()
+		canopy.size = Vector3(width * 0.86, 0.22, 1.8)
+		_add(parent, canopy, sign_colour, origin + Vector3(0.0, 3.0, -depth * 0.5 - 0.95))
+	elif building_type in ["stadium","cinema","aquarium","metro_station","bus_depot","marina"]:
+		for marker_index in range(3):
+			var roof_marker := BoxMesh.new()
+			roof_marker.size = Vector3(0.42, 0.8, 0.42)
+			_add(parent, roof_marker, sign_colour, origin + Vector3(-width * 0.3 + float(marker_index) * width * 0.3, height + 0.55, 0.0))
+	elif building_type == "greenhouse":
+		var glass_roof := BoxMesh.new()
+		glass_roof.size = Vector3(width * 0.92, 0.18, depth * 0.92)
+		_add(parent, glass_roof, Color(0.28, 0.62, 0.56, 0.7), origin + Vector3(0.0, height + 0.36, 0.0))
+	elif building_type == "parking_garage":
+		for level in range(1, mini(4, int(height / 3.0))):
+			var deck_line := BoxMesh.new()
+			deck_line.size = Vector3(width + 0.35, 0.18, depth + 0.35)
+			_add(parent, deck_line, trim_colour, origin + Vector3(0.0, float(level) * 3.0, 0.0))
 
 static func type_for_index(index: int, seed_value: int = 0) -> String:
 	return String(BUILDING_TYPES[posmod(index + seed_value, BUILDING_TYPES.size())].get("id", "home"))

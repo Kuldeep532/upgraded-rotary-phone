@@ -5168,7 +5168,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 	# region catalogue contains 120 ambient life scenes, selected deterministically.
 	var population := ProceduralPopulationSystem.new()
 	population.name = "LivingPopulation"
-	population.configure(region)
+	population.configure(region, center)
 	chunk.add_child(population)
 	if region_setting == "city":
 		# City regions draw from the same reusable building catalogue.
