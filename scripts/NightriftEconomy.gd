@@ -29,7 +29,7 @@ static func mission_reward(mission: Dictionary) -> int:
 	var size := String(mission.get("size", mission.get("difficulty", "small"))).to_lower()
 	var base := LARGE_MISSION_REWARD if size in ["large", "major", "hard", "elite", "high"] else SMALL_MISSION_REWARD
 	var score := maxi(0, int(mission.get("score", 0)))
-	var quality_bonus := mini(250, int(score / 100))
+	var quality_bonus := mini(250, maxi(0, int(score * 2)))
 	return base + quality_bonus
 
 static func generated_forest_food(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
