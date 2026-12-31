@@ -512,7 +512,7 @@ func award_survival_points(points: int) -> Dictionary:
 	return {"level": new_level, "old_level": old_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
-func record_survival_run(score: int, scenes_completed: int, mission_run_id: String = "") -> Dictionary:
+func record_survival_run(score: int, scenes_completed: int, mission_run_id: String = "", mission_size: String = "small") -> Dictionary:
 	var clean_run_id := mission_run_id.strip_edges()
 	if not clean_run_id.is_empty() and completed_mission_run_ids.has(clean_run_id):
 		return {"duplicate": true, "earned": 0, "total": survival_score, "level": get_survival_level(), "level_up": false, "to_next": get_survival_score_to_next_level()}
@@ -520,6 +520,8 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 		_remember_completed_mission_run(clean_run_id)
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
+	var cash_reward := NightriftEconomy.mission_reward({"score":safe_score,"size":mission_size})
+	add_wallet_cash(cash_reward)
 	var old_level := get_survival_level()
 	survival_score += earned_points
 	survival_runs += 1
@@ -528,7 +530,7 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 	var new_level := get_survival_level()
 	achievements["survival_runs"] = survival_runs
 	save_game()
-	return {"earned": earned_points, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
+	return {"earned": earned_points, "cash_reward": cash_reward, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
 func record_world_activity(activity_id: String) -> bool:
