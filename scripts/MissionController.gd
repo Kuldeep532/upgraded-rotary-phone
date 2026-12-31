@@ -525,7 +525,7 @@ func _finish() -> void:
 	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes, "mission_run_id": _mission_run_id}
 	var unlocked: Array = []
 	if _free_adventure:
-		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count, _mission_run_id)
+		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count, _mission_run_id, String(story.get("size", story.get("difficulty", "small"))))
 		result["survival_progress"] = survival_progress
 		if bool(survival_progress.get("level_up", false)):
 			unlocked.append("Survival Level %d unlocked." % int(survival_progress.get("level", 1)))
