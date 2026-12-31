@@ -4474,27 +4474,35 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 	var mission_title := String(mission_data.get("title", "Building side mission"))
 	var building_name := String(_active_building_data.get("name", "Building"))
 	var reward_message := "One recovered supply crate was added to your supplies."
+	var cash_reward := 150
 	match mission_kind:
 		"rescue":
 			_recovered_supply_count += 1
+			cash_reward = 220
 			GameManager.add_karma(12, "Completed a city building rescue")
 		"medical":
 			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 			reward_message = "Up to 30 health points were restored."
+			cash_reward = 190
 			GameManager.add_karma(12, "Recovered emergency medical supplies")
 		"collect":
 			_food_count += 1
 			_water_count += 1
 			_recovered_supply_count += 1
 			reward_message = "One food portion, one clean-water flask and one recovered supply crate were added."
+			cash_reward = 140
 			GameManager.add_karma(12, "Recovered city emergency supplies")
 		"evidence", "recover", "repair":
 			_recovered_supply_count += 1
+			cash_reward = 180
 			GameManager.add_karma(12, "Completed a city recovery task")
 		_:
 			_recovered_supply_count += 1
+			cash_reward = 120
 			GameManager.add_karma(8, "Completed a city building task")
+	GameManager.add_wallet_cash(cash_reward)
+	reward_message += " You earned " + str(cash_reward) + " " + GameManager.get_currency_name() + "."
 	mission_data["completed"] = true
 	_active_building_data["mission"] = mission_data
 	if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
