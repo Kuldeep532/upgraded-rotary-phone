@@ -110,3 +110,14 @@ The next stage is the user-led testing pass:
 - Kept the single Hasdeo-inspired river-island location, bridge and landscaped setting. The property descriptor adds luxury amenities such as a sky lounge, private marina access, executive residence and observation deck.
 - Limited the landmark to five playable floor bands and a one-band active streaming window. This is a source-level performance design, not a measured performance guarantee.
 - No Godot compile, Android export, gameplay or device performance test was run.
+
+
+## Mission and building completion pass — 1 January 2027
+
+- Increased Hasdeo Royal Estate from five to twelve floors while keeping the 100-trillion-credit price and single-landmark identity.
+- The estate is now the tallest generated building in the current procedural building catalogue: ordinary skyline towers are capped at eight floors, civic towers at six, and residential blocks at four. The shared procedural building generator clamps generated structures to twelve floors.
+- Added a one-floor-at-a-time active streaming policy for the landmark and retained compact reusable floor generation. The exterior uses twelve visible floor bands; only one interior floor should be active at once when the existing floor-streaming caller honours the descriptor.
+- Added distinctive interior zone labels to the world landmark catalogue: grand lobby, executive residence, indoor garden, private gallery, sky lounge and observation deck. Full playable floor-by-floor interior implementation still needs wiring and in-engine validation.
+- Tightened mission task templates so airlift, water crossing, survival and evacuation have explicit required actions instead of silently falling through to decision-only mission flow. Water crossing and swimming use the swim action; airlift uses flight; survival and evacuation use their matching actions.
+- Existing mission controller checks registered actions before advancing a required-action stage. This pass improves template coverage but does not establish that every action control is available and functional in every live mission; representative gameplay checks remain necessary.
+- No Godot compile, Android export, automated workflow, or device test was run.
