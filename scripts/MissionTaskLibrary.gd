@@ -560,6 +560,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var eligible_scene_count := 0
 	var action_bound_task_count := 0
 	var mission_flow_task_count := 0
+	var normalized_action_count := 0
 
 	for scene_index in range(scenes.size()):
 		var scene_value: Variant = scenes[scene_index]
@@ -593,6 +594,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"service": "repair"
 		}
 		required_action = String(action_aliases.get(required_action, required_action))
+		if authored_action != required_action:
+			normalized_action_count += 1
 		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
 		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
@@ -692,6 +695,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"mission_variable_id": String(mission.get("mission_variable_id", "")),
 		"variable_pool_size": int(mission.get("mission_variable_pool", 0)),
 		"action_bound_task_count": action_bound_task_count,
+		"normalized_action_count": normalized_action_count,
 		"mission_flow_task_count": mission_flow_task_count,
 		"uses_manual_task_entries": false,
 		"auto_generates_tasks": true,
