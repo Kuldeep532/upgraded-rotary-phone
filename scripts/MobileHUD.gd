@@ -1631,8 +1631,9 @@ func show_profile() -> void:
 	var full_name := String(GameManager.settings.get("account_full_name", ""))
 	if account_mode != "online":
 		var guest_note := _label(24, Color.WHITE)
-		guest_note.text = "You are playing as a guest. Sign in to see your player profile, connections and online progress."
+		guest_note.text = "You are playing without an active online session. Sign in to access your online profile and live teams. Previously signed-in profiles can still use Offline Squad."
 		box.add_child(guest_note)
+		box.add_child(_button("LOG IN FOR ONLINE TEAMS", func(): login_requested.emit(), 27, 88.0))
 		box.add_child(_button("Settings", show_settings, 28, 88.0))
 		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
