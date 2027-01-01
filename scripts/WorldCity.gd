@@ -4411,25 +4411,30 @@ func get_active_shop_stock() -> Array[Dictionary]:
 					saved_items[item_id] = combined
 				else:
 					saved_items[item_id] = entry.duplicate(true)
-			var guaranteed_tools: Array[String] = []
-			match kind:
-				"ranger_lodge":
-					guaranteed_tools = ["ranger_sidearm", "ranger_carbine", "ranger_shotgun", "guardian_pulse_launcher", "ranger_bow", "rescue_net_launcher"]
-				"police":
-					guaranteed_tools = ["ranger_sidearm", "ranger_carbine", "ranger_shotgun", "guardian_pulse_launcher"]
-				"fire":
-					guaranteed_tools = ["ranger_shotgun", "guardian_pulse_launcher", "rescue_net_launcher"]
-				"workshop", "warehouse":
-					guaranteed_tools = ["ranger_carbine", "rescue_net_launcher"]
-			for tool_id in guaranteed_tools:
-				if not saved_items.has(tool_id):
-					var tool_item := NightriftEconomy.shop_item(tool_id)
-					if not tool_item.is_empty():
-						tool_item["quantity"] = 1
-						tool_item["guaranteed_stock"] = true
-						saved_items[tool_id] = tool_item
 			_city_shop_stock_by_id[building_id] = saved_items
 			GameManager.save_city_shop_stock(building_id, saved_items)
+	var guaranteed_tools: Array[String] = []
+	match kind:
+		"ranger_lodge":
+			guaranteed_tools = ["ranger_sidearm", "ranger_carbine", "ranger_shotgun", "guardian_pulse_launcher", "ranger_bow", "rescue_net_launcher"]
+		"police":
+			guaranteed_tools = ["ranger_sidearm", "ranger_carbine", "ranger_shotgun", "guardian_pulse_launcher"]
+		"fire":
+			guaranteed_tools = ["ranger_shotgun", "guardian_pulse_launcher", "rescue_net_launcher"]
+		"workshop", "warehouse":
+			guaranteed_tools = ["ranger_carbine", "rescue_net_launcher"]
+	var existing_shelves: Dictionary = _city_shop_stock_by_id.get(building_id, {}).duplicate(true)
+	var added_guaranteed_tool := false
+	for tool_id in guaranteed_tools:
+		if not existing_shelves.has(tool_id):
+			var tool_item := NightriftEconomy.shop_item(tool_id)
+			if not tool_item.is_empty():
+				tool_item["quantity"] = 1
+				tool_item["guaranteed_stock"] = true
+				existing_shelves[tool_id] = tool_item
+				added_guaranteed_tool = true
+	if added_guaranteed_tool and GameManager.save_city_shop_stock(building_id, existing_shelves):
+		_city_shop_stock_by_id[building_id] = existing_shelves
 	var mission_run_id := String(_scene_info.get("mission_run_id", ""))
 	if not mission_run_id.is_empty() and GameManager.get_mission_supply_shop_id(mission_run_id).is_empty():
 		var mission_stock: Dictionary = _city_shop_stock_by_id.get(building_id, {}).duplicate(true)
