@@ -101,18 +101,29 @@ static func build_profile(region: Dictionary, mission_type: String, sequence: in
 	var template: Dictionary = _template_for(mission_type, is_city)
 	var seed_text := "%s|%s|%d|%s" % [str(region.get("seed", 0)), mission_type, sequence, String(template.get("id", ""))]
 	var seed_value := abs(seed_text.hash())
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
 	var variant_index := posmod(seed_value, VARIANTS_PER_TEMPLATE)
 	var verbs: Array = template.get("verbs", [])
 	var targets: Array = template.get("targets", [])
 	var routes: Array = template.get("routes", [])
 	var conditions: Array = template.get("conditions", [])
+	# Mixed-radix selection makes all 2,500 combinations distinct per template:
+	# 5 verbs × 5 targets × 5 routes × 5 conditions × 4 modifiers.
+	var remainder := variant_index
+	var verb_index := posmod(remainder, verbs.size())
+	remainder = int(remainder / verbs.size())
+	var target_index := posmod(remainder, targets.size())
+	remainder = int(remainder / targets.size())
+	var route_index := posmod(remainder, routes.size())
+	remainder = int(remainder / routes.size())
+	var condition_index := posmod(remainder, conditions.size())
+	remainder = int(remainder / conditions.size())
+	var modifier_index := posmod(remainder, VARIANT_MODIFIERS.size())
 	var variant := {
-		"verb": _pick(verbs, rng.randi_range(0, maxi(0, verbs.size() - 1))),
-		"target": _pick(targets, rng.randi_range(0, maxi(0, targets.size() - 1))),
-		"route": _pick(routes, rng.randi_range(0, maxi(0, routes.size() - 1))),
-		"condition": _pick(conditions, rng.randi_range(0, maxi(0, conditions.size() - 1))),
+		"verb": _pick(verbs, verb_index),
+		"target": _pick(targets, target_index),
+		"route": _pick(routes, route_index),
+		"condition": _pick(conditions, condition_index),
+		"modifier": _pick(VARIANT_MODIFIERS, modifier_index),
 		"variation": variant_index
 	}
 	var pool_size := CITY_VARIABLES if is_city else WILDERNESS_VARIABLES
