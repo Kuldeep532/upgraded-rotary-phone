@@ -1114,30 +1114,30 @@ func show_scene(info: Dictionary) -> void:
 		var operation_label := String(mission_interface.get("operation_label", "FIELD OPERATION"))
 		var stage_number := maxi(1, int(info.get("mission_task_index", info.get("mission_stage", 1))))
 		var stage_total := maxi(stage_number, int(info.get("mission_task_count", info.get("mission_stage_count", stage_number))))
-		var stage_line := operation_label + " | OBJECTIVE " + str(stage_number) + " OF " + str(stage_total)
+		var stage_line := operation_label.capitalize() + " | Objective " + str(stage_number) + " of " + str(stage_total)
 		var task_kind := String(active_task.get("kind", ""))
 		var task_names := {
-			"combat": "COMBAT",
-			"sprint": "RUNNING ROUTE",
-			"flight": "AERIAL MOVEMENT",
-			"teleport": "GUARDIAN MOVEMENT",
-			"airlift": "AIRCRAFT ROUTE",
-			"vehicle": "DRIVING",
-			"water": "WATER CROSSING",
-			"rescue": "RESCUE",
-			"extraction": "EXTRACTION",
-			"search": "SEARCH",
-			"repair": "REPAIR",
-			"delivery": "SUPPLY DELIVERY",
-			"observation": "RECONNAISSANCE",
-			"wildlife": "WILDLIFE PROTECTION",
-			"exploration": "EXPLORATION",
-			"construction": "FIELD ENGINEERING",
-			"general": "FIELD TASK"
+			"combat": "Combat",
+			"sprint": "Running Route",
+			"flight": "Aerial Movement",
+			"teleport": "Guardian Movement",
+			"airlift": "Aircraft Route",
+			"vehicle": "Driving",
+			"water": "Water Crossing",
+			"rescue": "Rescue",
+			"extraction": "Extraction",
+			"search": "Search",
+			"repair": "Repair",
+			"delivery": "Supply Delivery",
+			"observation": "Reconnaissance",
+			"wildlife": "Wildlife Protection",
+			"exploration": "Exploration",
+			"construction": "Field Engineering",
+			"general": "Field Task"
 		}
 		var task_label := String(task_names.get(task_kind, "FIELD TASK"))
 		if bool(active_task.get("optional", false)):
-			task_label = "OPTIONAL " + task_label
+			task_label = "Optional " + task_label
 		var next_objective_display := mission_title + "\n" + stage_line + (("\n" + task_label) if not active_task.is_empty() else "") + "\n" + objective_text
 		var objective_changed := _current_scene_id != String(info.get("scene_id", "")) or _current_objective_display != next_objective_display
 		_current_objective_display = next_objective_display
