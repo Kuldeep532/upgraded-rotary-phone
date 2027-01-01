@@ -457,6 +457,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		elif required_action.is_empty() and task_kind in ["motorcycle", "boat", "race"]:
 			required_action = "vehicle"
 			travel_mode = "vehicle"
+		elif required_action.is_empty() and task_kind == "chase":
+			required_action = "vehicle" if travel_mode == "vehicle" else "sprint"
+			if travel_mode == "vehicle":
+				travel_mode = "vehicle"
 		elif required_action.is_empty() and task_kind == "parkour":
 			required_action = "jump"
 		elif required_action.is_empty() and task_kind == "puzzle":
