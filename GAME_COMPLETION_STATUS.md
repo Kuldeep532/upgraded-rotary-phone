@@ -133,3 +133,14 @@ The next stage is the user-led testing pass:
 - Added one-time starter packages for the four named main character profiles currently defined in the game: Kuldeep, Kavyanshu, Kavya and Sahadiya. Each eligible profile receives 1 billion in-game credits, a distinct private building template and a reusable pack of water, food, medical, repair, power, rescue, fuel and navigation supplies. The grant is recorded per local economy account to avoid repeated payouts.
 - These starter packages are local saved-game data. This does not grant online accounts that have not been created or authenticated, and it does not synchronise grants between devices.
 - No compilation, Android export, gameplay or performance test was run. The 48-floor exterior bands and descriptor-level interior templates are source changes; fully walkable rooms, lift navigation and real resource consumption still need in-engine integration and validation.
+
+
+## Global economy protection pass — 1 January 2027
+
+- Added a per-profile liquid-wealth ceiling of 1 quadrillion NIGHTRIFT Credits, keeping any one profile far below the 8.32-quintillion in-device world supply ceiling.
+- Cash rewards now respect both the active profile's remaining wallet-plus-bank allowance and the remaining shared supply across locally saved profiles.
+- The four main-profile starter grants are now bounded by the same limits; creator purchase revenue is also capped so it cannot push the creator account above the profile ceiling.
+- Wallet deposits and withdrawals remain transfers between the same profile's wallet and bank, not new currency issuance.
+- The economy remains offline-first and balances are not synchronized between devices. Therefore the shared ceiling is currently enforced within one device's local save, not as a server-authoritative worldwide ledger across all players.
+- The four private profile buildings still have distinct saved property records and templates, but their current location label is the shared `Global World` value. Separate physical district placement, entrances and walkable interiors remain unfinished; no specific real-world locations are assigned.
+- No Godot compile, Android export, automated workflow, or gameplay test was run.
