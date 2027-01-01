@@ -1214,8 +1214,13 @@ func _on_inspect_requested() -> void:
 	# the mission site before the player can choose how to proceed.
 	var required_action := mission.required_action_for_current_scene()
 	if required_action == "delivery":
-		# Delivery is complete only after reaching the physical destination and
-		# confirming the hand-off; collecting the cargo alone is not completion.
+		# Reaching the hand-off marker is not enough: the player must first
+		# collect a real supply crate and then return to this destination.
+		if not world.has_recovered_delivery_supply():
+			var delivery_hint := "Collect a marked supply crate with the Collect control, then return to this destination for the hand-off."
+			hud.show_feedback(delivery_hint, false, 5.0)
+			hud.announce_action(delivery_hint)
+			return
 		mission.register_mission_action("delivery")
 	elif required_action in ["search", "observation", "wildlife", "exploration", "evacuation", "interact"]:
 		mission.register_mission_action("inspect")
