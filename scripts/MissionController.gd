@@ -332,7 +332,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	# Keep the complete authored objective. Truncating at the first full stop
 	# used to remove important route or safety instructions from multi-sentence tasks.
 	var guidance := "Follow the mission marker and complete the task described in the briefing. Use the movement, vehicle or action controls only when the objective calls for them. Reaching the marker is not a substitute for completing the task."
-	scene_text = "MISSION OBJECTIVE: " + objective + "\n\nROUTE: " + guidance + "\n\n" + scene_text
+	scene_text = "Your task: " + objective + "\n\n" + guidance + "\n\n" + scene_text
 	scene_text = _without_companion_name(scene_text)
 	var ch: Array = s["c"]
 	var order: Array[int] = []
