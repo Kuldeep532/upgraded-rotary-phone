@@ -6213,6 +6213,9 @@ func collect_nearby_item() -> Dictionary:
 	return {"success":true,"message":"Collected " + item_name + ". Food portions: " + str(_food_count) + ". Clean water flasks: " + str(_water_count) + ". Ammunition: " + str(_weapon_ammo) + ". Recovered supply crates: " + str(_recovered_supply_count) + ". Only verified in-game edible plants are gathered; no animal is hunted."}
 
 
+func has_recovered_delivery_supply() -> bool:
+	return _recovered_supply_count > 0
+
 func pickup_nearby_weapon() -> Dictionary:
 	for index in range(_pickup_nodes.size()):
 		var entry: Dictionary = _pickup_nodes[index]
