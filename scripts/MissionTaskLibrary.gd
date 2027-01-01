@@ -251,7 +251,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			continue
 		var scene: Dictionary = scene_value.duplicate(true)
 		var scene_id := String(scene.get("id", scene.get("scene_id", ""))).strip_edges()
-		if scene_id.is_empty() or scene_id in ["s2_bonus", "s_world_event"] or seen_scene_ids.has(scene_id):
+		if scene_id.is_empty() or seen_scene_ids.has(scene_id):
 			continue
 		seen_scene_ids[scene_id] = true
 		eligible_scene_count += 1
@@ -291,7 +291,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"required_action": required_action,
 			"travel_mode": travel_mode,
 			"required_travel_mode": travel_mode,
-			"optional": false
+			"optional": scene_id in ["s2_bonus", "s_world_event"]
 		}
 		generated.append(task)
 		scene_task_map[scene_id] = task_id
