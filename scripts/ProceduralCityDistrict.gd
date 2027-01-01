@@ -12,13 +12,20 @@ static func building_record(seed_value: int, block_x: int, block_z: int, quadran
 	if rng.seed == 0:
 		rng.seed = 1
 	var index := (block_x * 73856093) ^ (block_z * 19349663) ^ (quadrant_x * 83492791) ^ (quadrant_z * 297121507)
+	var building_type := ProceduralBuildingSystem.type_for_index(index, seed_value)
+	# Temple landmarks are intentionally distributed through city blocks, not
+	# stamped into every street. Their placement is stable for the same seed.
+	if posmod(abs(index + seed_value), 13) == 0:
+		building_type = "temple"
+	elif posmod(abs(index + seed_value), 29) == 0:
+		building_type = "heritage_temple"
 	return {
 		"building_id": key,
 		"position": Vector3(float(block_x) * BLOCK_SPACING + float(quadrant_x) * rng.randf_range(12.0, 16.0), 0.0, float(block_z) * BLOCK_SPACING + float(quadrant_z) * rng.randf_range(12.0, 16.0)),
 		"width": rng.randf_range(9.0, 13.0),
 		"depth": rng.randf_range(9.0, 13.0),
 		"height": rng.randf_range(8.0, 30.0),
-		"type": ProceduralBuildingSystem.type_for_index(index, seed_value),
+		"type": building_type,
 		"seed": int(rng.seed)
 	}
 
