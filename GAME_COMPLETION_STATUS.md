@@ -77,6 +77,17 @@ The next stage is the user-led testing pass:
 - No compile, runtime, visual or performance tests were run in this pass. The landmark is procedural geometry and metadata only; 1,000 fully navigable interiors are not yet implemented.
 
 
+## Simplified professional game scope — 1 January 2027
+
+- Retired player-facing building/property purchases, property market screens, bank/debit-card screens, cash rewards and city entry fees. There is no longer a building purchase action or a currency spending loop to explain to players.
+- City districts are free to explore. Building interiors remain usable only where they support a mission or shelter interaction; they are not purchasable assets.
+- Mission progression is based on completion, experience, survival points, levels and achievements. Legacy wallet/bank save fields remain only for compatibility and are no longer presented as active gameplay rewards or spending features.
+- Team access remains hidden from guests. A profile that has successfully signed in at least once can start Offline Squad when the saved profile is restored locally; this uses the existing local companion characters and does not connect real players. Live player teams still require an active authenticated session and an internet connection.
+- Added a persistent prior-authentication marker to the local profile, so a guest-only profile cannot unlock Offline Squad by simply entering a display name.
+- Reusable mission action aliases now accept the actual station-service completion event for delivery and engineering hand-offs, avoiding generated tasks that wait for an action name the gameplay controller never sends.
+- Design reference: Call of Duty: Mobile's official store description centres its progression around multiplayer/battle-royale modes, ranked progression, missions/challenges, weapon loadouts and seasonal rewards. NIGHTRIFT adopts the clarity of focused modes and progression only; it does not copy its maps, characters, weapons, branding or monetisation model.
+- No compile or in-engine runtime test was run. Offline Squad currently reuses the game's existing companion-follow characters; it is a local companion-supported mission, not live network co-op with human players.
+
 ## Overall progress estimate — 1 January 2027
 
 - Estimated overall game completion: approximately 75%. This is a project assessment, not an automated measurement.
