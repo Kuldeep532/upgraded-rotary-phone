@@ -2362,7 +2362,8 @@ func show_field_loadout(loadout: Dictionary) -> void:
 			heading.text = item_name + ("  •  EQUIPPED" if selected else "")
 			content.add_child(heading)
 			var detail := _label(18, Color(0.76, 0.84, 0.9))
-			detail.text = String(item.get("description", "Non-lethal rescue tool."))
+			var safe_range := int(round(float(item.get("range", 0.0))))
+			detail.text = String(item.get("description", "Non-lethal rescue tool.")) + (" Safe operating range: " + str(safe_range) + " metres." if safe_range > 0 else "")
 			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			content.add_child(detail)
 			var equip := _button("EQUIPPED" if selected else "EQUIP " + item_name, func(): weapon_select_requested.emit(item_name), 20, 64.0)
@@ -2426,6 +2427,9 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = [], at_checkout: bo
 		owned.text = "IN STORAGE: " + str(quantity)
 		owned.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		heading_row.add_child(owned)
+		var category_label := _label(16, Color(0.55, 0.82, 0.9))
+		category_label.text = String(item.get("category", "FIELD EQUIPMENT")).to_upper()
+		content.add_child(category_label)
 		var description := _label(18, Color(0.76, 0.84, 0.9))
 		description.text = String(item.get("description", "Field supply"))
 		content.add_child(description)
