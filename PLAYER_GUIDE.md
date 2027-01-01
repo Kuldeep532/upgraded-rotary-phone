@@ -4,11 +4,17 @@
 NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its main world mix is designed around 80% named forest regions and 20% city regions. Operations are standalone: you can complete one, see the result, and start another without following a fixed campaign order.
 
 ## Start playing
-1. Open NIGHTRIFT and choose the offline/guest option for solo play, or sign in with an invited account for team features.
-2. Choose Start Game / Endless Operations.
-3. The game begins at the safe base camp and creates an operation for the current region.
-4. Read or listen to the mission briefing and its single gold marker objective.
-5. Use the movement joystick to walk toward the gold marker. The mission choices open when you reach the marked site. If the briefing requires a field action first, complete that action before the choices become available.
+1. Open NIGHTRIFT. Choose Guest for offline solo play, or sign in with an invited account for team features and private cloud backup.
+2. On a brand-new profile, your starting rank is Level 1 — Trail Scout. Your level rises through completed survival operations; signing in does not grant a higher level. If the account already has saved progress, the newest valid local or cloud save is restored instead.
+3. Choose Start Game. The game begins at the safe base camp and creates an operation for the current region.
+4. Read or listen to the mission briefing and its gold-marker objective.
+5. Hold and drag the movement joystick to travel toward the marker. Mission choices stay locked until you physically reach the marked site. If the briefing requires a field action first, complete that action before the choices become available.
+
+## Online save backup
+- Guest progress is saved on the current device only.
+- After a successful online sign-in, NIGHTRIFT checks the private save belonging to that account. It keeps the newer save and uploads subsequent local saves automatically while connected.
+- Each signed-in account can read and update only its own cloud save. The game does not upload guest saves or share one player’s private progress with another player.
+- If the network is unavailable, local saving continues. The cloud backup can catch up after a later successful sign-in and connection.
 
 ## Controls
 - Move: hold and drag the left joystick in the direction you want to travel; release to stop.
@@ -19,11 +25,11 @@ NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its ma
 - The joystick and action area are separate so movement does not accidentally trigger an action.
 
 ## Travel between regions
-1. At the starting base camp, move toward the world-map terminal. It is beside the base camp; the map opens automatically when you get close.
-2. Choose North, South, East or West to travel to the neighbouring generated region.
-3. The map remains open after travel, so you can continue to another region or choose Return to Base Camp.
-4. Close the map when you are ready to explore. Walk toward the gold marker for the active operation.
-5. If a vehicle is nearby, the contextual Use Vehicle button appears. Board it, steer with the same joystick, and use the vehicle button again to leave it.
+1. At the starting base camp, physically walk toward the world-map terminal. The map opens when you reach its interaction area.
+2. Select a neighbouring region at the terminal. This currently changes the generated region through the world-map travel system; it is not yet a fully simulated road, boat or aircraft journey between every region.
+3. Close the map and walk toward the gold marker for the active operation.
+4. When a mission requires a vehicle, reach the vehicle, board it, steer along the marked route and pass the required checkpoints. The mission cannot be completed just by selecting the vehicle button.
+5. Use the contextual vehicle action to board or leave a vehicle at the appropriate location. Boat and aircraft missions use their own marked routes where those vehicles are available.
 
 ## Food, water and survival
 - Walk close to a visible supply and use Collect Supplies. The game can add a food portion, a clean-water flask, ammunition or a recovered supply crate.
