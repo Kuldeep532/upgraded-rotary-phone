@@ -75,6 +75,7 @@ var _flight_active: bool = false
 var _flight_velocity := Vector3.ZERO
 var _flight_remaining: float = 0.0
 var _flight_control_axis := Vector2.ZERO
+var _flight_opens_special_crossing: bool = false
 
 var _stage: Node3D = null
 var _cam: Camera3D
@@ -1201,6 +1202,8 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	_flight_active = true
 	_flight_remaining = 5.0 if not soft_landing else 3.8
 	_flight_control_axis = Vector2.ZERO
+	var flight_mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	_flight_opens_special_crossing = flight_mission_text.contains("high canopy flight rescue")
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
 	_flight_velocity = forward * 4.2 + Vector3(0.0, 7.8, 0.0)
 	_player_position.y = maxf(_player_position.y, 0.35)
@@ -1232,6 +1235,9 @@ func _process_guardian_flight(delta: float) -> void:
 		_flight_active = false
 		_flight_velocity = Vector3.ZERO
 		_flight_control_axis = Vector2.ZERO
+		if _flight_opens_special_crossing:
+			_special_crossing_open = true
+		_flight_opens_special_crossing = false
 		_sync_avatar()
 		_record_travel_position()
 		_update_water_state()
@@ -1247,6 +1253,8 @@ func _process_guardian_flight(delta: float) -> void:
 
 
 func _teleport_block_reason() -> String:
+	if _surface_slide_remaining > 0.0 or is_player_in_water():
+		return ""
 	if _team_mission_active:
 		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
@@ -1272,6 +1280,10 @@ func _guardian_teleport() -> String:
 	# Teleport always targets the mission's checked landing marker. It never
 	# accepts a camera-directed free-roam destination or skips the objective route.
 	var destination := _mission_site_position
+	if is_player_in_water() or _surface_slide_remaining > 0.0:
+		var bank_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
+		var bank_side := -1.0 if _player_position.x < 0.0 else 1.0
+		destination = Vector3(bank_side * (bank_width + 3.2), 0.0, _player_position.z)
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
@@ -2178,12 +2190,17 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 	return describe_priority_surroundings()
 
 
+func is_guardian_flight_active() -> bool:
+	return _flight_active
+
+
 func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> String:
 	# Continuous, frame-scaled movement: holding and steering the joystick feels
 	# like walking rather than taking a new fixed step every few tenths of a second.
 	last_move_succeeded = false
 	if _flight_active:
 		_flight_control_axis = direction
+		last_move_succeeded = true
 		return "Steering Guardian Flight." if direction.length() >= 0.08 else "You released the flight controls. Gravity is pulling you down."
 	if direction.length() < 0.08:
 		return "Stopped."
