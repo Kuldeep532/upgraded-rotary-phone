@@ -2285,12 +2285,11 @@ func show_field_inventory() -> void:
 		box.add_child(HSeparator.new())
 	if not found:
 		var empty := _label(25, Color.WHITE)
-		empty.text = "Your storage is empty. Gather basic resources during jungle runs, or earn NIGHTRIFT Credits and visit a city supply store for dependable equipment."
+		empty.text = "Your supply storage is empty. Gather basic resources during jungle runs, or earn NIGHTRIFT Credits and visit a physical city shop. Your owned rescue tools appear in FIELD LOADOUT."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
 	box.add_child(_button("OPEN FIELD LOADOUT", func(): weapon_loadout_requested.emit(), 22, 72.0))
 	box.add_child(_button("FIND NEARBY CITY SHOPS", func(): nearby_shops_requested.emit(), 22, 72.0))
-	box.add_child(_button("VISIT CITY SUPPLY STORE", show_field_supply_shop, 24, 76.0))
 	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
 	call_deferred("_announce_screen_content")
 
@@ -2393,7 +2392,7 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = [], at_checkout: bo
 	balance_row.add_child(balance)
 	box.add_child(balance_panel)
 	var intro := _label(19, Color(0.82, 0.9, 0.94))
-	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. MY STORAGE remains available from Quick Actions anywhere, but purchases require a physical city shop visit."
+	intro.text = "FIELD EQUIPMENT • RESCUE TOOLS • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. Unique rescue tools are purchased one at a time, then equipped from MY STORAGE."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
 	var loadout := GameManager.get_rescue_tool_loadout()
@@ -2456,7 +2455,7 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = [], at_checkout: bo
 		purchase_row.add_child(buy_five)
 		box.add_child(card)
 	var note := _label(17, Color(0.68, 0.78, 0.84))
-	note.text = "WHY BUY? Jungle gathering is useful but limited and takes time. A First Aid Kit can restore health after an encounter, Water and Food Packs help prevent survival needs from becoming critical, and a Repair Kit gets a damaged vehicle moving again. Earn NIGHTRIFT Credits by completing jungle survival runs and city building missions; spend them on reliable supplies before a demanding operation. Buying is optional: you can still gather basic resources in the wild."
+	note.text = "WHY BUY? First Aid Kits, Water Bottles and Food Packs support survival; Repair Kits restore damaged vehicles at the city workshop. Non-lethal rescue tools add different restraint options for authorised hostile encounters. Earn NIGHTRIFT Credits through completed operations and city building missions. Buying is optional: basic food and water can still be gathered in the wild."
 	box.add_child(note)
 	box.add_child(_button("BACK TO MY STORAGE", show_field_inventory, 21, 68.0))
 	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
