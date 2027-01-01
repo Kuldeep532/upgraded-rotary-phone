@@ -680,6 +680,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		if bank_account_id.is_empty():
 			bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 		grant_main_profile_starter_package(account_key)
+		migrate_legacy_shop_inventory(account_key)
 		save_game()
 		return
 	# Keep play-time limits separate for each profile on this device.
@@ -744,6 +745,7 @@ func bind_economy_to_account(account_username: String) -> void:
 	_active_economy_key = account_key
 	_clamp_active_profile_cash()
 	grant_main_profile_starter_package(account_key)
+	migrate_legacy_shop_inventory(account_key)
 	var account_safety: Dictionary = safety_accounts.get(account_key, {})
 	safety_accounts[account_key] = account_safety
 	session_play_seconds = maxf(0.0, float(account_safety.get("session_play_seconds", 0.0)))
@@ -753,6 +755,35 @@ func bind_economy_to_account(account_username: String) -> void:
 	safety_last_active_unix = maxi(0, int(account_safety.get("safety_last_active_unix", 0)))
 	_safety_warning_sent = session_play_seconds >= SAFETY_WARNING_SECONDS
 	_safety_lock_was_active = get_safety_remaining() > 0
+	save_game()
+
+
+func migrate_legacy_shop_inventory(account_key: String) -> void:
+	var clean_account := account_key.strip_edges().to_lower()
+	if clean_account.is_empty():
+		clean_account = "guest"
+	var migration_key := "shop_inventory_v2_migrated_" + clean_account
+	if bool(settings.get(migration_key, false)):
+		return
+	var inventory := get_shop_inventory()
+	var refund_total := 0
+	for item_id_value in inventory.keys():
+		var item_id := String(item_id_value)
+		if NightriftEconomy.SHOP_CATALOG.has(item_id):
+			continue
+		var quantity := maxi(0, int(inventory.get(item_id, 0)))
+		var unit_refund := maxi(0, int(NightriftEconomy.LEGACY_SHOP_ITEM_REFUNDS.get(item_id, 0)))
+		refund_total += quantity * unit_refund
+		inventory.erase(item_id)
+	settings["shop_inventory"] = inventory
+	if refund_total > 0:
+		var credited := add_wallet_cash(refund_total)
+		var remaining_refund := maxi(0, refund_total - credited)
+		if remaining_refund > 0:
+			var bank_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+			var bank_credit := mini(remaining_refund, mini(bank_room, get_remaining_global_cash_supply()))
+			bank_balance += bank_credit
+	settings[migration_key] = true
 	save_game()
 
 
