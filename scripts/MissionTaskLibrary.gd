@@ -205,6 +205,7 @@ const ACTION_BINDINGS := {
 	"rescue": ["rescue"],
 	"repair": ["service"],
 	"delivery": ["delivery"],
+	"pickup": ["pickup"],
 	"search": ["inspect"],
 	"observation": ["inspect"],
 	"wildlife": ["inspect"],
@@ -410,6 +411,8 @@ static func _task_kind_for_scene(context: String, required_action: String, trave
 		return "repair"
 	if _has_any(context, ["construct", "build the shelter", "move materials", "field engineering"]):
 		return "construction"
+	if _has_any(context, ["collect the marked supply", "collect a supply crate", "gather field supplies", "pick up the marked supplies", "recover the supply crate"]):
+		return "pickup"
 	if _has_any(context, ["deliver", "supplies", "cargo", "transport", "hand over the cargo"]):
 		return "delivery"
 	if _has_any(context, ["wildlife", "animal", "habitat", "nest", "species", "animal tracks"]):
@@ -591,7 +594,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"swimming": "swim",
 			"attack": "combat",
 			"fire": "combat",
-			"service": "repair"
+			"service": "repair",
+			"collect": "pickup",
+			"gather": "pickup",
+			"supplies_pickup": "pickup"
 		}
 		required_action = String(action_aliases.get(required_action, required_action))
 		if authored_action != required_action:
@@ -605,6 +611,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		# one-off wiring. Only mechanics already exposed by the game are hard-gated.
 		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
 			required_action = task_kind
+		elif required_action.is_empty() and task_kind == "pickup":
+			required_action = "pickup"
 		elif required_action.is_empty() and task_kind == "vehicle":
 			required_action = "vehicle"
 			travel_mode = "vehicle"
