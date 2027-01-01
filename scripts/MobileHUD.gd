@@ -93,6 +93,7 @@ signal fire_requested
 signal weapon_cycle_requested
 signal weapon_loadout_requested
 signal weapon_select_requested(weapon_name: String)
+signal nearby_shops_requested
 signal eat_requested
 signal drink_requested
 signal rest_requested
@@ -907,6 +908,10 @@ func _build() -> void:
 	quick_actions.add_theme_constant_override("separation", 8)
 	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_scroll.add_child(quick_actions)
+	var nearby_shops_button := _button("NEARBY SHOPS", func(): nearby_shops_requested.emit(), 17, 64.0)
+	nearby_shops_button.accessibility_name = "Nearby city shops"
+	nearby_shops_button.accessibility_description = "Find the closest physical city shops and hear their direction and distance."
+	quick_actions.add_child(nearby_shops_button)
 	var loadout_button := _button("FIELD LOADOUT", func(): weapon_loadout_requested.emit(), 17, 64.0)
 	loadout_button.accessibility_name = "Field Loadout"
 	loadout_button.accessibility_description = "Review and equip the non-lethal rescue tools you own. Your selected tool and available charges are saved with your profile."
@@ -2284,8 +2289,43 @@ func show_field_inventory() -> void:
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
 	box.add_child(_button("OPEN FIELD LOADOUT", func(): weapon_loadout_requested.emit(), 22, 72.0))
+	box.add_child(_button("FIND NEARBY CITY SHOPS", func(): nearby_shops_requested.emit(), 22, 72.0))
 	box.add_child(_button("VISIT CITY SUPPLY STORE", show_field_supply_shop, 24, 76.0))
 	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_nearby_shops(shops: Array[Dictionary]) -> void:
+	var box := _open_modal("nearby_shops")
+	box.add_child(_head("NEARBY CITY SHOPS", 40, ACCENT))
+	var intro := _label(20, Color(0.82, 0.9, 0.94))
+	intro.text = "The closest supported physical shops in the currently loaded city area. Follow the spoken direction and distance, enter the building, then approach its checkout counter to buy supplies or rescue tools."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	if shops.is_empty():
+		var empty := _label(23, Color.WHITE)
+		empty.text = "No supported city shop is nearby. Travel into the city district and try again."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(empty)
+	else:
+		for shop in shops:
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", _box(Color(0.035, 0.055, 0.075), Color(0.22, 0.48, 0.58), 2, 12, 12))
+			var content := VBoxContainer.new()
+			content.add_theme_constant_override("separation", 5)
+			card.add_child(content)
+			var name_label := _label(24, Color.WHITE)
+			name_label.text = String(shop.get("name", "City shop"))
+			content.add_child(name_label)
+			var direction_label := _label(20, Color(0.55, 0.9, 0.96))
+			direction_label.text = String(shop.get("direction", "Nearby")) + " · " + str(int(shop.get("distance", 0))) + " metres away"
+			content.add_child(direction_label)
+			var type_label := _label(18, Color(0.78, 0.86, 0.9))
+			type_label.text = String(shop.get("building_type", "shop")).replace("_", " ").capitalize()
+			content.add_child(type_label)
+			box.add_child(card)
+	box.add_child(_button("BACK TO MY STORAGE", show_field_inventory, 21, 68.0))
+	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
 	call_deferred("_announce_screen_content")
 
 
