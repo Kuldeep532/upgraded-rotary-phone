@@ -6,7 +6,7 @@ extends RefCounted
 static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: String, half_width: float, half_length: float, center_z: float) -> void:
 	if parent == null:
 		return
-	var wetland := setting_name in ["river", "deep_river", "waterfall", "lakeside", "dawn", "mountain", "crystal_lake"]
+	var wetland := setting_name in ["river", "deep_river", "swamp", "waterfall", "lakeside", "dawn", "mountain", "crystal_lake"]
 	if not wetland:
 		return
 	var trunk_mesh := CylinderMesh.new()
@@ -44,7 +44,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 	var roots: Array[Transform3D] = []
 	var pads: Array[Transform3D] = []
 	var leaves: Array[Transform3D] = []
-	var tree_count := 2 if setting_name == "lakeside" else 3
+	var tree_count := 4 if setting_name == "swamp" else (2 if setting_name == "lakeside" else 3)
 	for side in [-1.0, 1.0]:
 		for tree_index in range(tree_count):
 			var z := center_z + rng.randf_range(-half_length * 0.72, half_length * 0.72)
