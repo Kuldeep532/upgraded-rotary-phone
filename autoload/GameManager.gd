@@ -667,6 +667,7 @@ func bind_economy_to_account(account_username: String) -> void:
 	if account_key == _active_economy_key:
 		if bank_account_id.is_empty():
 			bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
+		grant_main_profile_starter_package(account_key)
 		save_game()
 		return
 	# Keep play-time limits separate for each profile on this device.
@@ -682,7 +683,8 @@ func bind_economy_to_account(account_username: String) -> void:
 		"wallet_cash": wallet_cash,
 		"bank_balance": bank_balance,
 		"bank_account_id": bank_account_id,
-		"owned_properties": settings.get("owned_properties", []).duplicate(true)
+		"owned_properties": settings.get("owned_properties", []).duplicate(true),
+		"profile_resources": settings.get("profile_resources", []).duplicate(true)
 	}
 	if economy_accounts.has(account_key):
 		var saved_account: Dictionary = economy_accounts[account_key]
@@ -690,6 +692,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		bank_balance = maxi(0, int(saved_account.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
 		bank_account_id = String(saved_account.get("bank_account_id", ""))
 		settings["owned_properties"] = saved_account.get("owned_properties", []).duplicate(true)
+		settings["profile_resources"] = saved_account.get("profile_resources", []).duplicate(true)
 	else:
 		# First sign-in adopts the existing starter wallet. Every later new
 		# profile receives its own independent starter balance on this device.
@@ -709,6 +712,7 @@ func bind_economy_to_account(account_username: String) -> void:
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
+	grant_main_profile_starter_package(account_key)
 	var account_safety: Dictionary = safety_accounts.get(account_key, {})
 	safety_accounts[account_key] = account_safety
 	session_play_seconds = maxf(0.0, float(account_safety.get("session_play_seconds", 0.0)))
@@ -719,6 +723,45 @@ func bind_economy_to_account(account_username: String) -> void:
 	_safety_warning_sent = session_play_seconds >= SAFETY_WARNING_SECONDS
 	_safety_lock_was_active = get_safety_remaining() > 0
 	save_game()
+
+
+func grant_main_profile_starter_package(account_key: String = "") -> void:
+	var clean_account := account_key.strip_edges().to_lower()
+	if clean_account.is_empty():
+		clean_account = _active_economy_key
+	var profile_id := normalize_avatar_id(String(settings.get("avatar", "")))
+	if NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES.has(clean_account):
+		profile_id = clean_account
+	if not NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES.has(profile_id):
+		return
+	var account: Dictionary = economy_accounts.get(clean_account, {})
+	if String(account.get("starter_grant_profile_id", "")) == profile_id:
+		return
+	var building: Dictionary = NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES[profile_id].duplicate(true)
+	building["city"] = "Global World"
+	building["owned"] = true
+	building["owner"] = clean_account
+	building["price"] = 1_000_000_000
+	building["template_id"] = "main_profile_private_building_v1"
+	building["starter_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
+	var properties := get_owned_properties()
+	var already_has_building := false
+	for item in properties:
+		if String(item.get("id", "")) == String(building.get("id", "")):
+			already_has_building = true
+			break
+	if not already_has_building:
+		properties.append(building)
+		settings["owned_properties"] = properties
+		wallet_cash += NightriftEconomy.MAIN_PROFILE_STARTER_CREDITS
+	settings["profile_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
+	account["wallet_cash"] = wallet_cash
+	account["bank_balance"] = bank_balance
+	account["bank_account_id"] = bank_account_id
+	account["owned_properties"] = properties.duplicate(true)
+	account["profile_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
+	account["starter_grant_profile_id"] = profile_id
+	economy_accounts[clean_account] = account
 
 
 func get_property_catalog(city: String = "Korba") -> Array[Dictionary]:
