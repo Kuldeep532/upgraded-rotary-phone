@@ -547,7 +547,7 @@ func award_survival_points(points: int) -> Dictionary:
 func record_survival_run(score: int, scenes_completed: int, mission_run_id: String = "", mission_size: String = "small") -> Dictionary:
 	var clean_run_id := mission_run_id.strip_edges()
 	if not clean_run_id.is_empty() and completed_mission_run_ids.has(clean_run_id):
-		return {"duplicate": true, "earned": 0, "total": survival_score, "level": get_survival_level(), "level_up": false, "to_next": get_survival_score_to_next_level()}
+		return {"duplicate": true, "earned": 0, "experience_earned": 0, "experience_total": experience_points, "cash_reward": 0, "total": survival_score, "level": get_survival_level(), "level_up": false, "to_next": get_survival_score_to_next_level()}
 	if not clean_run_id.is_empty():
 		_remember_completed_mission_run(clean_run_id)
 	var safe_score := clampi(score, 0, 100)
