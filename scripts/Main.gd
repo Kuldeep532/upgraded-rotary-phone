@@ -1257,6 +1257,8 @@ func _on_choice(index: int) -> void:
 		hud.show_feedback("This mission requires a vehicle. Board a nearby ranger vehicle and drive to the gold marker.", false, 5.0)
 		hud.announce_action("Vehicle required. Board a nearby ranger vehicle and drive to the gold mission marker.")
 		return
+	if required_travel == "vehicle" and mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
+		mission.register_mission_action("vehicle")
 	if required_travel == "teleport" and not world.has_completed_scene_teleport():
 		hud.show_feedback("This mission requires the authorised Guardian teleport. Use it to reach the marked landing point.", false, 5.0)
 		hud.announce_action("Teleport required. Use your authorised Guardian teleport to reach the marked landing point.")
@@ -1272,6 +1274,7 @@ func _on_choice(index: int) -> void:
 		mission.paused = true
 		audio.play_cue("splash")
 		await world.animate_swim_rescue(scene_id)
+		mission.register_mission_action("swim")
 		mission.paused = false
 		_swim_action_busy = false
 	# Interact pauses the world while choices are open. Release the pause before
