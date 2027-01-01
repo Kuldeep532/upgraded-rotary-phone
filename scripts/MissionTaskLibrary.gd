@@ -29,7 +29,7 @@ const TASK_TEMPLATES := {
 	"vehicle": {
 		"family": "vehicle",
 		"steps": ["Choose a suitable vehicle and board it.", "Drive the marked route and respond to road conditions.", "Reach the destination and secure the vehicle and cargo."],
-		"required_action": "",
+		"required_action": "vehicle",
 		"travel_mode": "vehicle"
 	},
 	"airlift": {
@@ -131,13 +131,13 @@ const TASK_TEMPLATES := {
 	"motorcycle": {
 		"family": "motorcycle",
 		"steps": ["Choose an available motorcycle and check its condition.", "Ride the marked route, steer around hazards and pass the live checkpoints.", "Park inside the destination zone and complete the hand-over."],
-		"required_action": "",
+		"required_action": "vehicle",
 		"travel_mode": "vehicle"
 	},
 	"boat": {
 		"family": "boat",
 		"steps": ["Board the marked boat and check the channel markers.", "Pilot through the river route, pass the buoy checkpoints and avoid shallow hazards.", "Dock at the correct landing and secure the passengers or cargo."],
-		"required_action": "",
+		"required_action": "vehicle",
 		"travel_mode": "vehicle"
 	},
 	"chase": {
@@ -167,7 +167,7 @@ const TASK_TEMPLATES := {
 	"race": {
 		"family": "race",
 		"steps": ["Select the allowed vehicle and reach the starting grid.", "Race through every checkpoint while keeping control of the vehicle.", "Cross the finish line and stop inside the result area."],
-		"required_action": "",
+		"required_action": "vehicle",
 		"travel_mode": "vehicle"
 	},
 	"general": {
