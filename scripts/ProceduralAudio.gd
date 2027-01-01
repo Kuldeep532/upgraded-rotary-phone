@@ -623,6 +623,10 @@ func play_footstep(surface: String = "dirt") -> void:
 			gain = 0.32
 			low = 58.0
 			grit = 0.22
+		"slick_ice":
+			gain = 0.26
+			low = 190.0
+			grit = 0.05
 		"stone", "paved", "rock", "slick_rock":
 			gain = 0.30
 			low = 145.0
@@ -673,6 +677,10 @@ func play_movement_step(surface: String = "dirt", pace: String = "walk") -> void
 			base_frequency = 56.0
 			texture_gain = 0.25
 			surface_grit = 0.34
+		"slick_ice":
+			base_frequency = 205.0
+			texture_gain = 0.16
+			surface_grit = 0.04
 		"stone", "paved", "rock", "slick_rock":
 			base_frequency = 142.0
 			texture_gain = 0.24
