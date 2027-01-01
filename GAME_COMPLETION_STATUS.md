@@ -1,6 +1,6 @@
 # NIGHTRIFT — Game Development Completion Status
 
-**Current stage:** Feature development complete; awaiting the first user-led test pass.
+**Current stage:** Core feature systems substantially implemented; remaining world, ownership, assistant and validation integrations are in progress.
 
 ## Completed in this development pass
 
@@ -75,3 +75,12 @@ The next stage is the user-led testing pass:
 - Registered the landmark as a single building interaction/collision entry. Ownership metadata is restricted to the primary owner and Guardian roles; public ownership transfer and public entry are disabled in the descriptor. Account-level enforcement and a complete streamed 1,000-floor interior remain future work.
 - Korba reference: city centre approximately 22.3595° N, 82.7501° E; the district administration confirms Korba city lies at the Hasdeo–Ahiran confluence and the Hasdeo flows through the district. The in-game island is fictional and is not a claim about a real private island or an exact real-world parcel.
 - No compile, runtime, visual or performance tests were run in this pass. The landmark is procedural geometry and metadata only; 1,000 fully navigable interiors are not yet implemented.
+
+
+## Overall progress estimate — 1 January 2027
+
+- Estimated overall game completion: approximately 75%. This is a project assessment, not an automated measurement.
+- Estimated release readiness: approximately 55%. The lower figure reflects the missing compile/runtime/performance verification, unfinished ownership enforcement, incomplete 1,000-floor interior streaming, remaining vehicle-to-model/handling integration, and unfinished world/assistant systems.
+- Core mission/task generation, procedural wilderness/city systems, wildlife/plant templates, cinematic event hand-offs and the unique Korba river landmark are implemented at source level.
+- Remaining major work includes validating and connecting all mission actions in live gameplay, completing river-island neighbourhoods and landmark access/interiors, binding special owner roles to real player profiles, finishing vehicle integration, and delivering the optional autonomous assistant activity system.
+- These estimates must be revised after the first user-led build and gameplay pass. No build or runtime test has been claimed.
