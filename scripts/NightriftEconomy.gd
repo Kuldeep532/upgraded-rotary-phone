@@ -17,17 +17,80 @@ const RECOVERY_TASK_REWARD: int = 180
 const SUPPLY_COLLECTION_REWARD: int = 140
 
 # One compact, shared catalogue for practical field supplies only.
+const SHOP_ITEM_TEMPLATES := {
+	"medical":{"category":"Medical","use":"heal"},
+	"hydration":{"category":"Water and Hydration","use":"hydrate"},
+	"food":{"category":"Food and Rations","use":"feed"},
+	"vehicle_repair":{"category":"Vehicle Support","use":"vehicle_repair"},
+	"ammunition":{"category":"Rescue Tool Charges","use":"ammo"},
+	"rescue_tool":{"category":"Non-lethal Rescue Tools","use":"weapon_unlock","unique":true}
+}
+
+# Item variants reuse six tested effect templates. Each entry is a real item,
+# with its own name, price and effect strength; no display-only stock is sold.
 const SHOP_CATALOG := {
-	"first_aid_kit": {"name":"First Aid Kit","price":240,"category":"Medical","description":"Restores up to 45 health points when you are injured.","use":"heal","amount":45},
-	"water_bottle": {"name":"Water Bottle","price":45,"category":"Water","description":"Restores 35 points of thirst.","use":"hydrate","amount":35},
-	"food_pack": {"name":"Food Pack","price":65,"category":"Food","description":"Restores 35 points of hunger.","use":"feed","amount":35},
-	"repair_kit": {"name":"Repair Kit","price":180,"category":"Vehicle Support","description":"Fully repairs one damaged vehicle at the city Vehicle Workshop.","use":"vehicle_repair","amount":100},
-	"ranger_sidearm": {"name":"Ranger Sidearm","price":360,"category":"Rescue Tools","description":"A compact non-lethal restraint marker for close, authorised hostile encounters.","use":"weapon_unlock","unique":true},
-	"ranger_carbine": {"name":"Ranger Carbine","price":620,"category":"Rescue Tools","description":"A stable mid-range restraint tool for authorised hostile encounters.","use":"weapon_unlock","unique":true},
-	"ranger_shotgun": {"name":"Ranger Shotgun","price":700,"category":"Rescue Tools","description":"A short-range wide restraint launcher for authorised hostile encounters.","use":"weapon_unlock","unique":true},
-	"guardian_pulse_launcher": {"name":"Guardian Pulse Launcher","price":880,"category":"Rescue Tools","description":"A controlled pulse tool that briefly restrains hostile targets without injury.","use":"weapon_unlock","unique":true},
-	"ranger_bow": {"name":"Ranger Bow","price":480,"category":"Rescue Tools","description":"A quiet tether tool for controlled, non-lethal restraint at range.","use":"weapon_unlock","unique":true},
-	"rescue_net_launcher": {"name":"Rescue Net Launcher","price":560,"category":"Rescue Tools","description":"Launches a capture net for safe handover of authorised hostile targets.","use":"weapon_unlock","unique":true}
+	# Medical supplies — 12 usable variants.
+	"bandage_roll":{"template":"medical","name":"Bandage Roll","price":90,"amount":18},
+	"compact_med_pouch":{"template":"medical","name":"Compact Medical Pouch","price":130,"amount":30},
+	"first_aid_kit":{"template":"medical","name":"First Aid Kit","price":240,"amount":45},
+	"medical_case":{"template":"medical","name":"Field Medical Case","price":420,"amount":70},
+	"trauma_pack":{"template":"medical","name":"Trauma Response Pack","price":680,"amount":90},
+	"field_medical_bundle":{"template":"medical","name":"Field Medical Bundle","price":520,"amount":80},
+	"ranger_med_pouch":{"template":"medical","name":"Ranger Medical Pouch","price":160,"amount":35},
+	"emergency_stabiliser":{"template":"medical","name":"Emergency Stabiliser","price":350,"amount":60},
+	"medic_resupply_case":{"template":"medical","name":"Medic Resupply Case","price":780,"amount":100},
+	"advanced_first_aid_pack":{"template":"medical","name":"Advanced First Aid Pack","price":560,"amount":85},
+	"trauma_response_case":{"template":"medical","name":"Trauma Response Case","price":620,"amount":90},
+	"rapid_recovery_pouch":{"template":"medical","name":"Rapid Recovery Pouch","price":290,"amount":50},
+	# Hydration — 10 usable variants.
+	"water_bottle":{"template":"hydration","name":"Water Bottle","price":45,"amount":35},
+	"water_flask":{"template":"hydration","name":"Insulated Water Flask","price":95,"amount":65},
+	"hydration_pack":{"template":"hydration","name":"Hydration Pack","price":130,"amount":75},
+	"purified_water_crate":{"template":"hydration","name":"Purified Water Crate","price":210,"amount":100},
+	"electrolyte_drink":{"template":"hydration","name":"Electrolyte Drink","price":75,"amount":45},
+	"emergency_water_pouch":{"template":"hydration","name":"Emergency Water Pouch","price":60,"amount":40},
+	"ranger_canteen":{"template":"hydration","name":"Ranger Canteen","price":110,"amount":60},
+	"water_reserve_case":{"template":"hydration","name":"Water Reserve Case","price":250,"amount":100},
+	"clean_water_bundle":{"template":"hydration","name":"Clean Water Bundle","price":120,"amount":60},
+	"expedition_hydration_tank":{"template":"hydration","name":"Expedition Hydration Tank","price":340,"amount":100},
+	# Food — 10 usable variants.
+	"food_pack":{"template":"food","name":"Food Pack","price":65,"amount":35},
+	"trail_ration":{"template":"food","name":"Trail Ration","price":105,"amount":55},
+	"energy_snack":{"template":"food","name":"Energy Snack","price":55,"amount":22},
+	"ration_crate":{"template":"food","name":"Ration Crate","price":190,"amount":100},
+	"protein_bar":{"template":"food","name":"Protein Bar","price":85,"amount":40},
+	"dried_fruit_pack":{"template":"food","name":"Dried Fruit Pack","price":70,"amount":30},
+	"emergency_meal":{"template":"food","name":"Emergency Meal","price":120,"amount":65},
+	"field_meal_pack":{"template":"food","name":"Field Meal Pack","price":150,"amount":75},
+	"high_energy_ration":{"template":"food","name":"High-Energy Ration","price":180,"amount":85},
+	"camp_food_bundle":{"template":"food","name":"Camp Food Bundle","price":220,"amount":100},
+	# Vehicle repair — 10 variants, consumed only at the Vehicle Workshop.
+	"repair_kit":{"template":"vehicle_repair","name":"Repair Kit","price":180,"amount":100},
+	"field_repair_pack":{"template":"vehicle_repair","name":"Field Repair Pack","price":140,"amount":45},
+	"vehicle_toolkit":{"template":"vehicle_repair","name":"Vehicle Toolkit","price":240,"amount":65},
+	"engine_repair_crate":{"template":"vehicle_repair","name":"Engine Repair Crate","price":380,"amount":100},
+	"tyre_repair_kit":{"template":"vehicle_repair","name":"Tyre Repair Kit","price":90,"amount":35},
+	"battery_repair_pack":{"template":"vehicle_repair","name":"Battery Repair Pack","price":110,"amount":45},
+	"emergency_repair_case":{"template":"vehicle_repair","name":"Emergency Repair Case","price":460,"amount":100},
+	"workshop_repair_bundle":{"template":"vehicle_repair","name":"Workshop Repair Bundle","price":320,"amount":90},
+	"ranger_maintenance_case":{"template":"vehicle_repair","name":"Ranger Maintenance Case","price":290,"amount":80},
+	"heavy_vehicle_repair_crate":{"template":"vehicle_repair","name":"Heavy Vehicle Repair Crate","price":520,"amount":100},
+	# Charge packs — 8 variants, used to refill an owned rescue tool.
+	"rescue_charge_pack":{"template":"ammunition","name":"Rescue Charge Pack","price":100,"amount":12},
+	"precision_charge_pack":{"template":"ammunition","name":"Precision Charge Pack","price":140,"amount":15},
+	"pulse_cell_pack":{"template":"ammunition","name":"Pulse Cell Pack","price":180,"amount":18},
+	"net_cartridge_pack":{"template":"ammunition","name":"Net Cartridge Pack","price":160,"amount":16},
+	"field_ammo_case":{"template":"ammunition","name":"Field Charge Case","price":260,"amount":30},
+	"ranger_charge_bundle":{"template":"ammunition","name":"Ranger Charge Bundle","price":320,"amount":40},
+	"emergency_charge_pack":{"template":"ammunition","name":"Emergency Charge Pack","price":210,"amount":24},
+	"advanced_rescue_cells":{"template":"ammunition","name":"Advanced Rescue Cells","price":420,"amount":50},
+	# Six original non-lethal rescue tools.
+	"ranger_sidearm":{"template":"rescue_tool","name":"Ranger Sidearm","price":360,"description":"A compact non-lethal restraint marker for close, authorised hostile encounters."},
+	"ranger_carbine":{"template":"rescue_tool","name":"Ranger Carbine","price":620,"description":"A stable mid-range restraint tool for authorised hostile encounters."},
+	"ranger_shotgun":{"template":"rescue_tool","name":"Ranger Shotgun","price":700,"description":"A short-range wide restraint launcher for authorised hostile encounters."},
+	"guardian_pulse_launcher":{"template":"rescue_tool","name":"Guardian Pulse Launcher","price":880,"description":"A controlled pulse tool that briefly restrains hostile targets without injury."},
+	"ranger_bow":{"template":"rescue_tool","name":"Ranger Bow","price":480,"description":"A quiet tether tool for controlled, non-lethal restraint at range."},
+	"rescue_net_launcher":{"template":"rescue_tool","name":"Rescue Net Launcher","price":560,"description":"Launches a capture net for safe handover of authorised hostile targets."}
 }
 const SHOP_MAX_STACK_PER_ITEM := 99
 const LEGACY_SHOP_ITEM_REFUNDS := {
@@ -63,14 +126,41 @@ const LEGACY_SHOP_ITEM_REFUNDS := {
 static func shop_catalog() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	for item_id in SHOP_CATALOG:
-		var item: Dictionary = SHOP_CATALOG[item_id].duplicate(true)
-		item["id"] = String(item_id)
-		items.append(item)
+		var item := shop_item(String(item_id))
+		if not item.is_empty():
+			items.append(item)
 	return items
 
+
 static func shop_item(item_id: String) -> Dictionary:
-	var item: Variant = SHOP_CATALOG.get(item_id, {})
-	return item.duplicate(true) if typeof(item) == TYPE_DICTIONARY else {}
+	var variant_value: Variant = SHOP_CATALOG.get(item_id, {})
+	if typeof(variant_value) != TYPE_DICTIONARY or variant_value.is_empty():
+		return {}
+	var variant: Dictionary = variant_value.duplicate(true)
+	var template_id := String(variant.get("template", ""))
+	var template_value: Variant = SHOP_ITEM_TEMPLATES.get(template_id, {})
+	if typeof(template_value) != TYPE_DICTIONARY or template_value.is_empty():
+		return {}
+	var item: Dictionary = template_value.duplicate(true)
+	item.merge(variant, true)
+	item.erase("template")
+	item["id"] = item_id
+	var amount := maxi(0, int(item.get("amount", 0)))
+	if not item.has("description"):
+		match String(item.get("use", "")):
+			"heal":
+				item["description"] = "Restores up to " + str(amount) + " health points when used."
+			"hydrate":
+				item["description"] = "Restores up to " + str(amount) + " points of thirst."
+			"feed":
+				item["description"] = "Restores up to " + str(amount) + " points of hunger."
+			"vehicle_repair":
+				item["description"] = "Restores up to " + str(amount) + " vehicle condition points at the city Vehicle Workshop."
+			"ammo":
+				item["description"] = "Adds " + str(amount) + " charges to an owned rescue tool."
+			_:
+				item["description"] = "Non-lethal rescue tool for authorised hostile encounters."
+	return item
 const FOOD_TREES := [
 	{"id":"apple_tree","name":"Apple tree","fruit":"Apple","nutrition":18,"water":2,"season":"all"},
 	{"id":"banana_tree","name":"Banana tree","fruit":"Banana","nutrition":22,"water":3,"season":"all"},
