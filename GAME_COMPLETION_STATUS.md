@@ -335,3 +335,12 @@ The checklist is a manual verification plan, not a report of tests already passe
 - The layouts are deterministic variations, not sixteen hand-built city maps. Per-building stock depletion and a unique persisted inventory for each shop are not yet implemented.
 - The purchase flow is still not a mandatory mission-loadout gate. A mission-aware supply-cost/reward calculation and a no-softlock earning path remain outstanding. Do not describe mandatory purchases or automatic credit sufficiency as complete.
 - Source updates only. No Godot compilation, Android export or in-engine/device test was run.
+
+## Expanded usable city shop catalogue — 1 January 2027
+
+- Expanded the global purchasable catalogue from 4 to 31 distinct items across medical, food, water treatment, vehicle repair, camp, shelter, rescue, communication, lighting, navigation, traversal, storage and field research categories.
+- Every catalogue item uses an effect already handled by the existing inventory-use flow; a catalogue check found no unsupported item effects.
+- Updated city building stock pools so hospitals, clinics, pharmacies, markets, workshops, ranger lodges, emergency services and other locations show more relevant, varied supplies instead of repeatedly cycling only four items.
+- The existing shop screen and My Storage are catalogue-driven, so they now display the expanded item list without adding a separate purchase screen.
+- Remaining economy work: mission-specific mandatory loadout checks, cost/reward balancing and a no-softlock recovery route are still not implemented. Per-building persistent stock depletion also remains outstanding.
+- No Godot compile, Android export or in-engine/device test was run.
