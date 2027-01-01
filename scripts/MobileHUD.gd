@@ -95,7 +95,7 @@ signal eat_requested
 signal drink_requested
 signal rest_requested
 signal inventory_item_use_requested(item_id: String)
-signal shop_purchase_requested(item_id: String)
+signal shop_purchase_requested(item_id: String, quantity: int)
 signal camera_view_requested
 signal mission_guide_requested
 signal teleport_room_requested
@@ -906,6 +906,10 @@ func _build() -> void:
 	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_scroll.add_child(quick_actions)
 	quick_actions.add_child(_button("FIELD INVENTORY", show_field_inventory, 17, 64.0))
+	var supply_store_button := _button("SUPPLY STORE", show_field_supply_shop, 17, 64.0)
+	supply_store_button.accessibility_name = "Open Supply Store"
+	supply_store_button.accessibility_description = "Open the tactical supply store to review field equipment, prices and your NIGHTRIFT Credits."
+	quick_actions.add_child(supply_store_button)
 	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
@@ -2281,13 +2285,22 @@ func show_field_inventory() -> void:
 
 func show_field_supply_shop() -> void:
 	var box := _open_modal("field_supply_shop")
-	box.add_child(_head("CITY FIELD SUPPLY SHOP", 40, ACCENT))
-	var balance := _label(25, Color(0.92, 0.95, 0.72))
-	balance.text = "Available NIGHTRIFT Credits: " + str(GameManager.wallet_cash)
-	box.add_child(balance)
-	var intro := _label(21, Color(0.82, 0.94, 0.9))
-	intro.text = "Earn NIGHTRIFT Credits by completing jungle survival operations and city building missions. Spend them here on working supplies: First Aid Kits, Water Bottles, Food Packs and Repair Kits. Purchases are available while you are in the city."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_head("TACTICAL SUPPLY STORE", 40, ACCENT))
+	var balance_panel := PanelContainer.new()
+	balance_panel.add_theme_stylebox_override("panel", _box(Color(0.025, 0.07, 0.09), Color(0.25, 0.75, 0.86), 3, 14, 14))
+	var balance_row := HBoxContainer.new()
+	balance_row.add_theme_constant_override("separation", 12)
+	balance_panel.add_child(balance_row)
+	var balance_title := _label(22, Color(0.78, 0.9, 0.94))
+	balance_title.text = "YOUR CREDITS"
+	balance_row.add_child(balance_title)
+	var balance := _label(28, Color(1.0, 0.86, 0.1))
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	balance.text = str(GameManager.wallet_cash) + " NIGHTRIFT"
+	balance_row.add_child(balance)
+	box.add_child(balance_panel)
+	var intro := _label(19, Color(0.82, 0.9, 0.94))
+	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nChoose an item and use a clear purchase button. Buy 1 for a quick top-up or Buy 5 to stock up. Purchases are available in the city."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
 	for item in GameManager.get_shop_catalog():
@@ -2296,22 +2309,47 @@ func show_field_supply_shop() -> void:
 		var item_name := String(item.get("name", item_id))
 		var price := maxi(0, int(item.get("price", 0)))
 		var quantity := maxi(0, int(inventory.get(item_id, 0)))
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
-		var heading := _label(25, Color.WHITE)
-		heading.text = item_name + " — " + str(price) + " NIGHTRIFT Credits"
-		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(heading)
-		var detail := _label(19, Color(0.78, 0.88, 0.82))
-		detail.text = String(item.get("description", "Field supply")) + " In your bag: " + str(quantity) + "."
-		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(detail)
-		row.add_child(_button("BUY " + item_name, func(): shop_purchase_requested.emit(selected_item_id), 21, 68.0))
-		box.add_child(row)
-		box.add_child(HSeparator.new())
-	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 23, 76.0))
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _box(Color(0.035, 0.055, 0.075), Color(0.22, 0.38, 0.48), 2, 12, 12))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var content := VBoxContainer.new()
+		content.add_theme_constant_override("separation", 7)
+		card.add_child(content)
+		var heading_row := HBoxContainer.new()
+		heading_row.add_theme_constant_override("separation", 8)
+		content.add_child(heading_row)
+		var heading := _label(24, Color.WHITE)
+		heading.text = item_name
+		heading_row.add_child(heading)
+		var owned := _label(19, Color(0.55, 0.9, 0.72))
+		owned.text = "IN BAG: " + str(quantity)
+		owned.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		heading_row.add_child(owned)
+		var description := _label(18, Color(0.76, 0.84, 0.9))
+		description.text = String(item.get("description", "Field supply"))
+		content.add_child(description)
+		var price_label := _label(21, Color(1.0, 0.86, 0.1))
+		price_label.text = "PRICE  " + str(price) + " NIGHTRIFT CREDITS"
+		content.add_child(price_label)
+		var purchase_row := HBoxContainer.new()
+		purchase_row.add_theme_constant_override("separation", 8)
+		content.add_child(purchase_row)
+		var buy_one := _button("BUY 1", func(): shop_purchase_requested.emit(selected_item_id, 1), 19, 62.0)
+		buy_one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buy_one.accessibility_description = "Buy one " + item_name + " for " + str(price) + " NIGHTRIFT Credits."
+		purchase_row.add_child(buy_one)
+		var buy_five := _button("BUY 5", func(): shop_purchase_requested.emit(selected_item_id, 5), 19, 62.0)
+		buy_five.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buy_five.disabled = price * 5 > GameManager.wallet_cash or quantity + 5 > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM
+		buy_five.accessibility_description = "Buy five " + item_name + " for " + str(price * 5) + " NIGHTRIFT Credits."
+		purchase_row.add_child(buy_five)
+		box.add_child(card)
+	var note := _label(17, Color(0.68, 0.78, 0.84))
+	note.text = "Credits are earned from completed jungle survival runs and city building missions. Your purchased supplies are stored in your field bag."
+	box.add_child(note)
+	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 21, 68.0))
+	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
 	call_deferred("_announce_screen_content")
-
 
 func _show_information_page(page: String, heading: String, content: String) -> void:
 	var box := _open_modal(page)
