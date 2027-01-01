@@ -584,7 +584,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		var required_action := String(scene.get("required_action", "")).to_lower().strip_edges()
 		# Normalize authored aliases to the exact action names consumed by Main.gd.
 		# Otherwise a task can appear supported while its live gameplay tracker
- 		# watches for a different action name.
+		# watches for a different action name.
 		var authored_action := required_action
 		var action_aliases := {
 			"water": "swim",
