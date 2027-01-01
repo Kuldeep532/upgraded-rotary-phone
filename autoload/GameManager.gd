@@ -928,6 +928,90 @@ func purchase_shop_item(item_id: String, quantity: int = 1) -> Dictionary:
 	return {"success": true, "item": item, "quantity": quantity, "total_cost": total_cost, "wallet_balance": wallet_cash, "message": "%d %s added to your inventory." % [quantity, String(item.get("name", "item"))]}
 
 
+
+func get_field_status() -> Dictionary:
+	var stored: Variant = settings.get("field_status", {})
+	var status: Dictionary = stored.duplicate(true) if typeof(stored) == TYPE_DICTIONARY else {}
+	for key in ["health", "hydration", "hunger", "warmth", "equipment_condition"]:
+		status[key] = clampi(int(status.get(key, 100)), 0, 100)
+	return status
+
+
+func use_shop_item(item_id: String) -> Dictionary:
+	var clean_id := item_id.strip_edges().to_lower()
+	var item := NightriftEconomy.shop_item(clean_id)
+	if item.is_empty():
+		return {"success": false, "message": "This item cannot be used here."}
+	var inventory := get_shop_inventory()
+	var quantity := maxi(0, int(inventory.get(clean_id, 0)))
+	if quantity < 1:
+		return {"success": false, "message": "This item is not in your inventory."}
+	var status := get_field_status()
+	var effect := String(item.get("use", ""))
+	var amount := maxi(0, int(item.get("amount", 0)))
+	var consumed := true
+	match effect:
+		"heal":
+			status["health"] = mini(100, int(status["health"]) + amount)
+		"hydrate":
+			status["hydration"] = mini(100, int(status["hydration"]) + amount)
+		"feed":
+			status["hunger"] = mini(100, int(status["hunger"]) + amount)
+		"coconut":
+			status["hunger"] = mini(100, int(status["hunger"]) + amount)
+			status["hydration"] = mini(100, int(status["hydration"]) + 8)
+		"warm":
+			status["warmth"] = mini(100, int(status["warmth"]) + amount)
+		"repair":
+			status["equipment_condition"] = mini(100, int(status["equipment_condition"]) + amount)
+		"rest":
+			status["health"] = mini(100, int(status["health"]) + amount)
+			status["warmth"] = mini(100, int(status["warmth"]) + 8)
+		"fire", "fire_fuel", "signal":
+			pass
+		_:
+			consumed = false
+			var equipment: Dictionary = settings.get("field_equipment", {}).duplicate(true)
+			equipment[clean_id] = true
+			settings["field_equipment"] = equipment
+			if effect == "hydrate" or effect == "feed" or effect == "heal":
+				return {"success": false, "message": "This item has no usable effect."}
+	if consumed:
+		quantity -= 1
+		if quantity == 0:
+			inventory.erase(clean_id)
+		else:
+			inventory[clean_id] = quantity
+	settings["shop_inventory"] = inventory
+	settings["field_status"] = status
+	if not save_game():
+		return {"success": false, "message": "Your item could not be saved. Please try again."}
+	return {"success": true, "item": item, "status": status, "remaining": quantity, "message": String(item.get("name", "Item")) + " used successfully."}
+
+
+func collect_field_item(item_id: String, quantity: int = 1) -> Dictionary:
+	var clean_id := item_id.strip_edges().to_lower()
+	var free_finds := ["apple", "banana", "mango", "guava", "orange", "papaya", "coconut", "jamun", "wood_apple", "lemon", "rainwater", "firewood", "fallen_branch", "clean_cloth"]
+	if not free_finds.has(clean_id):
+		return {"success": false, "message": "This resource cannot be collected in this area."}
+	if quantity < 1 or quantity > 10:
+		return {"success": false, "message": "Choose a collection amount from one to ten."}
+	var inventory := get_shop_inventory()
+	var current := maxi(0, int(inventory.get(clean_id, 0)))
+	if current + quantity > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM:
+		return {"success": false, "message": "Your carried amount is full."}
+	inventory[clean_id] = current + quantity
+	settings["shop_inventory"] = inventory
+	if not save_game():
+		return {"success": false, "message": "The collected items could not be saved. Please try again."}
+	return {"success": true, "item_id": clean_id, "quantity": quantity, "total": current + quantity, "message": "%d collected and added to your field bag." % quantity}
+
+
+func get_field_equipment() -> Dictionary:
+	var stored: Variant = settings.get("field_equipment", {})
+	return stored.duplicate(true) if typeof(stored) == TYPE_DICTIONARY else {}
+
+
 func get_forest_food_resources(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
 	return NightriftEconomy.generated_forest_food(region_seed, tree_count)
 
