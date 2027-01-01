@@ -140,6 +140,39 @@ static func apply_to_mission(source: Dictionary, region: Dictionary, sequence: i
 	var profile := build_profile(region, String(mission.get("mission_type","")), sequence)
 	mission["scenario_profile"] = profile
 	mission["mission_variable_id"] = String(profile.get("variable_id",""))
+	# Attach the reusable task to a real mission stage so the player must perform
+	# the matching action; the stage marker alone can never complete the task.
+	var scenes: Array = mission.get("scenes", [])
+	var action := String(profile.get("required_action", "interact"))
+	var action_scene_id := "s_rescue_plan" if action == "rescue" else "s3"
+	for scene_index in range(scenes.size()):
+		if typeof(scenes[scene_index]) != TYPE_DICTIONARY:
+			continue
+		var scene: Dictionary = scenes[scene_index].duplicate(true)
+		if String(scene.get("id", "")) != action_scene_id:
+			continue
+			if String(scene.get("required_action", "")).is_empty():
+				var target := String(profile.variant.get("target", "field objective"))
+				var route := String(profile.variant.get("route", "marked route"))
+				var verb := String(profile.variant.get("verb", "complete"))
+				if action == "swim":
+					scene["objective"] = "Wear the life jacket and complete the supervised swim along the " + route + " to reach the " + target + "."
+					scene["text"] = String(scene.get("text", "")) + " The water task is a marked, supervised in-game lane with a checked exit and guide."
+				elif action == "vehicle":
+					scene["objective"] = "Drive the assigned vehicle along the " + route + " and " + verb + " the " + target + "."
+				elif action == "flight":
+					scene["objective"] = "Use the flight route to reach the " + target + " and land on the marked safe platform."
+				elif action == "teleport":
+					scene["objective"] = "Use the authorised teleport point to reach the " + target + " via the " + route + "."
+				else:
+					scene["objective"] = verb.capitalize() + " the " + target + " via the " + route + "."
+				scene["required_action"] = action
+				scene["travel_mode"] = String(profile.get("travel_mode", "walk"))
+				scene["required_travel_mode"] = String(profile.get("travel_mode", "walk"))
+				scene["scenario_template_id"] = String(profile.get("template_id", ""))
+			scenes[scene_index] = scene
+			break
+	mission["scenes"] = scenes
 	mission["mission_variable_pool"] = TOTAL_VARIABLES
 	mission["mission_template_id"] = String(profile.get("template_id",""))
 	mission["mission_task_template"] = {
