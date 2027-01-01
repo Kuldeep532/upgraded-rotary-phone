@@ -4428,6 +4428,24 @@ func consume_active_shop_stock(item_id: String, quantity: int = 1) -> bool:
 	return true
 
 
+func restore_active_shop_stock(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not _inside_building:
+		return false
+	var building_id := String(_active_building_data.get("building_id", ""))
+	if building_id.is_empty():
+		building_id = "%s|%d" % [String(_active_building_data.get("building_type", "")), int(_active_building_data.get("generation_seed", 1))]
+	var saved: Dictionary = _city_shop_stock_by_id.get(building_id, {})
+	if not saved.has(item_id):
+		return false
+	var item: Dictionary = saved[item_id]
+	item["quantity"] = int(item.get("quantity", 0)) + quantity
+	saved[item_id] = item
+	if not GameManager.save_city_shop_stock(building_id, saved):
+		return false
+	_city_shop_stock_by_id[building_id] = saved
+	return true
+
+
 func _build_vehicle_workshop() -> void:
 	# An open service bay beside the city vehicle yard.
 	var pad := BoxMesh.new()
