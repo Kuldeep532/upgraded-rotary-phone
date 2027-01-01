@@ -718,6 +718,12 @@ func bind_economy_to_account(account_username: String) -> void:
 		wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
 		bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
 		settings["fair_economy_migrated_" + account_key] = true
+		var migrated_account: Dictionary = economy_accounts.get(account_key, {})
+		migrated_account["wallet_cash"] = wallet_cash
+		migrated_account["bank_balance"] = bank_balance
+		migrated_account["bank_account_id"] = bank_account_id
+		migrated_account["owned_properties"] = settings.get("owned_properties", []).duplicate(true)
+		economy_accounts[account_key] = migrated_account
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
