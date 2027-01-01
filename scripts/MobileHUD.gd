@@ -2302,11 +2302,12 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
 	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. MY STORAGE remains available from Quick Actions anywhere, but purchases require a physical city shop visit."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
-	var available_items: Array[Dictionary] = []
-	if store_stock.is_empty():
-		available_items = GameManager.get_shop_catalog()
-	else:
-		available_items = store_stock
+	var available_items: Array[Dictionary] = store_stock
+	if available_items.is_empty():
+		var empty_stock := _label(22, Color(0.82, 0.9, 0.94))
+		empty_stock.text = "THIS STORE IS OUT OF STOCK. Visit another city shop to find the supplies you need."
+		empty_stock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(empty_stock)
 	for item in available_items:
 		var item_id := String(item.get("id", ""))
 		var selected_item_id := item_id
