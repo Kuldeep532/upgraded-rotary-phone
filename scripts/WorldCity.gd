@@ -39,6 +39,8 @@ const SETTINGS := {
 	"autumn_forest": {"sky": Color(0.78, 0.65, 0.48), "ground": Color(0.32, 0.25, 0.14), "trees": 34, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.9, "sun": Color(1.0, 0.78, 0.5)},
 }
 
+const ProceduralFloraLibrary = preload("res://scripts/ProceduralFloraLibrary.gd")
+
 const WATER_SHADER := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -2489,7 +2491,6 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 	grass_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stage.add_child(grass_instance)
 
-	var flower_count := 34 if setting_name == "meadow" else 12
 	for i in range(24):
 		var p := Vector3(rng.randf_range(-28.0, 28.0), 0.0, rng.randf_range(-25.0, 28.0))
 		if bool(_cfg.get("river", false)) and absf(p.x) < 4.0:
@@ -2514,24 +2515,7 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		var green := rng.randf_range(0.28, 0.52)
 		var bush_node := _mi(bush, Color(0.06, green, 0.13), p + Vector3(0.0, radius * 0.5, 0.0))
 		_sway_nodes.append(bush_node)
-	for i in range(flower_count):
-		var p := Vector3(rng.randf_range(-25.0, 25.0), 0.0, rng.randf_range(-24.0, 25.0))
-		if bool(_cfg.get("river", false)) and absf(p.x) < 5.0:
-			continue
-		if _is_forest_pond_area(p, setting_name):
-			continue
-		var stem := CylinderMesh.new()
-		stem.top_radius = 0.025
-		stem.bottom_radius = 0.035
-		stem.height = 0.42
-		_mi(stem, Color(0.12, 0.38, 0.12), p + Vector3(0.0, 0.21, 0.0))
-		var bloom := SphereMesh.new()
-		bloom.radius = 0.14
-		bloom.height = 0.18
-		var flower_colors: Array[Color] = [Color(0.95, 0.72, 0.2), Color(0.9, 0.35, 0.48), Color(0.86, 0.84, 0.95)]
-		var flower_color: Color = flower_colors[rng.randi_range(0, 2)]
-		var flower_node := _mi(bloom, flower_color, p + Vector3(0.0, 0.46, 0.0))
-		_sway_nodes.append(flower_node)
+	ProceduralFloraLibrary.build(_stage, rng, setting_name, bool(_cfg.get("river", false)), Callable(self, "_is_forest_pond_area"))
 	# Thorn scrub is a separate low-poly plant family. Existing round bushes,
 	# grass and flowers stay unchanged; these clumps add the missing thorn detail.
 	if setting_name in ["jungle", "bamboo_grove", "river", "deep_river", "swamp", "waterfall", "lakeside", "autumn_forest"]:
@@ -2554,7 +2538,7 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		thorn_mesh.material = thorn_tip_material
 		var thorn_bases: Array[Transform3D] = []
 		var thorn_tips: Array[Transform3D] = []
-		var thorn_count := 10 if setting_name in ["river", "deep_river", "swamp", "waterfall", "lakeside"] else 14
+		var thorn_count := 7 if setting_name in ["river", "deep_river", "swamp", "waterfall", "lakeside"] else (9 if setting_name == "bamboo_grove" else 11)
 		for thorn_index in range(thorn_count):
 			var thorn_position := Vector3(rng.randf_range(-26.0, 26.0), 0.0, rng.randf_range(-25.0, 27.0))
 			if bool(_cfg.get("river", false)) and absf(thorn_position.x) < 6.0:
