@@ -1279,6 +1279,16 @@ func _guardian_teleport() -> String:
 	if _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
 		return "Rescue Teleport is unavailable while another movement is active."
+	var was_in_water := is_player_in_water()
+	var was_slipping := _surface_slide_remaining > 0.0
+	var slip_direction := _surface_slide_velocity.normalized()
+	var emergency_escape := was_in_water or was_slipping
+	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
+	var route_requires_teleport := false
+	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]:
+		if mission_text.contains(required_context):
+			route_requires_teleport = true
+			break
 	_climb_in_progress = true
 	_flight_active = false
 	_flight_velocity = Vector3.ZERO
@@ -1287,20 +1297,21 @@ func _guardian_teleport() -> String:
 	_surface_slide_velocity = Vector3.ZERO
 	_surface_slide_kind = ""
 	var origin := _player_position
-	# Both story and endless missions use the mission's safe landing marker.
-	# Never guess a destination from the camera angle; that can send a player
-	# away from the objective or beyond the generated world.
-	# Teleport always targets the mission's checked landing marker. It never
-	# accepts a camera-directed free-roam destination or skips the objective route.
+	# Emergency use returns to a nearby dry bank; normal mission use targets the checked marker.
 	var destination := _mission_site_position
-	if is_player_in_water() or _surface_slide_remaining > 0.0:
-		var bank_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
-		var bank_side := -1.0 if _player_position.x < 0.0 else 1.0
-		destination = Vector3(bank_side * (bank_width + 3.2), 0.0, _player_position.z)
-	_special_crossing_open = true
+	if emergency_escape:
+		if bool(_cfg.get("river", false)):
+			var bank_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
+			var bank_side := -1.0 if origin.x < 0.0 else 1.0
+			destination = Vector3(bank_side * (bank_width + 3.2), 0.0, origin.z)
+		else:
+			var escape_direction := -slip_direction if slip_direction.length_squared() > 0.01 else Vector3(0.0, 0.0, -1.0)
+			destination = origin + escape_direction * 4.5
+			destination.y = 0.0
+	_special_crossing_open = route_requires_teleport
 	_teleport_return_position = origin
 	_teleport_return_available = true
-	_mission_teleport_completed = true
+	_mission_teleport_completed = route_requires_teleport
 	_spawn_combat_flash(origin + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.8, 1.0))
 	var fade := create_tween()
 	fade.tween_property(_avatar_rig, "scale", Vector3(0.12, 0.12, 0.12), 0.12)
