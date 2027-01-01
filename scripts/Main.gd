@@ -89,9 +89,12 @@ func _process(delta: float) -> void:
 		elif mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
 			if world.is_boarded_vehicle_active() and _mobile_move_axis.length() >= 0.35 and world.last_move_succeeded:
 				_mission_vehicle_elapsed += delta
-				if _mission_vehicle_elapsed >= 4.0 and mission.register_mission_action("vehicle"):
-					_mission_vehicle_elapsed = 0.0
-					hud.show_feedback("Driving objective complete. Continue to the marked destination.", true, 4.0)
+				# Time in a vehicle is not proof of arrival. Require sustained driving
+				# and physical arrival at the active mission destination marker.
+				if _mission_vehicle_elapsed >= 25.0 and world.is_at_mission_site():
+					if mission.register_mission_action("vehicle"):
+						_mission_vehicle_elapsed = 0.0
+						hud.show_feedback("Destination reached by vehicle. Continue with the hand-off or next mission step.", true, 4.0)
 			else:
 				_mission_vehicle_elapsed = 0.0
 		else:
