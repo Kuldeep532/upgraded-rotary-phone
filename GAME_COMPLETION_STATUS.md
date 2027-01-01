@@ -198,3 +198,12 @@ The next stage is the user-led testing pass:
 - Source wiring is complete, but no Godot compilation, Android export or in-engine play test was run. Confirm the relevant companion, plant, cave, storm, community and engineering world objects during the next user-led gameplay pass. Do not mark these object interactions runtime-certified until checked.
 
 - Added eight action-specific variation choices to each of the six new mission families, so companion, plant, cave, storm, community and engineering tasks receive meaningful family-specific instructions instead of generic fallback wording.
+
+## Offline Survivor and ownership separation — 1 January 2027
+
+- Added a shared GameModePolicy.gd so local/guest mode uses only the standalone Survivor experience; free vehicle activities and other modes are forced back to Survivor mode.
+- Limited local Survivor mode to five newly started missions per local calendar day. The allowance is stored in the device save and resets on the next local date. Online-account play is not subject to this local limit.
+- Disabled property purchases, bank deposits/withdrawals, city access fees and city purchases in local/guest mode. Local saves therefore cannot create offline property ownership records that appear to compete with online purchases.
+- Removed cash rewards from local Survivor missions. Survival score, experience, levels and achievements remain the progression loop; a currency economy is not required for offline survival.
+- Online purchases remain an unfinished area and are not described as server-authoritative or cross-device safe. They still need a shared online ownership ledger and duplicate-purchase validation before the buying interface can be considered complete.
+- Source changes were committed on main. No Godot compilation, Android export or in-engine verification was run. The five-mission cap, mode restrictions and purchase guards need a user-led gameplay check.
