@@ -92,3 +92,11 @@ The next stage is the user-led testing pass:
 - Confirmed the existing gameplay routes in `Main.gd`: rescue uses the rescue interaction; repair/construction use successful station service; search/observation/wildlife require inspection at the physical mission site; delivery requires arrival at the destination and hand-off confirmation. These are source-level connections, not runtime-tested claims.
 - Existing reward handling already awards mission stars, experience and cash, saves completion records, prevents duplicate endless-run rewards by run ID, and reports newly unlocked achievements in the victory summary.
 - No compilation, Android export or in-engine play test was run. The remaining gate is to build and play representative missions to verify that the on-screen action controls, world interactions, rewards and victory/failure screens behave correctly on device.
+
+## Seeded vehicle catalogue integration — 1 January 2027
+
+- Connected the nine fictional vehicle descriptors from `WorldExpansionLibrary.vehicle_for()` to the first nine live vehicle fleet slots in `WorldCity.gd`.
+- Each seeded descriptor now resolves to an existing supported handling family (road car/SUV, motorcycle, rescue boat or utility buggy), with deterministic paint variation and descriptor identity retained in the live vehicle record.
+- Existing emergency and heavy-response fleet entries remain in the fleet after the nine catalogue-driven variants; the total fleet is not increased.
+- Vehicle, motorcycle, boat and race task templates now explicitly require the vehicle gameplay action. Existing movement logic still requires boarding, sustained driving and reaching the marked mission site before a vehicle objective is accepted.
+- This is source integration only. No Godot compile, Android export or in-engine vehicle test was run; handling, water navigation, collision and checkpoint behavior still require device validation.
