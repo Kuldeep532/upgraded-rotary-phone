@@ -152,3 +152,134 @@ static func generated_forest_food(region_seed: int, tree_count: int = 1200) -> A
 static func card_details(account_suffix: String) -> Dictionary:
 	var digits := account_suffix.right(4).pad_zeros(4)
 	return {"name": CARD_NAME, "network_label":"NIGHTRIFT", "last_four":digits, "type":"Debit", "currency":CURRENCY_NAME}
+
+
+# Mission-aware supply planning. The map stores only a compact seed and nearby
+# shop records; stock is generated on demand instead of allocating huge catalogues.
+const MISSION_SUPPLY_RULES := {
+	"rescue": ["first_aid_kit", "rescue_rope", "water_bottle", "signal_flare"],
+	"search": ["navigation_compass", "headlamp", "water_bottle", "field_notebook"],
+	"vehicle": ["repair_kit", "water_bottle", "trail_ration"],
+	"motorcycle": ["repair_kit", "water_bottle", "trail_ration"],
+	"boat": ["waterproof_bag", "water_bottle", "signal_flare", "repair_kit"],
+	"airlift": ["first_aid_kit", "emergency_radio", "signal_flare"],
+	"swimming": ["waterproof_bag", "water_flask", "first_aid_kit"],
+	"water": ["water_flask", "purification_tablets", "waterproof_bag"],
+	"snow": ["warm_blanket", "emergency_shelter", "trail_ration", "water_flask"],
+	"survival": ["food_pack", "water_flask", "first_aid_kit", "warm_blanket"],
+	"repair": ["field_tool", "repair_kit", "radio_battery"],
+	"construction": ["field_tool", "emergency_shelter", "firewood_bundle"],
+	"evacuation": ["emergency_radio", "signal_flare", "first_aid_kit", "water_bottle"],
+	"delivery": ["water_bottle", "trail_ration", "repair_kit"],
+	"observation": ["binoculars", "field_notebook", "navigation_compass"],
+	"wildlife": ["binoculars", "wildlife_guide", "field_notebook"],
+	"plant": ["wildlife_guide", "field_notebook", "water_bottle"],
+	"cave": ["headlamp", "light_battery", "navigation_compass", "rescue_rope"],
+	"storm": ["emergency_radio", "headlamp", "emergency_shelter", "first_aid_kit"],
+	"engineering": ["field_tool", "repair_kit", "radio_battery"],
+	"teleport": ["first_aid_kit", "water_bottle", "rescue_rope"],
+	"extraction": ["emergency_radio", "signal_flare", "water_bottle"]
+}
+
+const MISSION_SUPPLY_SHOP_TYPES := [
+	"shop", "market", "pharmacy", "workshop", "warehouse",
+	"ranger_lodge", "fuel_station", "fire", "police", "water_treatment"
+]
+
+
+static func mission_supply_requirements(mission: Dictionary) -> Array[String]:
+	var family := String(mission.get("family", mission.get("type", mission.get("category", "general")))).to_lower()
+	var action := String(mission.get("required_action", "")).to_lower()
+	var searchable := "%s %s %s %s" % [
+		family,
+		action,
+		String(mission.get("title", "")),
+		String(mission.get("description", mission.get("briefing", "")))
+	]
+	var required: Array[String] = []
+	for key in MISSION_SUPPLY_RULES:
+		if family == key or searchable.contains(key):
+			for item_id in MISSION_SUPPLY_RULES[key]:
+				if not required.has(item_id):
+					required.append(item_id)
+	if required.is_empty():
+		if action in ["rescue", "medical"]:
+			required = ["first_aid_kit", "water_bottle", "rescue_rope"]
+		elif action in ["repair", "construction"]:
+			required = ["field_tool", "repair_kit"]
+		elif action in ["vehicle", "delivery"]:
+			required = ["repair_kit", "water_bottle", "trail_ration"]
+		elif action in ["swim", "water"]:
+			required = ["water_flask", "waterproof_bag"]
+		else:
+			required = ["water_bottle", "food_pack", "first_aid_kit"]
+	return required
+
+
+static func mission_supply_network(mission: Dictionary, mission_seed: int, mission_position: Vector2 = Vector2.ZERO, shop_count: int = 4) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(hash("nightrift-mission-supply-v1|%d" % mission_seed))
+	var required := mission_supply_requirements(mission)
+	var count := clampi(shop_count, 2, 8)
+	var shops: Array[Dictionary] = []
+	var assigned: Dictionary = {}
+	for index in range(count):
+		var shop_type := MISSION_SUPPLY_SHOP_TYPES[rng.randi_range(0, MISSION_SUPPLY_SHOP_TYPES.size() - 1)]
+		var angle := TAU * float(index) / float(count) + rng.randf_range(-0.22, 0.22)
+		var distance := 90.0 + float(index) * 115.0 + rng.randf_range(0.0, 35.0)
+		var shop_position := mission_position + Vector2(cos(angle), sin(angle)) * distance
+		var stock: Array[Dictionary] = []
+		var shop_id := "mission_%d_shop_%d" % [mission_seed, index]
+		shops.append({
+			"id": shop_id,
+			"building_type": shop_type,
+			"position": shop_position,
+			"distance_to_mission": snappedf(distance, 0.1),
+			"stock": stock
+		})
+		assigned[shop_id] = stock
+
+	# The closest generated shop is the guaranteed mission-preparation point.
+	# Every required item is stocked there; surrounding shops provide alternatives.
+	for item_id in required:
+		var item := shop_item(item_id)
+		if item.is_empty():
+			continue
+		item["quantity"] = rng.randi_range(2, 5)
+		item["mission_required"] = true
+		item["shop_id"] = String(shops[0]["id"])
+		assigned[String(shops[0]["id"])].append(item)
+
+	for index in range(shops.size()):
+		var shop_id := String(shops[index]["id"])
+		var stock: Array[Dictionary] = assigned[shop_id]
+		var kind := String(shops[index]["building_type"])
+		var pool: Array = SHOP_STOCK_POOLS.get(kind, SHOP_STOCK_POOLS["shop"])
+		var target_count := maxi(8, required.size() + 4)
+		var slot := 0
+		while stock.size() < target_count and slot < 40:
+			var item_id := String(pool[rng.randi_range(0, pool.size() - 1)])
+			var item := shop_item(item_id)
+			if not item.is_empty():
+				var duplicate_found := false
+				for existing in stock:
+					if String(existing.get("id", "")) == item_id:
+						duplicate_found = true
+						break
+				if not duplicate_found:
+					item["quantity"] = rng.randi_range(1, 8)
+					item["mission_required"] = false
+					item["shop_id"] = shop_id
+					stock.append(item)
+			slot += 1
+		shops[index]["stock"] = stock
+		shops[index]["stock_count"] = stock.size()
+
+	return {
+		"template_id": "nightrift_mission_supply_network_v1",
+		"mission_seed": mission_seed,
+		"mission_position": mission_position,
+		"required_items": required,
+		"guaranteed_shop_id": String(shops[0]["id"]),
+		"shops": shops
+	}
