@@ -480,6 +480,7 @@ func show_setting(setting_name: String) -> void:
 	_clouds.clear()
 	_water_materials.clear()
 	_surface_hazard_zones.clear()
+	_well_positions.clear()
 	_surface_slide_velocity = Vector3.ZERO
 	_surface_slide_remaining = 0.0
 	_surface_slide_kind = ""
@@ -4136,6 +4137,8 @@ func _update_wildlife_threat(delta: float) -> void:
 				_niharika_rig.apply_scene_action("listen")
 		else:
 			wildlife_threat_state_changed.emit(next_state, closest_species, closest_distance)
+			if closest_species.to_lower().contains("snake") or closest_species.to_lower().contains("python"):
+				impact_sound_requested.emit("snake_hiss")
 			if is_instance_valid(_niharika_rig):
 				_niharika_rig.apply_scene_action("warning")
 	if next_state == "clear" or closest_node == null:
