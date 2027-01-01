@@ -905,11 +905,10 @@ func _build() -> void:
 	quick_actions.add_theme_constant_override("separation", 8)
 	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_scroll.add_child(quick_actions)
-	quick_actions.add_child(_button("FIELD INVENTORY", show_field_inventory, 17, 64.0))
-	var supply_store_button := _button("SUPPLY STORE", show_field_supply_shop, 17, 64.0)
-	supply_store_button.accessibility_name = "Open Supply Store"
-	supply_store_button.accessibility_description = "Open the tactical supply store to review field equipment, prices and your NIGHTRIFT Credits."
-	quick_actions.add_child(supply_store_button)
+	var storage_button := _button("MY STORAGE", show_field_inventory, 17, 64.0)
+	storage_button.accessibility_name = "My Storage"
+	storage_button.accessibility_description = "Open your personal field storage to review and use supplies you already own. Visit a city supply store to buy more."
+	quick_actions.add_child(storage_button)
 	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
@@ -2245,9 +2244,9 @@ func show_audio_settings() -> void:
 
 func show_field_inventory() -> void:
 	var box := _open_modal("field_inventory")
-	box.add_child(_head("FIELD INVENTORY", 40, ACCENT))
+	box.add_child(_head("MY STORAGE", 40, ACCENT))
 	var intro := _label(22, Color(0.82, 0.94, 0.9))
-	intro.text = "Supplies you carry are listed below. Choose Use to consume a supply or prepare its equipment."
+	intro.text = "Your personal field storage. Supplies stay here until you use them. Medical, food and water items help you recover during difficult runs; a Repair Kit restores a damaged vehicle at the city workshop."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
@@ -2275,10 +2274,10 @@ func show_field_inventory() -> void:
 		box.add_child(HSeparator.new())
 	if not found:
 		var empty := _label(25, Color.WHITE)
-		empty.text = "Your field bag is empty. Collect supplies in the jungle or visit the supply shop."
+		empty.text = "Your storage is empty. Gather basic resources during jungle runs, or earn NIGHTRIFT Credits and visit a city supply store for dependable equipment."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
-	box.add_child(_button("OPEN CITY SUPPLY SHOP", show_field_supply_shop, 24, 76.0))
+	box.add_child(_button("VISIT CITY SUPPLY STORE", show_field_supply_shop, 24, 76.0))
 	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
 	call_deferred("_announce_screen_content")
 
@@ -2345,7 +2344,7 @@ func show_field_supply_shop() -> void:
 		purchase_row.add_child(buy_five)
 		box.add_child(card)
 	var note := _label(17, Color(0.68, 0.78, 0.84))
-	note.text = "Credits are earned from completed jungle survival runs and city building missions. Your purchased supplies are stored in your field bag."
+	note.text = "WHY BUY? Jungle gathering is useful but limited and takes time. A First Aid Kit can restore health after an encounter, Water and Food Packs help prevent survival needs from becoming critical, and a Repair Kit gets a damaged vehicle moving again. Earn NIGHTRIFT Credits by completing jungle survival runs and city building missions; spend them on reliable supplies before a demanding operation. Buying is optional: you can still gather basic resources in the wild."
 	box.add_child(note)
 	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 21, 68.0))
 	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
