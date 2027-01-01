@@ -3,6 +3,29 @@ extends RefCounted
 ## Shared low-cost snow dressing for real-world cold-region settings.
 ## Uses one MultiMesh for ground snow and one lightweight particle emitter.
 
+static func is_snow_region(setting_name: String, scene_info: Dictionary) -> bool:
+	var explicit := setting_name.to_lower()
+	if explicit in ["snow", "snow_city", "snow_forest", "alpine", "glacier", "tundra", "winter"]:
+		return true
+	var place := " ".join(PackedStringArray([
+		String(scene_info.get("city", "")),
+		String(scene_info.get("region_name", "")),
+		String(scene_info.get("forest_name", "")),
+		String(scene_info.get("destination", "")),
+		String(scene_info.get("country", ""))
+	])).to_lower()
+	var real_snow_places := [
+		"gulmarg", "sonamarg", "pahalgam", "leh", "manali", "rohtang", "auli", "sissu",
+		"tromso", "tromsø", "sapporo", "zermatt", "innsbruck", "banff", "lake louise",
+		"anchorage", "fairbanks", "queenstown", "niseko", "chamonix", "reykjavik",
+		"yukon", "lapland", "dolomites", "alps", "rocky mountains", "himalaya"
+	]
+	for place_name in real_snow_places:
+		if place.contains(place_name):
+			return true
+	return false
+
+
 static func build(parent: Node3D, rng: RandomNumberGenerator, place_name: String = "Alpine region") -> void:
 	if not is_instance_valid(parent):
 		return
