@@ -2143,6 +2143,10 @@ func _configure_mission_site() -> void:
 	_stage.add_child(_mission_site_light)
 
 
+func get_player_world_position() -> Vector3:
+	return _player_position
+
+
 func is_at_mission_site() -> bool:
 	var horizontal_distance := Vector2(_player_position.x - _mission_site_position.x, _player_position.z - _mission_site_position.z).length()
 	return horizontal_distance <= 3.0 and absf(_player_position.y - _mission_site_position.y) <= 3.2
