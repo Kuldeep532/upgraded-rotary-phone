@@ -525,7 +525,7 @@ func show_setting(setting_name: String) -> void:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(6.0, 30.0)
 		var p := Vector3(cos(a) * r, 0.0, sin(a) * r)
-		if has_river and absf(p.x) < (9.0 if setting_name == "deep_river" else 4.0):
+		if has_river and absf(p.x) < (9.0 if setting_name == "deep_river" else (6.0 if setting_name == "swamp" else 4.0)):
 			continue
 		# Keep the marked night campfire clearing free of trees and low branches.
 		if Vector2(p.x + 10.5, p.z - 5.5).length() < 5.0:
@@ -2311,7 +2311,7 @@ func _build_bamboo_grove(rng: RandomNumberGenerator) -> void:
 
 
 func _is_forest_pond_area(position_value: Vector3, setting_name: String) -> bool:
-	if setting_name not in ["jungle", "bamboo_grove", "autumn_forest", "meadow", "forest_night", "lakeside"]:
+	if setting_name not in ["jungle", "bamboo_grove", "autumn_forest", "meadow", "forest_night", "lakeside", "swamp"]:
 		return false
 	if Vector2(position_value.x + 15.0, position_value.z + 8.0).length() < 4.6:
 		return true
@@ -2437,7 +2437,7 @@ func _build_wildlife_habitat(rng: RandomNumberGenerator, setting_name: String) -
 		tuft.height = rng.randf_range(0.35, 0.7)
 		var grass := _mi(tuft, Color(0.12, rng.randf_range(0.3, 0.48), 0.12), p + Vector3(0.0, 0.18, 0.0))
 		grass.scale = Vector3(1.5, 0.7, 0.7)
-	if setting_name in ["river", "lakeside", "crystal_lake", "waterfall"]:
+	if setting_name in ["river", "lakeside", "crystal_lake", "waterfall", "swamp"]:
 		for i in range(12):
 			var reed := CylinderMesh.new()
 			reed.top_radius = 0.025
@@ -2828,7 +2828,7 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 				_record_travel_position()
 				return "River ahead on the back side. You jumped in that direction and crossed to the far bank."
 		else:
-			var river_half_width := 6.0 if current == "deep_river" else 2.25
+			var river_half_width := 6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25)
 			var landing_offset := river_half_width + 2.5
 			var toward_river := Vector2.LEFT if _player_position.x >= 0.0 else Vector2.RIGHT
 			var near_bank := absf(absf(_player_position.x) - river_half_width) <= 7.0
@@ -5182,7 +5182,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 		ocean_material.shader = ocean_shader
 		sea.material_override = ocean_material
 		sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	elif region_setting in ["river","deep_river","lakeside","crystal_lake","waterfall"]:
+	elif region_setting in ["river","deep_river","lakeside","crystal_lake","waterfall","swamp"]:
 		var water_mesh: Mesh
 		var water_colour := Color(0.08,0.42,0.62)
 		var water_position := center + Vector3(0.0, -0.015, 0.0)
@@ -5269,7 +5269,7 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			flower.height = 0.08
 			var flower_colour := [Color(0.92, 0.72, 0.24), Color(0.78, 0.48, 0.72), Color(0.82, 0.88, 0.92)][rng.randi_range(0, 2)]
 			_add_endless_mesh(chunk, flower, flower_colour, center + Vector3(rng.randf_range(-27.0, 27.0), 0.18, rng.randf_range(-27.0, 27.0)))
-	elif region_setting == "lakeside":
+	elif region_setting in ["lakeside", "swamp"]:
 		for reed_index in range(12):
 			var reed := CylinderMesh.new()
 			reed.top_radius = 0.025
@@ -5678,7 +5678,7 @@ func get_contextual_actions() -> Dictionary:
 	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
-	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
+	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "swamp", "storm", "waterfall"] and not _signal_fire_active
 	if current == "city" and not boarded_vehicle and not is_free_vehicle_mode_active():
 		actions["vehicle_workshop"] = Vector2(_player_position.x - VEHICLE_WORKSHOP_POSITION.x, _player_position.z - VEHICLE_WORKSHOP_POSITION.z).length() <= 6.5
 	if not boarded_vehicle:
