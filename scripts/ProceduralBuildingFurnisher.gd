@@ -16,8 +16,8 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 			layout = [_item("sofa", right, front), _item("bed", right, rear), _item("cupboard", left, rear), _item("kitchen_counter", left, front)]
 		"hospital", "clinic", "pharmacy", "rescue_centre":
 			layout = [_item("bed", left, rear), _item("stretcher", right, rear), _item("first_aid_kit", left, front), _item("medical_kit", right, front)]
-		"shop", "market", "restaurant", "bakery":
-			layout = [_item("shelf", left, rear), _item("shelf", right, rear), _item("food_crate", left, front), _item("table", right, front)]
+		"shop", "market", "restaurant", "bakery", "pharmacy", "clinic", "hospital", "workshop", "warehouse", "fuel_station":
+			layout = generate_shop_layout(building_type, width, depth, seed_value)
 		"police", "bank", "courthouse", "post_office", "data_centre", "research_lab", "weather_station", "library", "museum", "university":
 			layout = [_item("desk", left, rear), _item("chair", left, front), _item("filing_cabinet", right, rear), _item("computer", right, front)]
 		"fire", "workshop", "power_station", "warehouse", "factory", "water_treatment", "recycling_centre", "fuel_station":
@@ -45,6 +45,47 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 		position.x += rng.randf_range(-0.18, 0.18)
 		position.z += rng.randf_range(-0.18, 0.18)
 		entry["position"] = position
+	return layout
+
+## Reusable shop interior kit. Each city/building seed selects one of eight
+## layouts. Every layout has a checkout counter, display shelves and tables,
+## with a clear central route to the mission area.
+static func generate_shop_layout(building_type: String, width: float, depth: float, city_seed: int = 1) -> Array[Dictionary]:
+	var kind := building_type.to_lower()
+	var variant := posmod(absi(hash("%s|%d|nightrift-shop-layout-v2" % [kind, city_seed])), 8)
+	var left := -width * 0.30
+	var right := width * 0.30
+	var front := -depth * 0.27
+	var middle := -depth * 0.02
+	var rear := depth * 0.25
+	var layout: Array[Dictionary] = []
+	match variant:
+		0:
+			layout = [_item("checkout_counter", right, front), _item("shelf", left, rear), _item("shelf", right, rear), _item("display_table", left, middle), _item("table", right, middle)]
+		1:
+			layout = [_item("checkout_counter", left, front), _item("shelf", left, rear), _item("shelf", right, rear), _item("display_table", right, middle), _item("table", left, middle)]
+		2:
+			layout = [_item("checkout_counter", 0.0, front), _item("shelf", left, rear), _item("shelf", right, rear), _item("display_table", left, middle), _item("display_table", right, middle)]
+		3:
+			layout = [_item("checkout_counter", right, middle), _item("shelf", left, rear), _item("shelf", right, rear), _item("table", left, front), _item("display_table", left, middle)]
+		4:
+			layout = [_item("checkout_counter", left, middle), _item("shelf", left, rear), _item("shelf", right, rear), _item("table", right, front), _item("display_table", right, middle)]
+		5:
+			layout = [_item("checkout_counter", 0.0, rear), _item("shelf", left, front), _item("shelf", right, front), _item("display_table", left, middle), _item("table", right, middle)]
+		6:
+			layout = [_item("checkout_counter", right, front), _item("shelf", left, rear), _item("display_table", right, rear), _item("table", left, front), _item("table", right, middle)]
+		_:
+			layout = [_item("checkout_counter", left, front), _item("shelf", right, rear), _item("display_table", left, rear), _item("table", right, front), _item("display_table", right, middle)]
+	if kind in ["pharmacy", "clinic", "hospital"]:
+		layout.append(_item("medical_display_table", left, middle))
+	elif kind in ["workshop", "warehouse"]:
+		layout.append(_item("parts_table", left, middle))
+	else:
+		layout.append(_item("produce_table", left, rear * 0.55))
+	for entry in layout:
+		entry["shop_template_id"] = "nightrift_city_shop_v2"
+		entry["shop_layout_variant"] = variant
+		entry["building_type"] = kind
 	return layout
 
 static func _item(item_name: String, x: float, z: float) -> Dictionary:
