@@ -2895,16 +2895,27 @@ func _process(delta: float) -> void:
 	_cam.position = camera_target + Vector3(sin(_angle) * 8.0, 4.2, cos(_angle) * 9.5)
 	_cam.look_at(camera_target + Vector3(0.0, 1.15, -3.2))
 	if not reduce_motion:
+		var wind_vector := ProceduralSurvivalWorld.wind_direction(_world_time, current.hash())
+		var wind_strength := 0.22 if current == "desert" else (0.55 if current == "storm" or _weather_state == "heavy_rain" else 0.30)
 		for i in range(_sway_nodes.size()):
 			var leaf_node := _sway_nodes[i]
 			if is_instance_valid(leaf_node):
-				leaf_node.rotation.z = sin(_world_time * (1.5 if _weather_state in ["heavy_rain", "cold_wind"] or current == "storm" else 0.8) + float(i) * 0.37) * (0.085 if _weather_state in ["heavy_rain", "cold_wind"] or current == "storm" else 0.035)
+				var gust := sin(_world_time * (1.5 if _weather_state in ["heavy_rain", "cold_wind"] or current == "storm" else 0.8) + float(i) * 0.37)
+				leaf_node.rotation.z = gust * wind_strength * 0.16
+				leaf_node.rotation.x = wind_vector.z * gust * wind_strength * 0.08
 		for i in range(_clouds.size()):
 			var cloud := _clouds[i]
 			if is_instance_valid(cloud):
-				cloud.position.x += delta * (0.22 if current != "storm" else 0.55)
+				cloud.position.x += wind_vector.x * delta * wind_strength
+				cloud.position.z += wind_vector.z * delta * wind_strength
 				if cloud.position.x > 34.0:
 					cloud.position.x = -34.0
+				if cloud.position.x < -34.0:
+					cloud.position.x = 34.0
+				if cloud.position.z > -5.0:
+					cloud.position.z = -38.0
+				if cloud.position.z < -42.0:
+					cloud.position.z = -8.0
 	if active and (bool(_cfg.get("flash", false)) or _weather_state == "heavy_rain"):
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
