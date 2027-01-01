@@ -4762,13 +4762,50 @@ func _build_vehicle_fleet() -> void:
 		{"name":"Mountain Rescue Snowmobile","kind":"snowmobile","colour":Color(0.82,0.34,0.12),"position":Vector3(6.0,0.0,24.0)},
 		{"name":"Tracked Rescue Crawler","kind":"crawler","colour":Color(0.32,0.34,0.28),"position":Vector3(0.0,0.0,26.0)}
 	]
+	# Use the seeded expansion catalogue for the first nine everyday fleet slots.
+	# Existing rescue, utility and heavy-response vehicles remain available after them.
+	var vehicle_seed := ProceduralAssetSeeds.seed_for(current, String(_scene_info.get("scene_id", "world")), "vehicle_fleet")
+	var vehicle_labels := {
+		"veltrix_sedan":"Veltrix Sedan",
+		"aureon_grand_tourer":"Aureon Grand Tourer",
+		"terraforge_4x4":"Terraforge 4x4",
+		"northstar_electric_suv":"Northstar Electric SUV",
+		"raptorline_sport":"Raptorline Sport",
+		"trailhawk_motorcycle":"Trailhawk Adventure Motorcycle",
+		"voltwing_streetbike":"Voltwing Electric Streetbike",
+		"riverfox_boat":"Riverfox Rescue Boat",
+		"canopy_utility_rover":"Canopy Utility Rover"
+	}
+	var class_to_handling := {
+		"premium_sedan":"jeep",
+		"luxury_sedan":"jeep",
+		"offroad_suv":"suv",
+		"electric_suv":"suv",
+		"sports_car":"jeep",
+		"adventure_motorcycle":"bike",
+		"electric_motorcycle":"bike",
+		"rescue_boat":"boat",
+		"utility_vehicle":"buggy"
+	}
+	for variant_index in range(mini(9, fleet.size())):
+		var variant: Dictionary = WorldExpansionLibrary.vehicle_for(vehicle_seed, variant_index)
+		var vehicle_item: Dictionary = fleet[variant_index]
+		var template_id := String(variant.get("id", ""))
+		var vehicle_class := String(variant.get("class", ""))
+		vehicle_item["name"] = String(vehicle_labels.get(template_id, "Ranger Vehicle"))
+		vehicle_item["kind"] = String(class_to_handling.get(vehicle_class, vehicle_item.get("kind", "jeep")))
+		vehicle_item["template_id"] = template_id
+		vehicle_item["vehicle_class"] = vehicle_class
+		vehicle_item["paint_variant"] = int(variant.get("paint_variant", 0))
+		vehicle_item["colour"] = Color.from_hsv(float(vehicle_item["paint_variant"]) / 12.0, 0.58, 0.82)
+		fleet[variant_index] = vehicle_item
 	for item in fleet:
 		var root := Node3D.new()
 		root.name = String(item.name).replace(" ", "_")
 		root.position = item.position
 		_stage.add_child(root)
 		_make_vehicle_model(root, String(item.kind), item.colour)
-		_vehicle_roots.append({"node":root,"name":String(item.name),"kind":String(item.kind),"condition":VEHICLE_MAX_CONDITION,"home_position":item.position})
+		_vehicle_roots.append({"node":root,"name":String(item.name),"kind":String(item.kind),"template_id":String(item.get("template_id", "")),"vehicle_class":String(item.get("vehicle_class", "")),"paint_variant":int(item.get("paint_variant", -1)),"condition":VEHICLE_MAX_CONDITION,"home_position":item.position})
 	# An aircraft makes periodic passes above the canopy; it is not a static prop.
 	_aircraft_root = Node3D.new()
 	_aircraft_root.name = "Ranger_Rescue_Aircraft"
