@@ -242,3 +242,13 @@ The next stage is the user-led testing pass:
 - Removed unused procedural city-archetype, building-template and city-mission-hook catalogues from the active world-expansion helper. These descriptors were not consumed by the gameplay world.
 - Stopped attaching the unused world-expansion data bundle to every generated adventure. The active vehicle catalogue and `vehicle_for` helper remain because city gameplay calls them directly.
 - Kept online team voice and account access intact; they are connected to active team/account flows and were not treated as dead code.
+
+
+## Active-system cleanup audit and completion focus — 1 January 2027
+
+- Reviewed the current main scene and active world/gameplay wiring before considering further script removal.
+- Confirmed that `ProceduralCityLife`, `ProceduralRanger`, `ProceduralRiverbankEcology`, `ProceduralSurfaceHazards` and `ProceduralBuildingFurnisher` are called by the live `WorldCity` implementation; they are not safe deletion candidates.
+- Confirmed that `CinematicBeatDirector` is loaded by `WorldCity` and `CeremonyHall` is created by `Main.gd`; these are also active paths.
+- Preserved the active vehicle catalogue and its `vehicle_for` selector. No additional core script was deleted in this audit because the inspected candidates have live call sites; deleting them would remove working world or gameplay behaviour.
+- The cleanup phase is therefore paused rather than claiming that every file in the repository has been exhaustively proven unused. Remaining completion work should target known release gaps, not broad feature expansion: verify vehicle catalogue-to-model/handling coverage, resolve the release-critical source issues found during the user's compile/play pass, and keep the unique Hasdeo landmark and retired property-purchase screens out of active gameplay.
+- No compile, export, workflow, or runtime test was run in this audit.
