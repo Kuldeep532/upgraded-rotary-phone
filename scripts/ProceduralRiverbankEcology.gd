@@ -44,6 +44,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 	var roots: Array[Transform3D] = []
 	var pads: Array[Transform3D] = []
 	var leaves: Array[Transform3D] = []
+	var fallen_logs: Array[Transform3D] = []
 	var tree_count := 4 if setting_name == "swamp" else (2 if setting_name == "lakeside" else 3)
 	for side in [-1.0, 1.0]:
 		for tree_index in range(tree_count):
@@ -53,6 +54,11 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 			var tree_height := rng.randf_range(2.8, 4.2)
 			trunks.append(Transform3D(Basis.from_scale(Vector3(1.0, tree_height, 1.0)), base + Vector3(0.0, tree_height * 0.5, 0.0)))
 			canopies.append(Transform3D(Basis.from_scale(Vector3(rng.randf_range(1.5, 2.1), 1.25, rng.randf_range(1.5, 2.1))), base + Vector3(0.0, tree_height + 0.5, 0.0)))
+			if setting_name == "swamp" and tree_index % 2 == 0:
+				var log_mesh_length := rng.randf_range(1.8, 3.2)
+				var log_angle := rng.randf_range(-0.9, 0.9)
+				var log_basis := Basis(Vector3.UP, log_angle).scaled(Vector3(0.48, log_mesh_length, 0.48))
+				fallen_logs.append(Transform3D(log_basis, base + Vector3(side * rng.randf_range(-0.5, 0.5), 0.16, rng.randf_range(-1.0, 1.0))))
 			for root_index in range(3):
 				var angle := float(root_index) * TAU / 3.0 + rng.randf_range(-0.3, 0.3)
 				var reach := rng.randf_range(1.0, 1.8)
@@ -78,6 +84,14 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 	_add_batch(parent, "Exposed_Mangrove_Roots", root_mesh, roots)
 	_add_batch(parent, "Floating_Wetland_Pads", pad_mesh, pads)
 	_add_batch(parent, "Aquatic_Leaves", leaf_mesh, leaves)
+	if not fallen_logs.is_empty():
+		var log_mesh := CylinderMesh.new()
+		log_mesh.top_radius = 0.13
+		log_mesh.bottom_radius = 0.17
+		log_mesh.height = 1.0
+		log_mesh.radial_segments = 6
+		log_mesh.material = _material(Color(0.19, 0.14, 0.09))
+		_add_batch(parent, "Waterlogged_Fallen_Mangrove_Logs", log_mesh, fallen_logs)
 
 static func _add_batch(parent: Node3D, node_name: String, mesh: Mesh, transforms: Array[Transform3D]) -> void:
 	if transforms.is_empty():
