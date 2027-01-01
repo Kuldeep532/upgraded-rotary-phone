@@ -350,6 +350,11 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var mission := source.duplicate(true)
 	var mission_type := String(mission.get("mission_type", ""))
 	var template_id := template_id_for(mission_type)
+	var scenario_task_value: Variant = mission.get("mission_task_template", {})
+	if typeof(scenario_task_value) == TYPE_DICTIONARY:
+		var scenario_family := String(scenario_task_value.get("family", "")).strip_edges()
+		if scenario_family in TASK_TEMPLATES:
+			template_id = scenario_family
 	var scenes: Array = mission.get("scenes", [])
 	var generated: Array[Dictionary] = []
 	var seen_scene_ids: Dictionary = {}
@@ -432,7 +437,9 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"auto_connected": true,
 			"travel_mode": travel_mode,
 			"required_travel_mode": travel_mode,
-			"optional": scene_id in ["s2_bonus", "s_world_event"]
+			"optional": scene_id in ["s2_bonus", "s_world_event"],
+			"scenario_template_id": String(mission.get("mission_template_id", "")),
+			"mission_variable_id": String(mission.get("mission_variable_id", ""))
 		}
 		generated.append(task)
 		scene_task_map[scene_id] = task_id
@@ -456,6 +463,9 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"source": "live_mission_scenes",
 		"task_count": generated.size(),
 		"scene_count": eligible_scene_count,
+		"scenario_template_id": String(mission.get("mission_template_id", "")),
+		"mission_variable_id": String(mission.get("mission_variable_id", "")),
+		"variable_pool_size": int(mission.get("mission_variable_pool", 0)),
 		"action_bound_task_count": action_bound_task_count,
 		"mission_flow_task_count": mission_flow_task_count,
 		"uses_manual_task_entries": false,
