@@ -251,36 +251,26 @@ func is_required_action_complete() -> bool:
 
 
 func register_mission_action(action_id: String) -> bool:
-	if not active or paused or required_action_for_current_scene().is_empty():
+	if not active or paused:
 		return false
 	var required_action := required_action_for_current_scene()
-	var performed_action := action_id.to_lower()
-	if required_action == "combat" and performed_action in ["attack", "fire"]:
-		_required_action_complete = true
-		feedback.emit("Field action complete. The objective is ready for your mission decision.", true)
-		return true
-	if required_action == "sprint" and performed_action == "sprint":
-		_required_action_complete = true
-		feedback.emit("Sprint route completed. Reach the gold marker to continue the operation.", true)
-		return true
-	if required_action == "rescue" and performed_action == "rescue":
-		_required_action_complete = true
-		feedback.emit("Rescue objective complete. Reach the marked hand-off point to continue.", true)
-		return true
-	if required_action == "vehicle" and performed_action == "vehicle":
-		_required_action_complete = true
-		feedback.emit("Vehicle objective complete. The marked route has been driven; confirm the operation at the mission marker.", true)
-		return true
-	if required_action == "swim" and performed_action == "swim":
-		_required_action_complete = true
-		feedback.emit("Water-crossing objective complete. Reach the far-side marker to continue.", true)
-		return true
-	if required_action in ["flight", "teleport"] and performed_action == required_action:
-		_required_action_complete = true
-		feedback.emit("Special movement objective completed. Reach the gold marker to continue the operation.", true)
-		return true
-	return false
-
+	if not MissionTaskLibrary.action_matches(required_action, action_id):
+		return false
+	_required_action_complete = true
+	var completion_messages := {
+		"combat": "Threat secured. Reach the marked objective point to continue.",
+		"sprint": "Running route complete. Reach the gold marker to continue.",
+		"rescue": "Rescue action complete. Reach the marked hand-off point to continue.",
+		"vehicle": "Driving objective complete. Reach the destination marker to continue.",
+		"swim": "Water crossing complete. Reach the far-side marker to continue.",
+		"flight": "Flight objective complete. Land safely and reach the gold marker.",
+		"teleport": "Guardian movement complete. Reach the gold marker to continue.",
+		"repair": "Repair objective complete. Check the marked equipment to continue.",
+		"interact": "Field interaction complete. Follow the mission marker to continue."
+	}
+	feedback.emit(String(completion_messages.get(required_action, "Objective action complete. Follow the mission marker to continue.")), true)
+	_save_checkpoint()
+	return true
 
 func mastery() -> int:
 	if _possible <= 0:
