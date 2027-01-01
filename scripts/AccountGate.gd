@@ -472,7 +472,8 @@ func _restore_cached_profile_offline() -> void:
 		"profile_kind": String(config.get_value("profile", "profile_kind", "player")),
 		"is_admin": bool(GameManager.settings.get("offline_profile_is_admin", false)),
 		"is_account_manager": bool(GameManager.settings.get("is_account_manager", false)),
-		"offline_cached": true
+		"offline_cached": true,
+		"previously_authenticated": bool(config.get_value("profile", "previously_authenticated", false))
 	}
 	cached_profile_restored.emit(cached)
 
@@ -662,6 +663,8 @@ func _save_profile_locally() -> void:
 	config.set_value("profile", "character_id", String(_profile.get("character_id", "")))
 	config.set_value("profile", "badge_label", String(_profile.get("badge_label", "Player")))
 	config.set_value("profile", "profile_kind", String(_profile.get("profile_kind", "player")))
+	# Written only after a successful account-service response.
+	config.set_value("profile", "previously_authenticated", true)
 	config.save("user://jungle_player_profile.cfg")
 
 
