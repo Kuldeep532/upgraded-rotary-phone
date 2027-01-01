@@ -56,22 +56,23 @@ const SHOP_STOCK_TEMPLATE_ID := "nightrift_city_stock_1000x1000_v1"
 const SHOP_STOCK_SLOTS_PER_STORE := 1000
 const SHOP_CITY_VARIANTS := 1000
 const SHOP_STOCK_POOLS := {
-	"hospital":["first_aid_kit","water_bottle","food_pack","medical_kit","bandage_pack","medical_gloves","sanitiser","emergency_blanket","torch","radio_battery"],
-	"clinic":["first_aid_kit","bandage_pack","medical_gloves","sanitiser","water_bottle","food_pack","medical_kit"],
-	"pharmacy":["first_aid_kit","bandage_pack","sanitiser","medical_gloves","water_bottle","food_pack"],
-	"shop":["food_pack","water_bottle","first_aid_kit","rope","torch","radio_battery","repair_kit"],
-	"market":["food_pack","water_bottle","first_aid_kit","rope","torch","radio_battery"],
+	# Every generated shelf entry must map to an item with a working purchase/use path.
+	"hospital":["first_aid_kit","water_bottle","food_pack"],
+	"clinic":["first_aid_kit","water_bottle"],
+	"pharmacy":["first_aid_kit","water_bottle","food_pack"],
+	"shop":["food_pack","water_bottle","first_aid_kit","repair_kit"],
+	"market":["food_pack","water_bottle","first_aid_kit"],
 	"restaurant":["food_pack","water_bottle"],
 	"bakery":["food_pack","water_bottle"],
-	"workshop":["repair_kit","battery_pack","toolkit","spare_tyre","water_bottle","first_aid_kit"],
-	"warehouse":["repair_kit","battery_pack","toolkit","spare_tyre","rope","water_bottle"],
-	"fire":["fire_response_kit","first_aid_kit","water_bottle","radio_battery","rope","torch"],
-	"police":["radio_battery","first_aid_kit","water_bottle","rope","torch"],
-	"ranger_lodge":["first_aid_kit","water_bottle","food_pack","rope","torch","radio_battery","repair_kit"],
-	"transport":["radio_battery","water_bottle","food_pack","first_aid_kit","repair_kit"],
-	"fuel_station":["repair_kit","water_bottle","first_aid_kit","torch"],
-	"water_treatment":["water_bottle","first_aid_kit","radio_battery"],
-	"emergency_shelter":["first_aid_kit","water_bottle","food_pack","blanket","torch","radio_battery"]
+	"workshop":["repair_kit","water_bottle","first_aid_kit"],
+	"warehouse":["repair_kit","food_pack","water_bottle"],
+	"fire":["first_aid_kit","water_bottle","food_pack"],
+	"police":["first_aid_kit","water_bottle"],
+	"ranger_lodge":["first_aid_kit","water_bottle","food_pack","repair_kit"],
+	"transport":["water_bottle","food_pack","repair_kit"],
+	"fuel_station":["repair_kit","water_bottle"],
+	"water_treatment":["water_bottle","first_aid_kit"],
+	"emergency_shelter":["first_aid_kit","water_bottle","food_pack"]
 }
 
 static func shop_stock_item(building_type: String, city_seed: int, slot_index: int) -> Dictionary:
