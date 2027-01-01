@@ -34,6 +34,8 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 			layout = [_item("chair", left, rear), _item("chair", right, rear), _item("desk", left, front), _item("fire_extinguisher", right, front)]
 		"lighthouse":
 			layout = [_item("radio", left, rear), _item("toolbox", right, rear), _item("battery", left, front), _item("chair", right, front)]
+		"mega_citadel_1000":
+			layout = generate_tower_floor_layout(1, width, depth)
 		_:
 			layout = [_item("sofa", left, rear), _item("table", right, rear), _item("chair", left, front)]
 	# Deterministic small variation avoids identical rooms without moving props
@@ -47,3 +49,42 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 
 static func _item(item_name: String, x: float, z: float) -> Dictionary:
 	return {"item":item_name,"position":Vector3(x, 0.0, z)}
+
+
+## Shared 1,000-floor tower interior template. Only the requested floor is
+## generated, so the tower never creates 1,000 full interiors at once.
+static func generate_tower_floor_layout(floor_number: int, width: float = 18.0, depth: float = 18.0, seed_value: int = 1) -> Array[Dictionary]:
+	var floor_index := clampi(floor_number, 1, 1000)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(seed_value * 7919 + floor_index * 104729)
+	var left := -width * 0.32
+	var right := width * 0.32
+	var front := -depth * 0.32
+	var rear := depth * 0.32
+	var layout: Array[Dictionary] = []
+	var floor_band := posmod(floor_index - 1, 5)
+	match floor_band:
+		0:
+			layout = [_item("reception_desk", 0.0, rear), _item("security_console", left, front), _item("visitor_seating", right, front), _item("elevator_panel", 0.0, -rear)]
+		1:
+			layout = [_item("sofa", left, front), _item("bed", right, rear), _item("kitchen_counter", left, rear), _item("storage_cabinet", right, front)]
+		2:
+			layout = [_item("operations_console", left, rear), _item("computer", right, rear), _item("radio", left, front), _item("filing_cabinet", right, front)]
+		3:
+			layout = [_item("table", left, rear), _item("chair", right, rear), _item("water_station", left, front), _item("first_aid_kit", right, front)]
+		4:
+			layout = [_item("toolbox", left, rear), _item("battery", right, rear), _item("fire_extinguisher", left, front), _item("maintenance_panel", right, front)]
+	for entry in layout:
+		var position: Vector3 = entry["position"]
+		position.x += rng.randf_range(-0.12, 0.12)
+		position.z += rng.randf_range(-0.12, 0.12)
+		entry["position"] = position
+		entry["floor"] = floor_index
+	return layout
+
+static func tower_floor_profile(floor_number: int) -> Dictionary:
+	var floor_index := clampi(floor_number, 1, 1000)
+	var labels := ["Lobby and access", "Residential and rest", "Operations and security", "Community and recovery", "Maintenance and utilities"]
+	var actions := [["interact", "inspect", "security"], ["search", "collect", "rescue"], ["inspect", "repair", "recover"], ["rescue", "medical", "deliver"], ["repair", "collect", "restore"]]
+	var band := posmod(floor_index - 1, 5)
+	return {"floor":floor_index,"floor_band":band,"floor_type":labels[band],"available_actions":actions[band].duplicate(),"template_id":"tower_floor_shared_v1"}
