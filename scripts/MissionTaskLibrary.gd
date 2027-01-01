@@ -8,6 +8,12 @@ const TASK_TEMPLATES := {
 		"required_action": "combat",
 		"travel_mode": "walk"
 	},
+	"sprint": {
+		"family": "sprint",
+		"steps": ["Reach the marked start line.", "Run continuously along the marked route and pass the checkpoint.", "Reach the finish marker without leaving the route."],
+		"required_action": "sprint",
+		"travel_mode": "walk"
+	},
 	"rescue": {
 		"family": "rescue",
 		"steps": ["Locate the person or animal and assess the safest approach.", "Use the available rescue equipment and coordinate trained responders.", "Confirm the rescued party reaches the safe hand-off point."],
@@ -104,6 +110,12 @@ const TASK_TEMPLATES := {
 		"required_action": "teleport",
 		"travel_mode": "walk"
 	},
+	"extraction": {
+		"family": "extraction",
+		"steps": ["Reach the marked extraction point.", "Account for the team, rescued people and mission supplies.", "Complete the safe hand-off and confirm the operation is closed."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
 	"general": {
 		"family": "general",
 		"steps": ["Reach the assigned location and check the situation.", "Complete the task described in the mission briefing.", "Confirm the result and report back to the team."],
@@ -150,6 +162,8 @@ static func template_id_for(mission_type: String) -> String:
 	var value := mission_type.to_lower()
 	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration"]):
 		return "combat"
+	if _has_any(value, ["sprint", "running", "foot race", "timed run"]):
+		return "sprint"
 	if _has_any(value, ["airlift", "airstrip", "helicopter", "aircraft", "aerial rescue"]):
 		return "airlift"
 	if _has_any(value, ["vehicle", "driving", "road convoy", "truck route", "car route", "motor transport"]):
@@ -208,6 +222,8 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 	var template_id := template_id_for(mission_type)
 	var display_names := {
 		"combat": "TACTICAL OPERATION",
+		"sprint": "RUNNING CHALLENGE",
+		"extraction": "SAFE EXTRACTION",
 		"rescue": "RESCUE OPERATION",
 		"search": "SEARCH OPERATION",
 		"vehicle": "VEHICLE OPERATION",
