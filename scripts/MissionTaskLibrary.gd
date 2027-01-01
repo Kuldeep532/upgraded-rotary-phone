@@ -149,6 +149,7 @@ const ACTION_BINDINGS := {
 	"exploration": ["exploration", "inspect"],
 	"construction": ["construction", "service"],
 	"evacuation": ["evacuation", "rescue", "inspect"],
+	"interact": ["interact", "inspect"],
 }
 
 
@@ -416,6 +417,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"required_action": required_action,
 			"completion_route": completion_route_for(required_action),
 			"action_binding": required_action,
+			"mapping_status": "mapped_action" if not required_action.is_empty() else "mapped_mission_flow",
+			"mapping_reason": "supported_gameplay_action" if not required_action.is_empty() else "scene_decision_and_extraction_flow",
 			"auto_connected": true,
 			"travel_mode": travel_mode,
 			"required_travel_mode": travel_mode,
@@ -449,6 +452,9 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"auto_generates_tasks": true,
 		"auto_connects_supported_actions": true,
 		"unbound_tasks_use_mission_flow": true,
+		"unmapped_scene_count": maxi(0, eligible_scene_count - scene_task_map.size()),
+		"mission_flow_fallback_count": mission_flow_task_count,
+		"mapping_audit_complete": generated.size() == eligible_scene_count and scene_task_map.size() == eligible_scene_count and eligible_scene_count > 0,
 		"auto_connection_complete": generated.size() == action_bound_task_count + mission_flow_task_count and generated.size() == eligible_scene_count and eligible_scene_count > 0,
 		"scene_mapping_complete": generated.size() == eligible_scene_count and eligible_scene_count > 0
 	}
