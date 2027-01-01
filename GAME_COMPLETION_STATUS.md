@@ -284,3 +284,13 @@ The next stage is the user-led testing pass:
 7. Test the existing jungle route, riverbank and swimming crossings, city district movement, vehicle boarding/exit, and representative mission completion. Check collisions, blocked paths, screen-reader announcements, audio and mobile performance.
 
 The checklist is a manual verification plan, not a report of tests already passed.
+
+
+## Reusable city shop stock template — 1 January 2027
+
+- Added the shared NIGHTRIFT city stock template `nightrift_city_stock_1000x1000_v1`: 1,000 deterministic stock slots per supported shop and 1,000 city-seed variants.
+- Stock is generated lazily by shop type and slot. The game does not allocate one million records or create unnecessary scene objects; only the requested stock slice is materialised.
+- Hospital, clinic and pharmacy stock pools focus on first aid and medical supplies. General shops and markets focus on food, water and field essentials. Workshops and warehouses focus on repair supplies. Fire, police, ranger, transport, fuel, water-treatment and emergency-shelter pools are also defined.
+- Expanded existing procedural building inventory pools so the visible shelves and interior stock reflect each building's purpose. The existing mission generator and building types remain in place.
+- Added Ranger Bow and Rescue Net Launcher to the existing free jungle ranger-equipment cache choices. No weapons were added to city purchase catalogues; existing city shops remain non-weapon suppliers.
+- This is a source-level data/template update. The shop stock generator is available for use by the existing shop flow; it does not yet provide per-building purchase checkout, and the existing global City Supply Shop still uses the four previously purchasable items. No engine build or device test was run.
