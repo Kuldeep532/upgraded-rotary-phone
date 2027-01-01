@@ -1626,7 +1626,7 @@ func show_bank_screen() -> void:
 	account.text += "\nDebit card: " + String(card.get("name", "NIGHTRIFT Debit Card"))
 	account.text += "\nCard ending: " + String(card.get("last_four", "0000"))
 	account.text += "\nCard type: Debit"
-	account.text += "\nDigital banking: deposit and withdraw from anywhere. No bank visit is required."
+	account.text += "\nDigital banking: move your existing credits between wallet and bank. Banking does not create or earn extra credits."
 	account.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(account)
 	var amount_label := _label(22, Color.WHITE)
@@ -1640,7 +1640,7 @@ func show_bank_screen() -> void:
 	amount_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	box.add_child(amount_input)
 	var status := _label(21, GOOD)
-	status.text = "Digital banking is available from your profile anywhere in the game. No bank visit is needed. This is virtual game money only."
+	status.text = "NIGHTRIFT Credits are earned from operations and recovery work. Deposits and withdrawals only move your existing balance; they do not create money. Credits have no real-world cash value."
 	box.add_child(status)
 	box.add_child(_button("DEPOSIT CASH", func():
 		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
@@ -1677,16 +1677,13 @@ func show_properties_screen() -> void:
 	else:
 		for property in owned:
 			var item := _label(21, Color.WHITE)
-			var shares: Dictionary = property.get("co_ownership", {})
-			var creator_share := int(round(float(shares.get("creator_share", 0.0)) * 100.0))
-			var player_share := int(round(float(shares.get("player_share", 1.0)) * 100.0))
-			item.text = "%s\nType: %s | City: %s\nRecorded value: %s %s\nOwnership: You %d%% | Creator %d%%" % [String(property.get("name", "Property")), String(property.get("kind", "property")).capitalize(), String(property.get("city", "Unknown city")), str(int(property.get("price", 0))), GameManager.get_currency_name(), player_share, creator_share]
+			item.text = "%s\nType: %s | Region: %s\nRecorded value: %s %s\nOwnership: 100%% yours" % [String(property.get("name", "Property")), String(property.get("kind", "property")).capitalize(), String(property.get("city", "Unknown region")), str(int(property.get("price", 0))), GameManager.get_currency_name()]
 			box.add_child(item)
 	var market_heading := _label(25, ACCENT)
 	market_heading.text = "PROPERTY MARKET — KORBA"
 	box.add_child(market_heading)
 	var market_note := _label(20, Color.WHITE)
-	market_note.text = "Prices are generated automatically from building type, floors, furnishing and location. All purchases use game currency only. No real-money payments. Every purchased property is shared: 50% player ownership and 50% creator ownership. Owning property never blocks team play."
+	market_note.text = "Survival property market: safe homes, shelters, field-service workshops and estates. There are no shops, business-income systems or business markers. Prices depend on building size, furnishing and location. Every purchase is 100% owned by your player profile. NIGHTRIFT Credits are earned through completed operations and field recovery tasks, then spent on property and city access. No real-money payments."
 	box.add_child(market_note)
 	for offer in GameManager.get_property_catalog("Korba"):
 		var offer_id := String(offer.get("id", ""))
