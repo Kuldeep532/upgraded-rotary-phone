@@ -1022,7 +1022,9 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 	var hero_id := avatar_id.strip_edges().to_lower()
 	if hero_id not in ["kuldeep", "kavyanshu", "kavya"]:
 		return {"success":false,"message":"This profile does not have these special movement abilities."}
-	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"] or (hero_id == "kavya" and power_id == "embercraft"):
+	if hero_id == "kavya":
+		return {"success":false,"message":"Kavya uses field-support and rescue skills, not flight, teleportation or signal-fire powers."}
+	if power_id not in ["skybreak_flight", "guardian_teleport", "embercraft"]:
 		return {"success":false,"message":"That special action is not available to this profile."}
 	if _guardian_power_cooldown > 0.0:
 		return {"success":false,"message":"Your special ability is recharging. Wait a moment and try again."}
@@ -5744,7 +5746,7 @@ func get_contextual_actions() -> Dictionary:
 			actions["building_enter"] = true
 			actions["building_name"] = String(obstacle.get("name", "Building"))
 	var avatar_id := String(GameManager.settings.get("avatar", "kuldeep")).to_lower()
-	var special_profile := avatar_id in ["kuldeep", "kavyanshu", "kavya"]
+	var special_profile := avatar_id in ["kuldeep", "kavyanshu"]
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var flight_context := false
