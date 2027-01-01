@@ -198,6 +198,7 @@ const ACTION_BINDINGS := {
 	"construction": ["construction", "service"],
 	"evacuation": ["evacuation", "rescue", "inspect"],
 	"interact": ["interact", "inspect"],
+	"jump": ["jump"],
 }
 
 
@@ -453,6 +454,13 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			travel_mode = "vehicle"
 		elif required_action.is_empty() and task_kind == "swimming":
 			required_action = "swim"
+		elif required_action.is_empty() and task_kind in ["motorcycle", "boat", "race"]:
+			required_action = "vehicle"
+			travel_mode = "vehicle"
+		elif required_action.is_empty() and task_kind == "parkour":
+			required_action = "jump"
+		elif required_action.is_empty() and task_kind == "puzzle":
+			required_action = "interact"
 		elif required_action.is_empty() and task_kind in ["repair", "delivery", "search", "observation", "wildlife", "survival", "exploration", "construction", "evacuation"]:
 			required_action = task_kind
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
