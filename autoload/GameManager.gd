@@ -923,6 +923,36 @@ func save_city_shop_stock(building_id: String, stock: Dictionary) -> bool:
 	return true
 
 
+func get_mission_supply_shop_id(mission_run_id: String) -> String:
+	var clean_run_id := mission_run_id.strip_edges()
+	if clean_run_id.is_empty():
+		return ""
+	var assignments_value: Variant = settings.get("mission_supply_shop_by_run", {})
+	if typeof(assignments_value) != TYPE_DICTIONARY:
+		return ""
+	return String(assignments_value.get(clean_run_id, ""))
+
+
+func set_mission_supply_shop_id(mission_run_id: String, building_id: String) -> bool:
+	var clean_run_id := mission_run_id.strip_edges()
+	var clean_building_id := building_id.strip_edges()
+	if clean_run_id.is_empty() or clean_building_id.is_empty():
+		return false
+	var assignments_value: Variant = settings.get("mission_supply_shop_by_run", {})
+	var assignments: Dictionary = assignments_value.duplicate(true) if typeof(assignments_value) == TYPE_DICTIONARY else {}
+	if assignments.has(clean_run_id):
+		return String(assignments[clean_run_id]) == clean_building_id
+	var previous := assignments.duplicate(true)
+	assignments[clean_run_id] = clean_building_id
+	while assignments.size() > 128:
+		assignments.erase(assignments.keys()[0])
+	settings["mission_supply_shop_by_run"] = assignments
+	if not save_game():
+		settings["mission_supply_shop_by_run"] = previous
+		return false
+	return true
+
+
 func get_rescue_tool_loadout() -> Dictionary:
 	var stored: Variant = settings.get("rescue_tool_loadout", {})
 	return stored.duplicate(true) if typeof(stored) == TYPE_DICTIONARY else {}
