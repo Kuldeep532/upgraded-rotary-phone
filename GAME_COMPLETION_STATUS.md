@@ -314,3 +314,13 @@ The checklist is a manual verification plan, not a report of tests already passe
 - Purchase quantity now flows through the existing purchase handler and save/rollback logic; it does not bypass credit or inventory limits.
 - This is an original NIGHTRIFT interface using a tactical action-game visual language, not a copied Call of Duty screen or branding.
 - Per-building checkout, persistent shop-specific stock depletion, and individual shelf stock purchase remain separate unfinished work. No Godot compilation, Android export or device test was run.
+
+## My Storage and city-only supply purchasing — 1 January 2027
+
+- Replaced the direct Supply Store shortcut in Quick Actions with **MY STORAGE**. Players can open personal storage from the field to review and use supplies already owned.
+- Renamed the inventory screen to **MY STORAGE**, clarified stored quantities and use actions, and kept the city supply store entry inside that screen rather than exposing a one-tap purchase shortcut in Quick Actions.
+- The existing purchase handler still rejects purchases outside the city without deducting credits. The store screen now explains that the player must travel to the city before purchasing; this is a city-area restriction, not yet a dedicated physical checkout counter inside a particular shop building.
+- Added a player-facing reason to buy: dependable First Aid Kits support recovery after encounters, Water Bottles and Food Packs support survival needs, and Repair Kits restore damaged vehicles at the city workshop. Basic gathering remains a free alternative, so purchases are useful preparation rather than mandatory pay-to-progress.
+- NIGHTRIFT Credits continue to be earned through completed jungle survival runs and city building missions. The existing purchase flow deducts credits, adds the selected quantity to personal storage and rolls back the deduction if saving fails.
+- Flying and teleport powers remain governed by their existing account, profile and mission-context restrictions. This pass does not grant unrestricted travel powers or claim that they can be used as a general shortcut to the store.
+- Source files were re-fetched after the changes. No Godot compilation, Android export or device gameplay test was run.
