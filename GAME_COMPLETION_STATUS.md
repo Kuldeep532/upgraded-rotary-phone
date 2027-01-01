@@ -177,3 +177,13 @@ The next stage is the user-led testing pass:
 - Return to Base Camp now sets a physical return route instead of moving the player instantly. Arrival clears the active route.
 - Updated map control names and accessibility descriptions so the buttons clearly plan routes rather than performing instant travel. Updated the Main handler and player guide with route guidance.
 - Runtime pathfinding, map overlay interaction and actual device gameplay have not been validated. The map is still a terminal-based regional route planner with directional choices and spoken/text guidance, not a fully drawn geographic atlas with roads, transit timetables or turn-by-turn GPS-style pathfinding. No build or tests were run.
+
+
+## Survival economy and interface consistency pass — 1 January 2027
+
+- Kept NIGHTRIFT focused on survival, exploration and operations rather than turning it into a business simulator. Removed the shop and bank from the purchasable property catalogue; retained the field workshop as a survival-support property type.
+- Updated the property screen to show full player ownership and removed the stale 50% creator co-ownership claim. This matches the existing purchase logic, which assigns the property to the purchasing profile and pays no creator revenue share.
+- Explained the purpose of NIGHTRIFT Credits in the property and bank screens and player documentation: mission and field-task rewards create the earn loop; property and city access are current spending sinks; bank deposits/withdrawals only transfer existing money.
+- Replaced outdated “Nihara Credits” labels in city access messages with “NIGHTRIFT Credits” and moved building-task reward amounts to shared economy constants.
+- Clarified that vehicle purchasing is not yet confirmed as a connected currency spending flow. No dealership or business income system was invented in this pass.
+- This is a source and copy consistency update. No Godot compilation, Android export or in-engine gameplay test was run. The full HUD flow, property persistence and every currency reward still need device validation.
