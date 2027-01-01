@@ -993,6 +993,8 @@ func apply_style() -> void:
 		_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE if _screen_reader_active() else Control.MOUSE_FILTER_STOP
 	_text.add_theme_font_size_override("font_size", sz)
 	_feedback.add_theme_font_size_override("font_size", maxi(24, sz - 6))
+	if _feedback_heading != null:
+		_feedback_heading.add_theme_font_size_override("font_size", maxi(18, sz - 12))
 	for b in _choices.get_children():
 		(b as Button).add_theme_font_size_override("font_size", _btn_font())
 	view_container.visible = _in_story and not _dim.visible
@@ -1030,8 +1032,8 @@ func set_in_story(value: bool) -> void:
 		_status.visible = not value
 	if _title != null:
 		_title.visible = not value
-	if _feedback != null:
-		_feedback.visible = false
+	if _feedback_panel != null:
+		_feedback_panel.visible = false
 	if _choices != null:
 		_choices.visible = false
 	_choices_panel.visible = false
@@ -1124,7 +1126,7 @@ func show_scene(info: Dictionary) -> void:
 	_scroll.visible = false
 	_status.visible = bool(info.get("fresh_adventure", false))
 	_title.visible = false
-	_feedback.visible = false
+	_feedback_panel.visible = false
 	_movement_controls.visible = true
 	_choices.visible = false
 	_choices_panel.visible = false
