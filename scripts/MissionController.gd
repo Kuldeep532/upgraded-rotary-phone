@@ -526,14 +526,46 @@ func choose(index: int) -> void:
 		# confirm the hand-off there.
 		_awaiting_extraction = true
 		var extraction_id := "mission_extraction"
-		_scenes[extraction_id] = {
+		var extraction_scene := {
 			"id": extraction_id,
 			"set": _setting,
 			"text": "The main task is complete, but the operation is not over. The field team still needs you at the marked extraction point. Check that every rescued person, animal and team member is accounted for, then report in.",
-			"objective": "Travel to the glowing gold extraction marker. Check the team and supplies, then confirm the safe hand-off.",
+			"objective": "Travel to the glowing gold extraction marker. Inspect the team and supplies, then confirm the safe hand-off.",
+			"required_action": "interact",
+			"travel_mode": "walk",
 			"c": [["Confirm the safe hand-off and close the operation", "END", 3]],
 			"tip": "A mission is complete only after the team and its responsibilities are safely handed over."
 		}
+		_scenes[extraction_id] = extraction_scene
+		# Keep the generated-task list, scene map and mission stage count in sync
+		# with the final extraction stage so it appears in the same live HUD flow.
+		var runtime_scenes: Array = story.get("scenes", [])
+		runtime_scenes.append(extraction_scene.duplicate(true))
+		story["scenes"] = runtime_scenes
+		var runtime_tasks: Array = story.get("generated_tasks", [])
+		var extraction_task_id := "task_" + str(runtime_tasks.size() + 1)
+		var extraction_task := {
+			"id": extraction_task_id,
+			"scene_id": extraction_id,
+			"kind": "extraction",
+			"objective": String(extraction_scene["objective"]),
+			"location": _setting,
+			"required_action": "interact",
+			"completion_route": "gameplay_action",
+			"action_binding": "interact",
+			"mapping_status": "mapped_action",
+			"mapping_reason": "physical_extraction_site_inspection",
+			"auto_connected": true,
+			"travel_mode": "walk",
+			"required_travel_mode": "walk",
+			"optional": false
+		}
+		runtime_tasks.append(extraction_task)
+		story["generated_tasks"] = runtime_tasks
+		var runtime_scene_map: Dictionary = story.get("scene_task_map", {})
+		runtime_scene_map[extraction_id] = extraction_task_id
+		story["scene_task_map"] = runtime_scene_map
+		_scenes[extraction_id] = extraction_scene
 		_show(extraction_id)
 		feedback.emit("Main objective complete. New objective: reach the extraction marker and complete the safe hand-off.", true)
 		return
