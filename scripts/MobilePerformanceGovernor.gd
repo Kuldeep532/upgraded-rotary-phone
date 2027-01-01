@@ -10,7 +10,7 @@ signal profile_changed(profile: String, message: String)
 const SAMPLE_INTERVAL := 4.0
 const LOW_FPS_THRESHOLD := 27.0
 const RECOVERY_FPS_THRESHOLD := 36.0
-const LOW_BATTERY_PERCENT := 15
+const LOW_BATTERY_PERCENT := 20
 
 var profile: String = "balanced"
 var app_active: bool = true
