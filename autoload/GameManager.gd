@@ -699,7 +699,8 @@ func bind_economy_to_account(account_username: String) -> void:
 		"owned_properties": settings.get("owned_properties", []).duplicate(true),
 		"profile_resources": settings.get("profile_resources", []).duplicate(true),
 		"shop_inventory": settings.get("shop_inventory", {}).duplicate(true),
-		"rescue_tool_loadout": settings.get("rescue_tool_loadout", {}).duplicate(true)
+		"rescue_tool_loadout": settings.get("rescue_tool_loadout", {}).duplicate(true),
+		"city_building_missions": settings.get("city_building_missions", {}).duplicate(true)
 	}
 	if economy_accounts.has(account_key):
 		var saved_account: Dictionary = economy_accounts[account_key]
@@ -711,6 +712,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		settings["profile_resources"] = saved_account.get("profile_resources", []).duplicate(true)
 		settings["shop_inventory"] = saved_account.get("shop_inventory", {}).duplicate(true)
 		settings["rescue_tool_loadout"] = saved_account.get("rescue_tool_loadout", {}).duplicate(true)
+		settings["city_building_missions"] = saved_account.get("city_building_missions", {}).duplicate(true)
 	else:
 		# First sign-in adopts the existing starter wallet. Every later new
 		# profile receives its own independent starter balance on this device.
@@ -721,6 +723,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		settings["owned_properties"] = []
 		settings["shop_inventory"] = {}
 		settings["rescue_tool_loadout"] = {}
+		settings["city_building_missions"] = {}
 	# Developer identity grants no in-game economic privileges. Legacy creator assets
 	# are removed once so the Kuldeep profile follows the same starting rules as others.
 	var fairness_migrated := bool(settings.get("fair_economy_migrated_" + account_key, false))
