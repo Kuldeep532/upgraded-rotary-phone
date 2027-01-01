@@ -5759,7 +5759,7 @@ func get_contextual_actions() -> Dictionary:
 			break
 	# In the single Endless Adventure, the player's assigned flight and
 	# teleport powers are travel controls, not mission-menu rewards.
-	actions["flight"] = special_profile and special_account and (_endless_roaming or flight_context) and not _team_mission_active
+	actions["flight"] = special_profile and special_account and flight_context and not _team_mission_active
 	actions["teleport"] = special_profile and special_account and _teleport_block_reason().is_empty() and not _teleport_return_available
 	actions["teleport_return"] = special_profile and special_account and _teleport_return_available and not _team_mission_active
 	actions["firecraft"] = avatar_id in ["kuldeep", "kavyanshu"] and special_account and fire_context and current not in ["deep_river", "river", "storm", "waterfall"] and not _signal_fire_active
