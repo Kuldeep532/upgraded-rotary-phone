@@ -161,12 +161,46 @@ static func build_catalog(mission_types: Array, tactical_types: Array = []) -> D
 	return catalog
 
 
+static func build_interface_blueprint(mission_type: String) -> Dictionary:
+	var template_id := template_id_for(mission_type)
+	var display_names := {
+		"combat": "TACTICAL OPERATION",
+		"rescue": "RESCUE OPERATION",
+		"search": "SEARCH OPERATION",
+		"vehicle": "VEHICLE OPERATION",
+		"airlift": "AIR SUPPORT OPERATION",
+		"water": "WATER ROUTE OPERATION",
+		"repair": "ENGINEERING OPERATION",
+		"evacuation": "EVACUATION OPERATION",
+		"delivery": "SUPPLY OPERATION",
+		"construction": "FIELD ENGINEERING",
+		"observation": "RECONNAISSANCE",
+		"exploration": "EXPLORATION",
+		"wildlife": "WILDLIFE OPERATION",
+		"flight": "AERIAL RESCUE",
+		"teleport": "GUARDIAN RESCUE",
+		"general": "FIELD OPERATION"
+	}
+	return {
+		"profile": template_id,
+		"operation_label": String(display_names.get(template_id, "FIELD OPERATION")),
+		"layout": "tactical_mission_card",
+		"panels": ["operation_header", "stage_progress", "primary_objective", "route_and_map", "context_actions", "extraction_status"],
+		"visual_hierarchy": ["primary_objective", "stage_progress", "route_and_map", "context_actions"],
+		"accessibility_order": ["operation_header", "primary_objective", "stage_progress", "route_and_map", "context_actions", "extraction_status"],
+		"show_world_view": true,
+		"keep_controls_compact": true,
+		"screen_reader_summary": true
+	}
+
+
 static func apply_to_mission(source: Dictionary) -> Dictionary:
 	var mission := source.duplicate(true)
 	var mission_type := String(mission.get("mission_type", ""))
 	var template := get_template(mission_type)
 	mission["task_template_id"] = String(template.get("id", "general"))
 	mission["task_template"] = template.duplicate(true)
+	mission["mission_interface"] = build_interface_blueprint(mission_type)
 	var scenes: Array = mission.get("scenes", [])
 	var travel_mode := String(template.get("travel_mode", "walk"))
 	if not scenes.is_empty() and travel_mode in ["vehicle", "aircraft"]:
