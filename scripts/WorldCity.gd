@@ -5355,7 +5355,13 @@ func get_map_terminal_summary() -> String:
 	var weather := String(_endless_region.get("weather", "Changing conditions"))
 	var forest_name := String(_endless_region.get("forest_name", ""))
 	var forest_detail := (" Forest: " + forest_name + ".") if not forest_name.is_empty() else ""
-	return "Regional world map. Current region: %s. Environment: %s.%s Nearby landmark: %s. Weather: %s. Select a direction to plan a physical route. You must walk, run or drive across the region boundary; no instant travel. You may also plan a physical return to Base Camp." % [region_name, biome_name, forest_detail, landmark, weather]
+	var current_chunk := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
+	var north_region := EndlessWorldDirector.region_for(_endless_seed, current_chunk.x, current_chunk.y - 1)
+	var south_region := EndlessWorldDirector.region_for(_endless_seed, current_chunk.x, current_chunk.y + 1)
+	var east_region := EndlessWorldDirector.region_for(_endless_seed, current_chunk.x + 1, current_chunk.y)
+	var west_region := EndlessWorldDirector.region_for(_endless_seed, current_chunk.x - 1, current_chunk.y)
+	var regional_grid := "Nearby region grid. North: %s. East: %s. South: %s. West: %s. Current centre: %s." % [String(north_region.get("region_name", "Unknown")), String(east_region.get("region_name", "Unknown")), String(south_region.get("region_name", "Unknown")), String(west_region.get("region_name", "Unknown")), region_name]
+	return "Regional world map. Current region: %s. Environment: %s.%s Nearby landmark: %s. Weather: %s. %s Select a direction to plan a physical route. You must walk, run or drive across the region boundary; no instant travel. You may also plan a physical return to Base Camp." % [region_name, biome_name, forest_detail, landmark, weather, regional_grid]
 
 
 func travel_to_adjacent_region(direction: Vector2i) -> String:
