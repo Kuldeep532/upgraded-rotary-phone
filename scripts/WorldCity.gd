@@ -1053,12 +1053,12 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 		"skybreak_flight":
 			var flight_message := await _guardian_power_flight()
 			if last_move_succeeded:
-				_guardian_power_cooldown = 4.0
+				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":flight_message}
 		"guardian_teleport":
 			var teleport_message := await _guardian_teleport()
 			if last_move_succeeded:
-				_guardian_power_cooldown = 4.0
+				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Guardian Teleport","message":teleport_message}
 		"embercraft":
 			var fire_result := _ignite_guardian_signal_fire()
@@ -1101,9 +1101,10 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 		if mission_text.contains(keyword):
 			matched = true
 			break
-	if not matched and not (_endless_roaming and power_id in ["skybreak_flight", "guardian_teleport", "verdant_rift"]):
+	if not matched:
 		return {"success":false,"message":"This power is linked to its own mission type. Complete a matching " + String(GameManager.POWER_CATALOG[power_id].get("mission", "guardian")) + " mission to use it."}
-	_guardian_power_cooldown = 4.0
+	# Movement powers need a meaningful recovery window; they must not become an instant travel exploit.
+	_guardian_power_cooldown = 18.0 if power_id in ["skybreak_flight", "guardian_teleport", "verdant_rift"] else 4.0
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
 	match power_id:
 		"verdant_rift":
