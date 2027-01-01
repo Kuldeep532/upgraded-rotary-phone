@@ -443,6 +443,11 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	_save_checkpoint()
 
 
+func _is_wildlife_harm_choice(choice_text: String) -> bool:
+	var value := choice_text.to_lower()
+	return value.contains("chase the animal") or value.contains("hurt the animal") or value.contains("harm wildlife") or value.contains("kill the animal") or value.contains("attack the animal") or value.contains("hunt") or value.contains("poach") or value.contains("eat the fish") or value.contains("catch the fish") or value.contains("eat the chicken") or value.contains("disturb the nest")
+
+
 func choose(index: int) -> void:
 	if not active or paused or _current == "":
 		return
@@ -473,7 +478,13 @@ func choose(index: int) -> void:
 		var activity_title := String(event_data.get("name", "World Activity"))
 		if GameManager.record_world_activity(activity_id):
 			feedback.emit("World activity completed: " + activity_title + ". Exploration score increased by 30. Your achievement progress has been updated.", true)
-	if pts <= 1:
+	var wildlife_harm_choice := _is_wildlife_harm_choice(String(c[0]))
+	if pts <= 1 and wildlife_harm_choice:
+		# Keep player freedom, but make harm a small, teachable consequence rather than a mission-ending punishment.
+		_tips += 1
+		GameManager.add_karma(-3, "Wildlife care learning moment")
+		feedback.emit("Learning point: wild animals, fish and birds are living beings. Choose plant-based supplies such as fruit, nuts and stored provisions, and observe wildlife without harming it. You can continue the mission.", false)
+	elif pts <= 1:
 		if _fail_decision(s, c, pts):
 			return
 	else:
