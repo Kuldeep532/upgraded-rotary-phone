@@ -911,7 +911,10 @@ func _show_world_action_result(result: Dictionary, sound_name: String = "choice"
 func _on_pickup_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
-	_show_world_action_result(world.collect_nearby_item(), "choice")
+	var result := world.collect_nearby_item()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("pickup")
+	_show_world_action_result(result, "choice")
 
 
 func _on_equip_requested() -> void:
@@ -952,6 +955,8 @@ func _on_station_service_requested(service_id: String) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
 		return
 	var result := world.perform_station_service(service_id)
+	if bool(result.get("success", false)):
+		mission.register_mission_action("service")
 	_show_world_action_result(result, "choice" if bool(result.get("success", false)) else "warning")
 
 
@@ -1056,19 +1061,28 @@ func _on_weapon_cycle_requested() -> void:
 func _on_eat_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
-	_show_world_action_result(world.use_food(), "choice")
+	var result := world.use_food()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("eat")
+	_show_world_action_result(result, "choice")
 
 
 func _on_drink_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
-	_show_world_action_result(world.drink_clean_water(), "water")
+	var result := world.drink_clean_water()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("drink")
+	_show_world_action_result(result, "water")
 
 
 func _on_rest_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
-	_show_world_action_result(world.rest_at_safe_camp(), "choice")
+	var result := world.rest_at_safe_camp()
+	if bool(result.get("success", false)):
+		mission.register_mission_action("rest")
+	_show_world_action_result(result, "choice")
 
 
 func _on_world_combat_event(message: String, sound_name: String) -> void:
@@ -1149,6 +1163,10 @@ func _on_inspect_requested() -> void:
 		hud.show_site_hint(guidance, 3.2)
 		hud.announce_action(guidance)
 		return
+	# Search, observation and field-survey tasks require a real inspection at
+	# the mission site before the player can choose how to proceed.
+	if mission.required_action_for_current_scene() in ["search", "observation", "wildlife", "exploration", "evacuation"]:
+		mission.register_mission_action("inspect")
 	# Choices open only at the physical site. The world pauses until a choice is made.
 	hud.open_action_prompt()
 
