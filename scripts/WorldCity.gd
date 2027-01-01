@@ -1273,6 +1273,9 @@ func _guardian_teleport() -> String:
 		last_move_succeeded = false
 		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
+	_flight_active = false
+	_flight_velocity = Vector3.ZERO
+	_flight_control_axis = Vector2.ZERO
 	_surface_slide_remaining = 0.0
 	_surface_slide_velocity = Vector3.ZERO
 	_surface_slide_kind = ""
@@ -3000,6 +3003,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "You are inside the building. The front entrance is behind you."
 	if _climb_in_progress:
 		return "The climb is already in progress."
+	if _flight_active:
+		return "Keep steering the active Guardian Flight with the movement control."
 	if _surface_slide_remaining > 0.0:
 		return "Your boots have lost grip. You are sliding; use an authorised flight or teleport power to escape."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
