@@ -23,6 +23,11 @@ const BIOME_FLOWERS := {
 	"hut": ["rose", "marigold"],
 	"storm": ["wildflower"],
 	"city": ["rose", "marigold"],
+	"desert": ["desert_marigold", "cactus_bloom"],
+	"ancient_ruins": ["jasmine", "marigold", "wildflower"],
+	"crystal_canyon": ["crystal_bloom", "alpine_aster"],
+	"canopy_highlands": ["orchid", "bromeliad", "fern_bloom"],
+	"hidden_caves": ["cave_violet", "moonflower"],
 }
 
 const FLOWER_COLOURS := {
@@ -49,6 +54,12 @@ const FLOWER_COLOURS := {
 	"alpine_aster": Color(0.58, 0.52, 0.88),
 	"plumeria": Color(0.98, 0.88, 0.56),
 	"marigold": Color(1.0, 0.48, 0.06),
+	"desert_marigold": Color(0.98, 0.62, 0.12),
+	"cactus_bloom": Color(0.96, 0.34, 0.58),
+	"jasmine": Color(0.96, 0.94, 0.82),
+	"crystal_bloom": Color(0.36, 0.82, 0.96),
+	"bromeliad": Color(0.88, 0.24, 0.16),
+	"cave_violet": Color(0.46, 0.34, 0.76),
 }
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, biome: String, river_present: bool, pond_check: Callable = Callable()) -> void:
@@ -58,8 +69,10 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, biome: String, riv
 	var count := 48
 	if biome in ["meadow", "jungle", "bamboo_grove", "autumn_forest"]:
 		count = 76
-	elif biome in ["snow", "deep_river", "storm"]:
+	elif biome in ["snow", "deep_river", "storm", "hidden_caves"]:
 		count = 22
+	elif biome == "desert":
+		count = 18
 	var stems: Array[Transform3D] = []
 	var blooms_by_species: Dictionary = {}
 	var centers_by_species: Dictionary = {}
