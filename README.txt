@@ -23,8 +23,7 @@ support survival. Forest fruit trees provide free food; city entry uses
 in-game cash.
 
 ECONOMY AND BANK
-The game currency is NIGHTRIFT Credits. New local profiles start with 1,500 credits.
-Completed operations award cash. The in-game bank keeps a separate wallet and bank
+The game currency is NIGHTRIFT Credits. New local profiles start with 1,500 credits; eligible main character profiles may receive their one-time starter package. Credits are earned by completing operations, recovering emergency supplies and finishing building-side rescue or repair tasks. Larger and harder operations can pay more. Credits are spent on player-owned survival properties and the 80-credit city access fee. Depositing and withdrawing only moves the same money between wallet and bank; it never creates extra credits. Credits have no real-world cash value. The in-game bank keeps a separate wallet and bank
 balance and provides a NIGHTRIFT Debit Card. Deposits and withdrawals move credits
 between the player's own wallet and bank balance. Each profile has a separate local
 wallet and property record on the device. Entering a city costs 80 credits; forest
@@ -87,3 +86,7 @@ source repository is not a private download gate.
 
 The story, characters and action gameplay remain original. Third-party assets
 remain subject to their respective licences.
+
+
+SURVIVAL ECONOMY DESIGN
+NIGHTRIFT is not a business simulator. There are no business ownership markers, shop chains, passive business income or creator revenue shares. Buildings in the property market are player shelters, residences, estates or field-service facilities that support survival and exploration. The bank is a personal storage and transfer screen, not a source of new money. Vehicle purchasing is not yet confirmed as a connected credit-spending feature; do not assume that every vehicle in the world can be bought.
