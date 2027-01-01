@@ -22,6 +22,8 @@ var _mission_sprint_elapsed: float = 0.0
 var _mission_vehicle_elapsed: float = 0.0
 var _mission_swim_elapsed: float = 0.0
 var _mission_swim_was_in_water: bool = false
+var _mission_flight_was_active: bool = false
+var _mission_flight_landing_pending: bool = false
 var _free_vehicle_finish_announced: bool = false
 var _last_vehicle_checkpoint: int = 0
 var _presence_elapsed: float = 0.0
@@ -148,6 +150,21 @@ func _process(delta: float) -> void:
 	else:
 		_mission_swim_was_in_water = false
 		_mission_swim_elapsed = 0.0
+	# Flight is complete only after landing and reaching the active mission site.
+	if world != null and mission != null and mission.active and not mission.paused and mission.required_action_for_current_scene() == "flight" and not mission.is_required_action_complete():
+		if world.is_guardian_flight_active():
+			_mission_flight_was_active = true
+		elif _mission_flight_was_active:
+			_mission_flight_was_active = false
+			_mission_flight_landing_pending = true
+		if _mission_flight_landing_pending and not world.is_guardian_flight_active() and world.is_at_mission_site():
+			if mission.register_mission_action("flight"):
+				_mission_flight_landing_pending = false
+				hud.show_feedback("You landed safely and reached the mission platform. The flight objective is complete.", true, 4.0)
+				hud.announce_action("Flight objective complete. You landed safely at the mission marker.")
+	else:
+		_mission_flight_was_active = false
+		_mission_flight_landing_pending = false
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
@@ -1078,8 +1095,10 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		audio.play_cue("verdant_rift")
 	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
 	if bool(result.get("success", false)):
-		if power_id in ["skybreak_flight", "guardian_teleport"]:
-			mission.register_mission_action("flight" if power_id == "skybreak_flight" else "teleport")
+		# Teleport returns only after its checked destination is reached.
+		# Flight is registered later, after landing at the mission marker.
+		if power_id == "guardian_teleport":
+			mission.register_mission_action("teleport")
 		if power_id == "skybreak_flight":
 			audio.play_cue("soft_landing")
 		elif power_id == "guardian_teleport":
