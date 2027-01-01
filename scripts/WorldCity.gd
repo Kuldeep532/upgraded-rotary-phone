@@ -3294,6 +3294,7 @@ func _boarded_vehicle_speed_multiplier() -> float:
 	match _boarded_vehicle_kind:
 		"bike", "atv", "snowmobile": base_multiplier = 2.8
 		"jeep", "suv", "buggy", "amphibious": base_multiplier = 2.5
+		"pickup": base_multiplier = 2.2
 		"boat": base_multiplier = 2.2
 		"truck", "van", "bus", "tractor", "crawler": base_multiplier = 2.0
 	for entry in _vehicle_roots:
