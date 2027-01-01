@@ -239,6 +239,7 @@ func _ready() -> void:
 	add_child(performance_governor)
 	performance_governor.profile_changed.connect(_on_performance_profile_changed)
 	world.set_performance_profile(performance_governor.profile)
+	hud.set_performance_profile(performance_governor.profile)
 	blind_gestures.setup(hud, world, audio)
 
 	hud.view_container.gui_input.connect(world.on_view_input)
@@ -732,6 +733,8 @@ func _on_profile_completion_requested() -> void:
 func _on_performance_profile_changed(profile: String, message: String) -> void:
 	if world != null:
 		world.set_performance_profile(profile)
+	if hud != null:
+		hud.set_performance_profile(profile)
 	if hud != null and mission != null and mission.active and not mission.paused:
 		hud.show_feedback(message, true, 4.0)
 
