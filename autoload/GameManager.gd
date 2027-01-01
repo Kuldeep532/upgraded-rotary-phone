@@ -1280,7 +1280,7 @@ func _on_cloud_request_completed(_result: int, response_code: int, _headers: Pac
 		if not cloud_snapshot.is_empty() and int(cloud_snapshot.get("saved_unix", 0)) > int(local_snapshot.get("saved_unix", 0)):
 			var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 			if file != null:
-				file.store_string(JSON.stringify(cloud_snapshot, "\\t"))
+				file.store_string(JSON.stringify(cloud_snapshot, "\t"))
 				file.close()
 				load_game()
 		else:
