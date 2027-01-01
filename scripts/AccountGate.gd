@@ -634,6 +634,7 @@ func _skip_email_prompt() -> void:
 
 
 func _finish_sign_in() -> void:
+	GameManager.set_online_session(_access_token)
 	if is_instance_valid(_email_dialog):
 		_email_dialog.queue_free()
 		_email_dialog = null
@@ -704,5 +705,6 @@ func _set_controls_enabled(enabled: bool) -> void:
 func _continue_offline() -> void:
 	if _busy:
 		return
+	GameManager.clear_online_session()
 	hide()
 	play_offline_requested.emit()
