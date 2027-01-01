@@ -4318,7 +4318,9 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 
 	# Only the nearby 3 x 3 city blocks are rendered. The district shifts as
 	# the player travels, while every building keeps a coordinate-stable mission.
-	_city_district_seed = rng.randi()
+	# Keep city building identities stable across missions and app restarts so
+	# each physical shop keeps the same saved shelves when its district streams.
+	_city_district_seed = ProceduralAssetSeeds.seed_for("city", "nightrift_city_district", "persistent_buildings")
 	_city_district_center = Vector2i(999999, 999999)
 	var city_life := ProceduralCityLife.new()
 	city_life.name = "CityLife"
