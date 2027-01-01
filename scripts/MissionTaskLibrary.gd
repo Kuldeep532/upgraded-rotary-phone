@@ -101,6 +101,32 @@ const TASK_TEMPLATES := {
 }
 
 
+const ACTION_BINDINGS := {
+	"combat": ["combat", "attack", "fire"],
+	"sprint": ["sprint"],
+	"flight": ["flight"],
+	"teleport": ["teleport"],
+	"vehicle": ["vehicle"],
+	"water": ["swim"],
+	"rescue": ["rescue"],
+	"repair": ["repair"],
+	"interact": ["interact"]
+}
+
+
+static func action_matches(required_action: String, performed_action: String) -> bool:
+	var required := required_action.to_lower().strip_edges()
+	var performed := performed_action.to_lower().strip_edges()
+	if required.is_empty() or performed.is_empty():
+		return false
+	var aliases: Array = ACTION_BINDINGS.get(required, [required])
+	return performed in aliases
+
+
+static func completion_route_for(required_action: String) -> String:
+	return "gameplay_action" if not required_action.is_empty() else "mission_decision_and_extraction"
+
+
 static func _has_any(value: String, keywords: Array) -> bool:
 	var normalized := value.to_lower()
 	for keyword in keywords:
@@ -270,7 +296,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
 		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
-		# Only assign hard action gates where the game has a connected gameplay mechanic.
+		# Resolve task-to-gameplay links centrally so generated tasks do not need
+		# one-off wiring. Only mechanics already exposed by the game are hard-gated.
 		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
 			required_action = task_kind
 		elif required_action.is_empty() and task_kind == "vehicle" and travel_mode == "vehicle":
@@ -278,6 +305,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		elif required_action.is_empty() and task_kind == "water" and scene_id in ["p3", "p4", "p8", "s_water_crossing"]:
 			required_action = "swim"
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
+			required_action = ""
+		if not ACTION_BINDINGS.has(required_action):
 			required_action = ""
 		var task_id := "task_" + str(generated.size() + 1)
 		var task_location := String(scene.get("set", mission.get("setting", "field")))
@@ -291,6 +320,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		scene["task_id"] = task_id
 		scene["task_kind"] = task_kind
 		scene["task_objective"] = objective
+		scene["task_completion_route"] = completion_route_for(required_action)
+		scene["task_action_binding"] = required_action
 		scenes[scene_index] = scene
 
 		var task := {
@@ -300,6 +331,9 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"objective": objective,
 			"location": task_location,
 			"required_action": required_action,
+			"completion_route": completion_route_for(required_action),
+			"action_binding": required_action,
+			"auto_connected": true,
 			"travel_mode": travel_mode,
 			"required_travel_mode": travel_mode,
 			"optional": scene_id in ["s2_bonus", "s_world_event"]
@@ -327,6 +361,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"task_count": generated.size(),
 		"scene_count": eligible_scene_count,
 		"uses_manual_task_entries": false,
+		"auto_connects_supported_actions": true,
+		"unbound_tasks_use_mission_flow": true,
 		"scene_mapping_complete": generated.size() == eligible_scene_count and eligible_scene_count > 0
 	}
 	return mission
