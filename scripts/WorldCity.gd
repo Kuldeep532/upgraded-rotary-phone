@@ -1730,6 +1730,56 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 	river.material_override = _water_mat(water_color)
 	river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	# Lightweight current foam keeps river flow readable without external assets.
+	var foam_particles := CPUParticles3D.new()
+	foam_particles.name = "River_Current_Foam"
+	foam_particles.amount = 30 if setting_name == "deep_river" else 20
+	foam_particles.lifetime = 4.8
+	foam_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	foam_particles.emission_box_extents = Vector3(half_width * 0.72, 0.025, half_length * 0.78)
+	foam_particles.direction = Vector3(0.0, 0.0, 1.0)
+	foam_particles.spread = 5.0
+	foam_particles.initial_velocity_min = 0.35
+	foam_particles.initial_velocity_max = 1.1 if setting_name == "deep_river" else 0.8
+	foam_particles.gravity = Vector3.ZERO
+	foam_particles.position = Vector3(0.0, 0.17, center_z)
+	var foam_mesh := SphereMesh.new()
+	foam_mesh.radius = 0.055
+	foam_mesh.height = 0.035
+	var foam_material := StandardMaterial3D.new()
+	foam_material.albedo_color = Color(0.82, 0.94, 0.98, 0.72)
+	foam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	foam_mesh.material = foam_material
+	foam_particles.mesh = foam_mesh
+	foam_particles.emitting = not reduce_motion
+	_stage.add_child(foam_particles)
+
+	if has_fall:
+		var waterfall_mist := CPUParticles3D.new()
+		waterfall_mist.name = "Waterfall_Base_Mist"
+		waterfall_mist.amount = 24
+		waterfall_mist.lifetime = 1.8
+		waterfall_mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		waterfall_mist.emission_box_extents = Vector3(2.2, 0.08, 0.45)
+		waterfall_mist.direction = Vector3(0.0, 0.75, 0.15)
+		waterfall_mist.spread = 28.0
+		waterfall_mist.initial_velocity_min = 0.35
+		waterfall_mist.initial_velocity_max = 0.9
+		waterfall_mist.gravity = Vector3(0.0, -0.18, 0.0)
+		waterfall_mist.position = Vector3(0.0, 0.35, 14.0)
+		var mist_mesh := SphereMesh.new()
+		mist_mesh.radius = 0.12
+		mist_mesh.height = 0.14
+		var mist_material := StandardMaterial3D.new()
+		mist_material.albedo_color = Color(0.82, 0.93, 0.98, 0.22)
+		mist_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mist_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mist_mesh.material = mist_material
+		waterfall_mist.mesh = mist_mesh
+		waterfall_mist.emitting = not reduce_motion
+		_stage.add_child(waterfall_mist)
+
 
 func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void:
 	if _stage == null:
@@ -3267,6 +3317,8 @@ func animate_swim_rescue(scene_id: String = "") -> void:
 	for stroke_index in range(swim_strokes):
 		var progress := float(stroke_index + 1) / float(swim_strokes + 1)
 		var swim_point: Vector3 = mid_offset.lerp(exit_offset, progress)
+		# Add a wake at every stroke so the crossing reads as continuous swimming.
+		_spawn_water_ripple(bank_position + swim_point)
 		tween.tween_property(_avatar_rig, "position", bank_position + swim_point + Vector3(0.0, 0.34, 0.0), 0.62)
 		tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.18, 0.62)
 		tween.tween_property(_avatar_rig, "position", bank_position + swim_point + Vector3(0.0, 0.12, 0.0), 0.62)
