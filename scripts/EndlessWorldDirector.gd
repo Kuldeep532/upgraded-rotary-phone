@@ -868,6 +868,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 	mission["mission_seed"] = abs(("%d:%d:%s" % [int(region.get("seed", 0)), sequence, String(variant.get("name", ""))]).hash())
 	mission["estimated_minutes"] = 12
 	mission["completion_prompt"] = "You have completed this expedition. You can stop here; the next expedition will be ready whenever you return."
+	mission = MissionTaskLibrary.refresh_generated_tasks(mission)
 	return mission
 
 
