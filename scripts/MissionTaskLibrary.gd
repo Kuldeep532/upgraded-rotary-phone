@@ -152,12 +152,12 @@ static func get_template(mission_type: String) -> Dictionary:
 
 static func build_catalog(mission_types: Array, tactical_types: Array = []) -> Dictionary:
 	var catalog: Dictionary = {}
-	for mission_type in mission_types:
-		var name := String(mission_type)
-		catalog[name] = get_template(name)
-	for mission_type in tactical_types:
-		var name := String(mission_type)
-		catalog[name] = get_template(name)
+	for field_type in mission_types:
+		var field_name := String(field_type)
+		catalog[field_name] = get_template(field_name)
+	for tactical_type in tactical_types:
+		var tactical_name := String(tactical_type)
+		catalog[tactical_name] = get_template(tactical_name)
 	return catalog
 
 
