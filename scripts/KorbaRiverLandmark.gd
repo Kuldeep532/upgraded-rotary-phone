@@ -1,15 +1,15 @@
 class_name KorbaRiverLandmark
 extends RefCounted
-## One persistent, owner-protected five-floor landmark on a fictional island
+## One persistent, owner-protected final 48-floor landmark on a fictional island
 ## in the Hasdeo-inspired river corridor of the Korba city world.
 
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
-const FLOOR_COUNT := 12
-const PURCHASE_PRICE_CREDITS := 100_000_000_000_000
+const FLOOR_COUNT := 48
+const PURCHASE_PRICE_CREDITS := 1_000_000_000_000_000
 const MAX_ACTIVE_FLOOR_BANDS := 1
-const VISUAL_HEIGHT := 42.0
-const VISIBLE_FLOOR_BANDS := 12
+const VISUAL_HEIGHT := 144.0
+const VISIBLE_FLOOR_BANDS := 48
 
 static func can_access(owner_role: String) -> bool:
 	return owner_role in ["primary_owner", "guardian"]
@@ -84,7 +84,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 	_add(root, crown, Color(0.8, 0.69, 0.42), Vector3(0.0, VISUAL_HEIGHT + 15.0, 0.0))
 
 	var title := Label3D.new()
-	title.text = "HASDEO ROYAL ESTATE  |  12 FLOORS"
+	title.text = "HASDEO ROYAL ESTATE  |  48 FLOORS"
 	title.font_size = 40
 	title.outline_size = 8
 	title.position = Vector3(0.0, VISUAL_HEIGHT + 23.0, 0.0)
@@ -117,8 +117,8 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"width": 46.0,
 		"depth": 46.0,
 		"height": VISUAL_HEIGHT,
-		"name": "Hasdeo Riverside Tower",
-		"building_type": "hasdeo_riverside_tower",
+		"name": "Hasdeo Royal Estate",
+		"building_type": "hasdeo_royal_estate",
 		"floors": FLOOR_COUNT,
 		"purchase_price_credits": PURCHASE_PRICE_CREDITS,
 		"purchase_currency_label": "game credits",
@@ -127,7 +127,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"max_active_floor_bands": MAX_ACTIVE_FLOOR_BANDS,
 		"luxury_features": ["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],
 		"unique_landmark": true,
-		"owner_display": "Kuldeep + Guardian",
+		"owner_display": "Primary Owner + Guardian",
 		"owner_roles": ["primary_owner", "guardian"],
 		"public_ownership_transfer": false,
 		"public_entry": false,
@@ -135,11 +135,14 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"longitude": KORBA_CITY_LONGITUDE,
 		"river": "Hasdeo",
 		"floor_streaming_required": true,
-		"interior_template": "tower_floor_shared_v1",
+		"interior_template": "global_royal_floor_template_v2",
 		"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, seed_value),
 		"floor_profile_preview": ProceduralBuildingFurnisher.tower_floor_profile(1),
 		"stream_window_size": 1,
 		"playable_floor_count": FLOOR_COUNT,
+		"floor_zone_cycle": ["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"],
+		"floor_layout_template": "shared_royal_floor_layout",
+		"final_building_state": true,
 		"seed": seed_value
 	}
 
