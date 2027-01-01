@@ -1677,13 +1677,16 @@ func show_properties_screen() -> void:
 	else:
 		for property in owned:
 			var item := _label(21, Color.WHITE)
-			item.text = "%s\nType: %s | City: %s\nRecorded value: %s %s" % [String(property.get("name", "Property")), String(property.get("kind", "property")).capitalize(), String(property.get("city", "Unknown city")), str(int(property.get("price", 0))), GameManager.get_currency_name()]
+			var shares: Dictionary = property.get("co_ownership", {})
+			var creator_share := int(round(float(shares.get("creator_share", 0.0)) * 100.0))
+			var player_share := int(round(float(shares.get("player_share", 1.0)) * 100.0))
+			item.text = "%s\nType: %s | City: %s\nRecorded value: %s %s\nOwnership: You %d%% | Creator %d%%" % [String(property.get("name", "Property")), String(property.get("kind", "property")).capitalize(), String(property.get("city", "Unknown city")), str(int(property.get("price", 0))), GameManager.get_currency_name(), player_share, creator_share]
 			box.add_child(item)
 	var market_heading := _label(25, ACCENT)
 	market_heading.text = "PROPERTY MARKET — KORBA"
 	box.add_child(market_heading)
 	var market_note := _label(20, Color.WHITE)
-	market_note.text = "Prices are generated automatically from building type, floors, furnishing and location. All purchases use game currency only. No real-money payments."
+	market_note.text = "Prices are generated automatically from building type, floors, furnishing and location. All purchases use game currency only. No real-money payments. Every purchased property is shared: 50% player ownership and 50% creator ownership. Owning property never blocks team play."
 	box.add_child(market_note)
 	for offer in GameManager.get_property_catalog("Korba"):
 		var offer_id := String(offer.get("id", ""))
