@@ -1311,7 +1311,7 @@ func _on_shop_purchase_requested(item_id: String, quantity: int = 1) -> void:
 	var result: Dictionary = GameManager.purchase_shop_item(item_id, quantity)
 	if bool(result.get("success", false)):
 		audio.play_cue("choice")
-		hud.show_field_supply_shop(world.get_active_shop_stock())
+		hud.show_field_supply_shop(world.get_active_shop_stock(), true)
 		hud.announce_action(String(result.get("message", "Supply purchased.")) + " Store stock updated. Remaining credits: " + str(GameManager.wallet_cash) + ".")
 	else:
 		world.restore_active_shop_stock(item_id, quantity)
