@@ -392,13 +392,18 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		available_actions.append("decide")
 	var active_task: Dictionary = {}
 	var generated_tasks: Array = story.get("generated_tasks", [])
-	for task_value in generated_tasks:
+	var mission_task_index := 0
+	for task_index in range(generated_tasks.size()):
+		var task_value: Variant = generated_tasks[task_index]
 		if typeof(task_value) == TYPE_DICTIONARY and String(task_value.get("scene_id", "")) == resolved_id:
 			active_task = task_value.duplicate(true)
+			mission_task_index = task_index + 1
 			break
 	scene_shown.emit({
 		"text": scene_text,
 		"active_task": active_task,
+		"mission_task_index": mission_task_index,
+		"mission_task_count": generated_tasks.size(),
 		"objective": objective,
 		"choices": opts,
 		"calm": bool(s.get("calm", false)),
