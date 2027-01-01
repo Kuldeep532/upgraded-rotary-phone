@@ -58,7 +58,7 @@ const BUILDING_TYPES := [
 	{"id":"residential_15","name":"Fifteen Floor Residence","wall":Color(0.42,0.52,0.59),"trim":Color(0.18,0.28,0.34),"sign":Color(0.18,0.48,0.58),"floors":15,"furniture":"home"},
 	{"id":"civic_28","name":"Twenty Eight Floor Civic Tower","wall":Color(0.48,0.55,0.62),"trim":Color(0.2,0.28,0.34),"sign":Color(0.18,0.42,0.58),"floors":28,"furniture":"office"},
 	{"id":"skyline_100","name":"Hundred Floor Skyline Tower","wall":Color(0.34,0.48,0.58),"trim":Color(0.16,0.26,0.34),"sign":Color(0.16,0.56,0.68),"floors":100,"furniture":"office"},
-	{"id":"mega_citadel_1000","name":"The Thousandfold Horizon","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":1000,"furniture":"office"}
+	{"id":"hasdeo_riverside_tower","name":"Hasdeo Riverside Tower","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":5,"furniture":"office"}
 ]
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, requested_type: String = "", width: float = 10.0, depth: float = 9.0, height: float = 14.0) -> Dictionary:
