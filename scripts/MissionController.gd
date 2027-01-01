@@ -200,7 +200,8 @@ func _begin_story_data(data: Dictionary) -> void:
 		GameManager.set_clock_running(false)
 		feedback.emit("A new operation could not be prepared. Your saved progress is unchanged; please start the operation again.", false)
 		return
-	story = data.duplicate(true)
+	# Build the player-facing task list from this exact mission before showing any stage.
+	story = MissionTaskLibrary.refresh_generated_tasks(data)
 	_scenes.clear()
 	for scene_data in story.get("scenes", []):
 		if typeof(scene_data) != TYPE_DICTIONARY:
