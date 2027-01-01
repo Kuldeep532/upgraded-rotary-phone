@@ -879,9 +879,11 @@ func _on_rescue_requested() -> void:
 	if rescue_completed:
 		GameManager.record_rescue_completed()
 		audio.play_cue("rescue_success")
+		mission.register_mission_action("rescue")
 	mission.paused = false
 	_swim_action_busy = false
-	mission.choose_safest_option()
+	if rescue_completed:
+		mission.choose_safest_option()
 
 
 
