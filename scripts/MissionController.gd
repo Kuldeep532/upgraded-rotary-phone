@@ -444,6 +444,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"female_line": _without_companion_name(String(s.get("female_line", ""))),
 		"male_line": _without_companion_name(String(s.get("male_line", ""))),
 	})
+	_last_cinematic_event.clear()
 	_save_checkpoint()
 
 
