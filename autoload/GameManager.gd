@@ -1051,8 +1051,9 @@ func use_shop_item(item_id: String) -> Dictionary:
 			owned.append(clean_id)
 			loadout["owned"] = owned
 			loadout["selected"] = clean_id
+			loadout["ammo"] = clampi(int(loadout.get("ammo", 0)) + 12, 0, 9999)
 			settings["rescue_tool_loadout"] = loadout
-			result_message = String(item.get("name", "Rescue tool")) + " added to your field loadout and selected."
+			result_message = String(item.get("name", "Rescue tool")) + " added to your field loadout, selected and supplied with 12 charges."
 		"rest":
 			status["health"] = mini(100, int(status["health"]) + amount)
 			status["warmth"] = mini(100, int(status["warmth"]) + 8)
