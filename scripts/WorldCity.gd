@@ -406,7 +406,7 @@ func show_setting(setting_name: String) -> void:
 	_endless_center_chunk = Vector2i(999999, 999999)
 	var label_profiles := {
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
-		"marsh": "lakeside", "swamp": "lakeside", "stream": "river",
+		"marsh": "lakeside", "swamp": "swamp", "stream": "river",
 		"forest_stream": "river", "dense_forest": "jungle",
 		"bamboo": "bamboo_grove", "bamboo_grove": "bamboo_grove",
 		"autumn_woodland": "autumn_forest", "night_forest": "forest_night"
@@ -1785,8 +1785,8 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void:
 	if _stage == null:
 		return
-	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else 2.25)
-	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else 20.0)
+	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else (4.5 if setting_name == "swamp" else 2.25))
+	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else (22.0 if setting_name == "swamp" else 20.0))
 	var center_z := 14.0 if setting_name == "waterfall" else 0.0
 	var shore_width := 2.0 if setting_name in ["deep_river", "swamp"] else 1.45
 	for side in [-1.0, 1.0]:
@@ -2164,8 +2164,8 @@ func is_player_in_water() -> bool:
 	if _inside_building or not bool(_cfg.get("river", false)):
 		return false
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else (14.0 if current == "waterfall" else 0.0)
-	var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else 2.25)
-	return absf(_player_position.x) <= half_width and absf(_player_position.z - river_z) <= (7.0 if current == "lakeside" else 24.0)
+	var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
+	return absf(_player_position.x) <= half_width and absf(_player_position.z - river_z) <= (7.0 if current == "lakeside" else (22.0 if current == "swamp" else 24.0))
 
 
 func _update_water_state() -> void:
@@ -3069,7 +3069,7 @@ func get_footstep_surface() -> String:
 	if _player_position.y > 0.8:
 		return "rock"
 	if bool(_cfg.get("river", false)):
-		var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else 2.25)
+		var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
 		if absf(absf(_player_position.x) - half_width) < 2.2 and absf(_player_position.z) < 24.0:
 			return "gravel"
 	if absf(_player_position.x) < _trail_width * 0.55 and _trail_points.size() > 1:
@@ -3077,7 +3077,7 @@ func get_footstep_surface() -> String:
 		var trail_point: Vector3 = nearest.get("point", _player_position)
 		if Vector2(trail_point.x - _player_position.x, trail_point.z - _player_position.z).length() < 2.1:
 			return "gravel" if current in ["mountain", "waterfall", "sunset_ridge"] else "dirt"
-	if current in ["storm", "hut", "lakeside"] or _weather_state in ["rain", "heavy_rain", "drizzle"]:
+	if current in ["storm", "hut", "lakeside", "swamp"] or _weather_state in ["rain", "heavy_rain", "drizzle"]:
 		return "mud"
 	if current in ["bamboo_grove", "autumn_forest"]:
 		return "leaves"
