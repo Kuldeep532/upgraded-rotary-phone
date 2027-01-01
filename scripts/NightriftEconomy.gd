@@ -135,6 +135,7 @@ static func card_details(account_suffix: String) -> Dictionary:
 # Mission-aware supply planning. The map stores only a compact seed and nearby
 # shop records; stock is generated on demand instead of allocating huge catalogues.
 const MISSION_SUPPLY_RULES := {
+	"combat": ["rescue_net_launcher", "first_aid_kit", "water_bottle"],
 	"rescue": ["first_aid_kit", "water_bottle", "food_pack"],
 	"search": ["water_bottle", "food_pack"],
 	"vehicle": ["repair_kit", "water_bottle", "food_pack"],
@@ -166,13 +167,21 @@ const MISSION_SUPPLY_SHOP_TYPES := [
 
 
 static func mission_supply_requirements(mission: Dictionary) -> Array[String]:
-	var family := String(mission.get("family", mission.get("type", mission.get("category", "general")))).to_lower()
-	var action := String(mission.get("required_action", "")).to_lower()
-	var searchable := "%s %s %s %s" % [
+	var task_value: Variant = mission.get("mission_task_template", {})
+	var task_template: Dictionary = task_value if typeof(task_value) == TYPE_DICTIONARY else {}
+	var profile_value: Variant = mission.get("scenario_profile", {})
+	var profile: Dictionary = profile_value if typeof(profile_value) == TYPE_DICTIONARY else {}
+	var family := String(mission.get("family", mission.get("task_family", mission.get("type", mission.get("category", task_template.get("family", profile.get("task_family", mission.get("mission_type", "general")))))))).to_lower()
+	var action := String(mission.get("required_action", mission.get("action", task_template.get("required_action", profile.get("required_action", ""))))).to_lower()
+	var searchable := "%s %s %s %s %s %s %s %s" % [
 		family,
 		action,
 		String(mission.get("title", "")),
-		String(mission.get("description", mission.get("briefing", "")))
+		String(mission.get("description", mission.get("briefing", ""))),
+		String(mission.get("header", "")),
+		String(mission.get("objective", "")),
+		String(mission.get("text", "")),
+		String(mission.get("mission_type", ""))
 	]
 	var required: Array[String] = []
 	for key in MISSION_SUPPLY_RULES:
@@ -185,10 +194,11 @@ static func mission_supply_requirements(mission: Dictionary) -> Array[String]:
 			required = ["first_aid_kit", "water_bottle"]
 		elif action in ["repair", "construction", "vehicle", "delivery"]:
 			required = ["repair_kit", "water_bottle"]
+		elif action == "combat":
+			required = ["rescue_net_launcher", "first_aid_kit", "water_bottle"]
 		else:
 			required = ["water_bottle", "food_pack", "first_aid_kit"]
 	return required
-
 
 static func mission_supply_network(mission: Dictionary, mission_seed: int, mission_position: Vector2 = Vector2.ZERO, shop_count: int = 4) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
