@@ -2277,7 +2277,7 @@ func show_field_inventory() -> void:
 		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(item_label)
 		var description := _label(19, Color(0.78, 0.88, 0.82))
-		description.text = String(item.get("description", "Field supply"))
+		description.text = String(item.get("category", "FIELD EQUIPMENT")).to_upper() + " — " + String(item.get("description", "Field supply"))
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(description)
 		row.add_child(_button("USE " + String(item.get("name", String(item_id))), func(): inventory_item_use_requested.emit(selected_item_id), 21, 68.0))
