@@ -15,17 +15,6 @@ const CITY_ENTRY_FEE: int = 80
 const BUILDING_TASK_REWARD: int = 120
 const RECOVERY_TASK_REWARD: int = 180
 const SUPPLY_COLLECTION_REWARD: int = 140
-const CARD_NAME := "NIGHTRIFT Debit Card"
-const TOTAL_CASH_SUPPLY: int = 8_320_000_000_000_000_000 # Shared in-game currency ceiling; no real-money value.
-const MAX_PROFILE_LIQUID_WEALTH: int = 1_000_000_000_000_000 # One profile cannot hold the entire world supply.
-const STARTING_WALLET_CASH: int = 1500
-const STARTING_BANK_BALANCE: int = 0
-const SMALL_MISSION_REWARD: int = 120
-const LARGE_MISSION_REWARD: int = 650
-const CITY_ENTRY_FEE: int = 80
-const BUILDING_TASK_REWARD: int = 120
-const RECOVERY_TASK_REWARD: int = 180
-const SUPPLY_COLLECTION_REWARD: int = 140
 const FOOD_TREES := [
 	{"id":"apple_tree","name":"Apple tree","fruit":"Apple","nutrition":18,"water":2,"season":"all"},
 	{"id":"banana_tree","name":"Banana tree","fruit":"Banana","nutrition":22,"water":3,"season":"all"},
