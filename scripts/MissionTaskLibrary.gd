@@ -213,6 +213,8 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 		"vehicle": "VEHICLE OPERATION",
 		"airlift": "AIR SUPPORT OPERATION",
 		"water": "WATER ROUTE OPERATION",
+		"swimming": "SWIMMING OPERATION",
+		"survival": "SURVIVAL OPERATION",
 		"repair": "ENGINEERING OPERATION",
 		"evacuation": "EVACUATION OPERATION",
 		"delivery": "SUPPLY OPERATION",
