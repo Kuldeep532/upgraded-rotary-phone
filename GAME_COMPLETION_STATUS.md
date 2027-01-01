@@ -231,3 +231,8 @@ The next stage is the user-led testing pass:
 - Optional/incomplete systems are not release claims: autonomous assistant activity, full 1,000-floor interior streaming, advanced river-island neighbourhoods, full vehicle model/handling coverage, standalone Battle Royale and free-roam wildlife food interactions remain outside the active release scope until implemented and validated.
 - Supabase health and performance checks returned no warning findings. The security audit reported two warnings: leaked-password protection is disabled, and the `pg_net` extension is installed in the public schema. These settings were not changed during this pass.
 - Source-level checks and database reads were completed. No Godot compilation, Android export or in-engine/device gameplay test was run, so release readiness remains unverified until those checks pass.
+
+## Scope cleanup — 1 January 2027
+
+- Removed the unfinished 1,000-floor Korba river landmark from active city generation and deleted its non-playable landmark builder. It previously displayed a tower silhouette and ownership-style metadata but explicitly had no playable floors or working interior.
+- Kept the existing city districts, ordinary buildings, wilderness, mission flow and supported movement systems intact. This cleanup does not claim that the remaining game has been compiled or runtime-tested.
