@@ -187,3 +187,12 @@ The next stage is the user-led testing pass:
 - Replaced outdated “Nihara Credits” labels in city access messages with “NIGHTRIFT Credits” and moved building-task reward amounts to shared economy constants.
 - Clarified that vehicle purchasing is not yet confirmed as a connected currency spending flow. No dealership or business income system was invented in this pass.
 - This is a source and copy consistency update. No Godot compilation, Android export or in-engine gameplay test was run. The full HUD flow, property persistence and every currency reward still need device validation.
+
+## Mission catalogue family completion pass — 1 January 2027
+
+- Added six dedicated reusable mission task families: companion care, plant and nursery care, cave exploration, storm safety and shelter checks, community assistance, and field engineering.
+- Added mission-title and live-scene recognition so generated operations can select these families instead of falling back to a generic task description.
+- Connected all six families to the existing physical-site inspection control and added clear family-specific completion feedback.
+- Kept mission generation offline, deterministic per scene and reusable; no hand-authored one-file-per-mission expansion was introduced.
+- The change extends the existing mission task system and does not replace authored story missions, combat, rescue, driving, swimming or extraction flows.
+- Source wiring is complete, but no Godot compilation, Android export or in-engine play test was run. Confirm the relevant companion, plant, cave, storm, community and engineering world objects during the next user-led gameplay pass. Do not mark these object interactions runtime-certified until checked.
