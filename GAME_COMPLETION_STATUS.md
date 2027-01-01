@@ -30,3 +30,14 @@ The next stage is the user-led testing pass:
 **Release signing:** The keystore workflow is prepared, but no keystore has been generated until the password secret is added and the workflow is run. The current Android export preset still needs the final release keystore details before a signed AAB can be declared ready.
 
 **Completion definition:** Feature-development work is marked complete for the current scope. Final release completion remains dependent on successful compilation, runtime testing and signing verification.
+
+## Reusable mission expansion — 1 January 2027
+
+- Added `MissionScenarioLibrary.gd` and connected it to every operation created by `ProceduralAdventure`.
+- Added 32 reusable scenario templates: 24 wilderness templates and 8 city templates. Wilderness templates cover rescue, combat, sprinting, vehicles, supervised swimming, water rescue, wildlife observation, search, exploration, repair, delivery, survival, construction, evacuation, surveys, flight, authorised teleport, companions, native plants, caves, boats, storms, community work and field engineering. City templates cover rescue, tactical response, vehicles, deliveries, repairs, evacuation, inspection and construction.
+- Defined a lazy deterministic pool of 80,000 mission-variable slots: 60,000 wilderness and 20,000 city. Each of the 32 templates has 2,500 combination slots. The game calculates the selected variation from the region seed and mission sequence rather than storing 80,000 full mission records, keeping offline storage and memory use low.
+- Added a generated mission task template to each operation and attached the selected supported action to a real mission stage where that stage exists. Task refresh now carries the scenario template and variable identifiers into the generated task records.
+- Existing authored mission themes and tactical operations remain in the catalogue; the reusable layer adds variations rather than replacing the authored mission story.
+- This is a deterministic content-generation capacity, not a guarantee of 80,000 individually hand-authored storylines or 80,000 simultaneously stored missions. Adjacent mission variety is seeded by region and sequence; a full global no-repeat guarantee is not claimed.
+- The new code has not been compiled or played in-engine in this pass. No claim is made that all 80,000 variations, every movement action, or the Android build has passed runtime verification. A user-led compile and representative play pass is still required.
+- A two-year update-free service guarantee cannot be promised. Offline mission generation does not depend on a server, but engine/device compatibility, save integrity, and defects still require testing. Any online team services will need security and compatibility maintenance.
