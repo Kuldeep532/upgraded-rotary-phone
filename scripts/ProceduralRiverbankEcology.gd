@@ -45,6 +45,8 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 	var pads: Array[Transform3D] = []
 	var leaves: Array[Transform3D] = []
 	var fallen_logs: Array[Transform3D] = []
+	var reed_stems: Array[Transform3D] = []
+	var reed_heads: Array[Transform3D] = []
 	var tree_count := 4 if setting_name == "swamp" else (2 if setting_name == "lakeside" else 3)
 	for side in [-1.0, 1.0]:
 		for tree_index in range(tree_count):
@@ -71,6 +73,16 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 				var basis := Basis(axis, Vector3.UP.angle_to(direction))
 				basis = basis.scaled(Vector3(0.75, direction.length(), 0.75))
 				roots.append(Transform3D(basis, base + Vector3(0.0, 0.48, 0.0) + direction * 0.5))
+		for reed_index in range(7):
+			var reed_z := center_z + rng.randf_range(-half_length * 0.82, half_length * 0.82)
+			var reed_x := side * (half_width + rng.randf_range(0.35, 1.35))
+			var reed_height := rng.randf_range(0.65, 1.35)
+			var reed_base := Vector3(reed_x, 0.0, reed_z)
+			var reed_angle := rng.randf_range(-0.22, 0.22)
+			var reed_basis := Basis(Vector3.UP, reed_angle).scaled(Vector3(0.72, reed_height, 0.72))
+			reed_stems.append(Transform3D(reed_basis, reed_base + Vector3(0.0, reed_height * 0.5, 0.0)))
+			var head_basis := Basis.from_scale(Vector3(0.8, 1.0, 0.8))
+			reed_heads.append(Transform3D(head_basis, reed_base + Vector3(0.0, reed_height + 0.12, 0.0)))
 		for plant_index in range(4):
 			var water_x := side * rng.randf_range(half_width * 0.48, half_width * 0.88)
 			var water_z := center_z + rng.randf_range(-half_length * 0.8, half_length * 0.8)
@@ -85,6 +97,20 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 	_add_batch(parent, "Exposed_Mangrove_Roots", root_mesh, roots)
 	_add_batch(parent, "Floating_Wetland_Pads", pad_mesh, pads)
 	_add_batch(parent, "Aquatic_Leaves", leaf_mesh, leaves)
+	var reed_mesh := CylinderMesh.new()
+	reed_mesh.top_radius = 0.018
+	reed_mesh.bottom_radius = 0.035
+	reed_mesh.height = 1.0
+	reed_mesh.radial_segments = 5
+	reed_mesh.material = _material(Color(0.34, 0.42, 0.18))
+	var reed_head_mesh := SphereMesh.new()
+	reed_head_mesh.radius = 0.075
+	reed_head_mesh.height = 0.22
+	reed_head_mesh.radial_segments = 6
+	reed_head_mesh.rings = 3
+	reed_head_mesh.material = _material(Color(0.48, 0.31, 0.16))
+	_add_batch(parent, "Riverbank_Cattail_Reeds", reed_mesh, reed_stems)
+	_add_batch(parent, "Riverbank_Reed_Heads", reed_head_mesh, reed_heads)
 	if not fallen_logs.is_empty():
 		var log_mesh := CylinderMesh.new()
 		log_mesh.top_radius = 0.13
