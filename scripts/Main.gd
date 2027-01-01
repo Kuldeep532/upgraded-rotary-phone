@@ -346,6 +346,7 @@ func _ready() -> void:
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
 	hud.weapon_loadout_requested.connect(_on_weapon_loadout_requested)
 	hud.weapon_select_requested.connect(_on_weapon_select_requested)
+	hud.nearby_shops_requested.connect(_on_nearby_shops_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
 	hud.rest_requested.connect(_on_rest_requested)
@@ -1201,6 +1202,18 @@ func _on_weapon_cycle_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
 	_show_world_action_result(world.cycle_weapon(), "click")
+
+
+func _on_nearby_shops_requested() -> void:
+	if world == null or hud == null:
+		return
+	var shops := world.get_nearby_shop_directory()
+	hud.show_nearby_shops(shops)
+	if shops.is_empty():
+		hud.announce_action("No supported city shops are nearby. Travel into the city district and try again.")
+	else:
+		var nearest: Dictionary = shops[0]
+		hud.announce_action("Nearest shop: " + String(nearest.get("name", "City shop")) + ", " + String(nearest.get("direction", "nearby")) + ", " + str(int(nearest.get("distance", 0))) + " metres away. Enter the building and approach its checkout counter.")
 
 
 func _on_weapon_loadout_requested() -> void:
