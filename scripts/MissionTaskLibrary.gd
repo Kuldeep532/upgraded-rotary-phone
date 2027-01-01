@@ -261,7 +261,12 @@ static func _task_kind_for_scene(context: String, required_action: String, trave
 		return "airlift"
 	if travel_mode == "vehicle" or _has_any(context, ["drive", "vehicle", "convoy", "road route", "board the truck", "board the car"]):
 		return "vehicle"
-	if _has_any(context, ["swim", "river crossing", "cross the river", "boat", "water route", "flooded"]):
+	# A river or flood mission is not automatically a swimming mission.
+	# Only explicit, safe swimming objectives may require the swim action.
+	if _has_any(context, ["swimming", "swim across", "swim through", "swim to the", "swim the marked", "swim challenge"]):
+		if not _has_any(context, ["do not swim", "never swim", "do not enter the water", "without entering the water", "stay on the bank"]):
+			return "swimming"
+	if _has_any(context, ["river crossing", "cross the river", "boat", "water route", "flooded", "waterway"]):
 		return "water"
 	if _has_any(context, ["extract", "extraction", "hand-off", "handover", "safe hand-off"]):
 		return "extraction"
@@ -337,9 +342,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		# one-off wiring. Only mechanics already exposed by the game are hard-gated.
 		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
 			required_action = task_kind
-		elif required_action.is_empty() and task_kind == "vehicle" and travel_mode == "vehicle":
+		elif required_action.is_empty() and task_kind == "vehicle":
 			required_action = "vehicle"
-		elif required_action.is_empty() and task_kind == "water":
+			travel_mode = "vehicle"
+		elif required_action.is_empty() and task_kind == "swimming":
 			required_action = "swim"
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
 			required_action = ""
