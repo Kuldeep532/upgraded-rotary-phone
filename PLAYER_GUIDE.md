@@ -79,3 +79,12 @@ Public account registration is closed. Online accounts are created by the game a
 
 ## Accessibility
 Large controls, high contrast, reduced motion, optional spoken guidance and TalkBack-friendly interaction are available. In Game Screen Reader mode, touch a control once to hear its name and double-tap to activate it. The screen reader is off by default and can be enabled in the welcome screen or settings.
+
+
+## NIGHTRIFT Credits and the survival economy
+- NIGHTRIFT Credits are fictional game currency. They have no real-world cash value.
+- Earn credits by completing operations, recovering emergency supplies and finishing building-side rescue, repair and delivery tasks. Larger and harder operations can provide larger rewards.
+- Spend credits on player-owned survival properties and the city access fee. Property can provide a home, shelter or field-service location; it is not a business investment.
+- The bank only moves your existing credits between wallet and bank. Deposits and withdrawals do not generate income.
+- There are no business markers, shop chains, passive business income or creator ownership shares. Purchased properties belong fully to the purchasing player profile.
+- Vehicles are part of exploration and mission gameplay. A complete credit-based vehicle dealership/purchase flow is not yet confirmed, so do not treat every nearby vehicle as purchasable.
