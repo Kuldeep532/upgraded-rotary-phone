@@ -353,6 +353,10 @@ func play_cue(cue_name: String) -> void:
 		"wildlife_attack":
 			_voice(105.0, 0.15, 0.18, 0.0, 2)
 			_voice(260.0, 0.08, 0.12, 0.035, 4)
+		"well_fall":
+			_voice(72.0, 0.42, 0.24, 0.0, 2)
+			_voice(138.0, 0.28, 0.16, 0.06, 3)
+			_voice(320.0, 0.14, 0.08, 0.18, 4)
 		"desert_wind":
 			_voice(82.0, 1.1, 0.055, 0.0, 4)
 			_voice(164.0, 0.8, 0.025, 0.08, 4)
