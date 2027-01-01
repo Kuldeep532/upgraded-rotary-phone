@@ -1523,13 +1523,25 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Start a new NIGHTRIFT operation immediately. No campaign selection or extra setup is needed."
 	box.add_child(solo)
-	# Teamwork is an account feature, not a guest/offline menu option.
-	# The access token is set only after a fresh online sign-in.
-	if not _team_access_token.is_empty() and String(GameManager.settings.get("account_mode", "guest")) == "online":
-		var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
-		team.accessibility_name = "Play with Teams"
-		team.accessibility_description = "Open your online squad room to invite other signed-in players."
-		box.add_child(team)
+	# Keep the Team entry visible for discoverability, but lock it for guests.
+	# Only an active online session can open live team play.
+	var can_use_online_teams := not _team_access_token.is_empty() and String(GameManager.settings.get("account_mode", "guest")) == "online"
+	var team := _button("PLAY WITH TEAMS" if can_use_online_teams else "PLAY WITH TEAMS — LOGIN REQUIRED", func():
+		if can_use_online_teams:
+			team_requested.emit()
+		else:
+			announce_action("Log in to enable team play.")
+			login_requested.emit()
+	, 28, 100.0)
+	team.accessibility_name = "Play with Teams" if can_use_online_teams else "Play with Teams, locked. Log in required."
+	team.accessibility_description = "Open your online squad room." if can_use_online_teams else "Team play is disabled until you log in. Activate this button to open login."
+	team.disabled = not can_use_online_teams
+	box.add_child(team)
+	if not can_use_online_teams:
+		var team_login := _button("LOG IN TO ENABLE TEAMS", func(): login_requested.emit(), 26, 84.0)
+		team_login.accessibility_name = "Log in to enable team play"
+		team_login.accessibility_description = "Sign in to unlock online teams and invitations."
+		box.add_child(team_login)
 	if String(GameManager.settings.get("account_mode", "guest")) in ["online", "offline"] and bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
 		var offline_team := _button("OFFLINE SQUAD", func(): offline_squad_requested.emit(), 28, 100.0)
 		offline_team.accessibility_name = "Offline Squad"
