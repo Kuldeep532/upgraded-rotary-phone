@@ -50,6 +50,12 @@ const TASK_TEMPLATES := {
 		"required_action": "swim",
 		"travel_mode": "walk"
 	},
+	"snow": {
+		"family": "snow",
+		"steps": ["Check the cold, wind, visibility and safe route. Prepare suitable clothing and supplies before leaving shelter.", "Cross the marked snowfield or icy slope carefully. Use the movement controls and avoid thin ice and exposed edges.", "Reach the warm shelter or rescue station and confirm every team member is safe."],
+		"required_action": "survival",
+		"travel_mode": "walk"
+	},
 	"survival": {
 		"family": "survival",
 		"steps": ["Check health, food, clean water and weather conditions.", "Collect or prepare the supplies needed for the current hazard.", "Reach a safe shelter and confirm the team is ready to continue."],
@@ -185,6 +191,8 @@ static func template_id_for(mission_type: String) -> String:
 		return "swimming"
 	if _has_any(value, ["river crossing", "flood", "ferry", "water rescue", "waterway", "riverbank", "lagoon", "coastal", "boat"]):
 		return "water"
+	if _has_any(value, ["snow", "snowfield", "snowstorm", "black ice", "glacier", "avalanche", "winter trek", "frozen pass"]):
+		return "snow"
 	if _has_any(value, ["survival", "shelter", "food supplies", "clean water supply", "storm camp"]):
 		return "survival"
 	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance"]):
@@ -239,6 +247,7 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 		"airlift": "AIR SUPPORT OPERATION",
 		"water": "WATER ROUTE OPERATION",
 		"swimming": "SWIMMING OPERATION",
+		"snow": "ALPINE SURVIVAL OPERATION",
 		"survival": "SURVIVAL OPERATION",
 		"repair": "ENGINEERING OPERATION",
 		"evacuation": "EVACUATION OPERATION",
