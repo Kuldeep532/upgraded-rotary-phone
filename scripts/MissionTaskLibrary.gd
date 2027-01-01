@@ -273,6 +273,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		# Only assign hard action gates where the game has a connected gameplay mechanic.
 		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
 			required_action = task_kind
+		elif required_action.is_empty() and task_kind == "vehicle" and travel_mode == "vehicle":
+			required_action = "vehicle"
+		elif required_action.is_empty() and task_kind == "water" and scene_id in ["p3", "p4", "p8", "s_water_crossing"]:
+			required_action = "swim"
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
 			required_action = ""
 		var task_id := "task_" + str(generated.size() + 1)
