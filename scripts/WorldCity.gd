@@ -2,6 +2,22 @@ class_name WorldCity
 extends Node3D
 
 const CinematicBeatDirector = preload("res://scripts/CinematicBeatDirector.gd")
+const RESCUE_TOOL_NAMES := {
+	"ranger_sidearm":"Ranger Sidearm",
+	"ranger_carbine":"Ranger Carbine",
+	"ranger_shotgun":"Ranger Shotgun",
+	"guardian_pulse_launcher":"Guardian Pulse Launcher",
+	"ranger_bow":"Ranger Bow",
+	"rescue_net_launcher":"Rescue Net Launcher"
+}
+const RESCUE_TOOL_RULES := {
+	"ranger_sidearm":{"range":16.0,"strength":1,"method":"Precision Restraint"},
+	"ranger_carbine":{"range":24.0,"strength":2,"method":"Tether Restraint"},
+	"ranger_shotgun":{"range":9.0,"strength":3,"method":"Wide Net Restraint"},
+	"guardian_pulse_launcher":{"range":22.0,"strength":2,"method":"Guardian Pulse Restraint"},
+	"ranger_bow":{"range":20.0,"strength":1,"method":"Quiet Tether Restraint"},
+	"rescue_net_launcher":{"range":24.0,"strength":2,"method":"Rescue Net"}
+}
 ## Full-screen third-person 3D world for the story adventure.
 ## Fully procedural: primitive meshes, two tiny shaders, CPU rain. No image files.
 ## Drag horizontally to adjust the camera angle. Reduce motion stops ambient movement.
@@ -244,6 +260,7 @@ const FREE_RACE_CHECKPOINT_COUNT := 5
 
 
 func _ready() -> void:
+	_load_rescue_tool_loadout()
 	var we := WorldEnvironment.new()
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_COLOR
@@ -267,6 +284,69 @@ func _ready() -> void:
 	_cam.far = 180.0
 	show_setting("jungle")
 	call_deferred("_load_tree_pack")
+
+
+func _weapon_id_for_name(weapon_name: String) -> String:
+	for item_id in RESCUE_TOOL_NAMES:
+		if String(RESCUE_TOOL_NAMES[item_id]) == weapon_name:
+			return String(item_id)
+	return ""
+
+
+func _weapon_name_for_id(item_id: String) -> String:
+	return String(RESCUE_TOOL_NAMES.get(item_id, ""))
+
+
+func _load_rescue_tool_loadout() -> void:
+	_owned_weapons.clear()
+	var saved := GameManager.get_rescue_tool_loadout()
+	var owned: Variant = saved.get("owned", [])
+	if typeof(owned) == TYPE_ARRAY:
+		for item_id in owned:
+			var weapon_name := _weapon_name_for_id(String(item_id))
+			if not weapon_name.is_empty() and not _owned_weapons.has(weapon_name):
+				_owned_weapons.append(weapon_name)
+	_selected_weapon = _weapon_name_for_id(String(saved.get("selected", "")))
+	if not _owned_weapons.has(_selected_weapon):
+		_selected_weapon = _owned_weapons[0] if not _owned_weapons.is_empty() else ""
+	_weapon_ammo = clampi(int(saved.get("ammo", 0)), 0, 9999)
+
+
+func _save_rescue_tool_loadout() -> void:
+	var owned_ids: Array[String] = []
+	for weapon_name in _owned_weapons:
+		var item_id := _weapon_id_for_name(weapon_name)
+		if not item_id.is_empty() and not owned_ids.has(item_id):
+			owned_ids.append(item_id)
+	GameManager.settings["rescue_tool_loadout"] = {
+		"owned": owned_ids,
+		"selected": _weapon_id_for_name(_selected_weapon),
+		"ammo": clampi(_weapon_ammo, 0, 9999)
+	}
+	GameManager.save_game()
+
+
+func get_weapon_loadout() -> Dictionary:
+	var items: Array[Dictionary] = []
+	for weapon_name in _owned_weapons:
+		var item_id := _weapon_id_for_name(weapon_name)
+		var rules: Dictionary = RESCUE_TOOL_RULES.get(item_id, {})
+		items.append({
+			"id":item_id,
+			"name":weapon_name,
+			"description":String(NightriftEconomy.shop_item(item_id).get("description", "Non-lethal rescue restraint tool.")),
+			"selected":weapon_name == _selected_weapon,
+			"range":float(rules.get("range", 0.0))
+		})
+	return {"items":items,"selected":_selected_weapon,"ammo":_weapon_ammo}
+
+
+func select_weapon(weapon_name: String) -> Dictionary:
+	if not _owned_weapons.has(weapon_name):
+		return {"success":false,"message":"That rescue tool is not in your loadout."}
+	_selected_weapon = weapon_name
+	_save_rescue_tool_loadout()
+	return {"success":true,"message":weapon_name + " selected. Available charges: " + str(_weapon_ammo) + "."}
 
 
 func on_view_input(event: InputEvent) -> void:
@@ -4280,8 +4360,12 @@ func get_active_shop_stock() -> Array[Dictionary]:
 	if building_id.is_empty():
 		building_id = "%s|%d" % [kind, int(_active_building_data.get("generation_seed", 1))]
 	if not _city_shop_stock_by_id.has(building_id):
-		var seed_value := int(_active_building_data.get("generation_seed", _active_building_data.get("seed", 1)))
-		var generated := NightriftEconomy.generated_shop_stock(kind, seed_value, 0, 12)
+		var persisted_stock := GameManager.get_city_shop_stock(building_id)
+		if not persisted_stock.is_empty():
+			_city_shop_stock_by_id[building_id] = persisted_stock
+		else:
+			var seed_value := int(_active_building_data.get("generation_seed", _active_building_data.get("seed", 1)))
+			var generated := NightriftEconomy.generated_shop_stock(kind, seed_value, 0, 12)
 		var saved_items: Dictionary = {}
 		for entry in generated:
 			var item_id := String(entry.get("id", ""))
@@ -4302,7 +4386,8 @@ func get_active_shop_stock() -> Array[Dictionary]:
 					required_item["quantity"] = 2
 					required_item["mission_required"] = true
 					saved_items[required_id] = required_item
-		_city_shop_stock_by_id[building_id] = saved_items
+			_city_shop_stock_by_id[building_id] = saved_items
+			GameManager.save_city_shop_stock(building_id, saved_items)
 	var saved: Dictionary = _city_shop_stock_by_id[building_id]
 	for item_id in saved:
 		var entry: Dictionary = saved[item_id].duplicate(true)
@@ -4330,8 +4415,13 @@ func consume_active_shop_stock(item_id: String, quantity: int = 1) -> bool:
 	if not saved.has(item_id):
 		return false
 	var item: Dictionary = saved[item_id]
-	item["quantity"] = maxi(0, int(item.get("quantity", 0)) - quantity)
+	var previous_quantity := int(item.get("quantity", 0))
+	item["quantity"] = maxi(0, previous_quantity - quantity)
 	saved[item_id] = item
+	if not GameManager.save_city_shop_stock(building_id, saved):
+		item["quantity"] = previous_quantity
+		saved[item_id] = item
+		return false
 	_city_shop_stock_by_id[building_id] = saved
 	return true
 
