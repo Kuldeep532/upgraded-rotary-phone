@@ -6308,7 +6308,7 @@ func rest_at_safe_camp() -> Dictionary:
 	_thirst_level = mini(100, _thirst_level + 36)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-	return {"success":true,"message":"You rested at the ranger point, ate one food portion and drank clean water. Health restored by up to 30 points. Remaining food: " + str(_food_count) + ". Remaining water: " + str(_water_count) + "."}
+	return {"success":true,"message":"You rested at the ranger point, ate one food portion and drank clean water. Health restored by up to 30 points. Hunger: " + str(_hunger_level) + " percent. Thirst: " + str(_thirst_level) + " percent. Remaining food: " + str(_food_count) + ". Remaining water: " + str(_water_count) + "."}
 
 
 func _process_survival_needs(delta: float) -> void:
@@ -6340,7 +6340,7 @@ func use_food() -> Dictionary:
 	_hunger_level = mini(100, _hunger_level + 38)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 12)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-	return {"success":true,"message":"You ate a portion of verified in-game forest food. Health restored. Food portions remaining: " + str(_food_count) + "."}
+	return {"success":true,"message":"You ate a portion of verified in-game forest food. Health restored. Hunger: " + str(_hunger_level) + " percent. Food portions remaining: " + str(_food_count) + "."}
 
 
 func drink_clean_water() -> Dictionary:
@@ -6350,7 +6350,7 @@ func drink_clean_water() -> Dictionary:
 	_thirst_level = mini(100, _thirst_level + 48)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-	return {"success":true,"message":"You drank clean stored water. Water flasks remaining: " + str(_water_count) + "."}
+	return {"success":true,"message":"You drank clean stored water. Thirst: " + str(_thirst_level) + " percent. Water flasks remaining: " + str(_water_count) + "."}
 
 
 func _add_endless_mesh(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
