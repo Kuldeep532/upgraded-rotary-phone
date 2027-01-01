@@ -326,6 +326,10 @@ func _save_rescue_tool_loadout() -> void:
 	GameManager.save_game()
 
 
+func reload_rescue_tool_loadout() -> void:
+	_load_rescue_tool_loadout()
+
+
 func get_weapon_loadout() -> Dictionary:
 	var items: Array[Dictionary] = []
 	for weapon_name in _owned_weapons:
@@ -4377,7 +4381,7 @@ func get_active_shop_stock() -> Array[Dictionary]:
 					saved_items[item_id] = combined
 				else:
 					saved_items[item_id] = entry.duplicate(true)
-			# Mission essentials are guaranteed in the first physical store visited.
+			# Mission essentials are guaranteed on this store's shelves.
 			for required_id in NightriftEconomy.mission_supply_requirements(_scene_info):
 				if not saved_items.has(required_id):
 					var required_item := NightriftEconomy.shop_item(required_id)
@@ -4815,7 +4819,8 @@ func perform_station_service(service_id: String) -> Dictionary:
 				return {"success":false,"message":"Ammunition crafting requires one recovered supply crate. Find and collect a supply crate during a field operation first."}
 			_recovered_supply_count -= 1
 			_weapon_ammo += 12
-			return {"success":true,"message":"You used one recovered supply crate at the workbench to prepare 12 rounds for " + _selected_weapon + ". Ammunition now available: " + str(_weapon_ammo) + ". Recovered supply crates remaining: " + str(_recovered_supply_count) + "."}
+			_save_rescue_tool_loadout()
+			return {"success":true,"message":"You used one recovered supply crate at the workbench to prepare 12 charges for " + _selected_weapon + ". Charges now available: " + str(_weapon_ammo) + ". Recovered supply crates remaining: " + str(_recovered_supply_count) + "."}
 	return {"success":false,"message":"That station service is not available."}
 
 
@@ -6447,9 +6452,10 @@ func pickup_nearby_weapon() -> Dictionary:
 			_owned_weapons.append(weapon_name)
 		_selected_weapon = weapon_name
 		_weapon_ammo += 12
+		_save_rescue_tool_loadout()
 		node.queue_free()
 		_pickup_nodes.remove_at(index)
-		return {"success":true,"message":"Equipped " + _selected_weapon + ". Ammunition: " + str(_weapon_ammo) + ". Weapon controls are available only near a hostile target or another pickup."}
+		return {"success":true,"message":"Equipped " + _selected_weapon + ". Rescue-tool charges: " + str(_weapon_ammo) + ". Your loadout is saved."}
 	return {"success":false,"message":"No ranger equipment case is close enough."}
 
 
@@ -6458,7 +6464,8 @@ func cycle_weapon() -> Dictionary:
 		return {"success":false,"message":"No ranger weapon has been collected yet."}
 	var index := _owned_weapons.find(_selected_weapon)
 	_selected_weapon = _owned_weapons[posmod(index + 1, _owned_weapons.size())]
-	return {"success":true,"message":"Selected " + _selected_weapon + ". Ammunition: " + str(_weapon_ammo) + "."}
+	_save_rescue_tool_loadout()
+	return {"success":true,"message":"Selected " + _selected_weapon + ". Rescue-tool charges: " + str(_weapon_ammo) + "."}
 
 
 func _spawn_combat_flash(world_position: Vector3, flash_colour: Color) -> void:
@@ -6564,8 +6571,11 @@ func fire_at_bandit() -> Dictionary:
 		return {"success":bool(deterrent_result.get("success", false)),"sound":"warning_soft","message":"A safe sound-and-light deterrent guides the animal away. Wildlife is not injured. " + String(deterrent_result.get("message", ""))}
 	if not _hostile_action_is_authorized():
 		return {"success":false,"sound":"warning_soft","message":"This mission does not call for a rescue restraint. Follow the Mission Guide and use tools only when the objective requires them."}
+	var tool_id := _weapon_id_for_name(_selected_weapon)
+	var tool_rules: Dictionary = RESCUE_TOOL_RULES.get(tool_id, {})
+	var effective_range := float(tool_rules.get("range", 12.0))
 	var best_index := -1
-	var best_distance := 24.0
+	var best_distance := effective_range
 	for index in range(_bandit_nodes.size()):
 		var actor := _bandit_nodes[index].get("node") as Node3D
 		if is_instance_valid(actor):
@@ -6574,11 +6584,14 @@ func fire_at_bandit() -> Dictionary:
 				best_distance = distance
 				best_index = index
 	if best_index < 0:
-		return {"success":false,"message":"No hostile attacker is within safe range. Never aim at civilians or wildlife."}
+		return {"success":false,"message":"No authorised hostile target is within this tool's safe operating range. Never target civilians or wildlife."}
 	_weapon_ammo -= 1
-	var result := _apply_hostile_restraint(best_index, 2, 18.0, "Rescue net")
+	_save_rescue_tool_loadout()
+	var strength := int(tool_rules.get("strength", 1))
+	var method_name := String(tool_rules.get("method", "Rescue Restraint"))
+	var result := _apply_hostile_restraint(best_index, strength, 18.0, method_name)
 	result["sound"] = "web_shot"
-	result["message"] = String(result.get("message", "")) + " Rescue-tool charges remaining: " + str(_weapon_ammo) + "."
+	result["message"] = String(result.get("message", "")) + " " + _selected_weapon + " charges remaining: " + str(_weapon_ammo) + "."
 	return result
 
 func rest_at_safe_camp() -> Dictionary:
