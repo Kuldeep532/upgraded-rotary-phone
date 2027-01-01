@@ -205,6 +205,7 @@ var _scene_action_timer: float = 0.0
 var _touch_joystick: TouchVirtualJoystick
 var _objective_panel: PanelContainer
 var _objective_label: Label
+var _objective_fx_tween: Tween
 var _world_map_panel: PanelContainer
 var _world_map_label: Label
 var _current_objective_display: String = ""
@@ -615,6 +616,7 @@ func _build() -> void:
 	_objective_panel.offset_top = 18.0
 	_objective_panel.offset_bottom = 112.0
 	_objective_panel.visible = false
+	_objective_panel.pivot_offset = Vector2(480.0, 48.0)
 	add_child(_objective_panel)
 	_objective_label = _label(24, Color(1.0, 0.96, 0.78))
 	_objective_label.name = "MissionObjectiveText"
@@ -1136,9 +1138,13 @@ func show_scene(info: Dictionary) -> void:
 		var task_label := String(task_names.get(task_kind, "FIELD TASK"))
 		if bool(active_task.get("optional", false)):
 			task_label = "OPTIONAL " + task_label
-		_current_objective_display = mission_title + "\n" + stage_line + (("\n" + task_label) if not active_task.is_empty() else "") + "\n" + objective_text
+		var next_objective_display := mission_title + "\n" + stage_line + (("\n" + task_label) if not active_task.is_empty() else "") + "\n" + objective_text
+		var objective_changed := _current_scene_id != String(info.get("scene_id", "")) or _current_objective_display != next_objective_display
+		_current_objective_display = next_objective_display
 		_objective_label.text = _current_objective_display
 		_objective_panel.visible = true
+		if objective_changed:
+			_play_objective_intro_fx()
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
 		_jump_button.visible = context_actions.has("jump")
@@ -1211,6 +1217,20 @@ func show_site_hint(message: String, seconds: float = 3.2) -> void:
 			else:
 				_objective_panel.visible = false
 	)
+
+
+func _play_objective_intro_fx() -> void:
+	if _objective_panel == null or not is_instance_valid(_objective_panel):
+		return
+	if _objective_fx_tween != null and _objective_fx_tween.is_valid():
+		_objective_fx_tween.kill()
+	_objective_panel.pivot_offset = _objective_panel.size * 0.5
+	_objective_panel.scale = Vector2(0.97, 0.97)
+	_objective_panel.modulate = Color(1.28, 1.16, 0.72, 1.0)
+	_objective_fx_tween = create_tween()
+	_objective_fx_tween.set_parallel(true)
+	_objective_fx_tween.tween_property(_objective_panel, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_objective_fx_tween.tween_property(_objective_panel, "modulate", Color.WHITE, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
