@@ -946,10 +946,14 @@ func use_shop_item(item_id: String) -> Dictionary:
 	var quantity := maxi(0, int(inventory.get(clean_id, 0)))
 	if quantity < 1:
 		return {"success": false, "message": "This item is not in your inventory."}
+
 	var status := get_field_status()
+	var equipment: Dictionary = get_field_equipment()
 	var effect := String(item.get("use", ""))
 	var amount := maxi(0, int(item.get("amount", 0)))
 	var consumed := true
+	var result_message := String(item.get("name", "Item")) + " used successfully."
+
 	match effect:
 		"heal":
 			status["health"] = mini(100, int(status["health"]) + amount)
@@ -967,26 +971,79 @@ func use_shop_item(item_id: String) -> Dictionary:
 		"rest":
 			status["health"] = mini(100, int(status["health"]) + amount)
 			status["warmth"] = mini(100, int(status["warmth"]) + 8)
-		"fire", "fire_fuel", "signal":
-			pass
+			equipment["rest_ready"] = true
+		"purify":
+			equipment["water_purified"] = true
+			status["hydration"] = mini(100, int(status["hydration"]) + 10)
+			result_message = "Water treatment supplies prepared. Your next water collection is marked as treated."
+		"fire":
+			equipment["campfire_ready"] = true
+			result_message = "Fire starter ready. A safe campfire can now be prepared at camp."
+		"fire_fuel":
+			equipment["fire_fuel"] = int(equipment.get("fire_fuel", 0)) + 1
+			result_message = "Firewood added to your camp supplies."
+		"shelter":
+			equipment["shelter_ready"] = true
+			status["warmth"] = mini(100, int(status["warmth"]) + amount)
+			result_message = "Shelter kit prepared. Your camp shelter is ready."
+		"signal":
+			equipment["signal_charges"] = int(equipment.get("signal_charges", 0)) + 1
+			result_message = "Emergency signal prepared and added to your field equipment."
+		"recharge", "recharge_light":
+			var charge_key := "radio_charge" if effect == "recharge" else "light_charge"
+			equipment[charge_key] = mini(100, int(equipment.get(charge_key, 0)) + 50)
+		"radio":
+			equipment["radio_ready"] = true
+			result_message = "Emergency radio is ready for communication."
+		"rescue":
+			equipment["rescue_ready"] = true
+			result_message = "Rescue rope prepared for a marked rescue interaction."
+		"light":
+			equipment["light_ready"] = true
+			equipment["light_charge"] = maxi(1, int(equipment.get("light_charge", 0)))
+		"navigation":
+			equipment["navigation_ready"] = true
+			result_message = "Navigation aid ready. Your local route guidance is available."
+		"traversal":
+			equipment["traversal_gear"] = true
+			result_message = "Traversal equipment equipped for suitable marked routes."
+		"storage":
+			equipment["dry_storage"] = true
+			result_message = "Waterproof storage equipped to protect carried supplies."
+		"tool":
+			equipment["field_tool_ready"] = true
+			result_message = "Field tool equipped for compatible gathering and repair tasks."
+		"observe":
+			equipment["observation_ready"] = true
+			result_message = "Observation equipment ready for distant inspection."
+		"record":
+			equipment["field_notebook_ready"] = true
+			result_message = "Field notebook opened. Your discoveries can now be recorded."
+		"identify":
+			equipment["identification_guide_ready"] = true
+			result_message = "Identification guide ready for checking plants and animal tracks."
+		"camp_tool":
+			equipment["camp_tools_ready"] = true
+			result_message = "Camp utensil added to your reusable equipment."
+		"cook":
+			equipment["cooking_ready"] = true
+			result_message = "Cooking pot prepared. Gathered food can be prepared at a suitable camp."
 		_:
-			consumed = false
-			var equipment: Dictionary = settings.get("field_equipment", {}).duplicate(true)
-			equipment[clean_id] = true
-			settings["field_equipment"] = equipment
-			if effect == "hydrate" or effect == "feed" or effect == "heal":
-				return {"success": false, "message": "This item has no usable effect."}
-	if consumed:
-		quantity -= 1
-		if quantity == 0:
-			inventory.erase(clean_id)
-		else:
-			inventory[clean_id] = quantity
+			return {"success": false, "message": "This item is not usable yet. It has not been consumed."}
+
+	if not consumed:
+		return {"success": false, "message": "This item is not usable yet."}
+	quantity -= 1
+	if quantity == 0:
+		inventory.erase(clean_id)
+	else:
+		inventory[clean_id] = quantity
 	settings["shop_inventory"] = inventory
 	settings["field_status"] = status
+	settings["field_equipment"] = equipment
 	if not save_game():
 		return {"success": false, "message": "Your item could not be saved. Please try again."}
-	return {"success": true, "item": item, "status": status, "remaining": quantity, "message": String(item.get("name", "Item")) + " used successfully."}
+	return {"success": true, "item": item, "status": status, "equipment": equipment, "remaining": quantity, "message": result_message}
 
 
 func collect_field_item(item_id: String, quantity: int = 1) -> Dictionary:
