@@ -7,6 +7,7 @@ const TOTAL_VARIABLES := 80000
 const WILDERNESS_VARIABLES := 60000
 const CITY_VARIABLES := 20000
 const VARIANTS_PER_TEMPLATE := 2500
+const VARIANT_MODIFIERS := ["with radio confirmation","with team coordination","after a route check","using the alternate safe approach"]
 
 const WILDERNESS_TEMPLATES := [
 	{"id":"forest_rescue","family":"rescue","action":"rescue","travel":"walk","verbs":["locate","stabilise","escort","reunite","extract"],"targets":["lost ranger","injured hiker","stranded camper","missing guide","wildlife responder"],"routes":["fern trail","ridge path","riverbank route","canopy walkway","ranger track"],"conditions":["after monsoon rain","at dawn","during thick mist","near sunset","under a clear night sky"]},
@@ -78,12 +79,17 @@ static func _template_for(mission_type: String, is_city: bool) -> Dictionary:
 	elif name.contains("community") or name.contains("festival") or name.contains("school"): index = 22
 	elif name.contains("observation") or name.contains("survey") or name.contains("inspection") or name.contains("patrol"): index = 14
 	else: index = 0
-	var templates: Array = CITY_TEMPLATES if is_city else WILDERNESS_TEMPLATES
 	if is_city:
-		index = clampi(index, 0, CITY_TEMPLATES.size() - 1)
-	else:
-		index = clampi(index, 0, WILDERNESS_TEMPLATES.size() - 1)
-	return templates[index]
+		if index == 1: index = 1
+		elif index == 3 or index == 20: index = 2
+		elif index == 10: index = 3
+		elif index == 9: index = 4
+		elif index == 13 or index == 21: index = 5
+		elif index == 14 or index == 6: index = 6
+		elif index == 12 or index == 23: index = 7
+		else: index = 0
+		return CITY_TEMPLATES[index]
+	return WILDERNESS_TEMPLATES[clampi(index, 0, WILDERNESS_TEMPLATES.size() - 1)]
 
 static func build_profile(region: Dictionary, mission_type: String, sequence: int) -> Dictionary:
 	var is_city := String(region.get("setting", "jungle")) == "city"
@@ -143,7 +149,7 @@ static func apply_to_mission(source: Dictionary, region: Dictionary, sequence: i
 		"travel_mode":String(profile.get("travel_mode","walk")),
 		"steps":[
 			"Reach the " + String(profile.variant.get("route","marked route")) + " and check the briefing.",
-			String(profile.variant.get("verb","complete")).capitalize() + " the " + String(profile.variant.get("target","field objective")) + " " + String(profile.variant.get("condition","safely")) + ".",
+			String(profile.variant.get("verb","complete")).capitalize() + " the " + String(profile.variant.get("target","field objective")) + " " + String(profile.variant.get("condition","safely")) + " " + String(profile.variant.get("modifier","with team coordination")) + ".",
 			"Confirm the result, report to the team and complete safe extraction."
 		],
 		"auto_generated":true
