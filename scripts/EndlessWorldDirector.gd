@@ -735,16 +735,11 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		if mission_type.contains("airlift") or mission_type.contains("airstrip") or mission_type.contains("helicopter"):
 			scenes[0]["travel_mode"] = "aircraft"
 			scenes[0]["objective"] = "Use the authorised rescue aircraft route and reach the marked landing point."
-			scenes[0]["text"] = String(scenes[0].get("text", "")) + " AIRLIFT TASK: Wait for the rescue aircraft, board it through the vehicle action and complete the marked landing route."
+			scenes[0]["text"] = String(scenes[0].get("text", "")) + " The rescue aircraft is waiting nearby. Board it and follow the flight route to the designated landing area."
 		elif mission_type.contains("delivery") or mission_type.contains("convoy") or mission_type.contains("bus") or mission_type.contains("ambulance") or mission_type.contains("caravan") or mission_type.contains("ferry") or mission_type.contains("boat") or mission_type.contains("supply run"):
 			scenes[0]["travel_mode"] = "vehicle"
 			scenes[0]["objective"] = "Board the appropriate vehicle and drive or travel along the marked route to the operation area."
-			scenes[0]["text"] = String(scenes[0].get("text", "")) + " VEHICLE TASK: Board the nearby suitable vehicle and travel to the gold marker. The mission cannot advance on foot."
-	# Every third remaining peaceful operation contains a measured sprint segment.
-	if posmod(sequence, 3) == 0 and not scenes.is_empty() and not scenes[0].has("travel_mode"):
-		scenes[0]["required_action"] = "sprint"
-		scenes[0]["objective"] = "Sprint along the marked safe route to reach the field operation area."
-		scenes[0]["text"] = String(scenes[0].get("text", "")) + " FIELD RUN: Keep moving with the joystick pushed toward its outer edge until the sprint segment is complete. Reaching the marker alone does not complete this task."
+			scenes[0]["text"] = String(scenes[0].get("text", "")) + " A suitable vehicle is available nearby. Use it to reach the operation area along the marked route."
 	# The two rare movement missions require the matching power to be used successfully.
 	for scene_index in range(scenes.size()):
 		var movement_scene: Dictionary = scenes[scene_index]
@@ -753,11 +748,11 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 		if mission_type.contains("teleport"):
 			movement_scene["required_action"] = "teleport"
 			movement_scene["objective"] = "Use Guardian Teleport to cross the marked broken route and reach the rescue side."
-			movement_scene["text"] = String(movement_scene.get("text", "")) + " MOVEMENT CHECK: Activate Guardian Teleport only at this marked crossing. The operation cannot advance until the teleport succeeds."
+			movement_scene["text"] = String(movement_scene.get("text", "")) + " The broken crossing blocks the rescue route. Use Guardian Teleport to reach the far side and continue the rescue."
 		elif mission_type.contains("flight"):
 			movement_scene["required_action"] = "flight"
 			movement_scene["objective"] = "Use Skybreak Flight to reach the marked high canopy rescue platform and land safely."
-			movement_scene["text"] = String(movement_scene.get("text", "")) + " MOVEMENT CHECK: Activate Skybreak Flight for this marked rescue route. The operation cannot advance until the flight and landing succeed."
+			movement_scene["text"] = String(movement_scene.get("text", "")) + " The rescue platform is beyond the damaged route. Use Skybreak Flight and land safely beside the team."
 		scenes[scene_index] = movement_scene
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
