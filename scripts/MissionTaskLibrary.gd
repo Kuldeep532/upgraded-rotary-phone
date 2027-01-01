@@ -122,6 +122,12 @@ const TASK_TEMPLATES := {
 		"required_action": "",
 		"travel_mode": "walk"
 	},
+	"interact": {
+		"family": "interact",
+		"steps": ["Reach the marked point and identify the person or service needing help.", "Complete the contextual interaction at the site.", "Confirm the hand-off and continue along the marked route."],
+		"required_action": "interact",
+		"travel_mode": "walk"
+	},
 	"general": {
 		"family": "general",
 		"steps": ["Reach the assigned location and check the situation.", "Complete the task described in the mission briefing.", "Confirm the result and report back to the team."],
@@ -141,7 +147,7 @@ const ACTION_BINDINGS := {
 	"swim": ["swim"],
 	"rescue": ["rescue", "evacuate"],
 	"repair": ["repair", "service"],
-	"delivery": ["delivery", "pickup"],
+	"delivery": ["delivery"],
 	"search": ["search", "inspect"],
 	"observation": ["observation", "inspect"],
 	"wildlife": ["wildlife", "inspect"],
@@ -176,7 +182,7 @@ static func _has_any(value: String, keywords: Array) -> bool:
 
 static func template_id_for(mission_type: String) -> String:
 	var value := mission_type.to_lower()
-	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration"]):
+	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration", "raid", "defence", "defense", "armed robbery"]):
 		return "combat"
 	if _has_any(value, ["sprint", "running", "foot race", "timed run"]):
 		return "sprint"
@@ -194,26 +200,28 @@ static func template_id_for(mission_type: String) -> String:
 		return "water"
 	if _has_any(value, ["snow", "snowfield", "snowstorm", "black ice", "glacier", "avalanche", "winter trek", "frozen pass"]):
 		return "snow"
-	if _has_any(value, ["survival", "shelter", "food supplies", "clean water supply", "storm camp"]):
+	if _has_any(value, ["survival", "shelter", "food supplies", "clean water supply", "storm camp", "cooking", "clean-water", "water purification"]):
 		return "survival"
-	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance"]):
+	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance", "emergency assistance", "fire perimeter", "route diversion", "crowd assistance", "crowd surge", "passenger assistance", "safe pickup", "hazardous spill", "welfare check", "perimeter support", "blackout", "storm-damaged", "platform response", "storm diversion", "lift emergency"]):
 		return "evacuation"
-	if _has_any(value, ["rescue", "lost hiker", "missing child", "stranded", "reunion", "patient transport"]):
+	if _has_any(value, ["rescue", "lost hiker", "missing child", "stranded", "reunion", "patient transport", "breakdown escort"]):
 		return "rescue"
-	if _has_any(value, ["delivery", "convoy", "supply run", "caravan", "bus route", "ambulance route"]):
+	if _has_any(value, ["delivery", "convoy", "supply run", "caravan", "bus route", "ambulance route", "restock", "courier", "supply escort", "supply transfer", "emergency supply", "water restock", "meal delivery"]):
 		return "delivery"
-	if _has_any(value, ["repair", "maintenance", "restoration", "signal relay", "radio relay", "traffic signal", "power-grid", "equipment recovery"]):
+	if _has_any(value, ["repair", "maintenance", "restoration", "signal relay", "radio relay", "traffic signal", "power-grid", "equipment recovery", "calibration", "signal failure", "backup power", "generator test", "power outage", "battery replacement", "beacon repair", "lantern recovery", "tool recovery"]):
 		return "repair"
-	if _has_any(value, ["construction", "shelter building", "bridge building", "bridge repair", "nursery care", "irrigation"]):
+	if _has_any(value, ["construction", "shelter building", "bridge building", "bridge repair", "nursery care", "irrigation", "route clearance", "station setup", "waste recovery", "wheelchair route", "path repair"]):
 		return "construction"
-	if _has_any(value, ["search", "missing", "lost property", "lost equipment", "beacon investigation", "scent trail"]):
+	if _has_any(value, ["search", "missing", "lost property", "lost equipment", "beacon investigation", "scent trail", "recovery", "investigation", "evidence documentation", "lost card", "lost debit"]):
 		return "search"
-	if _has_any(value, ["camera", "birdwatch", "observation", "survey", "inspection", "patrol", "stock check", "safety check", "safety inspection", "habitat protection"]):
+	if _has_any(value, ["camera", "birdwatch", "observation", "survey", "inspection", "patrol", "stock check", "safety check", "safety inspection", "habitat protection", "watch", "trail check", "assessment", "monitoring", "census", "recording", "sampling", "accessibility review", "accessibility check", "perimeter", "water-quality", "fire watch", "smoke monitoring", "runway beacon check", "platform accessibility", "logging camp", "river surge"]):
 		return "observation"
-	if _has_any(value, ["exploration", "discovery", "ruin", "cave", "treasure", "puzzle", "navigation", "canyon"]):
+	if _has_any(value, ["exploration", "discovery", "ruin", "cave", "treasure", "puzzle", "navigation", "canyon", "expedition", "outpost investigation"]):
 		return "exploration"
-	if _has_any(value, ["wildlife", "animal", "bird", "habitat", "poacher", "forest nursery", "species"]):
+	if _has_any(value, ["wildlife", "animal", "bird", "habitat", "poacher", "forest nursery", "species", "turtle nesting", "predator", "biodiversity", "seed bank", "canopy"]):
 		return "wildlife"
+	if _has_any(value, ["guest assistance"]):
+		return "interact"
 	return "general"
 
 
@@ -373,6 +381,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
 		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
+		if task_kind == "delivery" and template_id == "delivery":
+			travel_mode = "vehicle"
 		# Resolve task-to-gameplay links centrally so generated tasks do not need
 		# one-off wiring. Only mechanics already exposed by the game are hard-gated.
 		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
