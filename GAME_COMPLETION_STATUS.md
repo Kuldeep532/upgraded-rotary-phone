@@ -121,3 +121,15 @@ The next stage is the user-led testing pass:
 - Tightened mission task templates so airlift, water crossing, survival and evacuation have explicit required actions instead of silently falling through to decision-only mission flow. Water crossing and swimming use the swim action; airlift uses flight; survival and evacuation use their matching actions.
 - Existing mission controller checks registered actions before advancing a required-action stage. This pass improves template coverage but does not establish that every action control is available and functional in every live mission; representative gameplay checks remain necessary.
 - No Godot compile, Android export, automated workflow, or device test was run.
+
+
+## Final global landmark and main-profile starter package — 1 January 2027
+
+- Set Hasdeo Royal Estate to its final planned scale of 48 floors. It remains one unique landmark on the Hasdeo-inspired river island; ordinary city generation cannot create copies.
+- Increased its in-game purchase target from 100 trillion to 1 quadrillion NIGHTRIFT Credits.
+- Expanded the shared royal-floor zone cycle with ten reusable interior themes: grand lobby, executive residence, indoor garden, private gallery, sky lounge, observation deck, world command centre, research atrium, wellness garden and sky marina. The design retains one active interior floor band at a time to limit memory use.
+- Increased the procedural building template ceiling to 48 floors for this unique estate. The normal skyline, civic and residential building tiers remain smaller.
+- Increased the creator wealth scale to 1 quadrillion fictional credits.
+- Added one-time starter packages for the four named main character profiles currently defined in the game: Kuldeep, Kavyanshu, Kavya and Sahadiya. Each eligible profile receives 1 billion in-game credits, a distinct private building template and a reusable pack of water, food, medical, repair, power, rescue, fuel and navigation supplies. The grant is recorded per local economy account to avoid repeated payouts.
+- These starter packages are local saved-game data. This does not grant online accounts that have not been created or authenticated, and it does not synchronise grants between devices.
+- No compilation, Android export, gameplay or performance test was run. The 48-floor exterior bands and descriptor-level interior templates are source changes; fully walkable rooms, lift navigation and real resource consumption still need in-engine integration and validation.
