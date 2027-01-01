@@ -732,7 +732,7 @@ func _finish() -> void:
 	var unlocked: Array = []
 	var wallet_before := GameManager.wallet_cash
 	if _free_adventure:
-		var survival_progress: Dictionary = GameManager.record_survival_run(pct, _scene_count, _mission_run_id, String(story.get("size", story.get("difficulty", "large" if _scene_count >= 6 else "small"))))
+		var survival_progress: Dictionary = GameManager.record_survival_run(pct, completed_task_count, _mission_run_id, String(story.get("size", story.get("difficulty", "large" if completed_task_count >= 6 else "small"))))
 		result["survival_progress"] = survival_progress
 		result["cash_reward"] = int(survival_progress.get("cash_reward", 0))
 		result["experience_reward"] = int(survival_progress.get("experience_earned", experience_reward))
