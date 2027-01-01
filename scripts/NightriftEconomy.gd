@@ -12,17 +12,14 @@ const STARTING_BANK_BALANCE: int = 0
 const SMALL_MISSION_REWARD: int = 120
 const LARGE_MISSION_REWARD: int = 650
 const CITY_ENTRY_FEE: int = 80
-const CREATOR_INITIAL_WEALTH: int = 1_000_000_000_000_000 # 1 quadrillion NIGHTRIFT Credits, fictional whole-world wealth scale.
-const CREATOR_PROPERTY_SHARE := 0.5
 const MAIN_PROFILE_STARTER_CREDITS: int = 1_000_000_000
 const MAIN_PROFILE_BUILDING_TEMPLATES := {
-	"kuldeep": {"id":"kuldeep_global_residence","name":"Guardian World Residence","kind":"private_residence","floors":12,"prestige":90},
-	"kavyanshu": {"id":"kavyanshu_sky_guardian_tower","name":"Sky Guardian Tower","kind":"private_residence","floors":10,"prestige":85},
-	"kavya": {"id":"kavya_greenhaven_residence","name":"Greenhaven Residence","kind":"private_residence","floors":8,"prestige":80},
-	"sahadiya": {"id":"sahadiya_riverstone_house","name":"Riverstone Adventure House","kind":"private_residence","floors":6,"prestige":75}
+	"kuldeep": {"id":"kuldeep_global_residence","name":"Guardian World Residence","kind":"private_residence","floors":12,"prestige":90,"owner_display":"Kuldeep","district":"Guardian Quarter"},
+	"kavyanshu": {"id":"kavyanshu_sky_guardian_tower","name":"Sky Guardian Tower","kind":"private_residence","floors":10,"prestige":85,"owner_display":"Kavyanshu","district":"Skyline Heights"},
+	"kavya": {"id":"kavya_greenhaven_residence","name":"Greenhaven Residence","kind":"private_residence","floors":8,"prestige":80,"owner_display":"Kavya","district":"Greenhaven Gardens"},
+	"sahadiya": {"id":"sahadiya_riverstone_house","name":"Riverstone Adventure House","kind":"private_residence","floors":6,"prestige":75,"owner_display":"Sahadiya","district":"Riverstone Trail"}
 }
 const MAIN_PROFILE_RESOURCE_PACK := ["1,000 units of clean water","1,000 units of food supplies","500 medical and first-aid kits","500 repair and engineering kits","500 batteries and power cells","250 ropes and rescue tools","250 fuel and vehicle service packs","100 advanced navigation and communication kits"]
-const CREATOR_PURCHASE_REVENUE_SHARE := 0.5
 
 
 const PROPERTY_CATALOG := [
