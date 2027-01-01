@@ -729,9 +729,19 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 			],
 			"tip":"In a real emergency, call local emergency services and trained responders. Do not enter floodwater, unstable slopes or dangerous wildlife areas."
 		})
-	# A generated field operation must include real movement, not only a marker and dialogue.
-	# Every third peaceful operation contains a measured sprint segment.
-	if posmod(sequence, 3) == 0 and not scenes.is_empty():
+	# Delivery and convoy assignments require the player to use an actual vehicle.
+	# Airlift-style assignments use the existing rescue-aircraft route instead.
+	if not scenes.is_empty():
+		if mission_type.contains("airlift") or mission_type.contains("airstrip") or mission_type.contains("helicopter"):
+			scenes[0]["travel_mode"] = "aircraft"
+			scenes[0]["objective"] = "Use the authorised rescue aircraft route and reach the marked landing point."
+			scenes[0]["text"] = String(scenes[0].get("text", "")) + " AIRLIFT TASK: Wait for the rescue aircraft, board it through the vehicle action and complete the marked landing route."
+		elif mission_type.contains("delivery") or mission_type.contains("convoy") or mission_type.contains("bus") or mission_type.contains("ambulance") or mission_type.contains("caravan") or mission_type.contains("ferry") or mission_type.contains("boat") or mission_type.contains("supply run"):
+			scenes[0]["travel_mode"] = "vehicle"
+			scenes[0]["objective"] = "Board the appropriate vehicle and drive or travel along the marked route to the operation area."
+			scenes[0]["text"] = String(scenes[0].get("text", "")) + " VEHICLE TASK: Board the nearby suitable vehicle and travel to the gold marker. The mission cannot advance on foot."
+	# Every third remaining peaceful operation contains a measured sprint segment.
+	if posmod(sequence, 3) == 0 and not scenes.is_empty() and not scenes[0].has("travel_mode"):
 		scenes[0]["required_action"] = "sprint"
 		scenes[0]["objective"] = "Sprint along the marked safe route to reach the field operation area."
 		scenes[0]["text"] = String(scenes[0].get("text", "")) + " FIELD RUN: Keep moving with the joystick pushed toward its outer edge until the sprint segment is complete. Reaching the marker alone does not complete this task."
