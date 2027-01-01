@@ -703,6 +703,18 @@ func _build() -> void:
 	_touch_joystick.size_flags_vertical = Control.SIZE_SHRINK_END
 	_touch_joystick.axis_changed.connect(func(axis: Vector2): movement_axis_changed.emit(axis))
 	_movement_controls.add_child(_touch_joystick)
+	# Build the contextual action grid before adding any action buttons.
+	# Without this container, the first button registration dereferences a null node
+	# and prevents the HUD (and therefore the game) from starting.
+	_action_column = GridContainer.new()
+	_action_column.name = "ContextualActionGrid"
+	_action_column.columns = 2
+	_action_column.add_theme_constant_override("h_separation", 8)
+	_action_column.add_theme_constant_override("v_separation", 8)
+	_action_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_action_column.size_flags_vertical = Control.SIZE_SHRINK_END
+	_action_column.mouse_filter = Control.MOUSE_FILTER_PASS
+	_movement_controls.add_child(_action_column)
 	# One movement control in every gameplay mode: the virtual joystick.
 	# Keep the mission action first in the focus order. Contextual actions
 	# appear only when their scene needs them.
