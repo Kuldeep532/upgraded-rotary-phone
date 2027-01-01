@@ -93,11 +93,15 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, biome: String, riv
 		var scale := rng.randf_range(0.72, 1.28)
 		stems.append(Transform3D(Basis.from_scale(Vector3(1.0, scale, 1.0)), position + Vector3(0.0, 0.21 * scale, 0.0)))
 		var bloom_list: Array = blooms_by_species[chosen]
-		bloom_list.append(Transform3D(Basis.from_scale(Vector3(scale, scale, scale)), position + Vector3(0.0, 0.45 * scale, 0.0)))
+		var petal_count := 12 if chosen == "sunflower" else (7 if chosen == "rose" else 5)
+		for petal_index in range(petal_count):
+			var angle := TAU * float(petal_index) / float(petal_count)
+			var petal_position := position + Vector3(cos(angle) * 0.105 * scale, 0.45 * scale, sin(angle) * 0.105 * scale)
+			var petal_basis := Basis(Vector3.UP, -angle).scaled(Vector3(0.78 * scale, 0.55 * scale, 1.25 * scale))
+			bloom_list.append(Transform3D(petal_basis, petal_position))
 		blooms_by_species[chosen] = bloom_list
 		var centre_list: Array = centers_by_species[chosen]
-		if chosen == "sunflower" or chosen == "daisy" or chosen == "poppy" or chosen == "marigold":
-			centre_list.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), position + Vector3(0.0, 0.45 * scale, 0.0)))
+		centre_list.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), position + Vector3(0.0, 0.47 * scale, 0.0)))
 		centers_by_species[chosen] = centre_list
 	_add(parent, "Biome_Flower_Stems", stem_mesh, stems)
 	for species_name in blooms_by_species:
