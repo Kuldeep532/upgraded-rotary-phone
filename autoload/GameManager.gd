@@ -1077,6 +1077,14 @@ func use_shop_item(item_id: String) -> Dictionary:
 			status["warmth"] = mini(100, int(status["warmth"]) + amount)
 		"vehicle_repair":
 			result_message = "Repair Kit consumed for the damaged vehicle at the Vehicle Workshop."
+		"ammo":
+			var ammo_loadout := get_rescue_tool_loadout()
+			var ammo_owned: Array = ammo_loadout.get("owned", [])
+			if ammo_owned.is_empty():
+				return {"success":false,"message":"Buy or collect a rescue tool before using charge packs. The charge pack was not consumed."}
+			ammo_loadout["ammo"] = clampi(int(ammo_loadout.get("ammo", 0)) + amount, 0, 9999)
+			settings["rescue_tool_loadout"] = ammo_loadout
+			result_message = String(item.get("name", "Charge pack")) + " added " + str(amount) + " charges to your field loadout."
 		"weapon_unlock":
 			var loadout := get_rescue_tool_loadout()
 			var owned: Array = loadout.get("owned", [])
