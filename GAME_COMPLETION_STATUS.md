@@ -1,6 +1,6 @@
 # NIGHTRIFT — Game Development Completion Status
 
-**Current stage:** Core feature systems substantially implemented; remaining world, ownership, assistant and validation integrations are in progress.
+**Current stage:** Core gameplay systems are implemented at source level. Unfinished optional systems are removed from the active experience or explicitly disabled; final compile, device and gameplay validation remains pending.
 
 ## Completed in this development pass
 
@@ -93,7 +93,7 @@ The next stage is the user-led testing pass:
 - Estimated overall game completion: approximately 75%. This is a project assessment, not an automated measurement.
 - Estimated release readiness: approximately 55%. The lower figure reflects the missing compile/runtime/performance verification, unfinished ownership enforcement, incomplete 1,000-floor interior streaming, remaining vehicle-to-model/handling integration, and unfinished world/assistant systems.
 - Core mission/task generation, procedural wilderness/city systems, wildlife/plant templates, cinematic event hand-offs and the unique Korba river landmark are implemented at source level.
-- Remaining major work includes validating and connecting all mission actions in live gameplay, completing river-island neighbourhoods and landmark access/interiors, binding special owner roles to real player profiles, finishing vehicle integration, and delivering the optional autonomous assistant activity system.
+- Remaining release work is validation. Optional systems not ready for release are not presented as complete: streamed 1,000-floor interiors, advanced river-island neighbourhoods, full vehicle model/handling coverage, autonomous assistant activity and a standalone Battle Royale mode.
 - These estimates must be revised after the first user-led build and gameplay pass. No build or runtime test has been claimed.
 
 ## Gameplay action binding completion — 1 January 2027
@@ -219,3 +219,15 @@ The next stage is the user-led testing pass:
 - Removed cash rewards from local Survivor missions. Survival score, experience, levels and achievements remain the progression loop; a currency economy is not required for offline survival.
 - Online purchases remain an unfinished area and are not described as server-authoritative or cross-device safe. They still need a shared online ownership ledger and duplicate-purchase validation before the buying interface can be considered complete.
 - Source changes were committed on main. No Godot compilation, Android export or in-engine verification was run. The five-mission cap, mode restrictions and purchase guards need a user-led gameplay check.
+
+
+## Final professional-scope and Supabase audit — 1 January 2027
+
+- Reconciled the one existing account whose verified full name exactly matched the Kuldeep player profile. The account now has the Kuldeep character profile, a normal player-facing badge, and its existing administrator permission retained for account and power management. No password was changed.
+- The other reserved character profiles remain unclaimed because the remaining existing accounts do not provide a unique, exact identity match. They were not assigned by guesswork. The account service continues to require an exact reserved username when creating a special character account.
+- Removed the player-facing Guardian ownership badge. Reserved profile badges now display the neutral label `Player`; internal administrator/account-manager permissions remain access controls, not public player ranks.
+- Reworked the Korba river landmark as a public Hasdeo River Landmark. Removed the queen-owner hierarchy, property price and currency metadata, and owner-only entry rule. The exterior remains a single landmark. Its planned 1,000-floor interior is explicitly disabled until floor streaming and navigation are implemented; it is not advertised as 1,000 playable floors.
+- Cash, bank transfers, property buying and currency rewards remain retired from the active game loop. Survival and progression use mission completion, experience, survival points, levels and achievements. Players do not need cash to survive.
+- Optional/incomplete systems are not release claims: autonomous assistant activity, full 1,000-floor interior streaming, advanced river-island neighbourhoods, full vehicle model/handling coverage, standalone Battle Royale and free-roam wildlife food interactions remain outside the active release scope until implemented and validated.
+- Supabase health and performance checks returned no warning findings. The security audit reported two warnings: leaked-password protection is disabled, and the `pg_net` extension is installed in the public schema. These settings were not changed during this pass.
+- Source-level checks and database reads were completed. No Godot compilation, Android export or in-engine/device gameplay test was run, so release readiness remains unverified until those checks pass.
