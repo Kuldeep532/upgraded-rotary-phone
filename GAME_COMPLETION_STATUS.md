@@ -382,7 +382,7 @@ The checklist is a manual verification plan, not a report of tests already passe
 - Lazy deterministic scenario generation: 32 reusable scenario templates (24 wilderness and 8 city) with 2,500 variants per template, for 80,000 scenario variants. These are generated combinations, not 80,000 separately stored mission files.
 - The shared task library contains 37 task templates and reports a theoretical 16,384,000 combinations across its task variation pools.
 - Mission supply selection now reads the live scene's mission run ID, action, title, objective and briefing text, rather than relying only on generic type fields.
-- The city vehicle yard already contains 15 distinct vehicles; the reusable vehicle library contains 10 templates. Added the missing pickup-truck movement-speed mapping found during the audit.
+- The city vehicle yard already contains 15 distinct vehicles; the reusable vehicle library contains 9 templates. Added the missing pickup-truck movement-speed mapping found during the audit.
 - City shop and vehicle work remain offline-capable; no network dependency was added.
 
 ### Verification limits and remaining work
