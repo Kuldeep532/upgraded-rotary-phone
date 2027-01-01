@@ -45,3 +45,10 @@ The mission task library now normalizes each generated operation before building
 Checkpoint restoration also regenerates tasks through the same normalization path, so a saved operation is not dependent on an older incomplete task map. Existing authored routes and valid choices are retained; repaired fallback choices still require the player to reach the mission site and use the normal mission interaction flow.
 
 This is a source-level completion improvement only. No Godot compile, Android build or live gameplay test was run.
+
+
+## Mission route continuity pass — 1 January 2027
+
+Every normalized non-final mission stage now receives a sequential continuation route when its authored choices do not include the next stage. Existing valid branches are preserved; the continuation route is added as a safe fallback so later stages cannot become unreachable solely because a generated choice list omitted its forward link. The repair audit records the number of sequential links and whether every non-final stage has a forward route.
+
+This is source-level route coverage, not a claim that every mission has been executed in Godot. Runtime movement, action completion, physical extraction and Android play still require the user's manual gameplay verification.
