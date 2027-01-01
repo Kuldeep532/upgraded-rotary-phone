@@ -75,6 +75,7 @@ var story_results: Dictionary = {}
 var journey_checkpoint: Dictionary = {}
 var achievements: Dictionary = {}
 var survival_score: int = 0
+var experience_points: int = 0
 var survival_runs: int = 0
 var completed_mission_run_ids: Array[String] = []
 var karma_score: int = 0
@@ -540,7 +541,10 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
 	var cash_reward := NightriftEconomy.mission_reward({"score":safe_score,"size":mission_size})
+	var stars := 3 if safe_score >= 85 else (2 if safe_score >= 65 else 1)
+	var earned_experience := safe_score + stars * 40 + maxi(0, scenes_completed) * 15
 	add_wallet_cash(cash_reward)
+	experience_points += earned_experience
 	var old_level := get_survival_level()
 	survival_score += earned_points
 	survival_runs += 1
@@ -549,7 +553,7 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 	var new_level := get_survival_level()
 	achievements["survival_runs"] = survival_runs
 	save_game()
-	return {"earned": earned_points, "cash_reward": cash_reward, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
+	return {"earned": earned_points, "experience_earned": earned_experience, "experience_total": experience_points, "cash_reward": cash_reward, "total": survival_score, "old_level": old_level, "level": new_level, "level_up": new_level > old_level, "to_next": get_survival_score_to_next_level()}
 
 
 func record_world_activity(activity_id: String) -> bool:
@@ -787,6 +791,8 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		_remember_completed_mission_run(run_id)
 	var reward := NightriftEconomy.mission_reward(result)
 	add_wallet_cash(reward)
+	var experience_reward := maxi(0, int(result.get("experience_reward", 0)))
+	experience_points += experience_reward
 	var newly_unlocked: Array = []
 	var prev: Dictionary = story_results.get(story_id, {})
 	var t: float = float(result.get("time", 0.0))
@@ -863,6 +869,7 @@ func reset_progress() -> void:
 	story_results.clear()
 	achievements.clear()
 	survival_score = 0
+	experience_points = 0
 	survival_runs = 0
 	completed_mission_run_ids.clear()
 	journey_checkpoint.clear()
@@ -957,6 +964,7 @@ func save_game() -> bool:
 		"journey_checkpoint": journey_checkpoint,
 		"achievements": achievements,
 		"survival_score": survival_score,
+		"experience_points": experience_points,
 		"survival_runs": survival_runs,
 		"completed_mission_run_ids": completed_mission_run_ids,
 		"karma_score": karma_score,
@@ -1045,6 +1053,7 @@ func load_game() -> bool:
 		achievements["world_activities_completed"] = maxi(int(achievements.get("world_activities_completed", 0)), migrated_ids.size())
 		achievements.erase("field_discoveries")
 	survival_score = maxi(0, int(d.get("survival_score", 0)))
+	experience_points = maxi(0, int(d.get("experience_points", 0)))
 	survival_runs = maxi(0, int(d.get("survival_runs", 0)))
 	completed_mission_run_ids.clear()
 	var saved_run_ids: Variant = d.get("completed_mission_run_ids", [])
