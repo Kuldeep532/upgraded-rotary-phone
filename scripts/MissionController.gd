@@ -405,6 +405,8 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"time_limit_seconds": _time_limit_seconds,
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
+		"mission_stage_count": story.get("scenes", []).size(),
+		"mission_interface": story.get("mission_interface", {}),
 		"mission_kind": "COMBAT OPERATION" if required_action == "combat" else ("RESCUE OPERATION" if context_text.contains("rescue") or context_text.contains("evacuation") else ("SURVIVAL OPERATION" if context_text.contains("survival") or context_text.contains("storm") or context_text.contains("shelter") else "FIELD OPERATION")),
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
