@@ -271,3 +271,16 @@ The next stage is the user-led testing pass:
 - Kept the existing mission reward economy and wallet persistence. No new gameplay mode, world region, mission family or unrelated feature was added.
 - Source review confirms the purchase button, purchase handler, inventory save path, city restriction, survival-use handlers and workshop repair path are connected. This is a source-level audit only.
 - No Godot compile, Android export, automated workflow or in-engine test was run. Currency display, purchase/save/reload, field item use, workshop repairs, river crossings, jungle movement, city streaming, vehicles and representative missions still require the user's device test before the game can be called release-ready.
+
+
+### First device test checklist
+
+1. Start a fresh or known save and confirm the wallet balance is displayed correctly.
+2. Open Field Inventory, then City Supply Shop. Attempt a purchase outside the city and confirm that no credits are deducted.
+3. In the city, buy one of each of the four supplies. Confirm the correct price is deducted and the item appears in Field Inventory.
+4. Close and reopen the game. Confirm the wallet and item quantities remain unchanged.
+5. Lower health, thirst and hunger through normal gameplay. Use the matching supply and confirm the live survival value changes; try each at full capacity and confirm the item is not consumed.
+6. Damage a vehicle, bring it to the city Vehicle Workshop, and use one Repair Kit. Confirm a healthy vehicle does not consume a kit.
+7. Test the existing jungle route, riverbank and swimming crossings, city district movement, vehicle boarding/exit, and representative mission completion. Check collisions, blocked paths, screen-reader announcements, audio and mobile performance.
+
+The checklist is a manual verification plan, not a report of tests already passed.
