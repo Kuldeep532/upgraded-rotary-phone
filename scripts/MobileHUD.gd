@@ -2286,7 +2286,7 @@ func show_field_supply_shop() -> void:
 	balance.text = "Available NIGHTRIFT Credits: " + str(GameManager.wallet_cash)
 	box.add_child(balance)
 	var intro := _label(21, Color(0.82, 0.94, 0.9))
-	intro.text = "Buy only the supplies used by the current survival and vehicle systems. Purchases are available while you are in the city."
+	intro.text = "Earn NIGHTRIFT Credits by completing jungle survival operations and city building missions. Spend them here on working supplies: First Aid Kits, Water Bottles, Food Packs and Repair Kits. Purchases are available while you are in the city."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
