@@ -4717,15 +4717,15 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 			_water_count += 1
 			_recovered_supply_count += 1
 			reward_message = "One food portion, one clean-water flask and one recovered supply crate were added."
-			cash_reward = 140
+			cash_reward = NightriftEconomy.SUPPLY_COLLECTION_REWARD
 			GameManager.add_karma(12, "Recovered city emergency supplies")
 		"evidence", "recover", "repair":
 			_recovered_supply_count += 1
-			cash_reward = 180
+			cash_reward = NightriftEconomy.RECOVERY_TASK_REWARD
 			GameManager.add_karma(12, "Completed a city recovery task")
 		_:
 			_recovered_supply_count += 1
-			cash_reward = 120
+			cash_reward = NightriftEconomy.BUILDING_TASK_REWARD
 			GameManager.add_karma(8, "Completed a city building task")
 	GameManager.add_wallet_cash(cash_reward)
 	reward_message += " You earned " + str(cash_reward) + " " + GameManager.get_currency_name() + "."
@@ -5443,14 +5443,14 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 		if not GameManager.pay_city_access_fee():
 			_player_position = _last_non_city_position
 			_sync_avatar()
-			daisy_alert_requested.emit("You need 80 Nihara Credits for city entry. Earn money from missions or use your bank balance after withdrawing cash.")
+			daisy_alert_requested.emit("You need 80 NIGHTRIFT Credits for city entry. Earn money from missions or use your bank balance after withdrawing cash.")
 			center = Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
 			if center == _endless_center_chunk:
 				return
 			requested_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
 			requested_setting = String(requested_region.get("setting", "jungle"))
 		else:
-			daisy_alert_requested.emit("City entry fee paid: 80 Nihara Credits.")
+			daisy_alert_requested.emit("City entry fee paid: 80 NIGHTRIFT Credits.")
 	elif requested_setting != "city":
 		_last_non_city_position = _player_position
 	_endless_center_chunk = center
