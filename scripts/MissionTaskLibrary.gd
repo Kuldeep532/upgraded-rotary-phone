@@ -170,6 +170,18 @@ const TASK_TEMPLATES := {
 		"required_action": "vehicle",
 		"travel_mode": "vehicle"
 	},
+	"island_survival": {
+		"family": "island_survival",
+		"steps": ["Reach the island landing area on foot and secure a safe starting position.", "Search the island for supplies, equipment and route information; complete live movement and encounter objectives.", "Survive the operation and reach an extraction point only if the world has generated and opened a usable exit route."],
+		"required_action": "combat",
+		"travel_mode": "walk"
+	},
+	"island_extraction": {
+		"family": "island_extraction",
+		"steps": ["Find and physically reach the marked boat dock or aircraft landing zone.", "Board the available transport and operate it along the marked exit route, passing its checkpoints.", "Reach the mainland landing zone, disembark and confirm the extraction."],
+		"required_action": "vehicle",
+		"travel_mode": "vehicle"
+	},
 	"general": {
 		"family": "general",
 		"steps": ["Reach the assigned location and check the situation.", "Complete the task described in the mission briefing.", "Confirm the result and report back to the team."],
@@ -184,9 +196,13 @@ const ACTION_BINDINGS := {
 	"sprint": ["sprint"],
 	"flight": ["flight"],
 	"teleport": ["teleport"],
-	"vehicle": ["vehicle"],
+	"vehicle": ["vehicle", "drive", "board_vehicle", "boat", "motorcycle", "dock", "exit_vehicle"],
 	"water": ["swim"],
 	"swim": ["swim"],
+	"walk": ["walk", "move", "reach_checkpoint"],
+	"climb": ["climb", "mantle"],
+	"board_vehicle": ["board_vehicle", "vehicle"],
+	"dock": ["dock", "vehicle"],
 	"rescue": ["rescue", "evacuate"],
 	"repair": ["repair", "service"],
 	"delivery": ["delivery"],
@@ -225,6 +241,10 @@ static func _has_any(value: String, keywords: Array) -> bool:
 
 static func template_id_for(mission_type: String) -> String:
 	var value := mission_type.to_lower()
+	if _has_any(value, ["battle royale", "island survival", "island battle", "island operation"]):
+		return "island_survival"
+	if _has_any(value, ["island extraction", "island evacuation", "island escape"]):
+		return "island_extraction"
 	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration", "raid", "defence", "defense", "armed robbery", "interception", "intercept", "hostile clearance"]):
 		return "combat"
 	if _has_any(value, ["motorcycle", "streetbike", "bike race", "motorbike"]):
@@ -331,6 +351,8 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 		"stealth": "STEALTH OPERATION",
 		"puzzle": "MECHANISM CHALLENGE",
 		"race": "RACE EVENT",
+		"island_survival": "ISLAND SURVIVAL OPERATION",
+		"island_extraction": "ISLAND EXTRACTION OPERATION",
 		"interact": "FIELD ASSISTANCE",
 		"extraction": "SAFE EXTRACTION",
 		"general": "FIELD OPERATION"
