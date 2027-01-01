@@ -16,7 +16,7 @@ const BUILDING_TASK_REWARD: int = 120
 const RECOVERY_TASK_REWARD: int = 180
 const SUPPLY_COLLECTION_REWARD: int = 140
 
-# One compact, shared catalogue for practical field supplies only.
+# One shared catalogue built from reusable, tested supply and equipment effects.
 const SHOP_ITEM_TEMPLATES := {
 	"medical":{"category":"Medical","use":"heal"},
 	"hydration":{"category":"Water and Hydration","use":"hydrate"},
