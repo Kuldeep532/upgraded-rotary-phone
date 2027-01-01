@@ -2,6 +2,8 @@ class_name ProceduralAdventure
 extends RefCounted
 ## Builds a fresh, repeatable NIGHTRIFT operation from the current world region.
 
+const MissionScenarioLibrary = preload("res://scripts/MissionScenarioLibrary.gd")
+
 
 static func _make_solo_variant(generated: Dictionary) -> Dictionary:
 	# Preserve the full mission catalogue and all authored objectives. Solo mode
@@ -30,6 +32,7 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 	var mission_sequence := GameManager.survival_runs + 1
 	var generated: Dictionary = EndlessWorldDirector.create_mission(region, mission_sequence, GameManager.get_player_name())
 	var mission_data: Dictionary = _make_solo_variant(generated) if solo_mode else generated.duplicate(true)
+	mission_data = MissionScenarioLibrary.apply_to_mission(mission_data, region, mission_sequence)
 	mission_data["solo_mode"] = solo_mode
 	mission_data["party_mode"] = "solo" if solo_mode else "team"
 	mission_data["recommended_party_size"] = 1 if solo_mode else 4
