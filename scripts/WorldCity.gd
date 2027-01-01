@@ -150,6 +150,7 @@ var _city_district_root: Node3D
 var _city_district_seed: int = 0
 var _city_district_center := Vector2i(999999, 999999)
 var _city_completed_buildings: Dictionary = {}
+var _city_shop_stock_by_id: Dictionary = {}
 var _inside_building: bool = false
 var _building_return_position: Vector3 = Vector3.ZERO
 var _interior_root: Node3D
@@ -4265,6 +4266,59 @@ func _ensure_city_district(force: bool = false) -> void:
 			building["mission"] = _city_completed_buildings[building_id].duplicate(true)
 		_building_collision_obstacles.append(building)
 	_city_district_center = center_block
+
+
+# Stock belongs to a physical building and survives district streaming.
+func get_active_shop_stock() -> Array[Dictionary]:
+	var stock: Array[Dictionary] = []
+	if not _inside_building or _active_building_data.is_empty():
+		return stock
+	var kind := String(_active_building_data.get("building_type", ""))
+	if not NightriftEconomy.SHOP_STOCK_POOLS.has(kind):
+		return stock
+	var building_id := String(_active_building_data.get("building_id", ""))
+	if building_id.is_empty():
+		building_id = "%s|%d" % [kind, int(_active_building_data.get("generation_seed", 1))]
+	if not _city_shop_stock_by_id.has(building_id):
+		var seed_value := int(_active_building_data.get("generation_seed", _active_building_data.get("seed", 1)))
+		var generated := NightriftEconomy.generated_shop_stock(kind, seed_value, 0, 12)
+		var saved_items: Dictionary = {}
+		for entry in generated:
+			var item_id := String(entry.get("id", ""))
+			if not item_id.is_empty():
+				saved_items[item_id] = entry.duplicate(true)
+		_city_shop_stock_by_id[building_id] = saved_items
+	var saved: Dictionary = _city_shop_stock_by_id[building_id]
+	for item_id in saved:
+		var entry: Dictionary = saved[item_id].duplicate(true)
+		if int(entry.get("quantity", 0)) > 0:
+			stock.append(entry)
+	return stock
+
+
+func has_active_shop_stock(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not _inside_building:
+		return false
+	for entry in get_active_shop_stock():
+		if String(entry.get("id", "")) == item_id:
+			return int(entry.get("quantity", 0)) >= quantity
+	return false
+
+
+func consume_active_shop_stock(item_id: String, quantity: int = 1) -> bool:
+	if not has_active_shop_stock(item_id, quantity):
+		return false
+	var building_id := String(_active_building_data.get("building_id", ""))
+	if building_id.is_empty():
+		building_id = "%s|%d" % [String(_active_building_data.get("building_type", "")), int(_active_building_data.get("generation_seed", 1))]
+	var saved: Dictionary = _city_shop_stock_by_id.get(building_id, {})
+	if not saved.has(item_id):
+		return false
+	var item: Dictionary = saved[item_id]
+	item["quantity"] = maxi(0, int(item.get("quantity", 0)) - quantity)
+	saved[item_id] = item
+	_city_shop_stock_by_id[building_id] = saved
+	return true
 
 
 func _build_vehicle_workshop() -> void:
