@@ -196,3 +196,5 @@ The next stage is the user-led testing pass:
 - Kept mission generation offline, deterministic per scene and reusable; no hand-authored one-file-per-mission expansion was introduced.
 - The change extends the existing mission task system and does not replace authored story missions, combat, rescue, driving, swimming or extraction flows.
 - Source wiring is complete, but no Godot compilation, Android export or in-engine play test was run. Confirm the relevant companion, plant, cave, storm, community and engineering world objects during the next user-led gameplay pass. Do not mark these object interactions runtime-certified until checked.
+
+- Added eight action-specific variation choices to each of the six new mission families, so companion, plant, cave, storm, community and engineering tasks receive meaningful family-specific instructions instead of generic fallback wording.
