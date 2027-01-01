@@ -1530,10 +1530,10 @@ func show_menu(in_story: bool) -> void:
 		team.accessibility_name = "Play with Teams"
 		team.accessibility_description = "Open your online squad room to invite other signed-in players."
 		box.add_child(team)
-	elif String(GameManager.settings.get("account_mode", "guest")) == "offline" and bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
+	if String(GameManager.settings.get("account_mode", "guest")) in ["online", "offline"] and bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
 		var offline_team := _button("OFFLINE SQUAD", func(): offline_squad_requested.emit(), 28, 100.0)
 		offline_team.accessibility_name = "Offline Squad"
-		offline_team.accessibility_description = "Start an offline mission with local companion characters. Available only to a profile that has signed in before."
+		offline_team.accessibility_description = "Start a local companion-supported mission without connecting to other players. Available only to a profile that has signed in before."
 		box.add_child(offline_team)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
