@@ -1249,8 +1249,6 @@ func _process_guardian_flight(delta: float) -> void:
 		_record_travel_position()
 		_update_water_state()
 		var landing_slip := _try_start_surface_slide(_player_position, _player_position)
-		if landing_slip.is_empty() and is_player_in_water():
-			combat_event.emit("You landed in the water. Swim toward the nearest bank, or use an authorised rescue power.", "splash")
 		if _endless_roaming:
 			_ensure_endless_chunks()
 	else:
