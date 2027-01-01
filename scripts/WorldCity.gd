@@ -6741,33 +6741,40 @@ func drink_clean_water() -> Dictionary:
 
 
 func can_use_purchased_supply(item_id: String) -> bool:
-	match item_id:
-		"first_aid_kit":
+	var item := NightriftEconomy.shop_item(item_id)
+	if item.is_empty():
+		return false
+	match String(item.get("use", "")):
+		"heal":
 			return _survival_health < SURVIVAL_MAX_HEALTH
-		"water_bottle":
+		"hydrate":
 			return _thirst_level < 100
-		"food_pack":
+		"feed":
 			return _hunger_level < 100
 	return false
 
 
 func apply_purchased_supply(item_id: String) -> Dictionary:
-	match item_id:
-		"first_aid_kit":
-			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 45)
+	var item := NightriftEconomy.shop_item(item_id)
+	if item.is_empty():
+		return {"success":false,"message":"This supply is not available in your field catalogue."}
+	var amount := maxi(0, int(item.get("amount", 0)))
+	var item_name := String(item.get("name", "Field supply"))
+	match String(item.get("use", "")):
+		"heal":
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + amount)
 			_survival_health = maxi(0, _survival_health)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-			return {"success":true,"message":"First Aid Kit used. Health restored to " + str(_survival_health) + " of " + str(SURVIVAL_MAX_HEALTH) + "."}
-		"water_bottle":
-			_thirst_level = mini(100, _thirst_level + 35)
-			return {"success":true,"message":"Water Bottle used. Thirst restored to " + str(_thirst_level) + " percent."}
-		"food_pack":
-			_hunger_level = mini(100, _hunger_level + 35)
+			return {"success":true,"message":item_name + " used. Health restored to " + str(_survival_health) + " of " + str(SURVIVAL_MAX_HEALTH) + "."}
+		"hydrate":
+			_thirst_level = mini(100, _thirst_level + amount)
+			return {"success":true,"message":item_name + " used. Thirst restored to " + str(_thirst_level) + " percent."}
+		"feed":
+			_hunger_level = mini(100, _hunger_level + amount)
 			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
 			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
-			return {"success":true,"message":"Food Pack used. Hunger restored to " + str(_hunger_level) + " percent."}
+			return {"success":true,"message":item_name + " used. Hunger restored to " + str(_hunger_level) + " percent."}
 	return {"success":false,"message":"This supply has no active use in the current field system."}
-
 
 func _add_endless_mesh(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
