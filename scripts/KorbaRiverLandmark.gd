@@ -6,6 +6,8 @@ extends RefCounted
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
 const FLOOR_COUNT := 5
+const PURCHASE_PRICE_CREDITS := 100_000_000_000_000
+const MAX_ACTIVE_FLOOR_BANDS := 5
 const VISUAL_HEIGHT := 19.0
 const VISIBLE_FLOOR_BANDS := 5
 
@@ -19,13 +21,13 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"position": existing.position + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0),
 			"entrance": existing.position + Vector3(28.0, 0.0, 0.0),
 			"radius": 27.0,
-			"name": "Hasdeo Riverside Tower",
-			"building_type": "hasdeo_riverside_tower",
+			"name": "Hasdeo Royal Estate",
+			"building_type": "hasdeo_royal_estate",
 			"floors": FLOOR_COUNT,
 			"owner_roles": ["primary_owner", "guardian"],
 			"unique_landmark": true,
 			"floor_streaming_required": true,
-			"interior_template": "tower_floor_shared_v1",
+			"interior_template": "luxury_floor_shared_v1",
 			"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, 1)
 		}
 
@@ -77,13 +79,13 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 	_add(root, crown, Color(0.8, 0.69, 0.42), Vector3(0.0, VISUAL_HEIGHT + 15.0, 0.0))
 
 	var title := Label3D.new()
-	title.text = "HASDEO RIVERSIDE TOWER  |  5 FLOORS"
+	title.text = "HASDEO ROYAL ESTATE  |  5 FLOORS"
 	title.font_size = 40
 	title.outline_size = 8
 	title.position = Vector3(0.0, VISUAL_HEIGHT + 23.0, 0.0)
 	root.add_child(title)
 	var owner_sign := Label3D.new()
-	owner_sign.text = "PRIVATE LANDMARK  |  KULDEEP + GUARDIAN"
+	owner_sign.text = "THE RICHEST PRIVATE ESTATE  |  OWNER ACCESS"
 	owner_sign.font_size = 24
 	owner_sign.outline_size = 6
 	owner_sign.position = Vector3(0.0, 5.0, -15.0)
@@ -113,6 +115,12 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"name": "Hasdeo Riverside Tower",
 		"building_type": "hasdeo_riverside_tower",
 		"floors": FLOOR_COUNT,
+		"purchase_price_credits": PURCHASE_PRICE_CREDITS,
+		"purchase_currency_label": "game credits",
+		"wealth_tier": "richest_property_in_game",
+		"purchase_required": true,
+		"max_active_floor_bands": MAX_ACTIVE_FLOOR_BANDS,
+		"luxury_features": ["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],
 		"unique_landmark": true,
 		"owner_display": "Kuldeep + Guardian",
 		"owner_roles": ["primary_owner", "guardian"],
@@ -125,7 +133,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"interior_template": "tower_floor_shared_v1",
 		"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, seed_value),
 		"floor_profile_preview": ProceduralBuildingFurnisher.tower_floor_profile(1),
-		"stream_window_size": 3,
+		"stream_window_size": 1,
 		"playable_floor_count": FLOOR_COUNT,
 		"seed": seed_value
 	}
