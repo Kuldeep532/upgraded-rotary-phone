@@ -20,6 +20,8 @@ var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _mission_sprint_elapsed: float = 0.0
 var _mission_vehicle_elapsed: float = 0.0
+var _mission_swim_elapsed: float = 0.0
+var _mission_swim_was_in_water: bool = false
 var _free_vehicle_finish_announced: bool = false
 var _last_vehicle_checkpoint: int = 0
 var _presence_elapsed: float = 0.0
@@ -129,6 +131,23 @@ func _process(delta: float) -> void:
 		_recent_blocked_moves = 0
 		if world != null and world.is_guardian_flight_active():
 			world.move_with_joystick(Vector2.ZERO, delta)
+	# Swimming is completed only after the player steers through the water and
+	# reaches the actual far-bank mission marker. No scripted swim animation.
+	if world != null and mission != null and mission.active and not mission.paused and mission.required_action_for_current_scene() == "swim" and not mission.is_required_action_complete():
+		if world.is_player_in_water():
+			_mission_swim_was_in_water = true
+			if _mobile_move_axis.length() >= 0.35 and world.last_move_succeeded:
+				_mission_swim_elapsed += delta
+		elif _mission_swim_was_in_water:
+			if _mission_swim_elapsed >= 3.0 and world.is_at_mission_site():
+				if mission.register_mission_action("swim"):
+					hud.show_feedback("You swam to the far bank and reached the mission point.", true, 4.0)
+					hud.announce_action("Swimming objective complete. You reached the far bank.")
+			_mission_swim_was_in_water = false
+			_mission_swim_elapsed = 0.0
+	else:
+		_mission_swim_was_in_water = false
+		_mission_swim_elapsed = 0.0
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
@@ -1322,16 +1341,10 @@ func _on_choice(index: int) -> void:
 		hud.show_feedback("This mission requires the rescue aircraft. Wait for it and use the vehicle action when it reaches the landing route.", false, 5.0)
 		hud.announce_action("Aircraft required. Wait for the rescue aircraft and use the vehicle action to take the airlift to the marked landing point.")
 		return
-	var scene_id := mission.current_scene_id()
-	var is_water_jump := mission.required_action_for_current_scene() == "swim" or ((scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0)
-	if is_water_jump:
-		_swim_action_busy = true
-		mission.paused = true
-		audio.play_cue("splash")
-		await world.animate_swim_rescue(scene_id)
-		mission.register_mission_action("swim")
-		mission.paused = false
-		_swim_action_busy = false
+	if mission.required_action_for_current_scene() == "swim" and not mission.is_required_action_complete():
+		hud.show_feedback("Enter the water and use the movement control to swim to the far-bank marker. The crossing is not automatic.", false, 5.0)
+		hud.announce_action("Swimming required. Use the movement control in the water and reach the far bank.")
+		return
 	# Interact pauses the world while choices are open. Release the pause before
 	# applying the selected choice; MissionController.choose() rejects paused input.
 	mission.paused = false
