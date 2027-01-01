@@ -553,8 +553,6 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
 	var cash_reward := 0
-	if not is_offline_survivor_mode():
-		cash_reward = NightriftEconomy.mission_reward({"score":safe_score,"size":mission_size})
 	var stars := 3 if safe_score >= 85 else (2 if safe_score >= 65 else 1)
 	var earned_experience := safe_score + stars * 40 + maxi(0, scenes_completed) * 15
 	add_wallet_cash(cash_reward)
@@ -859,24 +857,12 @@ func withdraw_cash(_amount: int) -> bool:
 
 
 func pay_city_access_fee() -> bool:
-	if is_offline_survivor_mode():
-		return false
-	if wallet_cash < NightriftEconomy.CITY_ENTRY_FEE:
-		return false
-	wallet_cash -= NightriftEconomy.CITY_ENTRY_FEE
-	save_game()
+	# City exploration is free in every game mode.
 	return true
 
 
-func pay_city_purchase(amount: int) -> bool:
-	if is_offline_survivor_mode():
-		return false
-	var value := maxi(0, amount)
-	if value == 0 or wallet_cash < value:
-		return false
-	wallet_cash -= value
-	save_game()
-	return true
+func pay_city_purchase(_amount: int) -> bool:
+	return false
 
 
 func get_forest_food_resources(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
