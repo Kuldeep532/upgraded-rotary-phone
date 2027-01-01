@@ -223,6 +223,7 @@ var _thirst_level: int = 100
 var _needs_tick: float = 0.0
 var _deprivation_tick: float = 0.0
 var _recovered_supply_count: int = 0
+var _mission_delivery_crates_collected: int = 0
 var _bandit_attack_cooldown: float = 0.0
 var _combat_cooldown: float = 0.0
 var _fish_animation_time: float = 0.0
@@ -749,6 +750,7 @@ func reset_survival_state() -> void:
 	_needs_tick = 0.0
 	_deprivation_tick = 0.0
 	_recovered_supply_count = 0
+	_mission_delivery_crates_collected = 0
 	_clear_bandits()
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 
@@ -6205,6 +6207,7 @@ func collect_nearby_item() -> Dictionary:
 		_weapon_ammo += 8
 	elif item_type == "supplies":
 		_recovered_supply_count += 1
+		_mission_delivery_crates_collected += 1
 	else:
 		_food_count += 1
 	if is_instance_valid(node):
@@ -6214,7 +6217,7 @@ func collect_nearby_item() -> Dictionary:
 
 
 func has_recovered_delivery_supply() -> bool:
-	return _recovered_supply_count > 0
+	return _mission_delivery_crates_collected > 0
 
 func pickup_nearby_weapon() -> Dictionary:
 	for index in range(_pickup_nodes.size()):
