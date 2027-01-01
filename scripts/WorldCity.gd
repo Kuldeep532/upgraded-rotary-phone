@@ -4285,8 +4285,23 @@ func get_active_shop_stock() -> Array[Dictionary]:
 		var saved_items: Dictionary = {}
 		for entry in generated:
 			var item_id := String(entry.get("id", ""))
-			if not item_id.is_empty():
+			if item_id.is_empty():
+				continue
+			if saved_items.has(item_id):
+				var combined: Dictionary = saved_items[item_id]
+				combined["quantity"] = int(combined.get("quantity", 0)) + int(entry.get("quantity", 0))
+				saved_items[item_id] = combined
+			else:
 				saved_items[item_id] = entry.duplicate(true)
+		# Mission essentials are available at the first shop the player visits.
+		# The mission rules are shared with the nearby-store planner.
+		for required_id in NightriftEconomy.mission_supply_requirements(_scene_info):
+			if not saved_items.has(required_id):
+				var required_item := NightriftEconomy.shop_item(required_id)
+				if not required_item.is_empty():
+					required_item["quantity"] = 2
+					required_item["mission_required"] = true
+					saved_items[required_id] = required_item
 		_city_shop_stock_by_id[building_id] = saved_items
 	var saved: Dictionary = _city_shop_stock_by_id[building_id]
 	for item_id in saved:
