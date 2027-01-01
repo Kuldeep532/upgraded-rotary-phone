@@ -4408,16 +4408,22 @@ func get_active_shop_stock() -> Array[Dictionary]:
 					saved_items[item_id] = combined
 				else:
 					saved_items[item_id] = entry.duplicate(true)
-			# Mission essentials are guaranteed on this store's shelves.
-			for required_id in NightriftEconomy.mission_supply_requirements(_scene_info):
-				if not saved_items.has(required_id):
-					var required_item := NightriftEconomy.shop_item(required_id)
-					if not required_item.is_empty():
-						required_item["quantity"] = 2
-						required_item["mission_required"] = true
-						saved_items[required_id] = required_item
 			_city_shop_stock_by_id[building_id] = saved_items
 			GameManager.save_city_shop_stock(building_id, saved_items)
+	var mission_run_id := String(_scene_info.get("mission_run_id", ""))
+	if not mission_run_id.is_empty() and GameManager.get_mission_supply_shop_id(mission_run_id).is_empty():
+		var mission_stock: Dictionary = _city_shop_stock_by_id.get(building_id, {}).duplicate(true)
+		for required_id in NightriftEconomy.mission_supply_requirements(_scene_info):
+			var existing_item: Dictionary = mission_stock.get(required_id, {})
+			if int(existing_item.get("quantity", 0)) <= 0:
+				var required_item := NightriftEconomy.shop_item(required_id)
+				if not required_item.is_empty():
+					required_item["quantity"] = 2
+					required_item["mission_required"] = true
+					mission_stock[required_id] = required_item
+		if GameManager.save_city_shop_stock(building_id, mission_stock):
+			_city_shop_stock_by_id[building_id] = mission_stock
+			GameManager.set_mission_supply_shop_id(mission_run_id, building_id)
 	var saved: Dictionary = _city_shop_stock_by_id[building_id]
 	for item_id in saved:
 		var entry: Dictionary = saved[item_id].duplicate(true)
