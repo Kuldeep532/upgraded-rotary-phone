@@ -261,3 +261,13 @@ The next stage is the user-led testing pass:
 - A focused vehicle-path review confirms that the live world builds vehicle models, boards nearby vehicles, applies movement-speed multipliers, supports exit, and retains workshop repair handling. Vehicle functionality is therefore not just catalogue data or decorative naming.
 - Important limitation: repository size and source-file counts cannot tell us the exact proportion of playable game content. Some code is supporting infrastructure, some is active gameplay, and some may still need in-device verification. No defensible percentage can be assigned from file size alone.
 - Next completion work is to audit the player-facing gameplay loop and its controls against their actual handlers, then fix only confirmed gaps. No compile, export, workflow, or runtime test was run.
+
+
+## Field supply shop integration and test-preparation audit — 1 January 2027
+
+- Reduced the purchasable catalogue to four supplies with direct uses in existing gameplay: First Aid Kit, Water Bottle, Food Pack and Repair Kit. Removed decorative or preparation-only catalogue entries whose effects did not feed a verified live gameplay interaction.
+- Added a screen-reader-labelled city supply shop to the existing field-inventory flow. Purchases are restricted to the city, cost NIGHTRIFT Credits, respect inventory stack limits, save with the profile and return the credits if the save fails.
+- Connected first-aid, hydration and food purchases to the live survival health, thirst and hunger values. Repair Kits are consumed only at the existing city Vehicle Workshop when a nearby vehicle is actually damaged; recovered parts crates remain supported.
+- Kept the existing mission reward economy and wallet persistence. No new gameplay mode, world region, mission family or unrelated feature was added.
+- Source review confirms the purchase button, purchase handler, inventory save path, city restriction, survival-use handlers and workshop repair path are connected. This is a source-level audit only.
+- No Godot compile, Android export, automated workflow or in-engine test was run. Currency display, purchase/save/reload, field item use, workshop repairs, river crossings, jungle movement, city streaming, vehicles and representative missions still require the user's device test before the game can be called release-ready.
