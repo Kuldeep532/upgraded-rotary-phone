@@ -124,6 +124,8 @@ func _process(delta: float) -> void:
 	else:
 		_mobile_move_elapsed = 0.0
 		_recent_blocked_moves = 0
+		if world != null and world.is_guardian_flight_active():
+			world.move_with_joystick(Vector2.ZERO, delta)
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
