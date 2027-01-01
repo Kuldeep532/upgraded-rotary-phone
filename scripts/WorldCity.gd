@@ -2250,13 +2250,12 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 		_boarded_vehicle.position = _player_position
 		_boarded_vehicle.rotation.y = atan2(direction.x, direction.y)
 	_update_water_state()
-	_apply_water_current(delta)
 	_check_world_impact()
 	return report
 
 
 func is_player_in_water() -> bool:
-	if _inside_building or not bool(_cfg.get("river", false)):
+	if _inside_building or _flight_active or _player_position.y > 0.8 or not bool(_cfg.get("river", false)):
 		return false
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else (14.0 if current == "waterfall" else 0.0)
 	var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
@@ -2790,6 +2789,7 @@ func _process(delta: float) -> void:
 	_world_time += delta
 	_process_surface_slide(delta)
 	_process_guardian_flight(delta)
+	_apply_water_current(delta)
 	_process_endless_chunk_queue()
 	if is_free_vehicle_mode_active():
 		_free_vehicle_elapsed += delta
