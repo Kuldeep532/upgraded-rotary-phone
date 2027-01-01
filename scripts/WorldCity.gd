@@ -4747,8 +4747,13 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 			_recovered_supply_count += 1
 			cash_reward = NightriftEconomy.BUILDING_TASK_REWARD
 			GameManager.add_karma(8, "Completed a city building task")
-	# Property/cash economy has been retired; field rewards are supplies and mission progress.
-	cash_reward = 0
+	# City building operations are the city-side credit source. The building mission
+	# is marked complete below, so this payout cannot be claimed twice from this building.
+	var wallet_before_reward := GameManager.wallet_cash
+	var credits_earned := GameManager.add_wallet_cash(cash_reward)
+	if credits_earned > 0 and not GameManager.save_game():
+		GameManager.wallet_cash = wallet_before_reward
+		credits_earned = 0
 	mission_data["completed"] = true
 	_active_building_data["mission"] = mission_data
 	if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
@@ -4758,7 +4763,8 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 	var completed_building_id := String(_active_building_data.get("building_id", ""))
 	if not completed_building_id.is_empty():
 		_city_completed_buildings[completed_building_id] = mission_data.duplicate(true)
-	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. " + reward_message + " Return outside when ready."}
+	var credit_message := " Earned " + str(credits_earned) + " NIGHTRIFT Credits." if credits_earned > 0 else " No credits were added because the wallet limit was reached or the save could not be completed."
+	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. " + reward_message + credit_message + " Return outside when ready."}
 
 
 func _build_vehicle_fleet() -> void:
