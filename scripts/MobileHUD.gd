@@ -2336,7 +2336,7 @@ func show_field_loadout(loadout: Dictionary) -> void:
 	call_deferred("_announce_screen_content")
 
 
-func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
+func show_field_supply_shop(store_stock: Array[Dictionary] = [], at_checkout: bool = false) -> void:
 	var box := _open_modal("field_supply_shop")
 	box.add_child(_head("TACTICAL SUPPLY STORE", 40, ACCENT))
 	var balance_panel := PanelContainer.new()
@@ -2356,10 +2356,12 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
 	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. MY STORAGE remains available from Quick Actions anywhere, but purchases require a physical city shop visit."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
+	var loadout := GameManager.get_rescue_tool_loadout()
+	var owned_tools: Array = loadout.get("owned", [])
 	var available_items: Array[Dictionary] = store_stock
 	if available_items.is_empty():
 		var empty_stock := _label(22, Color(0.82, 0.9, 0.94))
-		empty_stock.text = "THIS STORE IS OUT OF STOCK. Visit another city shop to find the supplies you need."
+		empty_stock.text = "THIS STORE IS OUT OF STOCK. Visit another city shop to find the supplies you need." if at_checkout else "Purchases are available only at a physical city shop checkout counter. Use MY STORAGE to review and use the supplies you already own."
 		empty_stock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty_stock)
 	for item in available_items:
@@ -2389,7 +2391,12 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
 		description.text = String(item.get("description", "Field supply"))
 		content.add_child(description)
 		var stock_label := _label(19, Color(0.55, 0.85, 0.95))
-		stock_label.text = "AVAILABLE IN THIS STORE: " + str(store_quantity) if not store_stock.is_empty() else "AVAILABLE IN CITY CATALOGUE"
+		var is_unique_tool := bool(item.get("unique", false))
+		var tool_owned_or_stored := is_unique_tool and (owned_tools.has(item_id) or quantity > 0)
+		if tool_owned_or_stored:
+			stock_label.text = "ALREADY OWNED OR IN MY STORAGE"
+		else:
+			stock_label.text = "AVAILABLE IN THIS STORE: " + str(store_quantity)
 		content.add_child(stock_label)
 		var price_label := _label(21, Color(1.0, 0.86, 0.1))
 		price_label.text = "PRICE  " + str(price) + " NIGHTRIFT CREDITS"
@@ -2399,12 +2406,12 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
 		content.add_child(purchase_row)
 		var buy_one := _button("BUY 1", func(): shop_purchase_requested.emit(selected_item_id, 1), 19, 62.0)
 		buy_one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		buy_one.disabled = store_quantity < 1 and not store_stock.is_empty()
+		buy_one.disabled = (store_quantity < 1) or tool_owned_or_stored
 		buy_one.accessibility_description = "Buy one " + item_name + " for " + str(price) + " NIGHTRIFT Credits."
 		purchase_row.add_child(buy_one)
 		var buy_five := _button("BUY 5", func(): shop_purchase_requested.emit(selected_item_id, 5), 19, 62.0)
 		buy_five.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		buy_five.disabled = price * 5 > GameManager.wallet_cash or quantity + 5 > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM or (store_quantity < 5 and not store_stock.is_empty())
+		buy_five.disabled = bool(item.get("unique", false)) or tool_owned_or_stored or price * 5 > GameManager.wallet_cash or quantity + 5 > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM or store_quantity < 5
 		buy_five.accessibility_description = "Buy five " + item_name + " for " + str(price * 5) + " NIGHTRIFT Credits."
 		purchase_row.add_child(buy_five)
 		box.add_child(card)
