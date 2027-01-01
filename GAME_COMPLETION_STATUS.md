@@ -202,6 +202,7 @@ The next stage is the user-led testing pass:
 ## Offline Survivor and ownership separation — 1 January 2027
 
 - Added a shared GameModePolicy.gd so local/guest mode uses only the standalone Survivor experience; free vehicle activities and other modes are forced back to Survivor mode.
+- Restored cached profiles are now explicitly marked as offline until a fresh server sign-in succeeds; cloud save access is cleared during this fallback, so offline play cannot act as an online purchase or save authority.
 - Limited local Survivor mode to five newly started missions per local calendar day. The allowance is stored in the device save and resets on the next local date. Online-account play is not subject to this local limit.
 - Disabled property purchases, bank deposits/withdrawals, city access fees and city purchases in local/guest mode. Local saves therefore cannot create offline property ownership records that appear to compete with online purchases.
 - Removed cash rewards from local Survivor missions. Survival score, experience, levels and achievements remain the progression loop; a currency economy is not required for offline survival.
