@@ -4742,8 +4742,8 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 			_recovered_supply_count += 1
 			cash_reward = NightriftEconomy.BUILDING_TASK_REWARD
 			GameManager.add_karma(8, "Completed a city building task")
-	GameManager.add_wallet_cash(cash_reward)
-	reward_message += " You earned " + str(cash_reward) + " " + GameManager.get_currency_name() + "."
+	# Property/cash economy has been retired; field rewards are supplies and mission progress.
+	cash_reward = 0
 	mission_data["completed"] = true
 	_active_building_data["mission"] = mission_data
 	if _active_building_obstacle_index >= 0 and _active_building_obstacle_index < _building_collision_obstacles.size():
@@ -5458,14 +5458,14 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 		if not GameManager.pay_city_access_fee():
 			_player_position = _last_non_city_position
 			_sync_avatar()
-			daisy_alert_requested.emit("You need 80 NIGHTRIFT Credits for city entry. Earn money from missions or use your bank balance after withdrawing cash.")
+			daisy_alert_requested.emit("City access is free. Follow the marked route into the district.")
 			center = Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
 			if center == _endless_center_chunk:
 				return
 			requested_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
 			requested_setting = String(requested_region.get("setting", "jungle"))
 		else:
-			daisy_alert_requested.emit("City entry fee paid: 80 NIGHTRIFT Credits.")
+			daisy_alert_requested.emit("City district reached. No entry fee is required.")
 	elif requested_setting != "city":
 		_last_non_city_position = _player_position
 	_endless_center_chunk = center
