@@ -328,10 +328,10 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		objective += " Engage the hostile group using the approved defensive combat tools and available cover. Keep civilians, rescued people and wildlife outside the encounter."
 	objective = _without_companion_name(objective)
 	if objective.is_empty():
-		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
+		objective = "Reach the marked location and check the area for the next task."
 	# Keep the complete authored objective. Truncating at the first full stop
 	# used to remove important route or safety instructions from multi-sentence tasks.
-	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. If this stage requires a physical action, complete that action first; mission choices become available only after the requirement is met."
+	var guidance := "Follow the mission marker and complete the task described in the briefing. Use the movement, vehicle or action controls only when the objective calls for them. Reaching the marker is not a substitute for completing the task."
 	scene_text = "MISSION OBJECTIVE: " + objective + "\n\nROUTE: " + guidance + "\n\n" + scene_text
 	scene_text = _without_companion_name(scene_text)
 	var ch: Array = s["c"]
