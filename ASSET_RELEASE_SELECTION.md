@@ -50,3 +50,44 @@ These are selected for the current jungle, riverbank, wildlife and rescue enviro
 ## Status
 
 This is an asset shortlist and licence-aware integration record. The two CC0 packs above have been identified but are **not yet imported into the project**. No external binary assets were silently copied or claimed as installed. Godot import, Android performance and runtime behaviour still require a manual check in the Godot 4.8 project.
+
+
+## Direct download list and final character decision
+
+### Download links (GLB / JSON manifest)
+
+1. **Jungle and Rainforest Animals**
+   - Full model manifest (individual GLB links and sizes): https://3dassets.dev/api/v1/packs/rainforest-and-jungle-fauna
+   - One-file starter scene: https://cdn.3dassets.dev/assets/21700/v1/model.glb
+   - Pack page and individual downloads: https://3dassets.dev/packs/rainforest-and-jungle-fauna
+   - Published total: 40 models, 9.8 MB; CC0 1.0.
+
+2. **Swamp and Mangrove**
+   - Full model manifest (individual GLB links and sizes): https://3dassets.dev/api/v1/packs/swamp-and-mangrove
+   - One-file starter scene: https://cdn.3dassets.dev/assets/22670/v1/model.glb
+   - Pack page and individual downloads: https://3dassets.dev/packs/swamp-and-mangrove
+   - Published total: 76 models, 7.3 MB; CC0 1.0.
+
+3. **Optional forest props — do not include in the first release**
+   - Enchanted Wilds: https://ritzman99.itch.io/enchanted-wilds-free-forest
+   - Published pack size: 16 MB. Finished-game use is permitted; do not redistribute the standalone asset pack in the public repository.
+
+### Character decision: keep human characters procedural
+
+The project already has `scripts/ProceduralRanger.gd`, which builds human characters from Godot meshes and materials at runtime. It includes character-specific appearance, clothes, face, hair and equipment for the existing named cast and generic civilian/rescue roles. `scripts/WorldCity.gd` creates the player, companion/guardian actors, rescue victims and mission cast from this procedural character system.
+
+**Release decision: do not add another human character pack.** Replacing or mixing in a new model pack now would add import, rig, animation, material, size and identity-matching work, and risks changing established characters. Keep existing named characters and procedural humans; improve them through code.
+
+### Keep the game under the 200 MB target
+
+- Do not download all packs by default. Fetch only selected GLBs from each manifest.
+- Start with a small set of wildlife models that are actually used in current wildlife/rescue missions; reuse each model instance/scene where possible.
+- For wetland scenery, select only a few bank/root/plant pieces. Keep the current procedural river, water shader, foam, mist and swimming effects; do not add a second water system.
+- Avoid the 16 MB optional forest pack for the first release.
+- Do not import the complete 750-piece terrain archive until its contents are audited and the release build size is measured.
+- GLB is the preferred model format for Godot 4.8. Godot officially supports glTF 2.0 in both .gltf and .glb formats; GLB embeds mesh and textures in one file.
+- Keep total release size below 200 MB by checking the exported Android package, not by adding up compressed repository file sizes alone.
+
+### Implementation status
+
+The direct manifests and starter-scene downloads are documented here. They are not yet downloaded or imported into the repository. Human characters do not need a new pack. Asset appearance alone does not supply animation, collision, AI, navigation or mission behaviour.
