@@ -651,7 +651,7 @@ func _build() -> void:
 	_world_map_label.focus_mode = Control.FOCUS_ALL
 	world_map_content.add_child(_world_map_label)
 	var map_travel_title := _label(15, Color(0.76, 0.9, 0.86))
-	map_travel_title.text = "Travel to a nearby region"
+	map_travel_title.text = "Plan a physical route to a nearby region"
 	world_map_content.add_child(map_travel_title)
 	var travel_rows := [
 		[{"label":"North","direction":Vector2i(0, -1)}, {"label":"South","direction":Vector2i(0, 1)}],
@@ -666,16 +666,16 @@ func _build() -> void:
 			var travel_label := String(item["label"])
 			var travel_direction: Vector2i = item["direction"]
 			travel_button.text = travel_label
-			travel_button.accessibility_name = "Travel " + travel_label + " to the next region"
-			travel_button.accessibility_description = "Travel to the neighbouring generated region in this direction."
+			travel_button.accessibility_name = "Plan a route " + travel_label + " toward the next region"
+			travel_button.accessibility_description = "Set a route direction. Then close the map and physically walk, run or drive across the region boundary. This does not teleport you."
 			travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			travel_button.pressed.connect(func(): world_map_travel_requested.emit(travel_direction))
 			row.add_child(travel_button)
 			_world_map_travel_buttons.append(travel_button)
 	var return_button := Button.new()
-	return_button.text = "Return to Base Camp"
-	return_button.accessibility_name = "Return to base camp"
-	return_button.accessibility_description = "Travel back to the safe starting hub."
+	return_button.text = "Plan Route Back to Base Camp"
+	return_button.accessibility_name = "Plan a physical route back to base camp"
+	return_button.accessibility_description = "Set a return route. Close the map and physically travel back to the safe starting hub. This does not teleport you."
 	return_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return_button.pressed.connect(func(): world_map_travel_requested.emit(Vector2i(99, 99)))
 	world_map_content.add_child(return_button)
