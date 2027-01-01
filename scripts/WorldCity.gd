@@ -2277,6 +2277,9 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 	var step_distance := clampf(delta, 0.0, 0.06) * speed * vehicle_multiplier
 	var previous_position := _player_position
 	var report := move_player(direction.normalized(), step_distance)
+	if last_move_succeeded and _region_route_active and _region_route_is_return and Vector2(_player_position.x - SAFE_LOBBY_CENTER.x, _player_position.z - SAFE_LOBBY_CENTER.z).length() <= 12.0:
+		_region_route_active = false
+		_region_route_is_return = false
 	if last_move_succeeded and current == "city" and not _inside_building:
 		_ensure_city_district()
 	if last_move_succeeded and is_free_vehicle_mode_active():
@@ -5468,6 +5471,8 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 		_endless_chunks.erase(key)
 	var previous_region_seed := int(_endless_region.get("seed", -1))
 	_endless_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
+	if _region_route_active and not _region_route_is_return and center == _region_route_target_chunk:
+		_region_route_active = false
 	var region_setting := String(_endless_region.get("setting", "jungle"))
 	if SETTINGS.has(region_setting):
 		current = region_setting
