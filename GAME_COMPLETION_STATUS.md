@@ -344,3 +344,11 @@ The checklist is a manual verification plan, not a report of tests already passe
 - The existing shop screen and My Storage are catalogue-driven, so they now display the expanded item list without adding a separate purchase screen.
 - Remaining economy work: mission-specific mandatory loadout checks, cost/reward balancing and a no-softlock recovery route are still not implemented. Per-building persistent stock depletion also remains outstanding.
 - No Godot compile, Android export or in-engine/device test was run.
+
+
+## Mission-aware nearby supply generation — 1 January 2027
+
+- Added an offline deterministic mission supply planner to `scripts/NightriftEconomy.gd`. It infers practical supplies from mission family, action, title and briefing, then creates a compact seeded network of nearby shop records with map positions and on-demand stock.
+- The nearest generated shop is guaranteed to carry every supported required item for that mission; surrounding shops receive varied stock from their relevant building pools. The network is bounded to 2–8 shops and does not allocate a huge world-wide item array.
+- This is a reusable data-generation layer, not yet a fully rendered city-map feature. `Main.gd`/the live city renderer and shop screen still need to consume the returned network, show its shop markers, and use the per-shop stock for purchases. Existing global shop stock is still not persisted separately per physical store.
+- No Godot compilation, Android export or in-engine/device test was run.
