@@ -106,7 +106,7 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 		GameManager.clear_journey_checkpoint()
 		feedback.emit("The saved operation could not be restored. Your completed progress is safe; start a new operation to continue.", false)
 		return
-	story = saved_story.duplicate(true)
+	story = MissionTaskLibrary.refresh_generated_tasks(saved_story)
 	_scenes.clear()
 	for item in story.get("scenes", []):
 		if typeof(item) != TYPE_DICTIONARY:
