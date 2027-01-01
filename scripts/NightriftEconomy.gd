@@ -171,8 +171,12 @@ static func mission_supply_requirements(mission: Dictionary) -> Array[String]:
 	var task_template: Dictionary = task_value if typeof(task_value) == TYPE_DICTIONARY else {}
 	var profile_value: Variant = mission.get("scenario_profile", {})
 	var profile: Dictionary = profile_value if typeof(profile_value) == TYPE_DICTIONARY else {}
-	var family := String(mission.get("family", mission.get("task_family", mission.get("type", mission.get("category", task_template.get("family", profile.get("task_family", mission.get("mission_type", "general")))))))).to_lower()
-	var action := String(mission.get("required_action", mission.get("action", task_template.get("required_action", profile.get("required_action", ""))))).to_lower()
+	var family := String(mission.get("family", "")).to_lower()
+	if family.is_empty():
+		family = String(mission.get("task_family", mission.get("type", mission.get("category", task_template.get("family", profile.get("task_family", mission.get("mission_type", "general")))))))).to_lower()
+	var action := String(mission.get("required_action", "")).to_lower()
+	if action.is_empty():
+		action = String(mission.get("action", task_template.get("required_action", profile.get("required_action", "")))).to_lower()
 	var searchable := "%s %s %s %s %s %s %s %s" % [
 		family,
 		action,
