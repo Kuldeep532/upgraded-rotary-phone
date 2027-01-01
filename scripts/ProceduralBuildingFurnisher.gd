@@ -12,21 +12,21 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 	var rear := depth * 0.34
 	var layout: Array[Dictionary] = []
 	match building_type:
-		"home", "apartment", "hotel", "ranger_lodge", "farmhouse", "emergency_shelter":
+		"home", "apartment", "hotel", "farmhouse":
 			layout = [_item("sofa", right, front), _item("bed", right, rear), _item("cupboard", left, rear), _item("kitchen_counter", left, front)]
-		"hospital", "clinic", "pharmacy", "rescue_centre":
+		"rescue_centre":
 			layout = [_item("bed", left, rear), _item("stretcher", right, rear), _item("first_aid_kit", left, front), _item("medical_kit", right, front)]
-		"shop", "market", "restaurant", "bakery", "pharmacy", "clinic", "hospital", "workshop", "warehouse", "fuel_station":
+		"shop", "market", "restaurant", "bakery", "pharmacy", "clinic", "hospital", "workshop", "warehouse", "fuel_station", "fire", "police", "ranger_lodge", "transport", "water_treatment", "emergency_shelter":
 			layout = generate_shop_layout(building_type, width, depth, seed_value)
-		"police", "bank", "courthouse", "post_office", "data_centre", "research_lab", "weather_station", "library", "museum", "university":
+		"bank", "courthouse", "post_office", "data_centre", "research_lab", "weather_station", "library", "museum", "university":
 			layout = [_item("desk", left, rear), _item("chair", left, front), _item("filing_cabinet", right, rear), _item("computer", right, front)]
-		"fire", "workshop", "power_station", "warehouse", "factory", "water_treatment", "recycling_centre", "fuel_station":
+		"power_station", "factory", "recycling_centre":
 			layout = [_item("toolbox", left, rear), _item("fire_extinguisher", right, rear), _item("spare_tyre", left, front), _item("battery", right, front)]
 		"community":
 			layout = [_item("table", left, rear), _item("chair", right, rear), _item("water_crate", left, front), _item("radio", right, front)]
 		"school", "greenhouse":
 			layout = [_item("desk", left, rear), _item("chair", left, front), _item("books", right, rear), _item("water_bottle", right, front)]
-		"transport", "rail_station", "bus_depot", "metro_station", "parking_garage", "marina":
+		"rail_station", "bus_depot", "metro_station", "parking_garage", "marina":
 			layout = [_item("locker", left, rear), _item("radio_battery", right, rear), _item("chair", left, front), _item("radio", right, front)]
 		"temple", "heritage_temple", "meditation_hall":
 			layout = [_item("prayer_mat", left, rear), _item("oil_lamp", right, rear), _item("brass_bell", 0.0, front), _item("flower_offering", left, front), _item("water_pot", right, front)]
