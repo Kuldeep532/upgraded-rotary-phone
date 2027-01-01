@@ -1303,6 +1303,7 @@ func _on_scene(info: Dictionary) -> void:
 	_action_prompt_scene_id = ""
 	var scene_id := String(info.get("scene_id", ""))
 	_mission_sprint_elapsed = 0.0
+	_mission_vehicle_elapsed = 0.0
 	var field_challenge := String(info.get("field_challenge", ""))
 	var learning_card := String(info.get("learning_card", ""))
 	if scene_id == "s1" and int(info.get("estimated_minutes", 0)) > 0:
