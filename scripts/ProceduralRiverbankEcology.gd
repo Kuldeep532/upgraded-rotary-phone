@@ -57,7 +57,8 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, setting_name: Stri
 			if setting_name == "swamp" and tree_index % 2 == 0:
 				var log_mesh_length := rng.randf_range(1.8, 3.2)
 				var log_angle := rng.randf_range(-0.9, 0.9)
-				var log_basis := Basis(Vector3.UP, log_angle).scaled(Vector3(0.48, log_mesh_length, 0.48))
+				var log_basis := Basis(Vector3.UP, log_angle) * Basis(Vector3.FORWARD, PI * 0.5)
+				log_basis = log_basis.scaled(Vector3(0.48, log_mesh_length, 0.48))
 				fallen_logs.append(Transform3D(log_basis, base + Vector3(side * rng.randf_range(-0.5, 0.5), 0.16, rng.randf_range(-1.0, 1.0))))
 			for root_index in range(3):
 				var angle := float(root_index) * TAU / 3.0 + rng.randf_range(-0.3, 0.3)
