@@ -1247,14 +1247,14 @@ func _on_inventory_item_use_requested(item_id: String) -> void:
 	_show_world_action_result(world_result, "choice")
 
 
-func _on_shop_purchase_requested(item_id: String) -> void:
+func _on_shop_purchase_requested(item_id: String, quantity: int = 1) -> void:
 	if hud == null or world == null:
 		return
 	if String(world.current).to_lower() != "city":
 		hud.show_feedback("Travel to the city before buying field supplies.", false, 4.5)
 		hud.announce_action("The supply shop is available in the city. Your credits have not been used.")
 		return
-	var result: Dictionary = GameManager.purchase_shop_item(item_id, 1)
+	var result: Dictionary = GameManager.purchase_shop_item(item_id, quantity)
 	if bool(result.get("success", false)):
 		audio.play_cue("choice")
 		hud.show_field_supply_shop()
