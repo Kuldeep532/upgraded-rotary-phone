@@ -933,14 +933,14 @@ func _on_rescue_requested() -> void:
 	audio.play_cue("choice")
 	hud.speak("Rescue line thrown from firm ground. Pulling the volunteer to the marked safe point. Stay on firm ground.", true)
 	var rescue_completed: bool = await world.animate_bank_rescue()
-	if rescue_completed:
-		GameManager.record_rescue_completed()
-		audio.play_cue("rescue_success")
 	mission.paused = false
 	_swim_action_busy = false
-	if rescue_completed:
-		mission.register_mission_action("rescue")
+	if rescue_completed and mission.register_mission_action("rescue"):
+		GameManager.record_rescue_completed()
+		audio.play_cue("rescue_success")
 		mission.choose_safest_option()
+	elif not rescue_completed:
+		hud.speak("The rescue could not be completed. Return to the marked rescue point and try again.", true)
 
 
 
