@@ -22,6 +22,8 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 			layout = [_item("desk", left, rear), _item("chair", left, front), _item("filing_cabinet", right, rear), _item("computer", right, front)]
 		"fire", "workshop", "power_station", "warehouse", "factory", "water_treatment", "recycling_centre", "fuel_station":
 			layout = [_item("toolbox", left, rear), _item("fire_extinguisher", right, rear), _item("spare_tyre", left, front), _item("battery", right, front)]
+		"community":
+			layout = [_item("table", left, rear), _item("chair", right, rear), _item("water_crate", left, front), _item("radio", right, front)]
 		"school", "greenhouse":
 			layout = [_item("desk", left, rear), _item("chair", left, front), _item("books", right, rear), _item("water_bottle", right, front)]
 		"transport", "rail_station", "bus_depot", "metro_station", "parking_garage", "marina":
