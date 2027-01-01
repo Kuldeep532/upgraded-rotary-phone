@@ -144,3 +144,13 @@ The next stage is the user-led testing pass:
 - The economy remains offline-first and balances are not synchronized between devices. Therefore the shared ceiling is currently enforced within one device's local save, not as a server-authoritative worldwide ledger across all players.
 - The four private profile buildings still have distinct saved property records and templates, but their current location label is the shared `Global World` value. Separate physical district placement, entrances and walkable interiors remain unfinished; no specific real-world locations are assigned.
 - No Godot compile, Android export, automated workflow, or gameplay test was run.
+
+
+## Fair player economy and four-profile property assignment — 1 January 2027
+
+- Assigned a distinct private residence template to each of the four main profiles: Kuldeep — Guardian World Residence (12 floors); Kavyanshu — Sky Guardian Tower (10 floors); Kavya — Greenhaven Residence (8 floors); Sahadiya — Riverstone Adventure House (6 floors). Each profile property has its own owner profile ID, owner display name and district label, with a reusable starter resource package.
+- Removed the developer-only 1-quadrillion starting wealth and the creator-only bank, land and vehicle-fleet grants. The Kuldeep profile now follows the same normal starting wallet and bank rules as other profiles. A one-time local-save migration removes legacy creator-labelled assets and resets the old creator-only balance.
+- Removed the developer's 50% co-ownership share from player property purchases and removed the creator purchase-revenue cut. Property purchases now belong to the purchasing player profile; the developer receives no in-game revenue from them.
+- Kept the normal player wallet and bank limits and global cash-supply ceiling. Starter credits are granted under the same rules to eligible main profiles; they are not a developer-only benefit.
+- The Niharika Royal Crown Estate remains a separate queen-exclusive character property linked to the Kuldeep profile companion, not a Kuldeep-owned player property. The estate's access descriptor accepts only the queen owner role.
+- These changes are source-level economy and ownership rules. Existing saved data migration, multiplayer/account synchronization, property UI, and in-engine ownership enforcement still require gameplay validation. No compilation, Android export or gameplay test was run.
