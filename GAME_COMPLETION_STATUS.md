@@ -154,3 +154,16 @@ The next stage is the user-led testing pass:
 - Kept the normal player wallet and bank limits and global cash-supply ceiling. Starter credits are granted under the same rules to eligible main profiles; they are not a developer-only benefit.
 - The Niharika Royal Crown Estate remains a separate queen-exclusive character property linked to the Kuldeep profile companion, not a Kuldeep-owned player property. The estate's access descriptor accepts only the queen owner role.
 - These changes are source-level economy and ownership rules. Existing saved data migration, multiplayer/account synchronization, property UI, and in-engine ownership enforcement still require gameplay validation. No compilation, Android export or gameplay test was run.
+
+
+
+## Online save sync and mission travel follow-up — 1 January 2027
+
+- Added `public.game_player_saves` to the connected Supabase project. Row Level Security is enabled; authenticated players can read, insert and update only the row whose `user_id` equals their own authenticated user ID. Anonymous access is revoked.
+- Added signed-in save restore and backup in `autoload/GameManager.gd`. A newly signed-in player compares local and cloud save timestamps; the newer snapshot is retained. Later successful local saves are queued for cloud backup. Guest play remains device-local.
+- `scripts/AccountGate.gd` now supplies the authenticated session to the save manager and clears cloud access when the player chooses Guest.
+- Mission task templates now include island-survival and physical island-extraction task sequences, and vehicle action matching recognises driving, boarding, boating, docking and leaving a vehicle. This expands task generation but does not yet make a standalone Battle Royale mode playable.
+- The player guide now documents first-login Level 1 (Trail Scout), existing-save restoration, cloud backup and the current region-travel limitation.
+- The Supabase table and its three owner-only RLS policies were checked after migration. Runtime Godot sign-in, restore, upload and offline-reconnect behaviour have not been exercised; no build or gameplay test was run.
+- Remaining before claiming full online synchronization: runtime validation on-device, robust conflict handling for simultaneous multi-device sessions, and server-authoritative validation of economy and mission rewards. The current cloud save is a private backup snapshot, not an anti-cheat ledger.
+- The requested Call of Duty-style island survival/battle-royale mode is not yet a playable menu mode. Its match timer, island boundary, shrinking safe area, transport/extraction availability and quit/resume rules still need full integration. Do not treat the island task templates as completion of that mode.
