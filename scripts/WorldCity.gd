@@ -1210,7 +1210,7 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 	_avatar_moving_timer = 0.0
 	last_move_succeeded = true
 	_sync_avatar()
-	return "Guardian Flight is active. Keep the movement control held to steer and stay aloft. Releasing it removes lift, so gravity will bring you down onto the ground, rocks or water below. Steer toward a clear landing area before releasing.";
+	return "Guardian Flight is active. Keep the movement control held to steer and stay aloft. Releasing it removes lift, so gravity will bring you down onto the ground, rocks or water below. Steer toward a clear landing area before releasing."
 
 
 func _process_guardian_flight(delta: float) -> void:
@@ -2185,6 +2185,9 @@ func _move_on_trail(direction: Vector2, distance: float) -> String:
 		proposed.y = 0.0
 	else:
 		proposed.y = float(next_nearest["point"].y)
+	var trail_slip_report := _try_start_surface_slide(_player_position, proposed)
+	if not trail_slip_report.is_empty():
+		return trail_slip_report
 	_player_position = proposed
 	last_move_succeeded = true
 	_sync_avatar()
