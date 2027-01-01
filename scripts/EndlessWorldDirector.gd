@@ -729,6 +729,26 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 			],
 			"tip":"In a real emergency, call local emergency services and trained responders. Do not enter floodwater, unstable slopes or dangerous wildlife areas."
 		})
+	# A generated field operation must include real movement, not only a marker and dialogue.
+	# Every third peaceful operation contains a measured sprint segment.
+	if posmod(sequence, 3) == 0 and not scenes.is_empty():
+		scenes[0]["required_action"] = "sprint"
+		scenes[0]["objective"] = "Sprint along the marked safe route to reach the field operation area."
+		scenes[0]["text"] = String(scenes[0].get("text", "")) + " FIELD RUN: Keep moving with the joystick pushed toward its outer edge until the sprint segment is complete. Reaching the marker alone does not complete this task."
+	# The two rare movement missions require the matching power to be used successfully.
+	for scene_index in range(scenes.size()):
+		var movement_scene: Dictionary = scenes[scene_index]
+		if String(movement_scene.get("id", "")) != "s3":
+			continue
+		if mission_type.contains("teleport"):
+			movement_scene["required_action"] = "teleport"
+			movement_scene["objective"] = "Use Guardian Teleport to cross the marked broken route and reach the rescue side."
+			movement_scene["text"] = String(movement_scene.get("text", "")) + " MOVEMENT CHECK: Activate Guardian Teleport only at this marked crossing. The operation cannot advance until the teleport succeeds."
+		elif mission_type.contains("flight"):
+			movement_scene["required_action"] = "flight"
+			movement_scene["objective"] = "Use Skybreak Flight to reach the marked high canopy rescue platform and land safely."
+			movement_scene["text"] = String(movement_scene.get("text", "")) + " MOVEMENT CHECK: Activate Skybreak Flight for this marked rescue route. The operation cannot advance until the flight and landing succeed."
+		scenes[scene_index] = movement_scene
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
 		"title":"NIGHTRIFT Operation %d: %s" % [sequence, place],
