@@ -59,3 +59,11 @@ This is source-level route coverage, not a claim that every mission has been exe
 Supply collection is now a first-class generated mission action. Mission task generation recognizes explicit supply-crate collection objectives and pickup action aliases, binds them to the live Collect control, and records them as action-bound tasks rather than leaving them as generic mission-flow stages. The mission controller also gives a clear completion message after a successful pickup action. Delivery remains a separate task: collecting cargo does not complete the later destination hand-off.
 
 This is a source-level task/action connection. It does not certify that every authored supply objective has a matching crate placed in every generated world; in-engine mission play remains necessary for that check.
+
+## Reusable field-mission family integration — 1 January 2027
+
+The shared mission task library now has dedicated reusable task templates for six previously broad or under-specified families: companion care, plant and nursery care, cave exploration, storm safety, community assistance and field engineering. Mission titles and live scene briefings can resolve into these families, and generated tasks retain the same per-scene variation profile and automatic scene-to-task mapping as the existing catalogue.
+
+These six families are connected to the existing physical-site inspection action. The live inspection handler accepts each family, and the mission controller supplies a family-specific completion announcement. This uses the existing world interaction and mission marker rather than inventing new controls or claiming unsupported mechanics.
+
+Source-level wiring is complete. It has not been compiled or exercised in Godot; actual world props, companion responses, plant interactions, cave routes, storm shelters and engineering objects still need representative in-game verification. No Android build or screen-reader gameplay test was run.
