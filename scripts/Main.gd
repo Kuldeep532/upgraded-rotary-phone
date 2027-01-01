@@ -1091,8 +1091,8 @@ func _on_station_service_requested(service_id: String) -> void:
 		return
 	var result := world.perform_station_service(service_id)
 	if bool(result.get("success", false)) and service_id == "shop_counter":
-		hud.show_field_supply_shop()
-		hud.announce_action("Shop checkout opened. Choose the supplies you need and confirm the quantity.")
+		hud.show_field_supply_shop(world.get_active_shop_stock())
+		hud.announce_action("Shop checkout opened. Available shelf stock is shown. Choose supplies and confirm the quantity.")
 		return
 	if bool(result.get("success", false)) and service_id in ["building_handoff", "building_delivery"] and mission.required_action_for_current_scene() in ["repair", "construction", "engineering", "delivery"]:
 		# These reusable field-work tasks count only after the actual work and
@@ -1258,11 +1258,16 @@ func _on_shop_purchase_requested(item_id: String, quantity: int = 1) -> void:
 		hud.show_feedback("Travel to the city before buying field supplies.", false, 4.5)
 		hud.announce_action("The supply shop is available in the city. Your credits have not been used.")
 		return
+	if not world.has_active_shop_stock(item_id, quantity):
+		hud.show_feedback("This store does not have enough of that item in stock. Check another shop or choose a smaller quantity.", false, 4.5)
+		hud.announce_action("That item is unavailable in this store. Your credits have not been used.")
+		return
 	var result: Dictionary = GameManager.purchase_shop_item(item_id, quantity)
 	if bool(result.get("success", false)):
+		world.consume_active_shop_stock(item_id, quantity)
 		audio.play_cue("choice")
-		hud.show_field_supply_shop()
-		hud.announce_action(String(result.get("message", "Supply purchased.")) + " Remaining credits: " + str(GameManager.wallet_cash) + ".")
+		hud.show_field_supply_shop(world.get_active_shop_stock())
+		hud.announce_action(String(result.get("message", "Supply purchased.")) + " Store stock updated. Remaining credits: " + str(GameManager.wallet_cash) + ".")
 	else:
 		hud.show_feedback(String(result.get("message", "Purchase unavailable.")), false, 4.5)
 		hud.announce_action(String(result.get("message", "Purchase unavailable.")))
