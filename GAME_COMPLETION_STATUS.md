@@ -324,3 +324,14 @@ The checklist is a manual verification plan, not a report of tests already passe
 - NIGHTRIFT Credits continue to be earned through completed jungle survival runs and city building missions. The existing purchase flow deducts credits, adds the selected quantity to personal storage and rolls back the deduction if saving fails.
 - Flying and teleport powers remain governed by their existing account, profile and mission-context restrictions. This pass does not grant unrestricted travel powers or claim that they can be used as a general shortcut to the store.
 - Source files were re-fetched after the changes. No Godot compilation, Android export or device gameplay test was run.
+
+## Physical city shop interiors and checkout counters — 1 January 2027
+
+- Added the shared `nightrift_city_shop_v2` interior kit with eight deterministic floor-plan variants selected from the building/city seed.
+- Routed all supported city supply-shop building types (shop, market, restaurant, bakery, pharmacy, clinic, hospital, workshop, warehouse, fuel station, fire, police, ranger lodge, transport, water treatment and emergency shelter) through the shared shop layout generator.
+- Each generated shop layout includes a checkout counter, shelves and customer/display tables; medical buildings receive a medical display, and workshops/warehouses receive a parts table.
+- Added visible 3D checkout-counter and table props. The counter has a distinct top terminal so it is recognisable as the point of sale.
+- Connected proximity to the physical counter to the existing shop checkout screen. The existing credit deduction, inventory stack limits and save rollback remain the purchase authority.
+- The layouts are deterministic variations, not sixteen hand-built city maps. Per-building stock depletion and a unique persisted inventory for each shop are not yet implemented.
+- The purchase flow is still not a mandatory mission-loadout gate. A mission-aware supply-cost/reward calculation and a no-softlock earning path remain outstanding. Do not describe mandatory purchases or automatic credit sufficiency as complete.
+- Source updates only. No Godot compilation, Android export or in-engine/device test was run.
