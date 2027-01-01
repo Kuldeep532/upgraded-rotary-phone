@@ -6257,7 +6257,7 @@ func pickup_nearby_weapon() -> Dictionary:
 			continue
 		if _player_position.distance_to(node.position) > 4.2:
 			continue
-		var choices := ["Ranger Sidearm","Ranger Carbine","Ranger Shotgun","Guardian Pulse Launcher"]
+		var choices := ["Ranger Sidearm","Ranger Carbine","Ranger Shotgun","Guardian Pulse Launcher","Ranger Bow","Rescue Net Launcher"]
 		var weapon_name := String(choices[randi_range(0, choices.size() - 1)])
 		if not _owned_weapons.has(weapon_name):
 			_owned_weapons.append(weapon_name)
