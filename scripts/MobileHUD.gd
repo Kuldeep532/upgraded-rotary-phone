@@ -2282,7 +2282,7 @@ func show_field_inventory() -> void:
 	call_deferred("_announce_screen_content")
 
 
-func show_field_supply_shop() -> void:
+func show_field_supply_shop(store_stock: Array[Dictionary] = []) -> void:
 	var box := _open_modal("field_supply_shop")
 	box.add_child(_head("TACTICAL SUPPLY STORE", 40, ACCENT))
 	var balance_panel := PanelContainer.new()
@@ -2302,12 +2302,18 @@ func show_field_supply_shop() -> void:
 	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. MY STORAGE remains available from Quick Actions anywhere, but purchases require a physical city shop visit."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
-	for item in GameManager.get_shop_catalog():
+	var available_items: Array[Dictionary] = []
+	if store_stock.is_empty():
+		available_items = GameManager.get_shop_catalog()
+	else:
+		available_items = store_stock
+	for item in available_items:
 		var item_id := String(item.get("id", ""))
 		var selected_item_id := item_id
 		var item_name := String(item.get("name", item_id))
 		var price := maxi(0, int(item.get("price", 0)))
 		var quantity := maxi(0, int(inventory.get(item_id, 0)))
+		var store_quantity := maxi(0, int(item.get("quantity", 0)))
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", _box(Color(0.035, 0.055, 0.075), Color(0.22, 0.38, 0.48), 2, 12, 12))
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2327,6 +2333,9 @@ func show_field_supply_shop() -> void:
 		var description := _label(18, Color(0.76, 0.84, 0.9))
 		description.text = String(item.get("description", "Field supply"))
 		content.add_child(description)
+		var stock_label := _label(19, Color(0.55, 0.85, 0.95))
+		stock_label.text = "AVAILABLE IN THIS STORE: " + str(store_quantity) if not store_stock.is_empty() else "AVAILABLE IN CITY CATALOGUE"
+		content.add_child(stock_label)
 		var price_label := _label(21, Color(1.0, 0.86, 0.1))
 		price_label.text = "PRICE  " + str(price) + " NIGHTRIFT CREDITS"
 		content.add_child(price_label)
@@ -2335,11 +2344,12 @@ func show_field_supply_shop() -> void:
 		content.add_child(purchase_row)
 		var buy_one := _button("BUY 1", func(): shop_purchase_requested.emit(selected_item_id, 1), 19, 62.0)
 		buy_one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buy_one.disabled = store_quantity < 1 and not store_stock.is_empty()
 		buy_one.accessibility_description = "Buy one " + item_name + " for " + str(price) + " NIGHTRIFT Credits."
 		purchase_row.add_child(buy_one)
 		var buy_five := _button("BUY 5", func(): shop_purchase_requested.emit(selected_item_id, 5), 19, 62.0)
 		buy_five.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		buy_five.disabled = price * 5 > GameManager.wallet_cash or quantity + 5 > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM
+		buy_five.disabled = price * 5 > GameManager.wallet_cash or quantity + 5 > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM or (store_quantity < 5 and not store_stock.is_empty())
 		buy_five.accessibility_description = "Buy five " + item_name + " for " + str(price * 5) + " NIGHTRIFT Credits."
 		purchase_row.add_child(buy_five)
 		box.add_child(card)
