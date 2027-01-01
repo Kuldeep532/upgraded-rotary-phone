@@ -619,11 +619,11 @@ func play_footstep(surface: String = "dirt") -> void:
 	var low := 72.0
 	var grit := 0.0
 	match profile:
-		"mud", "muddy", "wet_soil":
+		"mud", "muddy", "wet_soil", "slick_mud":
 			gain = 0.32
 			low = 58.0
 			grit = 0.22
-		"stone", "paved", "rock":
+		"stone", "paved", "rock", "slick_rock":
 			gain = 0.30
 			low = 145.0
 			grit = 0.10
