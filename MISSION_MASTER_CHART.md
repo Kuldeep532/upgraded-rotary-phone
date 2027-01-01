@@ -1,6 +1,6 @@
 # NIGHTRIFT — Mission Master Chart
 
-Updated: 1 January 2027
+Updated: 1 January 2027 — mission flow continuation
 
 This is the single reference chart for mission-system scope and current verification. It separates implemented source features from work that still needs an actual device/gameplay check.
 
@@ -17,6 +17,7 @@ This is the single reference chart for mission-system scope and current verifica
 | Water and island operations | Supervised swimming, water rescue, island survival and island extraction templates are present | Partly integrated | Confirm safe entry/exit, island stay rules and a real extraction route |
 | Exploration and field work | Search, wildlife observation, survey, puzzle, parkour, repair, construction and delivery templates are present | Source content present | Confirm required world objects and interactions spawn for each task |
 | Mission rewards | Completed operations and building field tasks can award NIGHTRIFT Credits and progress | Source logic present | Check reward amounts, repeat claims and save persistence |
+| Final extraction task | The final extraction stage is appended to the live mission scene list and generated-task list, receives a scene-map entry and audit counts, and requires inspection at the physical extraction site before hand-off | Source logic updated | Confirm the extraction marker appears and the inspect/hand-off sequence completes in-game |
 | Mission interface | Operation header, stage progress, objective, route/map, contextual actions and extraction status are described by a shared interface blueprint | Blueprint present | Check mobile layout, screen-reader order and live HUD updates |
 | Save and resume | Mission progress is included in the game save flow | Integration present | Test pause, quit, reload and interrupted-operation recovery |
 | Island Survival Mode | Island task templates exist | Not a complete standalone mode | A dedicated mode entry, match lifecycle, island lock-in, timer and extraction/quit rules are still required |
@@ -30,7 +31,7 @@ This prevents a mission stage from waiting forever for an action name that the g
 
 ## Mission completion rule
 
-A mission choice is not a mission completion shortcut. The player must reach the required location, perform the applicable field action or contextual interaction, follow the next objective and complete any required extraction or hand-off. Optional challenges may be skipped only where the mission marks them optional.
+A mission choice is not a mission completion shortcut. The player must reach the required location, perform the applicable field action or contextual interaction, follow the next objective and complete any required extraction or hand-off. The final extraction is itself a generated task and requires a real inspection at the extraction site before the hand-off choice is accepted. Optional challenges may be skipped only where the mission marks them optional.
 
 ## Verification note
 
