@@ -344,6 +344,8 @@ func _ready() -> void:
 	hud.building_requested.connect(_on_building_requested)
 	hud.station_service_requested.connect(_on_station_service_requested)
 	hud.weapon_cycle_requested.connect(_on_weapon_cycle_requested)
+	hud.weapon_loadout_requested.connect(_on_weapon_loadout_requested)
+	hud.weapon_select_requested.connect(_on_weapon_select_requested)
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
 	hud.rest_requested.connect(_on_rest_requested)
@@ -1201,6 +1203,20 @@ func _on_weapon_cycle_requested() -> void:
 	_show_world_action_result(world.cycle_weapon(), "click")
 
 
+func _on_weapon_loadout_requested() -> void:
+	if world == null or hud == null:
+		return
+	hud.show_field_loadout(world.get_weapon_loadout())
+
+
+func _on_weapon_select_requested(weapon_name: String) -> void:
+	if world == null or hud == null:
+		return
+	var result := world.select_weapon(weapon_name)
+	hud.show_field_loadout(world.get_weapon_loadout())
+	hud.announce_action(String(result.get("message", "Field loadout updated.")))
+
+
 func _on_eat_requested() -> void:
 	if world == null or not mission.active or hud._blocked or hud._decision_active or mission.paused or _swim_action_busy:
 		return
@@ -1230,6 +1246,16 @@ func _on_rest_requested() -> void:
 
 func _on_inventory_item_use_requested(item_id: String) -> void:
 	if hud == null or hud._decision_active or mission == null or not mission.active or mission.paused:
+		return
+	var catalogue_item := NightriftEconomy.shop_item(item_id)
+	if String(catalogue_item.get("use", "")) == "weapon_unlock":
+		var tool_result: Dictionary = GameManager.use_shop_item(item_id)
+		if bool(tool_result.get("success", false)):
+			world.reload_rescue_tool_loadout()
+		hud.close_modal()
+		_show_world_action_result(tool_result, "choice")
+		if bool(tool_result.get("success", false)):
+			hud.show_field_loadout(world.get_weapon_loadout())
 		return
 	if item_id == "repair_kit":
 		hud.close_modal()
