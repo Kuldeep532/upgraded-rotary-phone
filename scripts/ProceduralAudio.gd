@@ -669,11 +669,11 @@ func play_movement_step(surface: String = "dirt", pace: String = "walk") -> void
 	var texture_gain := 0.20
 	var surface_grit := 0.18
 	match profile:
-		"mud", "muddy", "wet_soil":
+		"mud", "muddy", "wet_soil", "slick_mud":
 			base_frequency = 56.0
 			texture_gain = 0.25
 			surface_grit = 0.34
-		"stone", "paved", "rock":
+		"stone", "paved", "rock", "slick_rock":
 			base_frequency = 142.0
 			texture_gain = 0.24
 			surface_grit = 0.12
@@ -716,7 +716,7 @@ func play_movement_step(surface: String = "dirt", pace: String = "walk") -> void
 	_voice(frequency, pace_duration, texture_gain * pace_gain, 0.0, 4)
 	_recorded_footstep_count += 1
 	if _recorded_footstep_count % 3 == 0 and movement == "walk":
-		if profile in ["dirt", "grass", "leaves", "mud", "muddy"]:
+		if profile in ["dirt", "grass", "leaves", "mud", "muddy", "slick_mud"]:
 			_play_natural("res://assets/sounds/mixkit-footsteps-in-the-forest-ground-1230.wav", 0.14)
 	_voice(frequency * (1.55 + float(variant % 5) * 0.035), pace_duration * 0.62, texture_gain * 0.24, timing_variation, 8)
 	_voice(360.0 + float(variant % 17) * 19.0, pace_duration * 0.48, texture_gain * surface_grit, timing_variation + 0.008, 4)
