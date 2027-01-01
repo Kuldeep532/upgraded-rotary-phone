@@ -1221,7 +1221,8 @@ func _on_inspect_requested() -> void:
 			hud.show_feedback(delivery_hint, false, 5.0)
 			hud.announce_action(delivery_hint)
 			return
-		mission.register_mission_action("delivery")
+		if mission.register_mission_action("delivery"):
+			world.consume_delivery_supply_for_handoff()
 	elif required_action in ["search", "observation", "wildlife", "exploration", "evacuation", "interact"]:
 		mission.register_mission_action("inspect")
 	# Choices open only at the physical site. The world pauses until a choice is made.
