@@ -4349,6 +4349,10 @@ func _ensure_city_district(force: bool = false) -> void:
 	for entry in district_entries:
 		var building: Dictionary = entry
 		var building_id := String(building.get("building_id", ""))
+		if not _city_completed_buildings.has(building_id):
+			var saved_mission := GameManager.get_city_building_mission(building_id)
+			if not saved_mission.is_empty():
+				_city_completed_buildings[building_id] = saved_mission
 		if _city_completed_buildings.has(building_id):
 			building["mission"] = _city_completed_buildings[building_id].duplicate(true)
 		_building_collision_obstacles.append(building)
@@ -4938,6 +4942,7 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 		var rescue_building_id := String(_active_building_data.get("building_id", ""))
 		if not rescue_building_id.is_empty():
 			_city_completed_buildings[rescue_building_id] = mission_data.duplicate(true)
+			GameManager.save_city_building_mission(rescue_building_id, mission_data)
 		return {"success":true,"message":"You reached the person and completed the rescue contact. The person is now ready to leave with you. Guide them to the front entrance and use Confirm Safe Handoff to finish this building mission."}
 	if mission_kind == "rescue" and int(mission_data.get("rescue_stage", 0)) == 1 and service_id != "building_handoff":
 		return {"success":false,"message":"Take the rescued person to the front entrance and confirm the safe hand-off."}
@@ -4968,6 +4973,7 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 		var delivery_building_id := String(_active_building_data.get("building_id", ""))
 		if not delivery_building_id.is_empty():
 			_city_completed_buildings[delivery_building_id] = mission_data.duplicate(true)
+			GameManager.save_city_building_mission(delivery_building_id, mission_data)
 		var task_message := "You collected the marked supplies."
 		match mission_kind:
 			"repair":
@@ -5025,6 +5031,7 @@ func _complete_active_building_mission(service_id: String) -> Dictionary:
 	var completed_building_id := String(_active_building_data.get("building_id", ""))
 	if not completed_building_id.is_empty():
 		_city_completed_buildings[completed_building_id] = mission_data.duplicate(true)
+		GameManager.save_city_building_mission(completed_building_id, mission_data)
 	var credit_message := " Earned " + str(credits_earned) + " NIGHTRIFT Credits." if credits_earned > 0 else " No credits were added because the wallet limit was reached or the save could not be completed."
 	return {"success":true,"message":mission_title + " completed in " + building_name + ". The objective is recorded. " + reward_message + credit_message + " Return outside when ready."}
 
@@ -5874,6 +5881,10 @@ func _build_endless_chunk(region: Dictionary) -> Node3D:
 			var building_id := "endless|%d|%d|%d" % [int(region.get("chunk_x", 0)), int(region.get("chunk_z", 0)), building_index]
 			building_data["building_id"] = building_id
 			building_data["endless_region_key"] = chunk.name
+			if not _city_completed_buildings.has(building_id):
+				var saved_endless_mission := GameManager.get_city_building_mission(building_id)
+				if not saved_endless_mission.is_empty():
+					_city_completed_buildings[building_id] = saved_endless_mission
 			if _city_completed_buildings.has(building_id):
 				building_data["mission"] = _city_completed_buildings[building_id].duplicate(true)
 			_building_collision_obstacles.append(building_data)
