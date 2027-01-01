@@ -14,85 +14,8 @@ const VEHICLE_TEMPLATES := [
 	{"id":"canopy_utility_rover","class":"utility_vehicle","inspiration":"compact forest service rover","drive":"offroad"}
 ]
 
-const CITY_MISSION_HOOKS := ["river-island house rescue","temple courtyard evacuation","skybridge vehicle pursuit","under-bridge boat rescue","rooftop medical extraction","market street motorcycle delivery","flooded metro access rescue","river ferry emergency escort","tower lift power restoration","night temple festival crowd safety","canal-side missing person search","high-rise fire escape support","river-wall repair under rising water","island clinic supply run","bridge racing time trial","waterfront wildlife rescue"]
-
-static func _pick(items: Array, index: int) -> Variant:
-	return items[posmod(index, items.size())] if not items.is_empty() else {}
-
-static func city_for(seed_value: int, city_index: int = 0) -> Dictionary:
-	var index := posmod(abs(seed_value) + city_index, CITY_ARCHETYPES.size())
-	var city: Dictionary = CITY_ARCHETYPES[index].duplicate(true)
-	city["city_index"] = city_index
-	city["seed"] = seed_value
-	city["river_island_homes_enabled"] = true
-	city["river_sides_both_sides"] = true
-	city["temple_template_count"] = int(city.get("temples", 4))
-	city["mission_hooks"] = CITY_MISSION_HOOKS.duplicate()
-	return city
-
-static func building_for(seed_value: int, landmark_slot: int, need: String = "mixed_use") -> Dictionary:
-	var index := 0 if need == "unique_korba_river" else posmod(abs(seed_value) + landmark_slot, BUILDING_TEMPLATES.size())
-	# Ordinary generated slots can never instantiate the 1,000-floor landmark.
-	# Only the explicit unique_korba_river request can select that template.
-	if index == 0 and need != "unique_korba_river":
-		index = 1
-	var building: Dictionary = BUILDING_TEMPLATES[index].duplicate(true)
-	if index == 0:
-		building["display_name"] = "Hasdeo Royal Estate"
-		building["is_unique_world_landmark"] = true
-		building["floor_streaming_required"] = true
-		building["owner_roles"] = ["primary_owner", "guardian"]
-		building["public_ownership_transfer"] = false
-	else:
-		building["display_name"] = String(building["id"]).replace("_", " ").capitalize()
-	building["need"] = need
-	building["landmark_slot"] = landmark_slot
-	return building
-
-
 static func vehicle_for(seed_value: int, vehicle_index: int) -> Dictionary:
 	var vehicle: Dictionary = VEHICLE_TEMPLATES[posmod(abs(seed_value) + vehicle_index, VEHICLE_TEMPLATES.size())].duplicate(true)
 	vehicle["variant_index"] = vehicle_index
 	vehicle["paint_variant"] = posmod(abs(seed_value * 31 + vehicle_index * 17), 12)
 	return vehicle
-
-static func world_pack(seed_value: int, region: Dictionary, mission_sequence: int) -> Dictionary:
-	var city_enabled := bool(region.get("is_city", false)) or String(region.get("region_class", "")).to_lower() == "city" or String(region.get("setting", "")).to_lower().contains("city")
-	var city := city_for(seed_value, mission_sequence) if city_enabled else {}
-	var buildings: Array = []
-	# Landmark distribution is sparse: the 1,000-floor tower is not repeated as filler.
-	for slot in range(5):
-		var need := ["mixed_use","housing","services","temple_or_civic","street_frontage"][slot]
-		buildings.append(building_for(seed_value + slot * 13, slot, need))
-	var vehicles: Array = []
-	for i in range(9):
-		vehicles.append(vehicle_for(seed_value, i + mission_sequence))
-	return {
-		"world_expansion_version": 1,
-		"city_archetype": city,
-		"river_island_homes": city_enabled,
-		"river_banks_both_sides": city_enabled,
-		"temple_generation": {"enabled":city_enabled,"count":int(city.get("temples",0)),"uses_reusable_template":true},
-		"building_templates": BUILDING_TEMPLATES.duplicate(true),
-		"selected_building_instances": buildings,
-		"mega_building_policy": "exactly_one_final_48_floor_richest_landmark_in_korba_hasdeo_river_scene",
-		"korba_river_landmark": {
-			"enabled": city_enabled,
-			"count": 1 if city_enabled else 0,
-			"river": "Hasdeo",
-			"city_anchor_latitude": 22.3595,
-			"city_anchor_longitude": 82.7501,
-			"owner_roles": ["primary_owner", "guardian"],
-			"public_ownership_transfer": false,
-			"floor_streaming_required": true,
-			"floor_count": 48,
-			"purchase_price_credits": 1000000000000000,
-			"wealth_tier": "richest_property_in_game",
-			"purchase_required": true,
-			"max_active_floor_bands": 1
-		},
-		"vehicle_templates": VEHICLE_TEMPLATES.duplicate(true),
-		"available_vehicle_variants": vehicles,
-		"motorcycles_enabled": true,
-		"generation_mode": "seeded_on_demand"
-	}
