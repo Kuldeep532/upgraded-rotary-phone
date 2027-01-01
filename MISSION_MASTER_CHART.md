@@ -52,3 +52,10 @@ This is a source-level completion improvement only. No Godot compile, Android bu
 Every normalized non-final mission stage now receives a sequential continuation route when its authored choices do not include the next stage. Existing valid branches are preserved; the continuation route is added as a safe fallback so later stages cannot become unreachable solely because a generated choice list omitted its forward link. The repair audit records the number of sequential links and whether every non-final stage has a forward route.
 
 This is source-level route coverage, not a claim that every mission has been executed in Godot. Runtime movement, action completion, physical extraction and Android play still require the user's manual gameplay verification.
+
+
+## Supply pickup task connection — 1 January 2027
+
+Supply collection is now a first-class generated mission action. Mission task generation recognizes explicit supply-crate collection objectives and pickup action aliases, binds them to the live Collect control, and records them as action-bound tasks rather than leaving them as generic mission-flow stages. The mission controller also gives a clear completion message after a successful pickup action. Delivery remains a separate task: collecting cargo does not complete the later destination hand-off.
+
+This is a source-level task/action connection. It does not certify that every authored supply objective has a matching crate placed in every generated world; in-engine mission play remains necessary for that check.
