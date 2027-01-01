@@ -755,74 +755,18 @@ func bind_economy_to_account(account_username: String) -> void:
 	save_game()
 
 
-func grant_main_profile_starter_package(account_key: String = "") -> void:
-	var clean_account := account_key.strip_edges().to_lower()
-	if clean_account.is_empty():
-		clean_account = _active_economy_key
-	var profile_id := normalize_avatar_id(String(settings.get("avatar", "")))
-	if NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES.has(clean_account):
-		profile_id = clean_account
-	if not NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES.has(profile_id):
-		return
-	var account: Dictionary = economy_accounts.get(clean_account, {})
-	if String(account.get("starter_grant_profile_id", "")) == profile_id:
-		return
-	var building: Dictionary = NightriftEconomy.MAIN_PROFILE_BUILDING_TEMPLATES[profile_id].duplicate(true)
-	building["city"] = "Global World"
-	building["owned"] = true
-	building["owner"] = clean_account
-	building["owner_profile_id"] = profile_id
-	building["owner_display"] = String(building.get("owner_display", profile_id.capitalize()))
-	building["district"] = String(building.get("district", "Global World"))
-	building["price"] = 1_000_000_000
-	building["template_id"] = "main_profile_private_building_v2"
-	building["ownership_type"] = "profile_private_residence"
-	building["transferable"] = true
-	building["starter_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
-	var properties := get_owned_properties()
-	var already_has_building := false
-	for item in properties:
-		if String(item.get("id", "")) == String(building.get("id", "")):
-			already_has_building = true
-			break
-	if not already_has_building:
-		properties.append(building)
-		settings["owned_properties"] = properties
-		var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
-		var world_room := get_remaining_global_cash_supply()
-		var starter_credit_grant := mini(NightriftEconomy.MAIN_PROFILE_STARTER_CREDITS, mini(profile_room, world_room))
-		wallet_cash += starter_credit_grant
-		building["starter_credits_granted"] = starter_credit_grant
-	settings["profile_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
-	account["wallet_cash"] = wallet_cash
-	account["bank_balance"] = bank_balance
-	account["bank_account_id"] = bank_account_id
-	account["owned_properties"] = properties.duplicate(true)
-	account["profile_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
-	account["starter_grant_profile_id"] = profile_id
-	economy_accounts[clean_account] = account
+func grant_main_profile_starter_package(_account_key: String = "") -> void:
+	# Building ownership and large starter-credit grants have been retired.
+	settings.erase("owned_properties")
+	settings.erase("profile_resources")
 
 
-func get_property_catalog(city: String = "Korba") -> Array[Dictionary]:
-	var offers: Array[Dictionary] = []
-	for template in NightriftEconomy.PROPERTY_CATALOG:
-		var offer := NightriftEconomy.generated_property(String(template.get("id", "")), city, abs(hash(city + ":" + String(template.get("id", "")))))
-		if not offer.is_empty():
-			offers.append(offer)
-	return offers
+func get_property_catalog(_city: String = "Korba") -> Array[Dictionary]:
+	return []
 
 
-func get_owned_properties(username: String = "") -> Array[Dictionary]:
-	var active_username := String(settings.get("account_username", "")).strip_edges().to_lower()
-	if username.strip_edges().to_lower() not in ["", active_username]:
-		return []
-	var stored: Variant = settings.get("owned_properties", [])
-	var result: Array[Dictionary] = []
-	if typeof(stored) == TYPE_ARRAY:
-		for item in stored:
-			if typeof(item) == TYPE_DICTIONARY:
-				result.append(item.duplicate(true))
-	return result
+func get_owned_properties(_username: String = "") -> Array[Dictionary]:
+	return []
 
 
 func get_property_net_worth() -> int:
@@ -851,45 +795,6 @@ func record_offline_survivor_mission_start() -> void:
 
 func get_offline_survivor_missions_remaining() -> int:
 	return GameModePolicy.missions_remaining(settings)
-
-
-func purchase_property(property_id: String, city: String = "Korba") -> bool:
-	# Local Survivor saves cannot create shared-looking ownership records.
-	# Purchases are reserved for authenticated online play.
-	if is_offline_survivor_mode():
-		return false
-	var offer: Dictionary = {}
-	for item in get_property_catalog(city):
-		if String(item.get("id", "")) == property_id:
-			offer = item
-			break
-	if offer.is_empty():
-		return false
-	for owned in get_owned_properties():
-		if String(owned.get("catalog_id", "")) == property_id and String(owned.get("city", "")) == city:
-			return false
-	var price := int(offer.get("price", 0))
-	if price <= 0 or wallet_cash < price:
-		return false
-	wallet_cash -= price
-	offer["id"] = "property-" + str(abs(hash("%s:%s:%d" % [_active_economy_key, city, Time.get_unix_time_from_system()])))
-	offer["catalog_id"] = property_id
-	offer["owned"] = true
-	offer["owner"] = _active_economy_key
-	offer["ownership_type"] = "player_owned"
-	offer["transferable"] = true
-	var owned_properties := get_owned_properties()
-	owned_properties.append(offer)
-	settings["owned_properties"] = owned_properties
-	economy_accounts[_active_economy_key] = {
-		"wallet_cash": wallet_cash,
-		"bank_balance": bank_balance,
-		"bank_account_id": bank_account_id,
-		"owned_properties": owned_properties.duplicate(true)
-	}
-	# Property payments leave the buyer's balance; no developer account receives a cut.
-	save_game()
-	return true
 
 
 func get_debit_card_details() -> Dictionary:
@@ -940,39 +845,17 @@ func _clamp_active_profile_cash() -> void:
 	bank_balance = clampi(bank_balance, 0, bank_room)
 
 
-func add_wallet_cash(amount: int) -> int:
-	if is_offline_survivor_mode():
-		return 0
-	var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
-	var world_room := get_remaining_global_cash_supply()
-	var credited := mini(maxi(0, amount), mini(profile_room, world_room))
-	wallet_cash += credited
-	save_game()
-	return credited
+func add_wallet_cash(_amount: int) -> int:
+	# Retired currency system: missions award experience and survival points only.
+	return 0
 
 
-func deposit_cash(amount: int) -> bool:
-	if is_offline_survivor_mode():
-		return false
-	var value := maxi(0, amount)
-	if value == 0 or wallet_cash < value:
-		return false
-	wallet_cash -= value
-	bank_balance += value
-	save_game()
-	return true
+func deposit_cash(_amount: int) -> bool:
+	return false
 
 
-func withdraw_cash(amount: int) -> bool:
-	if is_offline_survivor_mode():
-		return false
-	var value := maxi(0, amount)
-	if value == 0 or bank_balance < value:
-		return false
-	bank_balance -= value
-	wallet_cash += value
-	save_game()
-	return true
+func withdraw_cash(_amount: int) -> bool:
+	return false
 
 
 func pay_city_access_fee() -> bool:
