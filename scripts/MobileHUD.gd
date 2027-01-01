@@ -267,7 +267,7 @@ func set_performance_profile(profile_name: String) -> void:
 		return
 	# Keep the original geometry and materials; scale only the internal 3D
 	# render target when the phone is under sustained load.
-	view_vp.size = Vector2i(960, 540) if profile_name == "cool" else Vector2i(1280, 720)
+	view_vp.size = Vector2i(960, 540) if profile_name == "cool" else (Vector2i(1920, 1080) if profile_name == "high" else Vector2i(1280, 720))
 
 func _ready() -> void:
 	layer = 10
