@@ -94,6 +94,7 @@ signal weapon_cycle_requested
 signal eat_requested
 signal drink_requested
 signal rest_requested
+signal inventory_item_use_requested(item_id: String)
 signal camera_view_requested
 signal mission_guide_requested
 signal teleport_room_requested
@@ -886,6 +887,7 @@ func _build() -> void:
 	quick_actions.add_theme_constant_override("separation", 8)
 	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_scroll.add_child(quick_actions)
+	quick_actions.add_child(_button("FIELD INVENTORY", show_field_inventory, 17, 64.0))
 	var guide_button := _button("MISSION GUIDE", _quick_mission_guide, 17, 58.0)
 	guide_button.accessibility_name = "Mission Guide"
 	guide_button.accessibility_description = "Speak the current objective, route direction and nearby hazards."
@@ -2206,6 +2208,44 @@ func show_audio_settings() -> void:
 	comfort_note.text = "Take regular breaks and stop playing if your eyes or body feel uncomfortable. These options can reduce visual activity but cannot guarantee that screen use will never cause discomfort."
 	box.add_child(comfort_note)
 	box.add_child(_button("Back to Settings", show_settings, 26, 84.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_field_inventory() -> void:
+	var box := _open_modal("field_inventory")
+	box.add_child(_head("FIELD INVENTORY", 40, ACCENT))
+	var intro := _label(22, Color(0.82, 0.94, 0.9))
+	intro.text = "Supplies you carry are listed below. Choose Use to consume a supply or prepare its equipment."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var inventory: Dictionary = GameManager.get_shop_inventory()
+	var catalog: Dictionary = NightriftEconomy.SHOP_CATALOG
+	var found := false
+	for item_id in catalog.keys():
+		var item: Dictionary = catalog[item_id]
+		var quantity := maxi(0, int(inventory.get(String(item_id), 0)))
+		if quantity <= 0:
+			continue
+		found = true
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var item_label := _label(24, Color.WHITE)
+		item_label.text = String(item.get("name", String(item_id))) + " — " + str(quantity)
+		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(item_label)
+		var description := _label(19, Color(0.78, 0.88, 0.82))
+		description.text = String(item.get("description", "Field supply"))
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(description)
+		row.add_child(_button("USE " + String(item.get("name", String(item_id))), func(): inventory_item_use_requested.emit(String(item_id)), 21, 68.0))
+		box.add_child(row)
+		box.add_child(HSeparator.new())
+	if not found:
+		var empty := _label(25, Color.WHITE)
+		empty.text = "Your field bag is empty. Collect supplies in the jungle or visit the supply shop."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(empty)
+	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
 	call_deferred("_announce_screen_content")
 
 
