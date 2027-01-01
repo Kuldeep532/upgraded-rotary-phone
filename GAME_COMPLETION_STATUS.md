@@ -100,3 +100,13 @@ The next stage is the user-led testing pass:
 - Existing emergency and heavy-response fleet entries remain in the fleet after the nine catalogue-driven variants; the total fleet is not increased.
 - Vehicle, motorcycle, boat and race task templates now explicitly require the vehicle gameplay action. Existing movement logic still requires boarding, sustained driving and reaching the marked mission site before a vehicle objective is accepted.
 - This is source integration only. No Godot compile, Android export or in-engine vehicle test was run; handling, water navigation, collision and checkpoint behavior still require device validation.
+
+
+## Hasdeo Royal Estate — mobile-safe richest-property revision — 1 January 2027
+
+- Replaced the planned 1,000-floor Korba landmark with one compact five-floor landmark. The game no longer needs to create or stream hundreds of floors for this property.
+- Renamed the unique river-island property to Hasdeo Royal Estate and marked it as the richest property in the game.
+- Set the displayed purchase target to 100,000,000,000,000 game credits (100 trillion credits). The descriptor marks purchase as required and records primary-owner/Guardian roles; this pass does not claim that wallet deduction or account-level ownership enforcement is complete.
+- Kept the single Hasdeo-inspired river-island location, bridge and landscaped setting. The property descriptor adds luxury amenities such as a sky lounge, private marina access, executive residence and observation deck.
+- Limited the landmark to five playable floor bands and a one-band active streaming window. This is a source-level performance design, not a measured performance guarantee.
+- No Godot compile, Android export, gameplay or device performance test was run.
