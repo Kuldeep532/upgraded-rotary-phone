@@ -1010,6 +1010,8 @@ func _on_contextual_profile_power_requested(power_id: String) -> void:
 		audio.play_cue("verdant_rift")
 	var result: Dictionary = await world.activate_profile_context_power(power_id, avatar_id)
 	if bool(result.get("success", false)):
+		if power_id in ["skybreak_flight", "guardian_teleport"]:
+			mission.register_mission_action("flight" if power_id == "skybreak_flight" else "teleport")
 		if power_id == "skybreak_flight":
 			audio.play_cue("soft_landing")
 		elif power_id == "guardian_teleport":
