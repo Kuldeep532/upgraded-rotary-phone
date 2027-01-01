@@ -13,7 +13,7 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_BACKUP := "user://jungle_guardian_save.backup"
-const SAVE_VERSION := 11
+const SAVE_VERSION := 12
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
