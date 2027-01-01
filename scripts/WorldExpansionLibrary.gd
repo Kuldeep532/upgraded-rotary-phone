@@ -50,11 +50,17 @@ static func city_for(seed_value: int, city_index: int = 0) -> Dictionary:
 
 static func building_for(seed_value: int, landmark_slot: int, need: String = "mixed_use") -> Dictionary:
 	var index := posmod(abs(seed_value) + landmark_slot, BUILDING_TEMPLATES.size())
+	# Ordinary generated slots can never instantiate the 1,000-floor landmark.
+	# Only the explicit unique_korba_river request can select that template.
+	if index == 0 and need != "unique_korba_river":
+		index = 1
 	var building: Dictionary = BUILDING_TEMPLATES[index].duplicate(true)
 	if index == 0:
 		building["display_name"] = "The Thousandfold Horizon"
 		building["is_unique_world_landmark"] = true
 		building["floor_streaming_required"] = true
+		building["owner_roles"] = ["primary_owner", "guardian"]
+		building["public_ownership_transfer"] = false
 	else:
 		building["display_name"] = String(building["id"]).replace("_", " ").capitalize()
 	building["need"] = need
@@ -86,7 +92,17 @@ static func world_pack(seed_value: int, region: Dictionary, mission_sequence: in
 		"temple_generation": {"enabled":city_enabled,"count":int(city.get("temples",0)),"uses_reusable_template":true},
 		"building_templates": BUILDING_TEMPLATES.duplicate(true),
 		"selected_building_instances": buildings,
-		"mega_building_policy": "one_unique_1000_floor_landmark_only_when_selected_by_landmark_need",
+		"mega_building_policy": "exactly_one_1000_floor_landmark_in_korba_hasdeo_river_scene",
+		"korba_river_landmark": {
+			"enabled": city_enabled,
+			"count": 1 if city_enabled else 0,
+			"river": "Hasdeo",
+			"city_anchor_latitude": 22.3595,
+			"city_anchor_longitude": 82.7501,
+			"owner_roles": ["primary_owner", "guardian"],
+			"public_ownership_transfer": false,
+			"floor_streaming_required": true
+		},
 		"vehicle_templates": VEHICLE_TEMPLATES.duplicate(true),
 		"available_vehicle_variants": vehicles,
 		"motorcycles_enabled": true,
