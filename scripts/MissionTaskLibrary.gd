@@ -191,29 +191,28 @@ const TASK_TEMPLATES := {
 }
 
 
+# Only actions actually reported by Main.gd may hard-gate a mission stage.
+# Walking, climbing, boarding and docking are travel/interaction requirements;
+# they must not be treated as completed until the live scene confirms them.
 const ACTION_BINDINGS := {
-	"combat": ["combat", "attack", "fire"],
+	"combat": ["attack", "fire"],
 	"sprint": ["sprint"],
 	"flight": ["flight"],
 	"teleport": ["teleport"],
-	"vehicle": ["vehicle", "drive", "board_vehicle", "boat", "motorcycle", "dock", "exit_vehicle"],
+	"vehicle": ["vehicle"],
 	"water": ["swim"],
 	"swim": ["swim"],
-	"walk": ["walk", "move", "reach_checkpoint"],
-	"climb": ["climb", "mantle"],
-	"board_vehicle": ["board_vehicle", "vehicle"],
-	"dock": ["dock", "vehicle"],
-	"rescue": ["rescue", "evacuate"],
-	"repair": ["repair", "service"],
+	"rescue": ["rescue"],
+	"repair": ["service"],
 	"delivery": ["delivery"],
-	"search": ["search", "inspect"],
-	"observation": ["observation", "inspect"],
-	"wildlife": ["wildlife", "inspect"],
-	"survival": ["survival", "eat", "drink", "rest"],
-	"exploration": ["exploration", "inspect"],
-	"construction": ["construction", "service"],
-	"evacuation": ["evacuation", "rescue", "inspect"],
-	"interact": ["interact", "inspect"],
+	"search": ["inspect"],
+	"observation": ["inspect"],
+	"wildlife": ["inspect"],
+	"survival": ["eat", "drink", "rest"],
+	"exploration": ["inspect"],
+	"construction": ["service"],
+	"evacuation": ["inspect"],
+	"interact": ["inspect"],
 	"jump": ["jump"],
 }
 
