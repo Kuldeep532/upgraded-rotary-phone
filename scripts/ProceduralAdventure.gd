@@ -3,6 +3,7 @@ extends RefCounted
 ## Builds a fresh, repeatable NIGHTRIFT operation from the current world region.
 
 const MissionScenarioLibrary = preload("res://scripts/MissionScenarioLibrary.gd")
+const WorldExpansionLibrary = preload("res://scripts/WorldExpansionLibrary.gd")
 
 
 static func _make_solo_variant(generated: Dictionary) -> Dictionary:
@@ -36,6 +37,7 @@ static func create(seed_value: int = 0, region_data: Dictionary = {}, solo_mode:
 	mission_data["solo_mode"] = solo_mode
 	mission_data["party_mode"] = "solo" if solo_mode else "team"
 	mission_data["recommended_party_size"] = 1 if solo_mode else 4
+	mission_data["world_expansion"] = WorldExpansionLibrary.world_pack(int(region.get("seed", seed_value)), region, mission_sequence)
 	return mission_data
 
 
