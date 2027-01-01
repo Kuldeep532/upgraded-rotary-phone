@@ -1224,7 +1224,7 @@ func _on_rest_requested() -> void:
 
 
 func _on_inventory_item_use_requested(item_id: String) -> void:
-	if hud == null or hud._blocked or hud._decision_active or mission == null or not mission.active or mission.paused:
+	if hud == null or hud._decision_active or mission == null or not mission.active or mission.paused:
 		return
 	var result: Dictionary = GameManager.use_shop_item(item_id)
 	hud.close_modal()
