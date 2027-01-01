@@ -205,8 +205,33 @@ const TASK_VARIATION_POOLS := {
 }
 
 
+static func _action_detail_options(task_kind: String) -> Array[String]:
+	var options: Dictionary = {
+		"vehicle": ["drive the full marked route", "control speed through every bend", "pass each road checkpoint", "avoid obstacles and keep the vehicle stable", "reach the destination before parking", "maintain safe distance from traffic", "carry the assigned passengers or cargo", "park inside the marked arrival zone"],
+		"motorcycle": ["ride the full marked route", "steer around trail hazards", "pass each riding checkpoint", "keep the motorcycle balanced", "control speed on rough ground", "avoid collisions with people and wildlife", "reach the finish before parking", "park inside the marked arrival zone"],
+		"boat": ["pilot through the marked channel", "pass each buoy checkpoint", "avoid shallow water and rocks", "keep the boat inside the safe channel", "approach the correct dock", "control speed near the landing", "secure passengers or cargo", "dock and disembark at the destination"],
+		"race": ["pass every race checkpoint", "keep control through each turn", "avoid collisions and route cuts", "maintain a steady racing line", "reach the finish beacon", "cross the finish under control", "stop inside the result area", "complete the full circuit"],
+		"sprint": ["run continuously between checkpoints", "maintain a fast controlled pace", "pass the checkpoint without leaving the route", "reach the finish marker on foot", "avoid stopping before the finish", "follow the full running route", "keep clear of other trail users", "finish with a controlled stop"],
+		"swimming": ["enter at the safe water point", "swim through the marked channel", "keep steering toward the far bank", "avoid the unsafe current", "reach the far-side exit", "climb onto dry ground", "continue to the far-bank marker", "complete the crossing without teleporting"],
+		"water": ["check the current before crossing", "use the marked safe crossing", "follow the bank-side route", "reach the far-side waypoint", "keep the team on firm ground", "use the available boat crossing", "avoid entering unsafe water", "confirm the safe exit point"],
+		"flight": ["reach the marked launch point", "follow the elevated route", "stay clear of terrain obstacles", "reach the rescue platform", "land inside the marked zone", "complete a controlled landing", "continue on foot after landing", "confirm the landing at the objective"],
+		"airlift": ["board the authorised aircraft", "follow the marked flight corridor", "maintain a safe approach", "reach the assigned landing zone", "land without leaving the zone", "disembark at the destination", "complete the passenger hand-off", "confirm the aircraft route is clear"],
+		"teleport": ["use the authorised teleport point", "arrive at the checked landing zone", "continue on foot after arrival", "avoid repeated unnecessary jumps", "confirm the far-side route is reachable", "reach the objective after teleporting", "keep teleport use within the mission area", "verify the landing before proceeding"],
+		"combat": ["identify the actual hostile threat", "use cover before engaging", "keep civilians clear of the encounter", "stop the hostile encounter", "confirm the threat is no longer active", "secure the objective after the encounter", "avoid harming wildlife or bystanders", "reach the marked safe point after engagement"],
+		"rescue": ["reach the actual rescue point", "use the available rescue equipment", "complete the rescue action", "guide the person to the safe hand-off", "confirm the rescued party is safe", "keep the rescue route clear", "account for the rescue team", "report the completed hand-off"],
+		"delivery": ["collect the marked supply crate", "carry the recovered cargo to the destination", "return to the hand-off marker", "hand over the cargo", "confirm the receiver accepts the supply", "keep the cargo with the team", "complete the destination hand-off", "verify the delivery before leaving"]
+	}
+	var selected: Array = options.get(task_kind, [
+		"reach the actual objective point", "complete the described field action", "verify the result before leaving", "follow the marked route", "keep the team accounted for", "use the available field equipment", "confirm the safe hand-off", "report the completed objective"
+	])
+	var result: Array[String] = []
+	for item in selected:
+		result.append(String(item))
+	return result
+
+
 static func generated_variation_capacity() -> int:
-	var capacity := 1
+	var capacity := 8
 	for values in TASK_VARIATION_POOLS.values():
 		capacity *= values.size()
 	return capacity
@@ -228,6 +253,8 @@ static func build_task_variation_profile(mission: Dictionary, scene_id: String, 
 		var selected := String(values[rng.randi_range(0, values.size() - 1)])
 		profile[String(pool_name)] = selected
 		variation_key.append(selected)
+	var action_options := _action_detail_options(task_kind)
+	profile["action_detail"] = action_options[rng.randi_range(0, action_options.size() - 1)]
 	profile["variant_id"] = str(absi(seed_text.hash()))
 	profile["task_kind"] = task_kind
 	profile["generated_from_reusable_pools"] = true
@@ -237,7 +264,7 @@ static func build_task_variation_profile(mission: Dictionary, scene_id: String, 
 
 static func variation_guidance(profile: Dictionary) -> String:
 	var parts: Array[String] = []
-	for key in ["movement", "terrain", "weather", "route", "pace", "awareness", "support", "verification"]:
+	for key in ["movement", "terrain", "weather", "route", "pace", "awareness", "support", "action_detail", "verification"]:
 		var value := String(profile.get(key, "")).strip_edges()
 		if not value.is_empty():
 			parts.append(value)
