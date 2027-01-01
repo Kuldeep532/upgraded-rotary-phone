@@ -58,14 +58,14 @@ const BUILDING_TYPES := [
 	{"id":"residential_15","name":"Fifteen Floor Residence","wall":Color(0.42,0.52,0.59),"trim":Color(0.18,0.28,0.34),"sign":Color(0.18,0.48,0.58),"floors":4,"furniture":"home"},
 	{"id":"civic_28","name":"Twenty Eight Floor Civic Tower","wall":Color(0.48,0.55,0.62),"trim":Color(0.2,0.28,0.34),"sign":Color(0.18,0.42,0.58),"floors":6,"furniture":"office"},
 	{"id":"skyline_8","name":"Eight Floor Skyline Tower","wall":Color(0.34,0.48,0.58),"trim":Color(0.16,0.26,0.34),"sign":Color(0.16,0.56,0.68),"floors":8,"furniture":"office"},
-	{"id":"hasdeo_royal_estate","name":"Hasdeo Royal Estate","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":12,"furniture":"office"}
+	{"id":"hasdeo_royal_estate","name":"Hasdeo Royal Estate","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":48,"furniture":"office"}
 ]
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, requested_type: String = "", width: float = 10.0, depth: float = 9.0, height: float = 14.0) -> Dictionary:
 	var data: Dictionary = _choose_type(rng, requested_type)
-	var floors := clampi(int(data.get("floors", 1)), 1, 12)
+	var floors := clampi(int(data.get("floors", 1)), 1, 48)
 	var actual_height := maxf(height, float(floors) * 3.4 + 1.5)
-	var facade_step := maxi(1, ceili(float(floors) / 24.0))
+	var facade_step := maxi(1, ceili(float(floors) / 48.0))
 	var wall_colour: Color = data.get("wall", Color(0.45, 0.48, 0.5))
 	var trim_colour: Color = data.get("trim", Color(0.2, 0.24, 0.27))
 	var sign_colour: Color = data.get("sign", Color(0.15, 0.32, 0.3))
