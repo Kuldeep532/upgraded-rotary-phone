@@ -17,13 +17,13 @@ const TASK_TEMPLATES := {
 	"rescue": {
 		"family": "rescue",
 		"steps": ["Locate the person or animal and assess the safest approach.", "Use the available rescue equipment and coordinate trained responders.", "Confirm the rescued party reaches the safe hand-off point."],
-		"required_action": "",
+		"required_action": "rescue",
 		"travel_mode": "walk"
 	},
 	"search": {
 		"family": "search",
 		"steps": ["Check the last known location and collect the available clues.", "Follow the verified search route and coordinate the team.", "Confirm the result and report the location or findings."],
-		"required_action": "",
+		"required_action": "search",
 		"travel_mode": "walk"
 	},
 	"vehicle": {
@@ -65,7 +65,7 @@ const TASK_TEMPLATES := {
 	"repair": {
 		"family": "repair",
 		"steps": ["Reach the equipment and inspect the fault.", "Use the approved tools or coordinate the specialist repair.", "Test the equipment and confirm service is restored."],
-		"required_action": "",
+		"required_action": "repair",
 		"travel_mode": "walk"
 	},
 	"evacuation": {
@@ -77,19 +77,19 @@ const TASK_TEMPLATES := {
 	"delivery": {
 		"family": "delivery",
 		"steps": ["Check the cargo and confirm the destination.", "Transport the supplies along the approved route.", "Hand over the cargo and confirm receipt."],
-		"required_action": "",
+		"required_action": "delivery",
 		"travel_mode": "vehicle"
 	},
 	"construction": {
 		"family": "construction",
 		"steps": ["Inspect the work area and identify hazards.", "Move materials to the approved location and complete the build or repair.", "Check stability and clear the work area."],
-		"required_action": "",
+		"required_action": "construction",
 		"travel_mode": "walk"
 	},
 	"observation": {
 		"family": "observation",
 		"steps": ["Reach the marked observation point.", "Observe, record and verify the requested details without disturbing the area.", "Submit the report and leave the location undisturbed."],
-		"required_action": "",
+		"required_action": "observation",
 		"travel_mode": "walk"
 	},
 	"exploration": {
@@ -101,7 +101,7 @@ const TASK_TEMPLATES := {
 	"wildlife": {
 		"family": "wildlife",
 		"steps": ["Observe the animal or habitat from the marked distance.", "Record the signs and coordinate with the wildlife team.", "Leave the habitat undisturbed and submit the report."],
-		"required_action": "",
+		"required_action": "wildlife",
 		"travel_mode": "walk"
 	},
 	"flight": {
