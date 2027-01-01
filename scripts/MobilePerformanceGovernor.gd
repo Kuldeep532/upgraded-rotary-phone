@@ -44,14 +44,12 @@ func _process(delta: float) -> void:
 		_stable_samples = 0
 	else:
 		_low_samples = 0
-		if _last_fps >= RECOVERY_FPS_THRESHOLD and not battery_is_low:
+		if (profile == "cool" and _last_fps >= 28.0 or profile == "balanced" and _last_fps >= RECOVERY_FPS_THRESHOLD) and not battery_is_low:
 			_stable_samples += 1
 		else:
 			_stable_samples = 0
 	if _low_samples >= 2 and profile != "cool":
 		_apply_profile("cool", "Phone load is being reduced to keep gameplay steady and conserve battery.")
-	elif _stable_samples >= 4 and profile != "balanced":
-		_apply_profile("balanced", "Performance is stable. Normal visual effects are restored.")
 	elif _stable_samples >= 4 and profile == "cool":
 		_apply_profile("balanced", "Performance is stable. Normal visual effects are restored.")
 
