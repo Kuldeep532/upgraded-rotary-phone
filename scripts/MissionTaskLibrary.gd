@@ -327,7 +327,7 @@ const ACTION_BINDINGS := {
 	"swim": ["swim"],
 	"rescue": ["rescue"],
 	"repair": ["service"],
-	"delivery": ["delivery"],
+	"delivery": ["delivery", "service"],
 	"pickup": ["pickup"],
 	"search": ["inspect"],
 	"observation": ["inspect"],
@@ -342,7 +342,7 @@ const ACTION_BINDINGS := {
 	"cave": ["inspect"],
 	"storm": ["inspect"],
 	"community": ["inspect"],
-	"engineering": ["inspect"],
+	"engineering": ["service", "inspect"],
 	"jump": ["jump"],
 }
 
