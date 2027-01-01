@@ -52,6 +52,8 @@ func _process(delta: float) -> void:
 		_apply_profile("cool", "Phone load is being reduced to keep gameplay steady and conserve battery.")
 	elif _stable_samples >= 4 and profile == "cool":
 		_apply_profile("balanced", "Performance is stable. Normal visual effects are restored.")
+	elif _stable_samples >= 4 and profile == "balanced":
+		_apply_profile("high", "Your phone has stable performance. Full visual resolution is enabled.")
 
 
 func set_app_active(value: bool) -> void:
