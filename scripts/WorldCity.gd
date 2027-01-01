@@ -2568,7 +2568,10 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 			for tip_index in range(5):
 				var tip_angle := TAU * float(tip_index) / 5.0 + rng.randf_range(-0.24, 0.24)
 				var tip_direction := Vector3(cos(tip_angle), rng.randf_range(0.15, 0.72), sin(tip_angle)).normalized()
-				var tip_basis := Basis(Vector3.UP, tip_direction)
+				var tip_axis := Vector3.UP.cross(tip_direction).normalized()
+				if tip_axis.length_squared() < 0.001:
+					tip_axis = Vector3.RIGHT
+				var tip_basis := Basis(tip_axis, Vector3.UP.angle_to(tip_direction))
 				tip_basis = tip_basis.scaled(Vector3.ONE * thorn_scale)
 				thorn_tips.append(Transform3D(tip_basis, thorn_position + Vector3(cos(tip_angle) * 0.28, 0.48 * thorn_scale, sin(tip_angle) * 0.28)))
 		var thorn_body_batch := MultiMesh.new()
