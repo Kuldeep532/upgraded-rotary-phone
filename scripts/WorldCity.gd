@@ -2970,7 +2970,9 @@ func _try_start_surface_slide(from_position: Vector3, to_position: Vector3) -> S
 	last_move_succeeded = true
 	_avatar_moving_timer = _surface_slide_remaining
 	_sync_avatar()
-	return "Slippery ground! Your boots have lost traction and you are sliding toward " + ("the river water. Use Guardian Flight or an authorised Teleport to escape." if bool(_cfg.get("river", false)) else "lower rocky ground. Use Guardian Flight to recover your landing.")
+	var slip_message := "Slippery ground! Your boots have lost traction and you are sliding toward " + ("the river water. Use Guardian Flight or an authorised Teleport to escape." if bool(_cfg.get("river", false)) else "lower rocky ground. Use Guardian Flight to recover your landing.")
+	combat_event.emit(slip_message, "warning")
+	return slip_message
 
 
 func _process_surface_slide(delta: float) -> void:
