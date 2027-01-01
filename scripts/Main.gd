@@ -20,6 +20,9 @@ var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _mission_sprint_elapsed: float = 0.0
 var _mission_vehicle_elapsed: float = 0.0
+var _mission_vehicle_distance: float = 0.0
+var _mission_vehicle_last_position: Vector3 = Vector3.ZERO
+var _mission_vehicle_tracking: bool = false
 var _mission_swim_elapsed: float = 0.0
 var _mission_swim_was_in_water: bool = false
 var _mission_flight_was_active: bool = false
@@ -92,18 +95,31 @@ func _process(delta: float) -> void:
 				_mission_sprint_elapsed = 0.0
 		elif mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
 			if world.is_boarded_vehicle_active() and _mobile_move_axis.length() >= 0.35 and world.last_move_succeeded:
+				var vehicle_position: Vector3 = world.get_player_world_position()
+				if not _mission_vehicle_tracking:
+					_mission_vehicle_last_position = vehicle_position
+					_mission_vehicle_tracking = true
+				else:
+					_mission_vehicle_distance += Vector2(vehicle_position.x - _mission_vehicle_last_position.x, vehicle_position.z - _mission_vehicle_last_position.z).length()
+					_mission_vehicle_last_position = vehicle_position
 				_mission_vehicle_elapsed += delta
-				# Time in a vehicle is not proof of arrival. Require sustained driving
-				# and physical arrival at the active mission destination marker.
-				if _mission_vehicle_elapsed >= 25.0 and world.is_at_mission_site():
+				# Require real driving distance, sustained movement and arrival;
+				# simply boarding or waiting at the marker cannot complete this task.
+				if _mission_vehicle_elapsed >= 12.0 and _mission_vehicle_distance >= 18.0 and world.is_at_mission_site():
 					if mission.register_mission_action("vehicle"):
 						_mission_vehicle_elapsed = 0.0
-						hud.show_feedback("Destination reached by vehicle. Continue with the hand-off or next mission step.", true, 4.0)
+						_mission_vehicle_distance = 0.0
+						_mission_vehicle_tracking = false
+						hud.show_feedback("You drove to the destination and reached the mission marker. Continue with the hand-off or next mission step.", true, 4.0)
 			else:
 				_mission_vehicle_elapsed = 0.0
+				_mission_vehicle_distance = 0.0
+				_mission_vehicle_tracking = false
 		else:
 			_mission_sprint_elapsed = 0.0
 			_mission_vehicle_elapsed = 0.0
+			_mission_vehicle_distance = 0.0
+			_mission_vehicle_tracking = false
 		if world.last_move_succeeded:
 			_recent_blocked_moves = 0
 			if world.is_free_vehicle_mode_active():
