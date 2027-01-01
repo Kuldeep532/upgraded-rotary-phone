@@ -1103,15 +1103,19 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 			break
 	if not matched:
 		return {"success":false,"message":"This power is linked to its own mission type. Complete a matching " + String(GameManager.POWER_CATALOG[power_id].get("mission", "guardian")) + " mission to use it."}
-	# Movement powers need a meaningful recovery window; they must not become an instant travel exploit.
-	_guardian_power_cooldown = 18.0 if power_id in ["skybreak_flight", "guardian_teleport", "verdant_rift"] else 4.0
+	# Failed movement attempts do not consume recharge. Successful movement powers do.
+	_guardian_power_cooldown = 4.0 if power_id not in ["skybreak_flight", "guardian_teleport", "verdant_rift"] else 0.0
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
 	match power_id:
 		"verdant_rift":
 			var teleport_message := await _guardian_teleport()
+			if last_move_succeeded:
+				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Verdant Rift","message":"You open a green rift and cross the blocked route. " + teleport_message}
 		"guardian_teleport":
 			var guardian_teleport_report := await _guardian_teleport()
+			if last_move_succeeded:
+				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Guardian Teleport","message":guardian_teleport_report}
 		"embercraft":
 			return _ignite_guardian_signal_fire()
@@ -1138,6 +1142,8 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 			return {"success":true,"name":"Guardian Aegis Link","message":"Your guardian companion links her protective field with you for twenty seconds."}
 		"skybreak_flight":
 			var flight_message := await _guardian_power_flight()
+			if last_move_succeeded:
+				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"You rise above the danger and reach the elevated rescue route. " + flight_message}
 		"rescue_beacon":
 			_spawn_combat_flash(_mission_site_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.78, 0.22))
@@ -1189,8 +1195,6 @@ func _guardian_power_flight(soft_landing: bool = false) -> String:
 func _teleport_block_reason() -> String:
 	if _team_mission_active:
 		return "Teleport is locked during team missions. Stay with your teammates and complete the shared objective together."
-	if _endless_roaming:
-		return ""
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	for required_context in ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap", "broken bridge", "collapsed bridge", "river crossing", "across the gorge", "cut-off rescue team"]:
 		if mission_text.contains(required_context):
@@ -5748,7 +5752,7 @@ func get_contextual_actions() -> Dictionary:
 	var special_account := String(GameManager.settings.get("account_mode", "guest")).to_lower() == "online"
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var flight_context := false
-	for keyword in ["roof", "high-rise", "tower", "airlift", "aircraft", "city", "cliff", "ravine", "ridge", "canopy", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]:
+	for keyword in ["roof rescue", "rooftop rescue", "high-rise rescue", "tower rescue", "airlift", "aircraft medical supply", "cliff rescue", "ravine rescue", "ridge rescue", "high canopy flight rescue", "broken bridge", "collapsed bridge", "elevated platform", "upper platform"]:
 		if mission_text.contains(keyword):
 			flight_context = true
 			break
