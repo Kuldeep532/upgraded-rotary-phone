@@ -352,3 +352,13 @@ The checklist is a manual verification plan, not a report of tests already passe
 - The nearest generated shop is guaranteed to carry every supported required item for that mission; surrounding shops receive varied stock from their relevant building pools. The network is bounded to 2–8 shops and does not allocate a huge world-wide item array.
 - This is a reusable data-generation layer, not yet a fully rendered city-map feature. `Main.gd`/the live city renderer and shop screen still need to consume the returned network, show its shop markers, and use the per-shop stock for purchases. Existing global shop stock is still not persisted separately per physical store.
 - No Godot compilation, Android export or in-engine/device test was run.
+
+## Physical shop checkout integration — 2027-01-01
+
+- Connected the generated stock catalogue to the actual city-building interior checkout path.
+- Each supported physical shop now creates a deterministic shelf stock list keyed by its building identity; repeated stock entries are combined into one item quantity.
+- The first shop visited during a mission adds the mission supply planner's required items when they are not already on its shelves.
+- The checkout lists only the current store's stock, shows available quantities, and disables purchase quantities that exceed the shelf stock.
+- Purchases now require the player to be inside a supported physical city shop. A successful purchase decrements that shop's stock; leaving and re-entering the same streamed building keeps the in-session stock record.
+- When a shop is empty, the checkout shows an out-of-stock message instead of silently switching back to the global catalogue.
+- This stock record is currently session-local; it is not yet persisted across app restarts or synchronized between devices. The separate mission-nearby shop network generator is still not rendered as map markers. No Godot compile, export, or device test was run.
