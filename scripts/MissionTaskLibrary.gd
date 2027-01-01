@@ -255,6 +255,7 @@ static func build_task_variation_profile(mission: Dictionary, scene_id: String, 
 		variation_key.append(selected)
 	var action_options := _action_detail_options(task_kind)
 	profile["action_detail"] = action_options[rng.randi_range(0, action_options.size() - 1)]
+	profile["action_detail_option_count"] = action_options.size()
 	profile["variant_id"] = str(absi(seed_text.hash()))
 	profile["task_kind"] = task_kind
 	profile["generated_from_reusable_pools"] = true
@@ -798,6 +799,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"auto_generates_tasks": true,
 		"reusable_variation_pool_count": TASK_VARIATION_POOLS.size(),
 		"variation_combination_capacity": generated_variation_capacity(),
+		"action_specific_variation_options_per_kind": 8,
 		"variation_is_deterministic_per_scene": true,
 		"auto_connects_supported_actions": true,
 		"vehicle_requires_drive_and_disembark_at_destination": true,
