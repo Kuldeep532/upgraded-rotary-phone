@@ -677,7 +677,10 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	var username := String(profile.get("username", "")).strip_edges()
 	if username.is_empty():
 		return
-	GameManager.set_setting("account_mode", "online", false)
+	# A restored cached profile is still local play until the server confirms a
+	# fresh session. Never let an offline save act like an online purchase ledger.
+	GameManager.clear_online_session()
+	GameManager.set_setting("account_mode", "offline", false)
 	GameManager.set_setting("account_username", username, false)
 	GameManager.set_setting("account_full_name", String(profile.get("full_name", "")), false)
 	GameManager.set_setting("account_email", String(profile.get("email", "")), false)
@@ -696,7 +699,7 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	hud.visible = true
 	world.refresh_avatar()
 	hud.show_menu(false)
-	hud.show_feedback("Welcome back, " + username + ". Your saved profile and Guardian are ready offline. Team invitations and shared online play will reconnect when internet returns.", true, 8.0)
+	hud.show_feedback("Welcome back, " + username + ". Your saved profile is ready for offline Survivor Mode. Team play and purchases will be available when you reconnect.", true, 8.0)
 
 
 func _on_online_account_authenticated(profile: Dictionary) -> void:
