@@ -2147,6 +2147,19 @@ func get_player_world_position() -> Vector3:
 	return _player_position
 
 
+func is_parked_vehicle_at_mission_site() -> bool:
+	# A transport objective is only ready for hand-off when the vehicle itself
+	# has been parked at the active marker, not merely when the player is nearby.
+	for entry in _vehicle_roots:
+		var vehicle := entry.get("node") as Node3D
+		if not is_instance_valid(vehicle):
+			continue
+		var horizontal_distance := Vector2(vehicle.position.x - _mission_site_position.x, vehicle.position.z - _mission_site_position.z).length()
+		if horizontal_distance <= 4.5 and absf(vehicle.position.y - _mission_site_position.y) <= 3.2:
+			return true
+	return false
+
+
 func is_at_mission_site() -> bool:
 	var horizontal_distance := Vector2(_player_position.x - _mission_site_position.x, _player_position.z - _mission_site_position.z).length()
 	return horizontal_distance <= 3.0 and absf(_player_position.y - _mission_site_position.y) <= 3.2
