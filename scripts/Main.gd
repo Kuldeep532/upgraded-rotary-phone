@@ -1264,7 +1264,8 @@ func _on_inventory_item_use_requested(item_id: String) -> void:
 	if hud == null or world == null or hud._decision_active or mission == null or not mission.active or mission.paused:
 		return
 	var catalogue_item := NightriftEconomy.shop_item(item_id)
-	if String(catalogue_item.get("use", "")) == "weapon_unlock":
+	var item_effect := String(catalogue_item.get("use", ""))
+	if item_effect in ["weapon_unlock", "ammo"]:
 		var tool_result: Dictionary = GameManager.use_shop_item(item_id)
 		if bool(tool_result.get("success", false)):
 			world.reload_rescue_tool_loadout()
@@ -1273,10 +1274,10 @@ func _on_inventory_item_use_requested(item_id: String) -> void:
 		if bool(tool_result.get("success", false)):
 			hud.show_field_loadout(world.get_weapon_loadout())
 		return
-	if item_id == "repair_kit":
+	if item_effect == "vehicle_repair":
 		hud.close_modal()
-		hud.show_feedback("Take the Repair Kit to the Vehicle Workshop in the city and choose SERVICE VEHICLE.", true, 5.0)
-		hud.announce_action("Repair Kit is reserved for a damaged vehicle at the city Vehicle Workshop.")
+		hud.show_feedback("Take this repair supply to the Vehicle Workshop in the city and choose SERVICE VEHICLE.", true, 5.0)
+		hud.announce_action(String(catalogue_item.get("name", "Repair supply")) + " is reserved for a damaged vehicle at the city Vehicle Workshop.")
 		return
 	if world == null or not world.can_use_purchased_supply(item_id):
 		hud.close_modal()
