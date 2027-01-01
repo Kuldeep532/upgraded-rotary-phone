@@ -1089,7 +1089,7 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 	_spawn_combat_flash(_player_position + Vector3(0.0, 1.2, 0.0), Color(0.18, 0.95, 0.72))
 	match power_id:
 		"skybreak_flight":
-			var flight_message := await _guardian_power_flight()
+			var flight_message := _guardian_power_flight()
 			if last_move_succeeded:
 				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":flight_message}
@@ -1180,7 +1180,7 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 				_spawn_web_line(_niharika_rig.position + Vector3(0.0, 1.0, 0.0))
 			return {"success":true,"name":"Guardian Aegis Link","message":"Your guardian companion links her protective field with you for twenty seconds."}
 		"skybreak_flight":
-			var flight_message := await _guardian_power_flight()
+			var flight_message := _guardian_power_flight()
 			if last_move_succeeded:
 				_guardian_power_cooldown = 18.0
 			return {"success":last_move_succeeded,"name":"Skybreak Flight","message":"You rise above the danger and reach the elevated rescue route. " + flight_message}
