@@ -108,6 +108,7 @@ const ACTION_BINDINGS := {
 	"teleport": ["teleport"],
 	"vehicle": ["vehicle"],
 	"water": ["swim"],
+	"swim": ["swim"],
 	"rescue": ["rescue"],
 }
 
@@ -320,7 +321,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			required_action = task_kind
 		elif required_action.is_empty() and task_kind == "vehicle" and travel_mode == "vehicle":
 			required_action = "vehicle"
-		elif required_action.is_empty() and task_kind == "water" and scene_id in ["p3", "p4", "p8", "s_water_crossing"]:
+		elif required_action.is_empty() and task_kind == "water":
 			required_action = "swim"
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
 			required_action = ""
