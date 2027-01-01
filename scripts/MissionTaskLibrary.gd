@@ -194,6 +194,78 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 	}
 
 
+static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
+	var mission := source.duplicate(true)
+	var mission_type := String(mission.get("mission_type", ""))
+	var template_id := template_id_for(mission_type)
+	var scenes: Array = mission.get("scenes", [])
+	var generated: Array[Dictionary] = []
+	var seen_objectives: Dictionary = {}
+	var preferred_ids := ["s1", "s2", "s3", "s_pressure", "s4", "s5", "s7", "mission_extraction"]
+	for scene_id in preferred_ids:
+		for scene_value in scenes:
+			if typeof(scene_value) != TYPE_DICTIONARY:
+				continue
+			var scene: Dictionary = scene_value
+			if String(scene.get("id", "")) != scene_id:
+				continue
+			var objective := String(scene.get("objective", "")).replace("{PLAYER}", "the field ranger").strip_edges()
+			if objective.is_empty():
+				continue
+			var objective_key := objective.to_lower()
+			if seen_objectives.has(objective_key):
+				continue
+			seen_objectives[objective_key] = true
+			var task_kind := template_id
+			var scene_context := (objective + " " + String(scene.get("text", ""))).to_lower()
+			if scene_context.contains("extract") or scene_context.contains("hand-off"):
+				task_kind = "extraction"
+			elif scene_context.contains("vehicle") or scene_context.contains("drive") or scene_context.contains("board the"):
+				if template_id in ["vehicle", "delivery", "airlift"]:
+					task_kind = template_id
+			elif scene_context.contains("rescue") or scene_context.contains("evacuat"):
+				if template_id not in ["combat", "wildlife"]:
+					task_kind = "rescue"
+			generated.append({
+				"id": "task_" + str(generated.size() + 1),
+				"scene_id": scene_id,
+				"kind": task_kind,
+				"objective": objective,
+				"location": String(scene.get("set", mission.get("setting", "field"))),
+				"required_action": String(scene.get("required_action", "")),
+				"travel_mode": String(scene.get("travel_mode", "walk")),
+				"optional": scene_id in ["s2_bonus", "s_world_event"]
+			})
+			break
+	var base_template := get_template(mission_type)
+	var generated_steps: Array[String] = []
+	for task in generated:
+		generated_steps.append(String(task.get("objective", "")))
+	if generated_steps.is_empty():
+		generated_steps = base_template.get("steps", []).duplicate()
+	base_template["steps"] = generated_steps
+	base_template["generated"] = true
+	base_template["task_count"] = generated.size()
+	mission["task_template_id"] = template_id
+	mission["task_template"] = base_template
+	mission["generated_tasks"] = generated
+	mission["task_generation"] = {
+		"mode": "mission_context",
+		"source": "generated_scene_objectives",
+		"task_count": generated.size(),
+		"uses_manual_task_entries": false
+	}
+	return mission
+
+
+static func task_for_scene(mission: Dictionary, scene_id: String) -> Dictionary:
+	var tasks: Array = mission.get("generated_tasks", [])
+	for task_value in tasks:
+		if typeof(task_value) == TYPE_DICTIONARY and String(task_value.get("scene_id", "")) == scene_id:
+			return task_value.duplicate(true)
+	return {}
+
+
 static func apply_to_mission(source: Dictionary) -> Dictionary:
 	var mission := source.duplicate(true)
 	var mission_type := String(mission.get("mission_type", ""))
