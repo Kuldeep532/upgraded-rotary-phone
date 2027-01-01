@@ -278,7 +278,7 @@ static func _normalize_travel_mode(scene: Dictionary) -> String:
 
 
 static func _task_kind_for_scene(context: String, required_action: String, travel_mode: String, fallback_kind: String) -> String:
-	if required_action in ["combat", "sprint", "flight", "teleport", "rescue", "swim", "repair", "interact"]:
+	if required_action in ["combat", "sprint", "flight", "teleport", "rescue", "swim", "repair", "delivery", "search", "observation", "wildlife", "survival", "exploration", "construction", "evacuation", "interact"]:
 		return required_action
 	if _has_any(context, ["sprint", "run the marked route", "running route", "dash to the marker"]):
 		return "sprint"
