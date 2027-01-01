@@ -236,3 +236,9 @@ The next stage is the user-led testing pass:
 
 - Removed the unfinished 1,000-floor Korba river landmark from active city generation and deleted its non-playable landmark builder. It previously displayed a tower silhouette and ownership-style metadata but explicitly had no playable floors or working interior.
 - Kept the existing city districts, ordinary buildings, wilderness, mission flow and supported movement systems intact. This cleanup does not claim that the remaining game has been compiled or runtime-tested.
+
+## Scope cleanup — follow-up
+
+- Removed unused procedural city-archetype, building-template and city-mission-hook catalogues from the active world-expansion helper. These descriptors were not consumed by the gameplay world.
+- Stopped attaching the unused world-expansion data bundle to every generated adventure. The active vehicle catalogue and `vehicle_for` helper remain because city gameplay calls them directly.
+- Kept online team voice and account access intact; they are connected to active team/account flows and were not treated as dead code.
