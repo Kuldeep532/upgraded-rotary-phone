@@ -957,6 +957,34 @@ func save_city_shop_stock(building_id: String, stock: Dictionary) -> bool:
 	return true
 
 
+func get_city_building_mission(building_id: String) -> Dictionary:
+	var clean_id := building_id.strip_edges()
+	if clean_id.is_empty():
+		return {}
+	var saved_value: Variant = settings.get("city_building_missions", {})
+	if typeof(saved_value) != TYPE_DICTIONARY:
+		return {}
+	var mission_value: Variant = saved_value.get(clean_id, {})
+	return mission_value.duplicate(true) if typeof(mission_value) == TYPE_DICTIONARY else {}
+
+
+func save_city_building_mission(building_id: String, mission: Dictionary) -> bool:
+	var clean_id := building_id.strip_edges()
+	if clean_id.is_empty() or mission.is_empty():
+		return false
+	var saved_value: Variant = settings.get("city_building_missions", {})
+	var saved: Dictionary = saved_value.duplicate(true) if typeof(saved_value) == TYPE_DICTIONARY else {}
+	var previous := saved.duplicate(true)
+	saved[clean_id] = mission.duplicate(true)
+	while saved.size() > 1024:
+		saved.erase(saved.keys()[0])
+	settings["city_building_missions"] = saved
+	if not save_game():
+		settings["city_building_missions"] = previous
+		return false
+	return true
+
+
 func get_mission_supply_shop_id(mission_run_id: String) -> String:
 	var clean_run_id := mission_run_id.strip_edges()
 	if clean_run_id.is_empty():
