@@ -49,7 +49,7 @@ static func city_for(seed_value: int, city_index: int = 0) -> Dictionary:
 	return city
 
 static func building_for(seed_value: int, landmark_slot: int, need: String = "mixed_use") -> Dictionary:
-	var index := posmod(abs(seed_value) + landmark_slot, BUILDING_TEMPLATES.size())
+	var index := 0 if need == "unique_korba_river" else posmod(abs(seed_value) + landmark_slot, BUILDING_TEMPLATES.size())
 	# Ordinary generated slots can never instantiate the 1,000-floor landmark.
 	# Only the explicit unique_korba_river request can select that template.
 	if index == 0 and need != "unique_korba_river":
