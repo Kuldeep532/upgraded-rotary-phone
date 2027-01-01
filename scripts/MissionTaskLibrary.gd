@@ -210,6 +210,8 @@ static func _normalize_travel_mode(scene: Dictionary) -> String:
 static func _task_kind_for_scene(context: String, required_action: String, travel_mode: String, fallback_kind: String) -> String:
 	if required_action in ["combat", "sprint", "flight", "teleport", "rescue", "swim", "repair", "interact"]:
 		return required_action
+	if _has_any(context, ["sprint", "run the marked route", "running route", "dash to the marker"]):
+		return "sprint"
 	if travel_mode == "aircraft" or _has_any(context, ["helicopter", "aircraft", "airlift", "landing zone"]):
 		return "airlift"
 	if travel_mode == "vehicle" or _has_any(context, ["drive", "vehicle", "convoy", "road route", "board the truck", "board the car"]):
@@ -268,6 +270,11 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
 		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
+		# Only assign hard action gates where the game has a connected gameplay mechanic.
+		if required_action.is_empty() and task_kind in ["sprint", "combat", "flight", "teleport"]:
+			required_action = task_kind
+		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
+			required_action = ""
 		var task_id := "task_" + str(generated.size() + 1)
 		var task_location := String(scene.get("set", mission.get("setting", "field")))
 
