@@ -194,6 +194,47 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 	}
 
 
+static func _normalize_travel_mode(scene: Dictionary) -> String:
+	# Main.gd enforces required_travel_mode, while older mission data uses travel_mode.
+	# Read both names and write one canonical value back to the live scene.
+	var value := String(scene.get("required_travel_mode", scene.get("travel_mode", "walk"))).to_lower().strip_edges()
+	if value in ["car", "truck", "boat", "ground_vehicle"]:
+		return "vehicle"
+	if value in ["helicopter", "plane", "airlift"]:
+		return "aircraft"
+	if value in ["on_foot", "foot"]:
+		return "walk"
+	return value if value in ["walk", "vehicle", "aircraft", "teleport"] else "walk"
+
+
+static func _task_kind_for_scene(context: String, required_action: String, travel_mode: String, fallback_kind: String) -> String:
+	if required_action in ["combat", "sprint", "flight", "teleport", "rescue", "swim", "repair", "interact"]:
+		return required_action
+	if travel_mode == "aircraft" or _has_any(context, ["helicopter", "aircraft", "airlift", "landing zone"]):
+		return "airlift"
+	if travel_mode == "vehicle" or _has_any(context, ["drive", "vehicle", "convoy", "road route", "board the truck", "board the car"]):
+		return "vehicle"
+	if _has_any(context, ["swim", "river crossing", "cross the river", "boat", "water route", "flooded"]):
+		return "water"
+	if _has_any(context, ["extract", "extraction", "hand-off", "handover", "safe hand-off"]):
+		return "extraction"
+	if _has_any(context, ["combat", "hostile", "bandit", "raider", "poacher", "smuggler", "ambush", "attackers"]):
+		return "combat"
+	if _has_any(context, ["rescue", "evacuat", "stranded", "missing person", "missing child"]):
+		return "rescue"
+	if _has_any(context, ["repair", "restore", "fix the", "maintenance"]):
+		return "repair"
+	if _has_any(context, ["deliver", "supplies", "cargo", "transport"]):
+		return "delivery"
+	if _has_any(context, ["search", "track", "clue", "locate"]):
+		return "search"
+	if _has_any(context, ["observe", "inspect", "survey", "photograph", "record the"]):
+		return "observation"
+	if _has_any(context, ["wildlife", "animal", "habitat", "nest", "species"]):
+		return "wildlife"
+	return fallback_kind
+
+
 static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var mission := source.duplicate(true)
 	var mission_type := String(mission.get("mission_type", ""))
@@ -201,60 +242,60 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var scenes: Array = mission.get("scenes", [])
 	var generated: Array[Dictionary] = []
 	var seen_scene_ids: Dictionary = {}
-	for scene_value in scenes:
+	var scene_task_map: Dictionary = {}
+	var eligible_scene_count := 0
+
+	for scene_index in range(scenes.size()):
+		var scene_value: Variant = scenes[scene_index]
 		if typeof(scene_value) != TYPE_DICTIONARY:
 			continue
-		var scene: Dictionary = scene_value
-		var scene_id := String(scene.get("id", "")).strip_edges()
+		var scene: Dictionary = scene_value.duplicate(true)
+		var scene_id := String(scene.get("id", scene.get("scene_id", ""))).strip_edges()
 		if scene_id.is_empty() or scene_id in ["s2_bonus", "s_world_event"] or seen_scene_ids.has(scene_id):
 			continue
 		seen_scene_ids[scene_id] = true
-		var objective := String(scene.get("objective", "")).replace("{PLAYER}", "the field ranger").strip_edges()
+		eligible_scene_count += 1
+
+		var objective := String(scene.get("objective", scene.get("task", ""))).replace("{PLAYER}", "the field ranger").strip_edges()
 		if objective.is_empty():
 			var scene_text := String(scene.get("text", "")).replace("{PLAYER}", "the field ranger").strip_edges()
 			var sentences := scene_text.split(".")
 			objective = String(sentences[0]).strip_edges() if not sentences.is_empty() else ""
 		if objective.is_empty():
 			objective = "Reach the marked location, complete the assigned field objective and confirm the result."
+
+		var required_action := String(scene.get("required_action", "")).to_lower().strip_edges()
+		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
-		var task_kind := template_id
-		var travel_mode := String(scene.get("travel_mode", "")).to_lower()
-		var required_action := String(scene.get("required_action", "")).to_lower()
-		if required_action in ["flight", "teleport"]:
-			task_kind = required_action
-		elif travel_mode == "aircraft" or _has_any(context, ["helicopter", "aircraft", "airlift", "landing zone"]):
-			task_kind = "airlift"
-		elif travel_mode == "vehicle" or _has_any(context, ["drive", "vehicle", "convoy", "road route", "board the truck", "board the car"]):
-			task_kind = "vehicle"
-		elif _has_any(context, ["swim", "river crossing", "cross the river", "boat", "water route", "flooded"]):
-			task_kind = "water"
-		elif _has_any(context, ["extract", "extraction", "hand-off", "handover", "safe hand-off"]):
-			task_kind = "extraction"
-		elif _has_any(context, ["combat", "hostile", "bandit", "raider", "poacher", "smuggler", "ambush", "attackers"]):
-			task_kind = "combat"
-		elif _has_any(context, ["rescue", "evacuat", "stranded", "missing person", "missing child"]):
-			task_kind = "rescue"
-		elif _has_any(context, ["repair", "restore", "fix the", "maintenance"]):
-			task_kind = "repair"
-		elif _has_any(context, ["deliver", "supplies", "cargo", "transport"]):
-			task_kind = "delivery"
-		elif _has_any(context, ["search", "track", "clue", "locate"]):
-			task_kind = "search"
-		elif _has_any(context, ["observe", "inspect", "survey", "photograph", "record the"]):
-			task_kind = "observation"
-		elif _has_any(context, ["wildlife", "animal", "habitat", "nest", "species"]):
-			task_kind = "wildlife"
+		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
+		var task_id := "task_" + str(generated.size() + 1)
 		var task_location := String(scene.get("set", mission.get("setting", "field")))
-		generated.append({
-			"id": "task_" + str(generated.size() + 1),
+
+		# Keep the generated task and the scene consumed by MissionController/Main identical.
+		# This is important because the HUD, movement gates and mission choices read scene data.
+		scene["id"] = scene_id
+		scene["objective"] = objective
+		scene["travel_mode"] = travel_mode
+		scene["required_travel_mode"] = travel_mode
+		scene["task_id"] = task_id
+		scene["task_kind"] = task_kind
+		scene["task_objective"] = objective
+		scenes[scene_index] = scene
+
+		var task := {
+			"id": task_id,
 			"scene_id": scene_id,
 			"kind": task_kind,
 			"objective": objective,
 			"location": task_location,
 			"required_action": required_action,
-			"travel_mode": travel_mode if travel_mode in ["walk", "vehicle", "aircraft", "teleport"] else "walk",
+			"travel_mode": travel_mode,
+			"required_travel_mode": travel_mode,
 			"optional": false
-		})
+		}
+		generated.append(task)
+		scene_task_map[scene_id] = task_id
+
 	var base_template := get_template(mission_type)
 	var generated_steps: Array = []
 	for task in generated:
@@ -263,16 +304,18 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		base_template["steps"] = generated_steps
 	base_template["generated"] = true
 	base_template["task_count"] = generated.size()
+	mission["scenes"] = scenes
 	mission["task_template_id"] = template_id
 	mission["task_template"] = base_template
 	mission["generated_tasks"] = generated
+	mission["scene_task_map"] = scene_task_map
 	mission["task_generation"] = {
 		"mode": "mission_context",
 		"source": "live_mission_scenes",
 		"task_count": generated.size(),
-		"scene_count": generated.size(),
+		"scene_count": eligible_scene_count,
 		"uses_manual_task_entries": false,
-		"scene_mapping_complete": generated.size() > 0
+		"scene_mapping_complete": generated.size() == eligible_scene_count and eligible_scene_count > 0
 	}
 	return mission
 
