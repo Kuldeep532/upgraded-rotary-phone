@@ -23,7 +23,10 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"building_type": "mega_citadel_1000",
 			"floors": FLOOR_COUNT,
 			"owner_roles": ["primary_owner", "guardian"],
-			"unique_landmark": true
+			"unique_landmark": true,
+			"floor_streaming_required": true,
+			"interior_template": "tower_floor_shared_v1",
+			"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, 1)
 		}
 
 	var root := Node3D.new()
@@ -120,6 +123,10 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"longitude": KORBA_CITY_LONGITUDE,
 		"river": "Hasdeo",
 		"floor_streaming_required": true,
+		"interior_template": "tower_floor_shared_v1",
+		"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, seed_value),
+		"floor_profile_preview": ProceduralBuildingFurnisher.tower_floor_profile(1),
+		"stream_window_size": 3,
 		"seed": seed_value
 	}
 
