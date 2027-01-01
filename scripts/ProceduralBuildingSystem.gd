@@ -207,10 +207,10 @@ static func _choose_type(rng: RandomNumberGenerator, requested_type: String) -> 
 static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: String, floors: int = 1) -> Dictionary:
 	var pools := {
 		"home": ["chair","table","bed","sofa","cupboard","lamp","books","clothes","cooking pot","food packet","water bottle","blanket","refrigerator","kitchen counter"],
-		"shop": ["food crate","water bottle","grain sack","fruit basket","medicine box","cleaning supply","cloth roll","tool pack","battery pack","cooking oil"],
-		"medical": ["first-aid kit","bandage pack","clean water","medical gloves","medicine box","stretcher","sanitiser","emergency blanket","torch","radio battery"],
+		"shop": ["food crate","water bottle","grain sack","fruit basket","medicine box","cleaning supply","cloth roll","tool pack","battery pack","cooking oil","first-aid kit","rope","torch"],
+		"medical": ["first-aid kit","bandage pack","clean water","medical gloves","medicine box","stretcher","sanitiser","emergency blanket","torch","radio battery","medical kit","water bottle","food pack"],
 		"office": ["desk","chair","sofa","filing cabinet","radio","paper bundle","computer","battery pack","first-aid kit","torch","water bottle","locker","shelf"],
-		"garage": ["repair toolkit","spare tyre","engine part","fuel canister","battery","rope","metal sheet","safety helmet","repair kit","water bottle"],
+		"garage": ["repair toolkit","spare tyre","engine part","fuel canister","battery","rope","metal sheet","safety helmet","repair kit","water bottle","toolkit","torch"],
 		"school": ["desk","chair","book bundle","notebook","chalk box","water bottle","first-aid kit","sports kit","school bag","science kit"],
 		"temple": ["flower offering","brass bell","oil lamp","cleaning cloth","water pot","prayer mat","first-aid kit","sealed water flask","emergency radio"]
 	}
@@ -223,7 +223,7 @@ static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: Strin
 		var quantity := rng.randi_range(1, 8) * clampi(floors, 1, 12)
 		stock.append({"item":item_name,"visual_id":item_name.to_snake_case(),"quantity":quantity})
 		total_units += quantity
-	return {"category":furniture_kind,"items":stock,"total_units":total_units}
+	return {"category":furniture_kind,"items":stock,"total_units":total_units,"stock_template_id":NightriftEconomy.SHOP_STOCK_TEMPLATE_ID,"stock_template_slots":NightriftEconomy.SHOP_STOCK_SLOTS_PER_STORE,"city_variants":NightriftEconomy.SHOP_CITY_VARIANTS,"stock_generation":"lazy_deterministic"}
 
 static func mission_for_type(building_type: String, inventory: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var mission_pool := {
