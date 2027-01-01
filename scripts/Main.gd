@@ -398,6 +398,7 @@ func _ready() -> void:
 	account_gate.power_action_completed.connect(_on_power_action_completed)
 	account_gate.admin_control_completed.connect(_on_admin_control_completed)
 	hud.team_requested.connect(_on_team_requested)
+	hud.offline_squad_requested.connect(_on_offline_squad_requested)
 	hud.marriage_requested.connect(_on_marriage_requested)
 	hud.ceremony_hall_requested.connect(_on_ceremony_hall_requested)
 	hud.team_mission_start_requested.connect(_on_team_mission_start_requested)
@@ -462,6 +463,22 @@ func _on_location_updated(payload: String) -> void:
 	var area := String(parsed.get("address", "")).strip_edges()
 	var place_text := "Nearby area: " + area + ". " if not area.is_empty() else "The device could not identify a street or city name. " 
 	hud.show_feedback(place_text + "Latitude " + str(latitude) + ", longitude " + str(longitude) + ". Accuracy is about " + str(accuracy) + " metres. This location is shown only on this phone and is not sent to online teams.", true, 12.0)
+
+
+func _on_offline_squad_requested() -> void:
+	if mission == null or world == null:
+		return
+	if String(GameManager.settings.get("account_mode", "guest")) != "offline" or not bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
+		hud.show_feedback("Offline Squad is available only after this profile has signed in successfully at least once.", false, 5.0)
+		return
+	_stop_team_voice()
+	_team_mission_active = true
+	world.set_team_mission_active(true)
+	hud.close_modal()
+	var player_key := String(GameManager.settings.get("offline_profile_username", "player"))
+	var squad_seed := abs(hash(player_key + ":offline-squad:" + str(Time.get_ticks_msec())))
+	mission.start_free_adventure(maxi(1, squad_seed), {}, false)
+	hud.show_feedback("Offline Squad started. Your local companion characters will accompany you. Other real players need an internet connection.", true, 6.0)
 
 
 func _on_team_requested() -> void:
@@ -696,6 +713,7 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
 	GameManager.set_setting("offline_profile_username", username.to_lower(), false)
 	GameManager.set_setting("offline_profile_is_admin", bool(profile.get("is_admin", false)), false)
+	GameManager.set_setting("offline_profile_previously_authenticated", bool(profile.get("previously_authenticated", false)), false)
 	var character_id := String(profile.get("character_id", "")).strip_edges()
 	if not character_id.is_empty():
 		GameManager.set_setting("avatar", character_id, false)
@@ -707,7 +725,8 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	hud.visible = true
 	world.refresh_avatar()
 	hud.show_menu(false)
-	hud.show_feedback("Welcome back, " + username + ". Your saved profile is ready for offline Survivor Mode. Team play and purchases will be available when you reconnect.", true, 8.0)
+	var offline_team_note := " Offline Squad is also available with local companion support." if bool(profile.get("previously_authenticated", false)) else " Sign in once while connected to unlock Offline Squad."
+	hud.show_feedback("Welcome back, " + username + ". Your saved profile is ready for offline Survivor Mode." + offline_team_note, true, 8.0)
 
 
 func _on_online_account_authenticated(profile: Dictionary) -> void:
