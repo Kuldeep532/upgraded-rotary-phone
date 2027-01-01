@@ -1,24 +1,6 @@
 class_name WorldExpansionLibrary
 extends RefCounted
-## Compact procedural city, skyline, building and vehicle catalogue.
-## Entries are descriptors for world generation; scenes are instantiated only when needed.
-
-const CITY_ARCHETYPES := [
-	{"id":"river_crown","name":"Rivercrown","districts":["Twinbank Promenade","Canal Market","Temple Island","Skyline Quay"],"river_layout":"twin_rivers_with_island_homes","temples":7,"bridge_styles":["glass arc bridge","stone heritage bridge","suspended transit bridge"]},
-	{"id":"lotus_delta","name":"Lotus Delta","districts":["Lotus Island","Old Ghat","Solar Gardens","Harbour Ring"],"river_layout":"braided_delta_channels","temples":9,"bridge_styles":["lotus-span bridge","covered pedestrian bridge","orbital road bridge"]},
-	{"id":"skyharbour","name":"Skyharbour","districts":["Aero Quarter","Cloudwalk","River Exchange","Temple Heights"],"river_layout":"river_through_central_district","temples":5,"bridge_styles":["maglev bridge","multi-level road bridge","walkway bridge"]},
-	{"id":"banyan_metropolis","name":"Banyan Metropolis","districts":["Banyan Old Town","Greenwall","Twin Ghat","Civic Rise"],"river_layout":"two_rivers_with_green_islands","temples":8,"bridge_styles":["banyan garden bridge","stone arch bridge","rapid transit bridge"]},
-	{"id":"monsoon_gate","name":"Monsoon Gate","districts":["Rainfront","Reservoir Ward","Temple Square","Highwater Homes"],"river_layout":"flood-managed_parallel_rivers","temples":6,"bridge_styles":["raised flood bridge","covered market bridge","service bridge"]},
-	{"id":"crystal_reach","name":"Crystal Reach","districts":["Crystal Marina","Central Spire","River Temple Walk","Innovation Park"],"river_layout":"canal_network_and_river_islands","temples":4,"bridge_styles":["illuminated glass bridge","cycle bridge","freight bridge"]}
-]
-
-const BUILDING_TEMPLATES := [
-	{"id":"korba_richest_landmark","floors":48,"role":"single final ultra-luxury private river-island world estate","spawn_rule":"one_unique_korba_landmark_only","purchase_price_credits":1000000000000000,"wealth_tier":"richest_property_in_game","features":["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],"lod":"one_active_floor_band","unique_floor_zones":["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"]},
-	{"id":"skyline_tower_8","floors":8,"role":"hospital, offices or vertical residence","spawn_rule":"rare skyline anchor","features":["express lifts","service core","rooftop landing deck"]},
-	{"id":"civic_tower_6","floors":6,"role":"city services, hotel or apartments","spawn_rule":"district landmark"},
-	{"id":"residential_block_4","floors":4,"role":"apartments, clinic or education centre","spawn_rule":"normal dense district"},
-	{"id":"street_building_2","floors":2,"role":"shops, homes, workshops and small temples","spawn_rule":"common street frontage"}
-]
+## Small catalogue of supported vehicles used by the active city gameplay.
 
 const VEHICLE_TEMPLATES := [
 	{"id":"veltrix_sedan","class":"premium_sedan","inspiration":"executive performance sedan","drive":"road"},
@@ -66,6 +48,7 @@ static func building_for(seed_value: int, landmark_slot: int, need: String = "mi
 	building["need"] = need
 	building["landmark_slot"] = landmark_slot
 	return building
+
 
 static func vehicle_for(seed_value: int, vehicle_index: int) -> Dictionary:
 	var vehicle: Dictionary = VEHICLE_TEMPLATES[posmod(abs(seed_value) + vehicle_index, VEHICLE_TEMPLATES.size())].duplicate(true)
