@@ -23,6 +23,7 @@ var _mission_vehicle_elapsed: float = 0.0
 var _mission_vehicle_distance: float = 0.0
 var _mission_vehicle_last_position: Vector3 = Vector3.ZERO
 var _mission_vehicle_tracking: bool = false
+var _mission_vehicle_arrival_ready: bool = false
 var _mission_swim_elapsed: float = 0.0
 var _mission_swim_was_in_water: bool = false
 var _mission_flight_was_active: bool = false
@@ -106,20 +107,19 @@ func _process(delta: float) -> void:
 				# Require real driving distance, sustained movement and arrival;
 				# simply boarding or waiting at the marker cannot complete this task.
 				if _mission_vehicle_elapsed >= 12.0 and _mission_vehicle_distance >= 18.0 and world.is_at_mission_site():
-					if mission.register_mission_action("vehicle"):
-						_mission_vehicle_elapsed = 0.0
-						_mission_vehicle_distance = 0.0
-						_mission_vehicle_tracking = false
-						hud.show_feedback("You drove to the destination and reached the mission marker. Continue with the hand-off or next mission step.", true, 4.0)
+					_mission_vehicle_arrival_ready = true
+					hud.show_feedback("Route reached. Park the vehicle here and step out to confirm the transport hand-off. The operation itself is not finished yet.", true, 4.0)
 			else:
 				_mission_vehicle_elapsed = 0.0
 				_mission_vehicle_distance = 0.0
 				_mission_vehicle_tracking = false
+				_mission_vehicle_arrival_ready = false
 		else:
 			_mission_sprint_elapsed = 0.0
 			_mission_vehicle_elapsed = 0.0
 			_mission_vehicle_distance = 0.0
 			_mission_vehicle_tracking = false
+			_mission_vehicle_arrival_ready = false
 		if world.last_move_succeeded:
 			_recent_blocked_moves = 0
 			if world.is_free_vehicle_mode_active():
@@ -149,6 +149,17 @@ func _process(delta: float) -> void:
 		_recent_blocked_moves = 0
 		if world != null and world.is_guardian_flight_active():
 			world.move_with_joystick(Vector2.ZERO, delta)
+	# Vehicle transport has two distinct stages: drive to the destination,
+	# then park and exit before the transport hand-off can be registered.
+	if _mission_vehicle_arrival_ready and world != null and mission != null and mission.active and not mission.paused and mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
+		if not world.is_boarded_vehicle_active() and world.is_parked_vehicle_at_mission_site():
+			if mission.register_mission_action("vehicle"):
+				_mission_vehicle_arrival_ready = false
+				_mission_vehicle_elapsed = 0.0
+				_mission_vehicle_distance = 0.0
+				_mission_vehicle_tracking = false
+				hud.show_feedback("Vehicle parked and transport hand-off confirmed. Continue the remaining mission objectives and extraction.", true, 5.0)
+				hud.announce_action("Transport leg complete. The vehicle is parked. The full mission still needs its remaining objectives and final extraction.")
 	# Swimming is completed only after the player steers through the water and
 	# reaches the actual far-bank mission marker. No scripted swim animation.
 	if world != null and mission != null and mission.active and not mission.paused and mission.required_action_for_current_scene() == "swim" and not mission.is_required_action_complete():
@@ -181,6 +192,8 @@ func _process(delta: float) -> void:
 	else:
 		_mission_flight_was_active = false
 		_mission_flight_landing_pending = false
+		if mission == null or not mission.active or mission.required_action_for_current_scene() != "vehicle":
+			_mission_vehicle_arrival_ready = false
 	_context_action_elapsed += delta
 	if _context_action_elapsed >= 0.22:
 		_context_action_elapsed = 0.0
