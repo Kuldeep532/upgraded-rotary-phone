@@ -484,7 +484,13 @@ func choose(index: int) -> void:
 		if GameManager.record_world_activity(activity_id):
 			feedback.emit("World activity completed: " + activity_title + ". Exploration score increased by 30. Your achievement progress has been updated.", true)
 	var wildlife_harm_choice := _is_wildlife_harm_choice(String(c[0]))
-	_last_cinematic_event = CinematicEventLibrary.consequence_for_choice(String(c[0]), {\n\t\t"mission_variable_id": String(story.get("mission_variable_id", "")),\n\t\t"mission_template_id": String(story.get("mission_template_id", "")),\n\t\t"scene_id": _current,\n\t\t"choice_text": String(c[0]),\n\t\t"karma_change": -3 if wildlife_harm_choice and pts <= 1 else 0\n\t})
+	_last_cinematic_event = CinematicEventLibrary.consequence_for_choice(String(c[0]), {
+		"mission_variable_id": String(story.get("mission_variable_id", "")),
+		"mission_template_id": String(story.get("mission_template_id", "")),
+		"scene_id": _current,
+		"choice_text": String(c[0]),
+		"karma_change": -3 if wildlife_harm_choice and pts <= 1 else 0
+	})
 	if pts <= 1 and wildlife_harm_choice:
 		# Keep player freedom, but make harm a small, teachable consequence rather than a mission-ending punishment.
 		_tips += 1
