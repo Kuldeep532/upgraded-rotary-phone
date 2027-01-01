@@ -41,7 +41,7 @@ const TASK_TEMPLATES := {
 	"water": {
 		"family": "water",
 		"steps": ["Check the water route, current and safe exit.", "Use the supervised crossing or the available dry route.", "Confirm the team reaches the far-side marker safely."],
-		"required_action": "swim",
+		"required_action": "inspect",
 		"travel_mode": "walk"
 	},
 	"swimming": {
@@ -323,7 +323,7 @@ const ACTION_BINDINGS := {
 	"flight": ["flight"],
 	"teleport": ["teleport"],
 	"vehicle": ["vehicle"],
-	"water": ["swim"],
+	"water": ["inspect"],
 	"swim": ["swim"],
 	"rescue": ["rescue"],
 	"repair": ["service"],
