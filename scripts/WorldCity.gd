@@ -4515,6 +4515,12 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 		_active_building_cover_obstacles.append({"position":_interior_root.position + stock_prop.position,"radius":0.42})
 	var furniture_set: Array = ProceduralBuildingFurnisher.generate_layout(building_type, width, depth, building_seed)
 	for furniture in furniture_set:
+		if String(furniture.get("item", "")) == "checkout_counter":
+			_active_building_data["shop_counter_position"] = _interior_root.position + furniture.get("position", Vector3.ZERO)
+			_active_building_data["shop_template_id"] = "nightrift_city_shop_v2"
+			_active_building_data["shop_layout_variant"] = int(furniture.get("shop_layout_variant", 0))
+			break
+	for furniture in furniture_set:
 		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
 		_interior_root.add_child(furniture_prop)
 		var furniture_radius := 0.72
@@ -4576,6 +4582,11 @@ func _nearest_station_service() -> String:
 	if not _inside_building or not is_instance_valid(_interior_root):
 		return ""
 	if not _active_building_data.is_empty():
+		if _active_building_data.has("shop_counter_position"):
+			var counter_position: Vector3 = _active_building_data["shop_counter_position"]
+			var counter_distance := Vector2(_player_position.x - counter_position.x, _player_position.z - counter_position.z).length()
+			if counter_distance <= 3.8:
+				return "shop_counter"
 		var mission_data: Dictionary = _active_building_data.get("mission", {})
 		if bool(mission_data.get("completed", false)):
 			return ""
@@ -4609,8 +4620,10 @@ func perform_station_service(service_id: String) -> Dictionary:
 	if not _active_building_data.is_empty() and service_id in ["building_task", "building_rescue", "building_handoff", "building_delivery"]:
 		return _complete_active_building_mission(service_id)
 	if _nearest_station_service() != service_id:
-		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
+		return {"success":false,"message":"Move closer to the matching shop counter or building service point."}
 	match service_id:
+		"shop_counter":
+			return {"success":true,"open_shop":true,"message":"You reached the checkout counter. Review the supplies and confirm your purchase here."}
 		"first_aid":
 			if _station_medkit_used:
 				return {"success":false,"message":"The station first-aid kit has already been used during this field operation."}
