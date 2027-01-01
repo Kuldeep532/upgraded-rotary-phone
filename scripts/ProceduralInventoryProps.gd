@@ -59,9 +59,22 @@ static func create_item_prop(item_name: String, position: Vector3 = Vector3.ZERO
 		"refrigerator", "locker", "shelf":
 			_add_box(root, Vector3(0.72, 1.65, 0.62), metal if key != "shelf" else wood, Vector3(0.0, 0.82, 0.0), size)
 			_add_box(root, Vector3(0.08, 0.12, 0.08), Color(0.8, 0.78, 0.64), Vector3(0.25, 0.82, -0.34), size)
-		"kitchen_counter":
-			_add_box(root, Vector3(1.5, 0.9, 0.68), wood, Vector3(0.0, 0.45, 0.0), size)
-			_add_box(root, Vector3(1.55, 0.12, 0.72), metal, Vector3(0.0, 0.96, 0.0), size)
+		"kitchen_counter", "checkout_counter":
+			_add_box(root, Vector3(1.85, 0.92, 0.72), wood, Vector3(0.0, 0.46, 0.0), size)
+			_add_box(root, Vector3(1.92, 0.14, 0.78), metal, Vector3(0.0, 0.99, 0.0), size)
+			if key == "checkout_counter":
+				_add_box(root, Vector3(0.52, 0.28, 0.32), Color(0.12, 0.28, 0.32), Vector3(0.48, 1.2, 0.0), size)
+		"display_table", "medical_display_table", "parts_table", "produce_table":
+			_add_box(root, Vector3(1.35, 0.12, 0.88), wood, Vector3(0.0, 0.78, 0.0), size)
+			for x in [-0.52, 0.52]:
+				for z in [-0.3, 0.3]:
+					_add_box(root, Vector3(0.09, 0.74, 0.09), wood, Vector3(x, 0.37, z), size)
+			if key == "medical_display_table":
+				_add_box(root, Vector3(0.48, 0.3, 0.34), Color(0.78, 0.8, 0.76), Vector3(0.0, 0.98, 0.0), size)
+			elif key == "parts_table":
+				_add_box(root, Vector3(0.46, 0.28, 0.34), metal, Vector3(0.0, 0.98, 0.0), size)
+			else:
+				_add_box(root, Vector3(0.42, 0.22, 0.34), green, Vector3(0.0, 0.95, 0.0), size)
 		"fire_extinguisher":
 			_add_cylinder(root, 0.16, 0.18, 0.72, Color(0.76, 0.12, 0.08), Vector3(0.0, 0.36, 0.0), size)
 		"chair":
