@@ -6625,6 +6625,8 @@ func fire_at_bandit() -> Dictionary:
 		return {"success":bool(deterrent_result.get("success", false)),"sound":"warning_soft","message":"A safe sound-and-light deterrent guides the animal away. Wildlife is not injured. " + String(deterrent_result.get("message", ""))}
 	if not _hostile_action_is_authorized():
 		return {"success":false,"sound":"warning_soft","message":"This mission does not call for a rescue restraint. Follow the Mission Guide and use tools only when the objective requires them."}
+	if _weapon_cooldown > 0.0:
+		return {"success":false,"message":"The selected rescue tool is recharging. Wait a moment before using it again."}
 	var tool_id := _weapon_id_for_name(_selected_weapon)
 	var tool_rules: Dictionary = RESCUE_TOOL_RULES.get(tool_id, {})
 	var effective_range := float(tool_rules.get("range", 12.0))
@@ -6639,6 +6641,7 @@ func fire_at_bandit() -> Dictionary:
 				best_index = index
 	if best_index < 0:
 		return {"success":false,"message":"No authorised hostile target is within this tool's safe operating range. Never target civilians or wildlife."}
+	_weapon_cooldown = 0.55
 	_weapon_ammo -= 1
 	_save_rescue_tool_loadout()
 	var strength := int(tool_rules.get("strength", 1))
