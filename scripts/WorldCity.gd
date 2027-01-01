@@ -3721,6 +3721,13 @@ func _populate_wildlife(scene_id: String) -> void:
 		if _performance_profile == "cool":
 			spawn_count = mini(spawn_count, 16)
 	candidates.shuffle()
+	# Ensure the shared wildlife generator does not randomly omit every new
+	# ground species from a scene when the catalogue grows beyond the spawn cap.
+	var ground_hazard_species := ["Spectacled Cobra", "Indian Rock Python", "Desert Scorpion", "Forest Scorpion"]
+	for hazard_species in ground_hazard_species:
+		if candidates.has(hazard_species) and not candidates.slice(0, mini(8, candidates.size())).has(hazard_species):
+			candidates.erase(hazard_species)
+			candidates.push_front(hazard_species)
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
 		var threat_species := ["Marsh crocodile", "Indian wild boar"]
