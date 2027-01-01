@@ -6,10 +6,13 @@ extends RefCounted
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
 const FLOOR_COUNT := 1000
-const VISUAL_HEIGHT := 190.0
+const VISUAL_HEIGHT := 120.0
 const VISIBLE_FLOOR_BANDS := 20
 
-static func build(parent: Node3D, world_position: Vector3 = Vector3(112.0, 0.0, 0.0), seed_value: int = 1) -> Dictionary:
+static func can_access(owner_role: String) -> bool:
+	return owner_role in ["primary_owner", "guardian"]
+
+static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0.0), seed_value: int = 1) -> Dictionary:
 	var existing := parent.get_node_or_null("KorbaRiverLandmark")
 	if existing != null:
 		return {
