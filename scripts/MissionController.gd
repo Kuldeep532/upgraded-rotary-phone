@@ -319,6 +319,15 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	if _scene_count == 1:
 		var role_detail := "You plan routes, coordinate the team and protect people and wildlife."
 		scene_text += "\n\nYour role: " + GameManager.get_player_role() + ". " + role_detail
+		var task_template_value: Variant = story.get("task_template", {})
+		if typeof(task_template_value) == TYPE_DICTIONARY:
+			var task_template: Dictionary = task_template_value
+			var task_steps: Array = task_template.get("steps", [])
+			if not task_steps.is_empty():
+				var plan_lines: Array[String] = []
+				for step_index in range(task_steps.size()):
+					plan_lines.append("%d. %s" % [step_index + 1, String(task_steps[step_index])])
+				scene_text += "\n\nOperation plan:\n" + "\n".join(PackedStringArray(plan_lines))
 	var required_action := String(s.get("required_action", "")).to_lower()
 	var required_travel_mode := String(s.get("travel_mode", "walk")).to_lower()
 	if required_travel_mode not in ["walk", "vehicle", "teleport", "aircraft"]:
