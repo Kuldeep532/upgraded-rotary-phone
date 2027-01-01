@@ -433,8 +433,98 @@ static func _task_kind_for_scene(context: String, required_action: String, trave
 	return fallback_kind
 
 
-static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
+static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
+	# Repair incomplete generated scene data before the task catalogue is built.
+	# Every stage receives a unique ID, readable briefing and a reachable next step.
 	var mission := source.duplicate(true)
+	var raw_scenes: Variant = mission.get("scenes", [])
+	if typeof(raw_scenes) != TYPE_ARRAY:
+		raw_scenes = []
+	var normalized: Array = []
+	var used_ids: Dictionary = {}
+	var duplicate_count := 0
+	var repaired_choice_count := 0
+	var repaired_text_count := 0
+	for scene_index in range(raw_scenes.size()):
+		var raw_value: Variant = raw_scenes[scene_index]
+		var scene: Dictionary = raw_value.duplicate(true) if typeof(raw_value) == TYPE_DICTIONARY else {}
+		var original_id := String(scene.get("id", scene.get("scene_id", ""))).strip_edges()
+		var scene_id := original_id
+		if scene_id.is_empty():
+			scene_id = "generated_scene_" + str(scene_index + 1)
+			repaired_text_count += 1
+		if used_ids.has(scene_id):
+			duplicate_count += 1
+			var suffix := 2
+			var unique_id := scene_id + "_" + str(suffix)
+			while used_ids.has(unique_id):
+				suffix += 1
+				unique_id = scene_id + "_" + str(suffix)
+			scene_id = unique_id
+		scene["id"] = scene_id
+		used_ids[scene_id] = true
+		var objective := String(scene.get("objective", scene.get("task", ""))).strip_edges()
+		var briefing := String(scene.get("text", "")).strip_edges()
+		if briefing.is_empty():
+			briefing = objective if not objective.is_empty() else "Reach the marked field location, inspect the area and complete the assigned operation objective."
+			repaired_text_count += 1
+		if objective.is_empty():
+			objective = briefing
+			var sentences := objective.split(".")
+			if not sentences.is_empty() and String(sentences[0]).strip_edges() != "":
+				objective = String(sentences[0]).strip_edges()
+			repaired_text_count += 1
+		scene["text"] = briefing
+		scene["objective"] = objective
+		normalized.append(scene)
+	var valid_ids: Dictionary = {}
+	for scene in normalized:
+		valid_ids[String(scene.get("id", ""))] = true
+	for scene_index in range(normalized.size()):
+		var scene: Dictionary = normalized[scene_index]
+		var raw_choices: Variant = scene.get("c", [])
+		var valid_choices: Array = []
+		if typeof(raw_choices) == TYPE_ARRAY:
+			for choice_value in raw_choices:
+				if typeof(choice_value) != TYPE_ARRAY or choice_value.size() < 3:
+					continue
+				var target := String(choice_value[1]).strip_edges()
+				if target != "END" and not valid_ids.has(target):
+					continue
+				if typeof(choice_value[2]) not in [TYPE_INT, TYPE_FLOAT]:
+					continue
+				valid_choices.append(choice_value.duplicate(true))
+		if valid_choices.is_empty():
+			var next_id := "END"
+			if scene_index + 1 < normalized.size():
+				next_id = String(normalized[scene_index + 1].get("id", "END"))
+			valid_choices.append(["Inspect the field objective and continue to the next operation stage", next_id, 3])
+			repaired_choice_count += 1
+		scene["c"] = valid_choices
+		normalized[scene_index] = scene
+	mission["scenes"] = normalized
+	var start_id := String(mission.get("start", "")).strip_edges()
+	if normalized.is_empty():
+		mission["start"] = ""
+	elif not valid_ids.has(start_id):
+		mission["start"] = String(normalized[0].get("id", ""))
+		if start_id.is_empty():
+			repaired_text_count += 1
+	mission["mission_scene_repair_audit"] = {
+		"source_scene_count": raw_scenes.size(),
+		"normalized_scene_count": normalized.size(),
+		"duplicate_scene_ids_repaired": duplicate_count,
+		"missing_briefings_or_objectives_repaired": repaired_text_count,
+		"missing_or_invalid_choice_routes_repaired": repaired_choice_count,
+		"start_route_repaired": start_id != String(mission.get("start", "")),
+		"all_scenes_have_unique_ids": normalized.size() == used_ids.size(),
+		"all_scenes_have_choices": normalized.all(func(item: Dictionary) -> bool: return not Array(item.get("c", [])).is_empty())
+	}
+	return mission
+
+
+static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
+	var mission := _normalize_mission_scene_flow(source)
 	var mission_type := String(mission.get("mission_type", ""))
 	var template_id := template_id_for(mission_type)
 	var scenario_task_value: Variant = mission.get("mission_task_template", {})
@@ -561,6 +651,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"mode": "mission_context",
 		"source": "live_mission_scenes",
 		"task_count": generated.size(),
+		"scene_repair_audit": mission.get("mission_scene_repair_audit", {}),
 		"scene_count": eligible_scene_count,
 		"scenario_template_id": String(mission.get("mission_template_id", "")),
 		"mission_variable_id": String(mission.get("mission_variable_id", "")),
