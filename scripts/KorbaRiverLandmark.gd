@@ -1,13 +1,13 @@
 class_name KorbaRiverLandmark
 extends RefCounted
-## One persistent, owner-protected 1,000-floor landmark on a fictional island
+## One persistent, owner-protected five-floor landmark on a fictional island
 ## in the Hasdeo-inspired river corridor of the Korba city world.
 
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
-const FLOOR_COUNT := 1000
-const VISUAL_HEIGHT := 120.0
-const VISIBLE_FLOOR_BANDS := 20
+const FLOOR_COUNT := 5
+const VISUAL_HEIGHT := 19.0
+const VISIBLE_FLOOR_BANDS := 5
 
 static func can_access(owner_role: String) -> bool:
 	return owner_role in ["primary_owner", "guardian"]
@@ -19,8 +19,8 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"position": existing.position + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0),
 			"entrance": existing.position + Vector3(28.0, 0.0, 0.0),
 			"radius": 27.0,
-			"name": "The Thousandfold Horizon",
-			"building_type": "mega_citadel_1000",
+			"name": "Hasdeo Riverside Tower",
+			"building_type": "hasdeo_riverside_tower",
 			"floors": FLOOR_COUNT,
 			"owner_roles": ["primary_owner", "guardian"],
 			"unique_landmark": true,
@@ -59,8 +59,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		for post_index in range(5):
 			_add_box(root, Vector3(0.28, 1.0, 0.28), Color(0.45, 0.49, 0.48), Vector3(14.0 + float(post_index) * 7.5, 1.95, side * 2.55))
 
-	# Compressed visual scale keeps the full 1,000-floor landmark in view.
-	# Floor count remains 1,000 in mission/building data; 20 bands represent 50 floors each.
+	# Five visible floors keep the landmark readable and practical for mobile play.
 	var tower_base := Vector3(0.0, 2.25, 0.0)
 	_add_box(root, Vector3(21.0, VISUAL_HEIGHT, 21.0), Color(0.19, 0.29, 0.39), tower_base + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0))
 	for band_index in range(VISIBLE_FLOOR_BANDS):
@@ -78,7 +77,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 	_add(root, crown, Color(0.8, 0.69, 0.42), Vector3(0.0, VISUAL_HEIGHT + 15.0, 0.0))
 
 	var title := Label3D.new()
-	title.text = "THE THOUSANDFOLD HORIZON  |  1,000 FLOORS"
+	title.text = "HASDEO RIVERSIDE TOWER  |  5 FLOORS"
 	title.font_size = 40
 	title.outline_size = 8
 	title.position = Vector3(0.0, VISUAL_HEIGHT + 23.0, 0.0)
@@ -111,8 +110,8 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"width": 46.0,
 		"depth": 46.0,
 		"height": VISUAL_HEIGHT,
-		"name": "The Thousandfold Horizon",
-		"building_type": "mega_citadel_1000",
+		"name": "Hasdeo Riverside Tower",
+		"building_type": "hasdeo_riverside_tower",
 		"floors": FLOOR_COUNT,
 		"unique_landmark": true,
 		"owner_display": "Kuldeep + Guardian",
@@ -127,6 +126,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, seed_value),
 		"floor_profile_preview": ProceduralBuildingFurnisher.tower_floor_profile(1),
 		"stream_window_size": 3,
+		"playable_floor_count": FLOOR_COUNT,
 		"seed": seed_value
 	}
 
