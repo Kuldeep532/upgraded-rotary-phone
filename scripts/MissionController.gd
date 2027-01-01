@@ -390,8 +390,15 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	# deterrence. Never advertise a firearm action against an animal.
 	if ch.size() > 1:
 		available_actions.append("decide")
+	var active_task: Dictionary = {}
+	var generated_tasks: Array = story.get("generated_tasks", [])
+	for task_value in generated_tasks:
+		if typeof(task_value) == TYPE_DICTIONARY and String(task_value.get("scene_id", "")) == resolved_id:
+			active_task = task_value.duplicate(true)
+			break
 	scene_shown.emit({
 		"text": scene_text,
+		"active_task": active_task,
 		"objective": objective,
 		"choices": opts,
 		"calm": bool(s.get("calm", false)),
