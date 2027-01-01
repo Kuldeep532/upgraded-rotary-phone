@@ -68,7 +68,7 @@ var _risk_strikes: int = 0
 var _awaiting_extraction: bool = false
 var _time_limit_seconds: float = 1800.0
 var _required_action_complete: bool = false
-var _mission_run_id: String = ""
+var _mission_run_id: String = ""\nvar _last_cinematic_event: Dictionary = {}
 
 
 func _ready() -> void:
@@ -429,7 +429,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"available_actions": available_actions,
 		"mission_stage": _scene_count,
 		"mission_stage_count": story.get("scenes", []).size(),
-		"mission_interface": story.get("mission_interface", {}),
+		"mission_interface": story.get("mission_interface", {}),\n\t\t"cinematic_event": _last_cinematic_event.duplicate(true),
 		"mission_kind": "COMBAT OPERATION" if required_action == "combat" else ("RESCUE OPERATION" if context_text.contains("rescue") or context_text.contains("evacuation") else ("SURVIVAL OPERATION" if context_text.contains("survival") or context_text.contains("storm") or context_text.contains("shelter") else "FIELD OPERATION")),
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
@@ -478,7 +478,7 @@ func choose(index: int) -> void:
 		var activity_title := String(event_data.get("name", "World Activity"))
 		if GameManager.record_world_activity(activity_id):
 			feedback.emit("World activity completed: " + activity_title + ". Exploration score increased by 30. Your achievement progress has been updated.", true)
-	var wildlife_harm_choice := _is_wildlife_harm_choice(String(c[0]))
+	var wildlife_harm_choice := _is_wildlife_harm_choice(String(c[0]))\n\t_last_cinematic_event = CinematicEventLibrary.consequence_for_choice(String(c[0]), {\n\t\t"mission_variable_id": String(story.get("mission_variable_id", "")),\n\t\t"mission_template_id": String(story.get("mission_template_id", "")),\n\t\t"scene_id": _current,\n\t\t"choice_text": String(c[0]),\n\t\t"karma_change": -3 if wildlife_harm_choice and pts <= 1 else 0\n\t})
 	if pts <= 1 and wildlife_harm_choice:
 		# Keep player freedom, but make harm a small, teachable consequence rather than a mission-ending punishment.
 		_tips += 1
