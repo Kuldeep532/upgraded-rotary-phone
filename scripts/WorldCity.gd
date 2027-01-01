@@ -6467,6 +6467,7 @@ func collect_nearby_item() -> Dictionary:
 		_water_count += 1
 	elif item_type == "ammo":
 		_weapon_ammo += 8
+		_save_rescue_tool_loadout()
 	elif item_type == "supplies":
 		_recovered_supply_count += 1
 		_mission_delivery_crates_collected += 1
