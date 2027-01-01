@@ -109,8 +109,6 @@ const ACTION_BINDINGS := {
 	"vehicle": ["vehicle"],
 	"water": ["swim"],
 	"rescue": ["rescue"],
-	"repair": ["repair"],
-	"interact": ["interact"]
 }
 
 
