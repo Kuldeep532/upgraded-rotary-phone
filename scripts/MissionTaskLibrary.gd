@@ -1,0 +1,197 @@
+extends RefCounted
+## Shared gameplay task templates used by every generated operation.
+
+const TASK_TEMPLATES := {
+	"combat": {
+		"family": "combat",
+		"steps": ["Reach the operation perimeter and identify the threat.", "Use cover and the approved defensive tools to stop the hostile group.", "Secure the objective and guide everyone to safety."],
+		"required_action": "combat",
+		"travel_mode": "walk"
+	},
+	"rescue": {
+		"family": "rescue",
+		"steps": ["Locate the person or animal and assess the safest approach.", "Use the available rescue equipment and coordinate trained responders.", "Confirm the rescued party reaches the safe hand-off point."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"search": {
+		"family": "search",
+		"steps": ["Check the last known location and collect the available clues.", "Follow the verified search route and coordinate the team.", "Confirm the result and report the location or findings."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"vehicle": {
+		"family": "vehicle",
+		"steps": ["Choose a suitable vehicle and board it.", "Drive the marked route and respond to road conditions.", "Reach the destination and secure the vehicle and cargo."],
+		"required_action": "",
+		"travel_mode": "vehicle"
+	},
+	"airlift": {
+		"family": "airlift",
+		"steps": ["Board the authorised rescue aircraft.", "Follow the marked flight route to the assigned landing area.", "Land safely and complete the hand-over."],
+		"required_action": "",
+		"travel_mode": "aircraft"
+	},
+	"water": {
+		"family": "water",
+		"steps": ["Check the water route, current and safe exit.", "Use the supervised crossing or the available dry route.", "Confirm the team reaches the far-side marker safely."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"repair": {
+		"family": "repair",
+		"steps": ["Reach the equipment and inspect the fault.", "Use the approved tools or coordinate the specialist repair.", "Test the equipment and confirm service is restored."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"evacuation": {
+		"family": "evacuation",
+		"steps": ["Check the hazard and confirm the safe exit route.", "Guide residents and visitors to the marked assembly point.", "Account for everyone and report the area clear."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"delivery": {
+		"family": "delivery",
+		"steps": ["Check the cargo and confirm the destination.", "Transport the supplies along the approved route.", "Hand over the cargo and confirm receipt."],
+		"required_action": "",
+		"travel_mode": "vehicle"
+	},
+	"construction": {
+		"family": "construction",
+		"steps": ["Inspect the work area and identify hazards.", "Move materials to the approved location and complete the build or repair.", "Check stability and clear the work area."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"observation": {
+		"family": "observation",
+		"steps": ["Reach the marked observation point.", "Observe, record and verify the requested details without disturbing the area.", "Submit the report and leave the location undisturbed."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"exploration": {
+		"family": "exploration",
+		"steps": ["Study the map and identify the safe route.", "Explore the marked area and collect the required clues.", "Confirm the discovery and return by the safe route."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"wildlife": {
+		"family": "wildlife",
+		"steps": ["Observe the animal or habitat from the marked distance.", "Record the signs and coordinate with the wildlife team.", "Leave the habitat undisturbed and submit the report."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"flight": {
+		"family": "flight",
+		"steps": ["Reach the marked launch point.", "Use Skybreak Flight to reach the elevated rescue platform.", "Land safely and assist the team."],
+		"required_action": "flight",
+		"travel_mode": "walk"
+	},
+	"teleport": {
+		"family": "teleport",
+		"steps": ["Reach the marked broken crossing.", "Use Guardian Teleport to reach the authorised landing point.", "Continue the rescue from the far side."],
+		"required_action": "teleport",
+		"travel_mode": "walk"
+	},
+	"general": {
+		"family": "general",
+		"steps": ["Reach the assigned location and check the situation.", "Complete the task described in the mission briefing.", "Confirm the result and report back to the team."],
+		"required_action": "",
+		"travel_mode": "walk"
+	}
+}
+
+
+static func _has_any(value: String, keywords: Array) -> bool:
+	var normalized := value.to_lower()
+	for keyword in keywords:
+		if normalized.contains(String(keyword)):
+			return true
+	return false
+
+
+static func template_id_for(mission_type: String) -> String:
+	var value := mission_type.to_lower()
+	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration"]):
+		return "combat"
+	if _has_any(value, ["airlift", "airstrip", "helicopter", "aircraft", "aerial rescue"]):
+		return "airlift"
+	if _has_any(value, ["teleport"]):
+		return "teleport"
+	if _has_any(value, ["flight", "canopy rescue", "rooftop rescue", "sky rescue"]):
+		return "flight"
+	if _has_any(value, ["river crossing", "flood", "ferry", "water rescue", "waterway", "riverbank", "lagoon", "coastal", "boat"]):
+		return "water"
+	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance"]):
+		return "evacuation"
+	if _has_any(value, ["rescue", "lost hiker", "missing child", "stranded", "reunion", "patient transport"]):
+		return "rescue"
+	if _has_any(value, ["delivery", "convoy", "supply run", "caravan", "bus route", "ambulance route"]):
+		return "delivery"
+	if _has_any(value, ["repair", "maintenance", "restoration", "signal relay", "radio relay", "traffic signal", "power-grid", "equipment recovery"]):
+		return "repair"
+	if _has_any(value, ["construction", "shelter building", "bridge building", "bridge repair", "nursery care", "irrigation"]):
+		return "construction"
+	if _has_any(value, ["search", "missing", "lost property", "lost equipment", "beacon investigation", "scent trail"]):
+		return "search"
+	if _has_any(value, ["camera", "birdwatch", "observation", "survey", "inspection", "patrol", "stock check", "safety check", "safety inspection", "habitat protection"]):
+		return "observation"
+	if _has_any(value, ["exploration", "discovery", "ruin", "cave", "treasure", "puzzle", "navigation", "canyon"]):
+		return "exploration"
+	if _has_any(value, ["wildlife", "animal", "bird", "habitat", "poacher", "forest nursery", "species"]):
+		return "wildlife"
+	return "general"
+
+
+static func get_template(mission_type: String) -> Dictionary:
+	var template_id := template_id_for(mission_type)
+	var template: Dictionary = TASK_TEMPLATES.get(template_id, TASK_TEMPLATES["general"])
+	var result: Dictionary = template.duplicate(true)
+	result["id"] = template_id
+	return result
+
+
+static func build_catalog(mission_types: Array, tactical_types: Array = []) -> Dictionary:
+	var catalog: Dictionary = {}
+	for mission_type in mission_types:
+		var name := String(mission_type)
+		catalog[name] = get_template(name)
+	for mission_type in tactical_types:
+		var name := String(mission_type)
+		catalog[name] = get_template(name)
+	return catalog
+
+
+static func apply_to_mission(source: Dictionary) -> Dictionary:
+	var mission := source.duplicate(true)
+	var mission_type := String(mission.get("mission_type", ""))
+	var template := get_template(mission_type)
+	mission["task_template_id"] = String(template.get("id", "general"))
+	mission["task_template"] = template.duplicate(true)
+	var scenes: Array = mission.get("scenes", [])
+	var travel_mode := String(template.get("travel_mode", "walk"))
+	if not scenes.is_empty() and travel_mode in ["vehicle", "aircraft"]:
+		var first_scene: Dictionary = scenes[0].duplicate(true)
+		first_scene["travel_mode"] = travel_mode
+		if travel_mode == "aircraft":
+			first_scene["objective"] = "Board the rescue aircraft and reach the marked landing point."
+			first_scene["text"] = String(first_scene.get("text", "")) + " The rescue aircraft is waiting nearby. Board it and follow the flight route to the designated landing area."
+		else:
+			first_scene["objective"] = "Board a suitable vehicle and travel along the marked route to the operation area."
+			first_scene["text"] = String(first_scene.get("text", "")) + " A suitable vehicle is available nearby. Use it to reach the operation area along the marked route."
+		scenes[0] = first_scene
+	var required_action := String(template.get("required_action", ""))
+	if required_action in ["flight", "teleport"]:
+		for scene_index in range(scenes.size()):
+			var movement_scene: Dictionary = scenes[scene_index].duplicate(true)
+			if String(movement_scene.get("id", "")) != "s3":
+				continue
+			movement_scene["required_action"] = required_action
+			if required_action == "teleport":
+				movement_scene["objective"] = "Use Guardian Teleport to cross the marked broken route and reach the rescue side."
+				movement_scene["text"] = String(movement_scene.get("text", "")) + " The broken crossing blocks the rescue route. Use Guardian Teleport to reach the far side and continue the rescue."
+			else:
+				movement_scene["objective"] = "Use Skybreak Flight to reach the marked high canopy rescue platform and land safely."
+				movement_scene["text"] = String(movement_scene.get("text", "")) + " The rescue platform is beyond the damaged route. Use Skybreak Flight and land safely beside the team."
+			scenes[scene_index] = movement_scene
+	mission["scenes"] = scenes
+	return mission
