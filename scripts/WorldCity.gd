@@ -565,7 +565,7 @@ func show_setting(setting_name: String) -> void:
 		placed += 1
 
 	_build_mountains(rng, setting_name)
-	if setting_name in ["mountain", "sunset_ridge"]:
+	if setting_name == "sunset_ridge":
 		_surface_hazard_zones = ProceduralSurfaceHazards.build(_stage, rng, setting_name)
 	_build_trail_route(rng, setting_name)
 	_configure_mission_site()
@@ -1222,7 +1222,7 @@ func _process_guardian_flight(delta: float) -> void:
 		var desired_horizontal := Vector3(steer.x, 0.0, steer.y) * 7.2
 		_flight_velocity.x = move_toward(_flight_velocity.x, desired_horizontal.x, 18.0 * delta)
 		_flight_velocity.z = move_toward(_flight_velocity.z, desired_horizontal.z, 18.0 * delta)
-		_flight_velocity.y = maxf(_flight_velocity.y, 2.0)
+		_flight_velocity.y = 2.0 if _player_position.y < 5.0 else 0.0
 	else:
 		_flight_velocity.x = move_toward(_flight_velocity.x, 0.0, 5.0 * delta)
 		_flight_velocity.z = move_toward(_flight_velocity.z, 0.0, 5.0 * delta)
@@ -1273,6 +1273,9 @@ func _guardian_teleport() -> String:
 		last_move_succeeded = false
 		return "Rescue Teleport is unavailable while another movement is active."
 	_climb_in_progress = true
+	_surface_slide_remaining = 0.0
+	_surface_slide_velocity = Vector3.ZERO
+	_surface_slide_kind = ""
 	var origin := _player_position
 	# Both story and endless missions use the mission's safe landing marker.
 	# Never guess a destination from the camera angle; that can send a player
@@ -2952,6 +2955,9 @@ func _process_surface_slide(delta: float) -> void:
 	var step := minf(delta, _surface_slide_remaining)
 	_player_position += _surface_slide_velocity * step
 	_surface_slide_remaining = maxf(0.0, _surface_slide_remaining - step)
+	if bool(_cfg.get("river", false)) and is_player_in_water():
+		_surface_slide_remaining = 0.0
+		_surface_slide_velocity = Vector3.ZERO
 	if _surface_slide_remaining <= 0.0:
 		_surface_slide_velocity = Vector3.ZERO
 		_surface_slide_kind = ""
