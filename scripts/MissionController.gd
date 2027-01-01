@@ -279,6 +279,12 @@ func register_mission_action(action_id: String) -> bool:
 		"construction": "Field engineering service complete. Check the marked work area.",
 		"evacuation": "Evacuation check complete. Continue to the assembly point and account for the group.",
 		"interact": "Field interaction complete. Follow the mission marker to continue.",
+		"companion": "Companion check complete. Confirm the safe hand-off and continue.",
+		"plant": "Plant-care inspection complete. Record the result and continue.",
+		"cave": "Cave inspection complete. Follow the confirmed exit route.",
+		"storm": "Storm safety check complete. Confirm the team is safe and continue.",
+		"community": "Community assistance check complete. Follow the next field objective.",
+		"engineering": "Engineering inspection complete. Verify the work area and continue.",
 		"jump": "Obstacle crossed. Continue to the next marked landing point."
 	}
 	feedback.emit(String(completion_messages.get(required_action, "Objective action complete. Follow the mission marker to continue.")), true)
