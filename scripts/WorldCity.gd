@@ -4352,6 +4352,33 @@ func _ensure_city_district(force: bool = false) -> void:
 	_city_district_center = center_block
 
 
+func get_nearby_shop_directory() -> Array[Dictionary]:
+	var shops: Array[Dictionary] = []
+	if current != "city":
+		return shops
+	for building in _building_collision_obstacles:
+		var kind := String(building.get("building_type", ""))
+		if not NightriftEconomy.SHOP_STOCK_POOLS.has(kind) or not building.has("entrance"):
+			continue
+		var entrance: Vector3 = building["entrance"]
+		var distance := Vector2(_player_position.x - entrance.x, _player_position.z - entrance.z).length()
+		if distance > 220.0:
+			continue
+		shops.append({
+			"building_id":String(building.get("building_id", "")),
+			"name":String(building.get("name", kind.replace("_", " ").capitalize())),
+			"building_type":kind,
+			"distance":int(round(distance)),
+			"direction":_relative_direction_to(entrance)
+		})
+	shops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a.get("distance", 99999.0)) < float(b.get("distance", 99999.0))
+	)
+	if shops.size() > 8:
+		shops.resize(8)
+	return shops
+
+
 # Stock belongs to a physical building and survives district streaming.
 func get_active_shop_stock() -> Array[Dictionary]:
 	var stock: Array[Dictionary] = []
