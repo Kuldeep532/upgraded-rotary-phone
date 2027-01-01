@@ -3557,8 +3557,13 @@ func _populate_wildlife(scene_id: String) -> void:
 	# for mobile performance, while the species library itself is intentionally broad.
 	var spawn_count := mini(rng.randi_range(20, 28), candidates.size())
 	var survival_level := GameManager.get_survival_level()
+	if _performance_profile == "cool":
+		spawn_count = mini(spawn_count, 12)
 	if scene_id.begins_with("s"):
-		spawn_count = mini(candidates.size(), mini(32, maxi(spawn_count, 22 + int(survival_level / 4))))
+		var survival_cap := 32 if _performance_profile != "cool" else 16
+		spawn_count = mini(candidates.size(), mini(survival_cap, maxi(spawn_count, 22 + int(survival_level / 4))))
+		if _performance_profile == "cool":
+			spawn_count = mini(spawn_count, 16)
 	candidates.shuffle()
 	# Survival difficulty rises with the saved Survival Level.
 	if scene_id.begins_with("s"):
@@ -5496,6 +5501,8 @@ func _refresh_bandit_encounter() -> void:
 	# Larger encounters use a mixed squad rather than a few repeated opponents.
 	# The cap keeps mobile performance predictable while progression adds pressure.
 	var hostile_count := clampi(8 + int(floor(float(GameManager.get_survival_level()) / 2.0)), 8, 16)
+	if _performance_profile == "cool":
+		hostile_count = mini(hostile_count, 8)
 	for index in range(hostile_count):
 		var angle := (TAU / float(hostile_count)) * float(index)
 		var spawn_radius := 13.5 + float(index % 4) * 1.4
