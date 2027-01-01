@@ -4499,12 +4499,20 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	var room_header := BoxMesh.new()
 	room_header.size = Vector3(width * 0.28, 0.18, 0.22)
 	_add_endless_mesh(_interior_root, room_header, wall.darkened(0.12), Vector3(0.0, 2.72, 0.0))
+	var building_type := String(building_data.get("building_type", "home"))
+	var building_seed := int(building_data.get("generation_seed", building_data.get("seed", 1)))
 	var inventory: Dictionary = building_data.get("inventory", {})
+	if NightriftEconomy.SHOP_STOCK_POOLS.has(building_type):
+		var generated_stock := NightriftEconomy.generated_shop_stock(building_type, building_seed, 0, 9)
+		var display_items: Array[Dictionary] = []
+		var display_units := 0
+		for stock_entry in generated_stock:
+			display_items.append({"item":String(stock_entry.get("name", stock_entry.get("id", "supply"))),"visual_id":String(stock_entry.get("id", "supply")),"quantity":int(stock_entry.get("quantity", 1))})
+			display_units += int(stock_entry.get("quantity", 1))
+		inventory = {"category":building_type,"items":display_items,"total_units":display_units,"stock_template_id":NightriftEconomy.SHOP_STOCK_TEMPLATE_ID}
 	var stock_props := ProceduralInventoryProps.build_display(_interior_root, inventory, Vector3(-width * 0.28, 0.0, 0.35), 4)
 	for stock_prop in stock_props:
 		_active_building_cover_obstacles.append({"position":_interior_root.position + stock_prop.position,"radius":0.42})
-	var building_type := String(building_data.get("building_type", "home"))
-	var building_seed := int(building_data.get("generation_seed", building_data.get("seed", 1)))
 	var furniture_set: Array = ProceduralBuildingFurnisher.generate_layout(building_type, width, depth, building_seed)
 	for furniture in furniture_set:
 		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
