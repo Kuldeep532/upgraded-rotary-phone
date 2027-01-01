@@ -6,6 +6,7 @@ extends RefCounted
 const CURRENCY_NAME := "NIGHTRIFT Credits"
 const CARD_NAME := "NIGHTRIFT Debit Card"
 const TOTAL_CASH_SUPPLY: int = 8_320_000_000_000_000_000 # Shared in-game currency ceiling; no real-money value.
+const MAX_PROFILE_LIQUID_WEALTH: int = 1_000_000_000_000_000 # One profile cannot hold the entire world supply.
 const STARTING_WALLET_CASH: int = 1500
 const STARTING_BANK_BALANCE: int = 0
 const SMALL_MISSION_REWARD: int = 120
