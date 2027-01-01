@@ -674,8 +674,8 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	if username.to_lower() == "kuldeep":
 		profile_character = "kuldeep"
 	GameManager.set_setting("player_name", username, false)
-	GameManager.bind_economy_to_account(username)
 	GameManager.set_setting("avatar", profile_character, false)
+	GameManager.bind_economy_to_account(username)
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
 	var assigned_animal := String(profile.get("animal_companion", ""))
 	if assigned_animal.is_empty():
