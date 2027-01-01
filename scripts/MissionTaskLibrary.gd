@@ -743,7 +743,9 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		# watches for a different action name.
 		var authored_action := required_action
 		var action_aliases := {
-			"water": "swim",
+			# General water-route missions can use a safe bank/boat route;
+			# only explicit swimming missions require the swim gameplay action.
+			"water": "inspect",
 			"swimming": "swim",
 			"attack": "combat",
 			"fire": "combat",
