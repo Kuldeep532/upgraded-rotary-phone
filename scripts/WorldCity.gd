@@ -17,6 +17,7 @@ signal endless_region_discovered(region: Dictionary)
 signal combat_event(message: String, sound_name: String)
 
 const SETTINGS := {
+	"desert": {"sky": Color(0.78, 0.67, 0.48), "ground": Color(0.72, 0.53, 0.29), "trees": 0, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.18, "sun": Color(1.0, 0.82, 0.56)},
 	"jungle": {"sky": Color(0.55, 0.8, 0.72), "ground": Color(0.1, 0.36, 0.16), "trees": 60, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.85)},
 	"city": {"sky": Color(0.42, 0.58, 0.72), "ground": Color(0.19, 0.22, 0.25), "trees": 0, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.95, "sun": Color(1.0, 0.91, 0.76)},
 	"island": {"sky": Color(0.42, 0.72, 0.86), "ground": Color(0.72, 0.62, 0.38), "trees": 10, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.05, "sun": Color(1.0, 0.96, 0.82)},
@@ -431,7 +432,8 @@ func show_setting(setting_name: String) -> void:
 	if SnowWorldEnvironment.is_snow_region(setting_name, _scene_info):
 		setting_name = "snow"
 	var label_profiles := {
-		"snow_city": "snow", "snow_forest": "snow", "alpine": "snow", "glacier": "snow", "tundra": "snow", "winter": "snow",
+		"desert": "desert", "desert_region": "desert", "sand_dunes": "desert", "arid": "desert", "thar_desert": "desert",
+				"snow_city": "snow", "snow_forest": "snow", "alpine": "snow", "glacier": "snow", "tundra": "snow", "winter": "snow",
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
 		"marsh": "lakeside", "swamp": "swamp", "stream": "river",
 		"forest_stream": "river", "dense_forest": "jungle",
@@ -503,6 +505,9 @@ func show_setting(setting_name: String) -> void:
 	_mi(ground, _cfg["ground"], Vector3.ZERO)
 	if setting_name == "city":
 		_build_cityscape(rng)
+	if setting_name == "desert":
+		ProceduralSurvivalWorld.build_desert(_stage, rng)
+		ProceduralSurvivalWorld.build_wells(_stage, rng, 4)
 
 	if has_river:
 		var deep_channel := setting_name == "deep_river"
