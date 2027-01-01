@@ -39,6 +39,7 @@ var _system_screen_reader_active: bool = false
 var account_gate
 var _online_profile: Dictionary = {}
 var _team_mission_active: bool = false
+var _offline_squad_active: bool = false
 var _accessibility_poll_elapsed: float = 0.0
 var _context_action_elapsed: float = 0.0
 var _recent_blocked_moves: int = 0
@@ -468,10 +469,14 @@ func _on_location_updated(payload: String) -> void:
 func _on_offline_squad_requested() -> void:
 	if mission == null or world == null:
 		return
-	if String(GameManager.settings.get("account_mode", "guest")) != "offline" or not bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
-		hud.show_feedback("Offline Squad is available only after this profile has signed in successfully at least once.", false, 5.0)
+	var account_mode := String(GameManager.settings.get("account_mode", "guest"))
+	var has_signed_in_before := bool(GameManager.settings.get("offline_profile_previously_authenticated", false))
+	var active_login := account_mode == "online" and account_gate != null and not account_gate.get_access_token().is_empty()
+	if not has_signed_in_before or not (account_mode == "offline" or active_login):
+		hud.show_feedback("Offline Squad is available only to a profile that has signed in successfully before.", false, 5.0)
 		return
 	_stop_team_voice()
+	_offline_squad_active = true
 	_team_mission_active = true
 	world.set_team_mission_active(true)
 	hud.close_modal()
@@ -546,6 +551,7 @@ func _launch_team_mission(seed: int) -> void:
 			team_voice.connect_to_team(team_id, account_gate.get_access_token(), GameManager.get_player_name())
 		else:
 			hud.show_feedback("Your team voice room could not be identified. You can still play the team mission.", false, 5.0)
+	_offline_squad_active = false
 	_team_mission_active = true
 	world.set_team_mission_active(true)
 	mission.start_free_adventure(seed, {}, false)
@@ -741,6 +747,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("is_account_manager", bool(profile.get("is_account_manager", false)), false)
 	GameManager.set_setting("offline_profile_username", String(profile.get("username", "")).to_lower(), false)
 	GameManager.set_setting("offline_profile_is_admin", bool(profile.get("is_admin", false)), false)
+	GameManager.set_setting("offline_profile_previously_authenticated", true, false)
 	GameManager.save_game()
 	account_gate.request_my_powers()
 	hud.set_team_access_token(account_gate.get_access_token())
@@ -1675,7 +1682,9 @@ func _on_story_finished(result: Dictionary) -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	if _team_mission_active:
-		hud.finish_team_mission(true)
+		if not _offline_squad_active:
+			hud.finish_team_mission(true)
+		_offline_squad_active = false
 		_team_mission_active = false
 		world.set_team_mission_active(false)
 	_stop_team_voice()
