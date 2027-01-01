@@ -1077,7 +1077,8 @@ func activate_profile_context_power(power_id: String, avatar_id: String) -> Dict
 		if mission_text.contains(String(keyword)):
 			matched = true
 			break
-	if not matched:
+	var emergency_movement := power_id in ["guardian_teleport", "skybreak_flight"] and (_surface_slide_remaining > 0.0 or is_player_in_water())
+	if not matched and not emergency_movement:
 		return {"success":false,"message":"This action is not needed in the current mission. It will appear when the route or rescue objective calls for it."}
 	if power_id == "guardian_teleport":
 		var teleport_reason := _teleport_block_reason()
@@ -1138,7 +1139,8 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 		if mission_text.contains(keyword):
 			matched = true
 			break
-	if not matched:
+	var emergency_movement := power_id in ["guardian_teleport", "skybreak_flight", "verdant_rift"] and (_surface_slide_remaining > 0.0 or is_player_in_water())
+	if not matched and not emergency_movement:
 		return {"success":false,"message":"This power is linked to its own mission type. Complete a matching " + String(GameManager.POWER_CATALOG[power_id].get("mission", "guardian")) + " mission to use it."}
 	# Failed movement attempts do not consume recharge. Successful movement powers do.
 	_guardian_power_cooldown = 4.0 if power_id not in ["skybreak_flight", "guardian_teleport", "verdant_rift"] else 0.0
