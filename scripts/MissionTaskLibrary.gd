@@ -194,7 +194,7 @@ const TASK_TEMPLATES := {
 # Reusable variation pools. Their Cartesian combinations produce thousands of
 # distinct task profiles without adding thousands of hand-written mission files.
 const TASK_VARIATION_POOLS := {
-	"movement": ["steady foot travel", "careful trail walking", "continuous running", "short controlled bursts", "mixed terrain traversal", "team-paced movement", "quiet approach", "rapid response travel"],
+	"movement": ["steady controlled movement", "careful movement through the area", "short controlled movement bursts", "team-paced travel", "quiet and deliberate movement", "maintain a consistent travel pace", "adjust movement to the terrain", "keep movement within the safe route"],
 	"terrain": ["forest trail", "rocky ridge", "riverbank path", "wetland boardwalk", "open grassland", "mountain pass", "woodland clearing", "coastal track"],
 	"weather": ["clear conditions", "light rain", "morning mist", "strong crosswind", "warm afternoon", "cool evening", "overcast skies", "post-storm ground"],
 	"route": ["follow the marked safe route", "use the outer trail markers", "check each visible waypoint", "stay on firm ground", "keep to the signed access path", "follow the river-side markers", "use the open passage", "return by the confirmed route"],
