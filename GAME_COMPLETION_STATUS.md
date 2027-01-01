@@ -362,3 +362,31 @@ The checklist is a manual verification plan, not a report of tests already passe
 - Purchases now require the player to be inside a supported physical city shop. A successful purchase decrements that shop's stock; leaving and re-entering the same streamed building keeps the in-session stock record.
 - When a shop is empty, the checkout shows an out-of-stock message instead of silently switching back to the global catalogue.
 - This stock record is currently session-local; it is not yet persisted across app restarts or synchronized between devices. The separate mission-nearby shop network generator is still not rendered as map markers. No Godot compile, export, or device test was run.
+
+## Final source audit and tactical inventory pass — 2027-01-01
+
+### Store, storage and rescue-tool flow
+- Replaced the previously over-broad shop list with 10 items that have active purchase/use paths: four practical supplies (First Aid Kit, Water Bottle, Food Pack, Repair Kit) and six original non-lethal rescue tools.
+- Every item referenced by the shop stock pools and mission supply rules now resolves to the active shop catalogue.
+- Rescue tools are available in matching specialist shops; existing stores receive missing specialist tool stock once without replenishing a tool after it has sold out.
+- Unique rescue tools are purchased one at a time, then equipped from the new Field Loadout screen. Each tool has its own safe operating range and restraint strength. Hostile restraint remains mission-authorised; civilians and wildlife are never targets.
+- Rescue tool ownership, selection and charges are saved per player profile. Tool pickups, ammo pickups, workshop crafting and use update the saved loadout.
+- Legacy items removed from the active shop catalogue are migrated out of old field storage and their recorded catalogue value is returned as NIGHTRIFT Credits.
+- Physical shop stock is saved against stable building identities. Purchases first reserve the shelf quantity; failed credit purchases restore the shelf quantity.
+- One shop per mission run is assigned as the mission-preparation store. Its missing mission essentials are added once and the assignment is saved.
+- Added a screen-reader-friendly nearby city shop directory showing up to eight closest supported shops with direction and distance.
+- MY STORAGE, FIELD LOADOUT, NEARBY SHOPS and the physical checkout now have separate roles. The checkout shows category, price, owned quantity, current shelf quantity and quantity-specific purchase availability.
+
+### Mission and vehicle source audit
+- Current mission theme catalogue: 270 standard themes plus 25 tactical themes (295 total).
+- Lazy deterministic scenario generation: 32 reusable scenario templates (24 wilderness and 8 city) with 2,500 variants per template, for 80,000 scenario variants. These are generated combinations, not 80,000 separately stored mission files.
+- The shared task library contains 37 task templates and reports a theoretical 16,384,000 combinations across its task variation pools.
+- Mission supply selection now reads the live scene's mission run ID, action, title, objective and briefing text, rather than relying only on generic type fields.
+- The city vehicle yard already contains 15 distinct vehicles; the reusable vehicle library contains 10 templates. Added the missing pickup-truck movement-speed mapping found during the audit.
+- City shop and vehicle work remain offline-capable; no network dependency was added.
+
+### Verification limits and remaining work
+- Static cross-file checks confirmed that all current shop stock-pool item IDs and mission-supply item IDs exist in the active catalogue; all retired legacy catalogue IDs have a refund mapping; all six rescue tools have shop stock sources; and the new HUD signals are connected to Main.
+- Static checks are not a substitute for opening the project in Godot. No Godot parse/import, build/export, mobile run, touch test, TalkBack test, save/reload test or mission playthrough was performed in this pass.
+- The nearby shop directory currently provides spoken/text direction and distance, not rendered 3D map pins or turn-by-turn path guidance.
+- Final release readiness still requires a Godot run on the target Android device to confirm scene loading, UI layout, shop purchase rollback, profile switching, mission progression, vehicle boarding/handling, and screen-reader navigation. Do not mark the game fully runtime-verified until that check is completed.
