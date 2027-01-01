@@ -277,7 +277,8 @@ func register_mission_action(action_id: String) -> bool:
 		"exploration": "Exploration check complete. Follow the discovery marker to continue.",
 		"construction": "Field engineering service complete. Check the marked work area.",
 		"evacuation": "Evacuation check complete. Continue to the assembly point and account for the group.",
-		"interact": "Field interaction complete. Follow the mission marker to continue."
+		"interact": "Field interaction complete. Follow the mission marker to continue.",
+		"jump": "Obstacle crossed. Continue to the next marked landing point."
 	}
 	feedback.emit(String(completion_messages.get(required_action, "Objective action complete. Follow the mission marker to continue.")), true)
 	_save_checkpoint()
@@ -400,6 +401,8 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	var bandit_context := context_text.contains("iron veil") or context_text.contains("bandit") or context_text.contains("gang") or context_text.contains("raider") or context_text.contains("poacher") or context_text.contains("smuggler") or context_text.contains("robber") or context_text.contains("stolen supplies") or context_text.contains("hostile outpost") or context_text.contains("armed intruder") or context_text.contains("convoy interception") or context_text.contains("hostile patrol") or context_text.contains("hostile fire")
 	if required_action == "combat" or bandit_context:
 		available_actions.append("combat")
+	if not required_action.is_empty() and not available_actions.has(required_action):
+		available_actions.append(required_action)
 	# Dangerous wildlife is handled through distance, cover and non-harmful
 	# deterrence. Never advertise a firearm action against an animal.
 	if ch.size() > 1:
