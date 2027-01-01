@@ -347,6 +347,7 @@ func _ready() -> void:
 	hud.eat_requested.connect(_on_eat_requested)
 	hud.drink_requested.connect(_on_drink_requested)
 	hud.rest_requested.connect(_on_rest_requested)
+	hud.inventory_item_use_requested.connect(_on_inventory_item_use_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.teleport_room_requested.connect(_on_teleport_room_requested)
@@ -1219,6 +1220,14 @@ func _on_rest_requested() -> void:
 	var result := world.rest_at_safe_camp()
 	if bool(result.get("success", false)):
 		mission.register_mission_action("rest")
+	_show_world_action_result(result, "choice")
+
+
+func _on_inventory_item_use_requested(item_id: String) -> void:
+	if hud == null or hud._blocked or hud._decision_active or mission == null or not mission.active or mission.paused:
+		return
+	var result: Dictionary = GameManager.use_shop_item(item_id)
+	hud.close_modal()
 	_show_world_action_result(result, "choice")
 
 
