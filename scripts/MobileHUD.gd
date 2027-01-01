@@ -95,6 +95,7 @@ signal eat_requested
 signal drink_requested
 signal rest_requested
 signal inventory_item_use_requested(item_id: String)
+signal shop_purchase_requested(item_id: String)
 signal camera_view_requested
 signal mission_guide_requested
 signal teleport_room_requested
@@ -2272,7 +2273,41 @@ func show_field_inventory() -> void:
 		empty.text = "Your field bag is empty. Collect supplies in the jungle or visit the supply shop."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
+	box.add_child(_button("OPEN CITY SUPPLY SHOP", show_field_supply_shop, 24, 76.0))
 	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_field_supply_shop() -> void:
+	var box := _open_modal("field_supply_shop")
+	box.add_child(_head("CITY FIELD SUPPLY SHOP", 40, ACCENT))
+	var balance := _label(25, Color(0.92, 0.95, 0.72))
+	balance.text = "Available NIGHTRIFT Credits: " + str(GameManager.wallet_cash)
+	box.add_child(balance)
+	var intro := _label(21, Color(0.82, 0.94, 0.9))
+	intro.text = "Buy only the supplies used by the current survival and vehicle systems. Purchases are available while you are in the city."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var inventory: Dictionary = GameManager.get_shop_inventory()
+	for item in GameManager.get_shop_catalog():
+		var item_id := String(item.get("id", ""))
+		var item_name := String(item.get("name", item_id))
+		var price := maxi(0, int(item.get("price", 0)))
+		var quantity := maxi(0, int(inventory.get(item_id, 0)))
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var heading := _label(25, Color.WHITE)
+		heading.text = item_name + " — " + str(price) + " NIGHTRIFT Credits"
+		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(heading)
+		var detail := _label(19, Color(0.78, 0.88, 0.82))
+		detail.text = String(item.get("description", "Field supply")) + " In your bag: " + str(quantity) + "."
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(detail)
+		row.add_child(_button("BUY " + item_name, func(): shop_purchase_requested.emit(item_id), 21, 68.0))
+		box.add_child(row)
+		box.add_child(HSeparator.new())
+	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 23, 76.0))
 	call_deferred("_announce_screen_content")
 
 
