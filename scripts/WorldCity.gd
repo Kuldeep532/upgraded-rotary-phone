@@ -3228,7 +3228,7 @@ func get_footstep_surface() -> String:
 		return "rock"
 	var surface_zone := ProceduralSurfaceHazards.sample(_surface_hazard_zones, _player_position)
 	if not surface_zone.is_empty():
-		return "slick_mud" if String(surface_zone.get("kind", "")) == "deep_mud" else "slick_rock"
+		return "slick_mud" if String(surface_zone.get("kind", "")) == "deep_mud" else ("slick_ice" if String(surface_zone.get("kind", "")) == "black_ice" else "slick_rock")
 	if bool(_cfg.get("river", false)):
 		var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
 		if absf(absf(_player_position.x) - half_width) < 2.2 and absf(_player_position.z) < 24.0:
