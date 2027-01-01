@@ -1104,12 +1104,18 @@ func show_scene(info: Dictionary) -> void:
 	if _objective_label != null:
 		var mission_title := String(info.get("header", "NIGHTRIFT Operation"))
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
+		var active_task_value: Variant = info.get("active_task", {})
+		var active_task: Dictionary = active_task_value if typeof(active_task_value) == TYPE_DICTIONARY else {}
+		if not active_task.is_empty():
+			objective_text = String(active_task.get("objective", objective_text))
 		var mission_interface: Dictionary = info.get("mission_interface", {})
 		var operation_label := String(mission_interface.get("operation_label", "FIELD OPERATION"))
 		var stage_number := maxi(1, int(info.get("mission_task_index", info.get("mission_stage", 1))))
 		var stage_total := maxi(stage_number, int(info.get("mission_task_count", info.get("mission_stage_count", stage_number))))
-		var stage_line := operation_label + " | Task " + str(stage_number) + " of " + str(stage_total)
-		_current_objective_display = mission_title + "\n" + stage_line + "\n" + objective_text
+		var stage_line := operation_label + " | OBJECTIVE " + str(stage_number) + " OF " + str(stage_total)
+		var task_kind := String(active_task.get("kind", ""))
+		var task_label := task_kind.replace("_", " ").to_upper()
+		_current_objective_display = mission_title + "\n" + stage_line + (("\n" + task_label) if not task_label.is_empty() else "") + "\n" + objective_text
 		_objective_label.text = _current_objective_display
 		_objective_panel.visible = true
 	var context_actions: Array = info.get("available_actions", ["interact"])
