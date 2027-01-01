@@ -1,5 +1,7 @@
 class_name WorldCity
 extends Node3D
+
+const CinematicBeatDirector = preload("res://scripts/CinematicBeatDirector.gd")
 ## Full-screen third-person 3D world for the story adventure.
 ## Fully procedural: primitive meshes, two tiny shaders, CPU rain. No image files.
 ## Drag horizontally to adjust the camera angle. Reduce motion stops ambient movement.
@@ -320,6 +322,14 @@ func show_story_scene(info: Dictionary) -> void:
 	_populate_wildlife(String(_scene_info.get("scene_id", "")))
 	_refresh_bandit_encounter()
 	_apply_scene_performance()
+	var cinematic_value: Variant = _scene_info.get("cinematic_event", {})
+	if typeof(cinematic_value) == TYPE_DICTIONARY and not cinematic_value.is_empty():
+		var cinematic_director := get_node_or_null("CinematicBeatDirector") as CinematicBeatDirector
+		if cinematic_director == null:
+			cinematic_director = CinematicBeatDirector.new()
+			cinematic_director.name = "CinematicBeatDirector"
+			add_child(cinematic_director)
+		cinematic_director.play(cinematic_value, _player_position)
 
 
 func animate_dialogue(seconds: float) -> void:
