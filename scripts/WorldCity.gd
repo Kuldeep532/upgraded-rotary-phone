@@ -428,6 +428,8 @@ func show_setting(setting_name: String) -> void:
 	_endless_chunks.clear()
 	_endless_pending_chunks.clear()
 	_endless_center_chunk = Vector2i(999999, 999999)
+	if SnowWorldEnvironment.is_snow_region(setting_name, _scene_info):
+		setting_name = "snow"
 	var label_profiles := {
 		"snow_city": "snow", "snow_forest": "snow", "alpine": "snow", "glacier": "snow", "tundra": "snow", "winter": "snow",
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
