@@ -66,6 +66,7 @@ var active: bool = true
 var last_move_succeeded: bool = false
 var reduce_motion: bool = false
 var current: String = ""
+var _performance_profile: String = "balanced"
 
 var _stage: Node3D = null
 var _cam: Camera3D
@@ -266,6 +267,19 @@ func refresh_avatar() -> void:
 
 func set_scene_context(info: Dictionary) -> void:
 	_scene_info = info.duplicate(true)
+
+
+func set_performance_profile(profile_name: String) -> void:
+	_performance_profile = "cool" if profile_name == "cool" else "balanced"
+	if is_instance_valid(_sun):
+		_sun.shadow_enabled = _performance_profile != "cool"
+	if is_instance_valid(_rain_particles):
+		_rain_particles.emitting = _performance_profile != "cool" and not reduce_motion
+	if is_instance_valid(_cold_breath):
+		_cold_breath.emitting = _performance_profile != "cool" and not reduce_motion
+	for material in _water_materials:
+		if is_instance_valid(material):
+			material.set_shader_parameter("wave_strength", 0.045 if _performance_profile == "cool" else 0.08)
 
 
 func set_team_mission_active(active_value: bool) -> void:
@@ -1734,7 +1748,7 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 	# Lightweight current foam keeps river flow readable without external assets.
 	var foam_particles := CPUParticles3D.new()
 	foam_particles.name = "River_Current_Foam"
-	foam_particles.amount = 30 if setting_name == "deep_river" else 20
+	foam_particles.amount = (12 if setting_name == "deep_river" else 8) if _performance_profile == "cool" else (30 if setting_name == "deep_river" else 20)
 	foam_particles.lifetime = 4.8
 	foam_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	foam_particles.emission_box_extents = Vector3(half_width * 0.72, 0.025, half_length * 0.78)
@@ -1753,7 +1767,7 @@ func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, wate
 	foam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	foam_mesh.material = foam_material
 	foam_particles.mesh = foam_mesh
-	foam_particles.emitting = not reduce_motion
+	foam_particles.emitting = not reduce_motion and _performance_profile != "cool"
 	_stage.add_child(foam_particles)
 
 	if has_fall:
@@ -2690,7 +2704,7 @@ func _make_cold_breath() -> void:
 
 
 func _process(delta: float) -> void:
-	if _cam == null or not is_inside_tree():
+	if _cam == null or not is_inside_tree() or not active:
 		return
 	_world_time += delta
 	_process_endless_chunk_queue()
