@@ -270,6 +270,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var seen_scene_ids: Dictionary = {}
 	var scene_task_map: Dictionary = {}
 	var eligible_scene_count := 0
+	var action_bound_task_count := 0
+	var mission_flow_task_count := 0
 
 	for scene_index in range(scenes.size()):
 		var scene_value: Variant = scenes[scene_index]
@@ -306,6 +308,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			required_action = ""
 		if not ACTION_BINDINGS.has(required_action):
 			required_action = ""
+		if required_action.is_empty():
+			mission_flow_task_count += 1
+		else:
+			action_bound_task_count += 1
 		var task_id := "task_" + str(generated.size() + 1)
 		var task_location := String(scene.get("set", mission.get("setting", "field")))
 
@@ -358,9 +364,13 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"source": "live_mission_scenes",
 		"task_count": generated.size(),
 		"scene_count": eligible_scene_count,
+		"action_bound_task_count": action_bound_task_count,
+		"mission_flow_task_count": mission_flow_task_count,
 		"uses_manual_task_entries": false,
+		"auto_generates_tasks": true,
 		"auto_connects_supported_actions": true,
 		"unbound_tasks_use_mission_flow": true,
+		"auto_connection_complete": generated.size() == action_bound_task_count + mission_flow_task_count and generated.size() == eligible_scene_count and eligible_scene_count > 0,
 		"scene_mapping_complete": generated.size() == eligible_scene_count and eligible_scene_count > 0
 	}
 	return mission
