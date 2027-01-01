@@ -135,6 +135,8 @@ func set_ambience(kind: String, scene_text: String = "") -> void:
 	var layers: Array = []
 	var text_key := scene_text.to_lower()
 	match kind:
+		"desert":
+			layers = [["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.18], ["res://assets/sounds/soundsforyou-wind-in-trees-117477.mp3", 0.12]]
 		"jungle":
 			layers = [["res://assets/sounds/soundreality-forest-ambience-540695.mp3", 0.58], ["res://assets/sounds/soundreality-nature-forest-sound-537925.mp3", 0.28], ["res://assets/sounds/jarasnat-wind-blowing-trees-290546.mp3", 0.12]]
 			if text_key.contains("river") or text_key.contains("stream") or text_key.contains("water"):
