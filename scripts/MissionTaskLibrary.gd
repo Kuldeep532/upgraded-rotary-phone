@@ -709,6 +709,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		scenes[scene_index] = scene
 
 		var variation_profile := build_task_variation_profile(mission, scene_id, task_kind, generated.size())
+		var variation_text := variation_guidance(variation_profile)
+		scene["task_variation_profile"] = variation_profile
+		scene["task_variation_guidance"] = variation_text
+		scenes[scene_index] = scene
 		var task := {
 			"id": task_id,
 			"scene_id": scene_id,
@@ -729,7 +733,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"scenario_template_id": String(mission.get("mission_template_id", "")),
 			"mission_variable_id": String(mission.get("mission_variable_id", "")),
 			"variation_profile": variation_profile,
-			"variation_guidance": variation_guidance(variation_profile),
+			"variation_guidance": variation_text,
 			"requires_full_mission_completion": true,
 			"final_result_requires_mission_flow": true
 		}
