@@ -6219,6 +6219,12 @@ func collect_nearby_item() -> Dictionary:
 func has_recovered_delivery_supply() -> bool:
 	return _mission_delivery_crates_collected > 0
 
+func consume_delivery_supply_for_handoff() -> bool:
+	if _mission_delivery_crates_collected <= 0:
+		return false
+	_mission_delivery_crates_collected -= 1
+	return true
+
 func pickup_nearby_weapon() -> Dictionary:
 	for index in range(_pickup_nodes.size()):
 		var entry: Dictionary = _pickup_nodes[index]
