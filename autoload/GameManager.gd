@@ -702,14 +702,22 @@ func bind_economy_to_account(account_username: String) -> void:
 			bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
 		bank_account_id = ""
 		settings["owned_properties"] = []
-	if account_key == "kuldeep" and settings.get("owned_properties", []).is_empty():
-		wallet_cash = maxi(wallet_cash, NightriftEconomy.CREATOR_INITIAL_WEALTH / 10)
-		bank_balance = maxi(bank_balance, NightriftEconomy.CREATOR_INITIAL_WEALTH * 9 / 10)
-		settings["owned_properties"] = [
-			{"id":"creator-bank-korba","catalog_id":"bank","name":"NIGHTRIFT Creator Bank","kind":"business","city":"Korba","price":850000,"owned":true,"owner":"kuldeep"},
-			{"id":"creator-land-korba","catalog_id":"estate","name":"Hasdeo Riverside Land","kind":"land","city":"Korba","price":420000,"owned":true,"owner":"kuldeep"},
-			{"id":"creator-fleet","catalog_id":"vehicle_fleet","name":"Creator Vehicle Fleet","kind":"vehicle","city":"All unlocked cities","price":1800000,"owned":true,"owner":"kuldeep"}
-		]
+	# Developer identity grants no in-game economic privileges. Legacy creator assets
+	# are removed once so the Kuldeep profile follows the same starting rules as others.
+	var fairness_migrated := bool(settings.get("fair_economy_migrated_" + account_key, false))
+	if account_key == "kuldeep" and not fairness_migrated:
+		var clean_properties: Array = []
+		for legacy_property in settings.get("owned_properties", []):
+			if typeof(legacy_property) != TYPE_DICTIONARY:
+				continue
+			var legacy_id := String(legacy_property.get("id", ""))
+			if legacy_id.begins_with("creator-") or String(legacy_property.get("name", "")).contains("Creator"):
+				continue
+			clean_properties.append(legacy_property)
+		settings["owned_properties"] = clean_properties
+		wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
+		bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
+		settings["fair_economy_migrated_" + account_key] = true
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
@@ -743,8 +751,13 @@ func grant_main_profile_starter_package(account_key: String = "") -> void:
 	building["city"] = "Global World"
 	building["owned"] = true
 	building["owner"] = clean_account
+	building["owner_profile_id"] = profile_id
+	building["owner_display"] = String(building.get("owner_display", profile_id.capitalize()))
+	building["district"] = String(building.get("district", "Global World"))
 	building["price"] = 1_000_000_000
-	building["template_id"] = "main_profile_private_building_v1"
+	building["template_id"] = "main_profile_private_building_v2"
+	building["ownership_type"] = "profile_private_residence"
+	building["transferable"] = true
 	building["starter_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
 	var properties := get_owned_properties()
 	var already_has_building := false
@@ -822,13 +835,8 @@ func purchase_property(property_id: String, city: String = "Korba") -> bool:
 	offer["catalog_id"] = property_id
 	offer["owned"] = true
 	offer["owner"] = _active_economy_key
-	offer["co_ownership"] = {
-		"creator_username": "kuldeep",
-		"creator_share": NightriftEconomy.CREATOR_PROPERTY_SHARE,
-		"player_username": _active_economy_key,
-		"player_share": 1.0 - NightriftEconomy.CREATOR_PROPERTY_SHARE,
-		"note": "Shared in-game ownership. This does not affect karma or right-and-wrong choices."
-	}
+	offer["ownership_type"] = "player_owned"
+	offer["transferable"] = true
 	var owned_properties := get_owned_properties()
 	owned_properties.append(offer)
 	settings["owned_properties"] = owned_properties
@@ -838,20 +846,7 @@ func purchase_property(property_id: String, city: String = "Korba") -> bool:
 		"bank_account_id": bank_account_id,
 		"owned_properties": owned_properties.duplicate(true)
 	}
-	# Half of each player purchase is credited to the creator's in-game bank.
-	# This is local-game accounting only; it never charges real money.
-	if _active_economy_key != "kuldeep":
-		var creator_account: Dictionary = economy_accounts.get("kuldeep", {
-			"wallet_cash": NightriftEconomy.CREATOR_INITIAL_WEALTH / 10,
-			"bank_balance": NightriftEconomy.CREATOR_INITIAL_WEALTH * 9 / 10,
-			"bank_account_id": "NR-CREATOR"
-		})
-		var creator_revenue := int(floor(float(price) * NightriftEconomy.CREATOR_PURCHASE_REVENUE_SHARE))
-		var creator_wallet := maxi(0, int(creator_account.get("wallet_cash", 0)))
-		var creator_bank := maxi(0, int(creator_account.get("bank_balance", 0)))
-		var creator_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - creator_wallet - creator_bank)
-		creator_account["bank_balance"] = creator_bank + mini(creator_revenue, creator_room)
-		economy_accounts["kuldeep"] = creator_account
+	# Property payments leave the buyer's balance; no developer account receives a cut.
 	save_game()
 	return true
 
