@@ -4582,7 +4582,6 @@ func _nearest_station_service() -> String:
 		return "building_delivery" if int(mission_data.get("stage", 0)) == 1 else "building_task"
 	var services := [
 		{"id":"mission_board","position":Vector3(3.9, 0.0, -3.6)},
-		{"id":"bank","position":Vector3(-3.9, 0.0, -3.6)},
 		{"id":"rest","position":Vector3(-4.0, 0.0, -3.5)},
 		{"id":"first_aid","position":Vector3(5.7, 0.0, 1.4)},
 		{"id":"supplies","position":Vector3(-5.7, 0.0, 1.0)},
@@ -4607,9 +4606,6 @@ func perform_station_service(service_id: String) -> Dictionary:
 	if _nearest_station_service() != service_id:
 		return {"success":false,"message":"Move closer to the matching station desk, bed, first-aid cabinet or supply locker."}
 	match service_id:
-		"bank":
-			var card: Dictionary = GameManager.get_debit_card_details()
-			return {"success":true,"message":"NIGHTRIFT Bank. Your wallet contains " + str(GameManager.wallet_cash) + " " + GameManager.get_currency_name() + ". Your bank balance is " + str(GameManager.bank_balance) + " " + GameManager.get_currency_name() + ". Your " + String(card.get("name", "NIGHTRIFT Debit Card")) + " is ready. Open My Account, then NIGHTRIFT Bank to deposit or withdraw cash."}
 		"first_aid":
 			if _station_medkit_used:
 				return {"success":false,"message":"The station first-aid kit has already been used during this field operation."}
