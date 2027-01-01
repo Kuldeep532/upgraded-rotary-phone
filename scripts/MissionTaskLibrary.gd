@@ -191,6 +191,59 @@ const TASK_TEMPLATES := {
 }
 
 
+# Reusable variation pools. Their Cartesian combinations produce thousands of
+# distinct task profiles without adding thousands of hand-written mission files.
+const TASK_VARIATION_POOLS := {
+	"movement": ["steady foot travel", "careful trail walking", "continuous running", "short controlled bursts", "mixed terrain traversal", "team-paced movement", "quiet approach", "rapid response travel"],
+	"terrain": ["forest trail", "rocky ridge", "riverbank path", "wetland boardwalk", "open grassland", "mountain pass", "woodland clearing", "coastal track"],
+	"weather": ["clear conditions", "light rain", "morning mist", "strong crosswind", "warm afternoon", "cool evening", "overcast skies", "post-storm ground"],
+	"route": ["follow the marked safe route", "use the outer trail markers", "check each visible waypoint", "stay on firm ground", "keep to the signed access path", "follow the river-side markers", "use the open passage", "return by the confirmed route"],
+	"pace": ["normal pace", "measured pace", "time-aware pace", "team-safe pace"],
+	"awareness": ["watch for changing ground", "check surroundings at each turn", "keep the route marker in view", "maintain awareness of nearby people and wildlife", "confirm the next waypoint before moving"],
+	"support": ["keep the team informed", "preserve essential supplies", "keep the rescue route clear", "maintain a safe distance from wildlife", "use only available field equipment"],
+	"verification": ["confirm the objective at the destination", "check the result before leaving", "report the completed hand-off", "verify the route is clear", "confirm the team is accounted for"]
+}
+
+
+static func generated_variation_capacity() -> int:
+	var capacity := 1
+	for values in TASK_VARIATION_POOLS.values():
+		capacity *= values.size()
+	return capacity
+
+
+static func build_task_variation_profile(mission: Dictionary, scene_id: String, task_kind: String, task_index: int) -> Dictionary:
+	# Stable per mission/scene selection means saved missions retain the same
+	# variation after reload instead of silently changing their instructions.
+	var seed_text := "%s|%s|%s|%s" % [
+		String(mission.get("mission_run_id", mission.get("mission_variable_id", mission.get("mission_template_id", "operation")))),
+		scene_id, task_kind, str(task_index)
+	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(seed_text.hash()) + 1
+	var profile: Dictionary = {}
+	var variation_key: Array[String] = []
+	for pool_name in TASK_VARIATION_POOLS.keys():
+		var values: Array = TASK_VARIATION_POOLS[pool_name]
+		var selected := String(values[rng.randi_range(0, values.size() - 1)])
+		profile[String(pool_name)] = selected
+		variation_key.append(selected)
+	profile["variant_id"] = str(absi(seed_text.hash()))
+	profile["task_kind"] = task_kind
+	profile["generated_from_reusable_pools"] = true
+	profile["combination_capacity"] = generated_variation_capacity()
+	return profile
+
+
+static func variation_guidance(profile: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key in ["movement", "terrain", "weather", "route", "pace", "awareness", "support", "verification"]:
+		var value := String(profile.get(key, "")).strip_edges()
+		if not value.is_empty():
+			parts.append(value)
+	return "Field variation: " + "; ".join(PackedStringArray(parts)) + "."
+
+
 # Only actions actually reported by Main.gd may hard-gate a mission stage.
 # Walking, climbing, boarding and docking are travel/interaction requirements;
 # they must not be treated as completed until the live scene confirms them.
@@ -655,6 +708,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		scene["task_action_binding"] = required_action
 		scenes[scene_index] = scene
 
+		var variation_profile := build_task_variation_profile(mission, scene_id, task_kind, generated.size())
 		var task := {
 			"id": task_id,
 			"scene_id": scene_id,
@@ -673,7 +727,11 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"required_travel_mode": travel_mode,
 			"optional": scene_id in ["s2_bonus", "s_world_event"],
 			"scenario_template_id": String(mission.get("mission_template_id", "")),
-			"mission_variable_id": String(mission.get("mission_variable_id", ""))
+			"mission_variable_id": String(mission.get("mission_variable_id", "")),
+			"variation_profile": variation_profile,
+			"variation_guidance": variation_guidance(variation_profile),
+			"requires_full_mission_completion": true,
+			"final_result_requires_mission_flow": true
 		}
 		generated.append(task)
 		scene_task_map[scene_id] = task_id
@@ -694,7 +752,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	mission["generated_tasks"] = generated
 	mission["scene_task_map"] = scene_task_map
 	mission["task_generation"] = {
-		"mode": "mission_context",
+		"mode": "mission_context_plus_reusable_variations",
 		"source": "live_mission_scenes",
 		"task_count": generated.size(),
 		"scene_repair_audit": mission.get("mission_scene_repair_audit", {}),
@@ -707,7 +765,12 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		"mission_flow_task_count": mission_flow_task_count,
 		"uses_manual_task_entries": false,
 		"auto_generates_tasks": true,
+		"reusable_variation_pool_count": TASK_VARIATION_POOLS.size(),
+		"variation_combination_capacity": generated_variation_capacity(),
+		"variation_is_deterministic_per_scene": true,
 		"auto_connects_supported_actions": true,
+		"vehicle_requires_drive_and_disembark_at_destination": true,
+		"all_tasks_require_full_mission_flow": true,
 		"unbound_tasks_use_mission_flow": true,
 		"unmapped_scene_count": maxi(0, eligible_scene_count - scene_task_map.size()),
 		"mission_flow_fallback_count": mission_flow_task_count,
