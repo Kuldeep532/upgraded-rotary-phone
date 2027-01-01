@@ -494,11 +494,16 @@ static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
 				if typeof(choice_value[2]) not in [TYPE_INT, TYPE_FLOAT]:
 					continue
 				valid_choices.append(choice_value.duplicate(true))
-		if valid_choices.is_empty():
-			var next_id := "END"
-			if scene_index + 1 < normalized.size():
-				next_id = String(normalized[scene_index + 1].get("id", "END"))
-			valid_choices.append(["Inspect the field objective and continue to the next operation stage", next_id, 3])
+		var next_id := "END"
+		if scene_index + 1 < normalized.size():
+			next_id = String(normalized[scene_index + 1].get("id", "END"))
+		var has_forward_route := false
+		for valid_choice in valid_choices:
+			if String(valid_choice[1]).strip_edges() == next_id:
+				has_forward_route = true
+				break
+		if valid_choices.is_empty() or (next_id != "END" and not has_forward_route):
+			valid_choices.append(["Continue to the next operation stage after completing this objective", next_id, 3])
 			repaired_choice_count += 1
 		scene["c"] = valid_choices
 		normalized[scene_index] = scene
@@ -511,10 +516,19 @@ static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
 		if start_id.is_empty():
 			repaired_text_count += 1
 	var all_scenes_have_choices := true
-	for normalized_scene in normalized:
+	var sequential_route_count := 0
+	for normalized_index in range(normalized.size()):
+		var normalized_scene: Dictionary = normalized[normalized_index]
 		var choices_value: Variant = normalized_scene.get("c", [])
 		if typeof(choices_value) != TYPE_ARRAY or choices_value.is_empty():
 			all_scenes_have_choices = false
+			continue
+		if normalized_index + 1 < normalized.size():
+			var expected_next_id := String(normalized[normalized_index + 1].get("id", ""))
+			for route_value in choices_value:
+				if typeof(route_value) == TYPE_ARRAY and route_value.size() >= 2 and String(route_value[1]) == expected_next_id:
+					sequential_route_count += 1
+					break
 	mission["mission_scene_repair_audit"] = {
 		"source_scene_count": raw_scenes.size(),
 		"normalized_scene_count": normalized.size(),
@@ -523,7 +537,9 @@ static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
 		"missing_or_invalid_choice_routes_repaired": repaired_choice_count,
 		"start_route_repaired": start_id != String(mission.get("start", "")),
 		"all_scenes_have_unique_ids": normalized.size() == used_ids.size(),
-		"all_scenes_have_choices": all_scenes_have_choices
+		"all_scenes_have_choices": all_scenes_have_choices,
+		"sequential_stage_routes": sequential_route_count,
+		"all_nonfinal_scenes_reach_next_stage": sequential_route_count == maxi(0, normalized.size() - 1)
 	}
 	return mission
 
