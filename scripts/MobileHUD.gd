@@ -2254,6 +2254,7 @@ func show_field_inventory() -> void:
 		var quantity := maxi(0, int(inventory.get(String(item_id), 0)))
 		if quantity <= 0:
 			continue
+		var selected_item_id := String(item_id)
 		found = true
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 4)
@@ -2265,7 +2266,7 @@ func show_field_inventory() -> void:
 		description.text = String(item.get("description", "Field supply"))
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(description)
-		row.add_child(_button("USE " + String(item.get("name", String(item_id))), func(): inventory_item_use_requested.emit(String(item_id)), 21, 68.0))
+		row.add_child(_button("USE " + String(item.get("name", String(item_id))), func(): inventory_item_use_requested.emit(selected_item_id), 21, 68.0))
 		box.add_child(row)
 		box.add_child(HSeparator.new())
 	if not found:
@@ -2291,6 +2292,7 @@ func show_field_supply_shop() -> void:
 	var inventory: Dictionary = GameManager.get_shop_inventory()
 	for item in GameManager.get_shop_catalog():
 		var item_id := String(item.get("id", ""))
+		var selected_item_id := item_id
 		var item_name := String(item.get("name", item_id))
 		var price := maxi(0, int(item.get("price", 0)))
 		var quantity := maxi(0, int(inventory.get(item_id, 0)))
@@ -2304,7 +2306,7 @@ func show_field_supply_shop() -> void:
 		detail.text = String(item.get("description", "Field supply")) + " In your bag: " + str(quantity) + "."
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(detail)
-		row.add_child(_button("BUY " + item_name, func(): shop_purchase_requested.emit(item_id), 21, 68.0))
+		row.add_child(_button("BUY " + item_name, func(): shop_purchase_requested.emit(selected_item_id), 21, 68.0))
 		box.add_child(row)
 		box.add_child(HSeparator.new())
 	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 23, 76.0))
