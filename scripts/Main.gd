@@ -348,6 +348,7 @@ func _ready() -> void:
 	hud.drink_requested.connect(_on_drink_requested)
 	hud.rest_requested.connect(_on_rest_requested)
 	hud.inventory_item_use_requested.connect(_on_inventory_item_use_requested)
+	hud.shop_purchase_requested.connect(_on_shop_purchase_requested)
 	hud.camera_view_requested.connect(_on_camera_view_requested)
 	hud.mission_guide_requested.connect(_on_mission_guide_requested)
 	hud.teleport_room_requested.connect(_on_teleport_room_requested)
@@ -1226,9 +1227,41 @@ func _on_rest_requested() -> void:
 func _on_inventory_item_use_requested(item_id: String) -> void:
 	if hud == null or hud._decision_active or mission == null or not mission.active or mission.paused:
 		return
-	var result: Dictionary = GameManager.use_shop_item(item_id)
+	if item_id == "repair_kit":
+		hud.close_modal()
+		hud.show_feedback("Take the Repair Kit to the Vehicle Workshop in the city and choose SERVICE VEHICLE.", true, 5.0)
+		hud.announce_action("Repair Kit is reserved for a damaged vehicle at the city Vehicle Workshop.")
+		return
+	if world == null or not world.can_use_purchased_supply(item_id):
+		hud.close_modal()
+		hud.show_feedback("You do not need this supply right now.", false, 4.0)
+		hud.announce_action("This supply is not needed at the moment. It remains in your field bag.")
+		return
+	var purchase_use: Dictionary = GameManager.use_shop_item(item_id)
+	if not bool(purchase_use.get("success", false)):
+		hud.close_modal()
+		_show_world_action_result(purchase_use, "choice")
+		return
+	var world_result: Dictionary = world.apply_purchased_supply(item_id)
 	hud.close_modal()
-	_show_world_action_result(result, "choice")
+	_show_world_action_result(world_result, "choice")
+
+
+func _on_shop_purchase_requested(item_id: String) -> void:
+	if hud == null or world == null:
+		return
+	if String(world.current).to_lower() != "city":
+		hud.show_feedback("Travel to the city before buying field supplies.", false, 4.5)
+		hud.announce_action("The supply shop is available in the city. Your credits have not been used.")
+		return
+	var result: Dictionary = GameManager.purchase_shop_item(item_id, 1)
+	if bool(result.get("success", false)):
+		audio.play_cue("choice")
+		hud.show_field_supply_shop()
+		hud.announce_action(String(result.get("message", "Supply purchased.")) + " Remaining credits: " + str(GameManager.wallet_cash) + ".")
+	else:
+		hud.show_feedback(String(result.get("message", "Purchase unavailable.")), false, 4.5)
+		hud.announce_action(String(result.get("message", "Purchase unavailable.")))
 
 
 func _on_world_combat_event(message: String, sound_name: String) -> void:
