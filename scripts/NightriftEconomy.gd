@@ -15,6 +15,28 @@ const CITY_ENTRY_FEE: int = 80
 const BUILDING_TASK_REWARD: int = 120
 const RECOVERY_TASK_REWARD: int = 180
 const SUPPLY_COLLECTION_REWARD: int = 140
+
+# One compact, shared catalogue for practical field supplies only.
+const SHOP_CATALOG := {
+	"first_aid_kit": {"name":"First Aid Kit","price":240,"category":"Medical","description":"Restores health after an injury."},
+	"water_bottle": {"name":"Water Bottle","price":45,"category":"Supplies","description":"Restores hydration."},
+	"food_pack": {"name":"Food Pack","price":65,"category":"Supplies","description":"Restores hunger."},
+	"repair_kit": {"name":"Repair Kit","price":180,"category":"Equipment","description":"Repairs damaged field equipment."},
+	"radio_battery": {"name":"Radio Battery","price":90,"category":"Equipment","description":"Powers emergency radio equipment."}
+}
+const SHOP_MAX_STACK_PER_ITEM := 99
+
+static func shop_catalog() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for item_id in SHOP_CATALOG:
+		var item: Dictionary = SHOP_CATALOG[item_id].duplicate(true)
+		item["id"] = String(item_id)
+		items.append(item)
+	return items
+
+static func shop_item(item_id: String) -> Dictionary:
+	var item: Variant = SHOP_CATALOG.get(item_id, {})
+	return item.duplicate(true) if typeof(item) == TYPE_DICTIONARY else {}
 const FOOD_TREES := [
 	{"id":"apple_tree","name":"Apple tree","fruit":"Apple","nutrition":18,"water":2,"season":"all"},
 	{"id":"banana_tree","name":"Banana tree","fruit":"Banana","nutrition":22,"water":3,"season":"all"},
