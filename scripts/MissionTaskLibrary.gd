@@ -801,6 +801,10 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		scene["objective"] = objective
 		scene["travel_mode"] = travel_mode
 		scene["required_travel_mode"] = travel_mode
+		# MissionController reads required_action directly from the live scene.
+		# Persist the normalized binding here so generated tasks are actually gated
+		# by the action reported from gameplay, rather than only in the task catalogue.
+		scene["required_action"] = required_action
 		scene["task_id"] = task_id
 		scene["task_kind"] = task_kind
 		scene["task_objective"] = objective
