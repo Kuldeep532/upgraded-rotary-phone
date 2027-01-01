@@ -334,6 +334,28 @@ func play_cue(cue_name: String) -> void:
 	if not enabled:
 		return
 	match cue_name:
+		"snake_hiss":
+			_voice(680.0, 0.42, 0.13, 0.0, 4)
+			_voice(1240.0, 0.28, 0.08, 0.04, 4)
+		"snake_bite":
+			_voice(1450.0, 0.035, 0.22, 0.0, 4)
+			_voice(210.0, 0.16, 0.25, 0.018, 2)
+			_voice(92.0, 0.24, 0.16, 0.045, 2)
+		"scorpion_sting":
+			_voice(1180.0, 0.045, 0.18, 0.0, 5)
+			_voice(320.0, 0.12, 0.16, 0.025, 4)
+			_voice(150.0, 0.18, 0.12, 0.06, 2)
+		"nagini_arrive":
+			_voice(196.0, 0.34, 0.12, 0.0, 2)
+			_voice(392.0, 0.28, 0.12, 0.06, 5)
+			_voice(587.0, 0.32, 0.10, 0.12, 5)
+			_voice(784.0, 0.38, 0.08, 0.18, 5)
+		"wildlife_attack":
+			_voice(105.0, 0.15, 0.18, 0.0, 2)
+			_voice(260.0, 0.08, 0.12, 0.035, 4)
+		"desert_wind":
+			_voice(82.0, 1.1, 0.055, 0.0, 4)
+			_voice(164.0, 0.8, 0.025, 0.08, 4)
 		"web_swing":
 			# Original synthetic web-line snap and airy movement; not a film recording.
 			_voice(1480.0, 0.045, 0.22, 0.0, 5)
