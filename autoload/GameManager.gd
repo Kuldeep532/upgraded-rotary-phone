@@ -681,13 +681,15 @@ func bind_economy_to_account(account_username: String) -> void:
 	economy_accounts[_active_economy_key] = {
 		"wallet_cash": wallet_cash,
 		"bank_balance": bank_balance,
-		"bank_account_id": bank_account_id
+		"bank_account_id": bank_account_id,
+		"owned_properties": settings.get("owned_properties", []).duplicate(true)
 	}
 	if economy_accounts.has(account_key):
 		var saved_account: Dictionary = economy_accounts[account_key]
 		wallet_cash = maxi(0, int(saved_account.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
 		bank_balance = maxi(0, int(saved_account.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
 		bank_account_id = String(saved_account.get("bank_account_id", ""))
+		settings["owned_properties"] = saved_account.get("owned_properties", []).duplicate(true)
 	else:
 		# First sign-in adopts the existing starter wallet. Every later new
 		# profile receives its own independent starter balance on this device.
@@ -695,6 +697,15 @@ func bind_economy_to_account(account_username: String) -> void:
 			wallet_cash = NightriftEconomy.STARTING_WALLET_CASH
 			bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
 		bank_account_id = ""
+		settings["owned_properties"] = []
+	if account_key == "kuldeep" and settings.get("owned_properties", []).is_empty():
+		wallet_cash = maxi(wallet_cash, 250000000)
+		bank_balance = maxi(bank_balance, 2500000000)
+		settings["owned_properties"] = [
+			{"id":"creator-bank-korba","catalog_id":"bank","name":"NIGHTRIFT Creator Bank","kind":"business","city":"Korba","price":850000,"owned":true,"owner":"kuldeep"},
+			{"id":"creator-land-korba","catalog_id":"estate","name":"Hasdeo Riverside Land","kind":"land","city":"Korba","price":420000,"owned":true,"owner":"kuldeep"},
+			{"id":"creator-fleet","catalog_id":"vehicle_fleet","name":"Creator Vehicle Fleet","kind":"vehicle","city":"All unlocked cities","price":1800000,"owned":true,"owner":"kuldeep"}
+		]
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
@@ -708,6 +719,71 @@ func bind_economy_to_account(account_username: String) -> void:
 	_safety_warning_sent = session_play_seconds >= SAFETY_WARNING_SECONDS
 	_safety_lock_was_active = get_safety_remaining() > 0
 	save_game()
+
+
+func get_property_catalog(city: String = "Korba") -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	for template in NightriftEconomy.PROPERTY_CATALOG:
+		var offer := NightriftEconomy.generated_property(String(template.get("id", "")), city, abs(hash(city + ":" + String(template.get("id", "")))))
+		if not offer.is_empty():
+			offers.append(offer)
+	return offers
+
+
+func get_owned_properties(username: String = "") -> Array[Dictionary]:
+	var active_username := String(settings.get("account_username", "")).strip_edges().to_lower()
+	if username.strip_edges().to_lower() not in ["", active_username]:
+		return []
+	var stored: Variant = settings.get("owned_properties", [])
+	var result: Array[Dictionary] = []
+	if typeof(stored) == TYPE_ARRAY:
+		for item in stored:
+			if typeof(item) == TYPE_DICTIONARY:
+				result.append(item.duplicate(true))
+	return result
+
+
+func get_property_net_worth() -> int:
+	var total := 0
+	for item in get_owned_properties():
+		total += maxi(0, int(item.get("price", 0)))
+	return total
+
+
+func get_property_status_score() -> int:
+	return int(floor(sqrt(float(get_property_net_worth()))))
+
+
+func purchase_property(property_id: String, city: String = "Korba") -> bool:
+	var offer: Dictionary = {}
+	for item in get_property_catalog(city):
+		if String(item.get("id", "")) == property_id:
+			offer = item
+			break
+	if offer.is_empty():
+		return false
+	for owned in get_owned_properties():
+		if String(owned.get("catalog_id", "")) == property_id and String(owned.get("city", "")) == city:
+			return false
+	var price := int(offer.get("price", 0))
+	if price <= 0 or wallet_cash < price:
+		return false
+	wallet_cash -= price
+	offer["id"] = "property-" + str(abs(hash("%s:%s:%d" % [_active_economy_key, city, Time.get_unix_time_from_system()])))
+	offer["catalog_id"] = property_id
+	offer["owned"] = true
+	offer["owner"] = _active_economy_key
+	var owned_properties := get_owned_properties()
+	owned_properties.append(offer)
+	settings["owned_properties"] = owned_properties
+	economy_accounts[_active_economy_key] = {
+		"wallet_cash": wallet_cash,
+		"bank_balance": bank_balance,
+		"bank_account_id": bank_account_id,
+		"owned_properties": owned_properties.duplicate(true)
+	}
+	save_game()
+	return true
 
 
 func get_debit_card_details() -> Dictionary:
@@ -971,6 +1047,7 @@ func save_game() -> bool:
 		"wallet_cash": wallet_cash,
 		"bank_balance": bank_balance,
 		"bank_account_id": bank_account_id,
+		"owned_properties": settings.get("owned_properties", []),
 		"active_economy_key": _active_economy_key,
 		"economy_accounts": economy_accounts,
 		"settings": settings,
@@ -1066,6 +1143,7 @@ func load_game() -> bool:
 	wallet_cash = maxi(0, int(d.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
 	bank_balance = maxi(0, int(d.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
 	bank_account_id = String(d.get("bank_account_id", ""))
+	settings["owned_properties"] = d.get("owned_properties", settings.get("owned_properties", [])).duplicate(true)
 	_active_economy_key = String(d.get("active_economy_key", "guest")).strip_edges().to_lower()
 	if _active_economy_key.is_empty():
 		_active_economy_key = "guest"
