@@ -294,3 +294,13 @@ The checklist is a manual verification plan, not a report of tests already passe
 - Expanded existing procedural building inventory pools so the visible shelves and interior stock reflect each building's purpose. The existing mission generator and building types remain in place.
 - Added Ranger Bow and Rescue Net Launcher to the existing free jungle ranger-equipment cache choices. No weapons were added to city purchase catalogues; existing city shops remain non-weapon suppliers.
 - This is a source-level data/template update. The shop stock generator is available for use by the existing shop flow; it does not yet provide per-building purchase checkout, and the existing global City Supply Shop still uses the four previously purchasable items. No engine build or device test was run.
+
+
+## NIGHTRIFT credit loop and functional shop stock — 1 January 2027
+
+- Confirmed the jungle-side earning path: completed survival runs award NIGHTRIFT Credits through the existing unique mission-run reward handler. Duplicate run IDs cannot pay twice.
+- Connected city building side-mission completion to a credit payout: rescue 220, medical 190, collection 140, recovery/evidence/repair 180, and standard building tasks 120 credits before wallet limits. The payout is saved with the profile and the building mission's completed state prevents repeat claims.
+- Updated the reusable 1,000-slot city stock pools so generated shelf entries only use the four catalogue items with working purchase/use handlers: First Aid Kit, Water Bottle, Food Pack and Repair Kit. Unwired placeholder goods such as medical kits, batteries, spare tyres and decorative tools are no longer presented as generated stock.
+- The current City Field Supply Shop remains the actual checkout for those four functional items. The generated shelves are still display stock; they do not yet have an individual counter, per-building stock depletion or separate checkout. Do not describe every displayed shelf item as independently purchasable.
+- NIGHTRIFT Credits are local profile currency in offline play. Online account saves are backed up, but the economy is not protected by a server-authoritative transaction ledger; do not claim cross-device anti-cheat or globally synchronized shop stock.
+- Source changes only. No Godot compilation, Android export or in-device purchase/reward test was run.
