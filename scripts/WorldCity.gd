@@ -6137,12 +6137,20 @@ func service_nearby_vehicle() -> Dictionary:
 	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
 	if current_condition >= VEHICLE_MAX_CONDITION:
 		return {"success":true,"action_performed":false,"message":vehicle_name + " is already in good condition. No repair parts were used."}
-	if _recovered_supply_count <= 0:
-		return {"success":false,"message":"Vehicle repairs need one recovered supply crate. Collect a parts crate during a field operation and return here."}
-	_recovered_supply_count -= 1
+	var repair_source := ""
+	if _recovered_supply_count > 0:
+		_recovered_supply_count -= 1
+		repair_source = "one recovered parts crate"
+	elif int(GameManager.get_shop_inventory().get("repair_kit", 0)) > 0:
+		var kit_result: Dictionary = GameManager.use_shop_item("repair_kit")
+		if not bool(kit_result.get("success", false)):
+			return kit_result
+		repair_source = "one purchased Repair Kit"
+	else:
+		return {"success":false,"message":"Vehicle repairs need a recovered parts crate or a purchased Repair Kit. No item was consumed."}
 	selected["condition"] = VEHICLE_MAX_CONDITION
 	_vehicle_roots[nearest_index] = selected
-	return {"success":true,"action_performed":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. One parts crate was used. Remaining crates: " + str(_recovered_supply_count) + "."}
+	return {"success":true,"action_performed":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. Used " + repair_source + "."}
 
 
 func use_nearby_vehicle() -> Dictionary:
@@ -6453,6 +6461,35 @@ func drink_clean_water() -> Dictionary:
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	return {"success":true,"message":"You drank clean stored water. Thirst: " + str(_thirst_level) + " percent. Water flasks remaining: " + str(_water_count) + "."}
+
+
+func can_use_purchased_supply(item_id: String) -> bool:
+	match item_id:
+		"first_aid_kit":
+			return _survival_health < SURVIVAL_MAX_HEALTH
+		"water_bottle":
+			return _thirst_level < 100
+		"food_pack":
+			return _hunger_level < 100
+	return false
+
+
+func apply_purchased_supply(item_id: String) -> Dictionary:
+	match item_id:
+		"first_aid_kit":
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 45)
+			_survival_health = maxi(0, _survival_health)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			return {"success":true,"message":"First Aid Kit used. Health restored to " + str(_survival_health) + " of " + str(SURVIVAL_MAX_HEALTH) + "."}
+		"water_bottle":
+			_thirst_level = mini(100, _thirst_level + 35)
+			return {"success":true,"message":"Water Bottle used. Thirst restored to " + str(_thirst_level) + " percent."}
+		"food_pack":
+			_hunger_level = mini(100, _hunger_level + 35)
+			_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+			return {"success":true,"message":"Food Pack used. Hunger restored to " + str(_hunger_level) + " percent."}
+	return {"success":false,"message":"This supply has no active use in the current field system."}
 
 
 func _add_endless_mesh(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
