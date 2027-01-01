@@ -951,6 +951,7 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 	if completed_count() >= StoryData.count() and not bool(achievements.get("all_journeys", false)):
 		achievements["all_journeys"] = true
 		newly_unlocked.append("Guardian of the Forest: completed every journey.")
+	save_game()
 	return newly_unlocked
 
 
