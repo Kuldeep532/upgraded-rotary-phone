@@ -23,6 +23,7 @@ const SETTINGS := {
 	"waterfall": {"sky": Color(0.62, 0.82, 0.88), "ground": Color(0.14, 0.4, 0.2), "trees": 32, "river": true, "fall": true, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.98, 0.9)},
 	"river": {"sky": Color(0.6, 0.8, 0.9), "ground": Color(0.16, 0.42, 0.2), "trees": 26, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.97, 0.88)},
 	"deep_river": {"sky": Color(0.32, 0.48, 0.58), "ground": Color(0.12, 0.25, 0.19), "trees": 20, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.82, "sun": Color(0.78, 0.86, 0.9)},
+	"swamp": {"sky": Color(0.38, 0.58, 0.55), "ground": Color(0.16, 0.29, 0.18), "trees": 30, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.88, "sun": Color(0.78, 0.88, 0.72)},
 	"storm": {"sky": Color(0.12, 0.14, 0.2), "ground": Color(0.07, 0.2, 0.11), "trees": 38, "river": false, "fall": false, "rain": true, "hut": false, "flash": true, "light": 0.35, "sun": Color(0.7, 0.75, 0.9)},
 	"hut": {"sky": Color(0.14, 0.16, 0.22), "ground": Color(0.07, 0.2, 0.11), "trees": 22, "river": false, "fall": false, "rain": true, "hut": true, "flash": false, "light": 0.4, "sun": Color(0.7, 0.75, 0.9)},
 	"dawn": {"sky": Color(0.98, 0.72, 0.55), "ground": Color(0.18, 0.5, 0.22), "trees": 32, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.1, "sun": Color(1.0, 0.8, 0.6)},
@@ -1687,8 +1688,8 @@ func _tree(p: Vector3, rng: RandomNumberGenerator) -> void:
 func _build_river_surface(rng: RandomNumberGenerator, setting_name: String, water_color: Color, has_fall: bool) -> void:
 	# A triangulated, gently winding channel gives the river a real 3D surface
 	# instead of a single flat PlaneMesh. The shader adds moving highlights.
-	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else 2.25)
-	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else 20.0)
+	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else (4.5 if setting_name == "swamp" else 2.25))
+	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else (22.0 if setting_name == "swamp" else 20.0))
 	var center_z := 14.0 if has_fall else 0.0
 	var columns := 15
 	var rows := 49
@@ -1787,7 +1788,7 @@ func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void
 	var half_width := 7.0 if setting_name == "lakeside" else (6.0 if setting_name == "deep_river" else 2.25)
 	var half_length := 7.0 if setting_name == "lakeside" else (24.0 if setting_name == "deep_river" else 20.0)
 	var center_z := 14.0 if setting_name == "waterfall" else 0.0
-	var shore_width := 2.0 if setting_name == "deep_river" else 1.45
+	var shore_width := 2.0 if setting_name in ["deep_river", "swamp"] else 1.45
 	for side in [-1.0, 1.0]:
 		var shore := BoxMesh.new()
 		shore.size = Vector3(shore_width, 0.18, half_length * 2.0)
