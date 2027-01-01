@@ -459,6 +459,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		"mission_interface": story.get("mission_interface", {}),
 		"cinematic_event": _last_cinematic_event.duplicate(true),
 		"mission_kind": "COMBAT OPERATION" if required_action == "combat" else ("RESCUE OPERATION" if context_text.contains("rescue") or context_text.contains("evacuation") else ("SURVIVAL OPERATION" if context_text.contains("survival") or context_text.contains("storm") or context_text.contains("shelter") else "FIELD OPERATION")),
+		"mission_run_id": _mission_run_id,
 		"fresh_adventure": _free_adventure,
 		"field_challenge": _without_companion_name(String(story.get("field_challenge", ""))),
 		"learning_card": _without_companion_name(String(story.get("learning_card", ""))),
