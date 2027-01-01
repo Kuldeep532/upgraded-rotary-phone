@@ -6122,13 +6122,13 @@ func service_nearby_vehicle() -> Dictionary:
 	var current_condition := int(selected.get("condition", VEHICLE_MAX_CONDITION))
 	var vehicle_name := String(selected.get("name", "Ranger vehicle"))
 	if current_condition >= VEHICLE_MAX_CONDITION:
-		return {"success":true,"message":vehicle_name + " is already in good condition. No repair parts were used."}
+		return {"success":true,"action_performed":false,"message":vehicle_name + " is already in good condition. No repair parts were used."}
 	if _recovered_supply_count <= 0:
 		return {"success":false,"message":"Vehicle repairs need one recovered supply crate. Collect a parts crate during a field operation and return here."}
 	_recovered_supply_count -= 1
 	selected["condition"] = VEHICLE_MAX_CONDITION
 	_vehicle_roots[nearest_index] = selected
-	return {"success":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. One parts crate was used. Remaining crates: " + str(_recovered_supply_count) + "."}
+	return {"success":true,"action_performed":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. One parts crate was used. Remaining crates: " + str(_recovered_supply_count) + "."}
 
 
 func use_nearby_vehicle() -> Dictionary:
