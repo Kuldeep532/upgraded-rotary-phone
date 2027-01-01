@@ -59,10 +59,12 @@ static func _pick(values: Array, index: int) -> String:
 
 static func _template_for(mission_type: String, is_city: bool) -> Dictionary:
 	var name := mission_type.to_lower()
-	var index := 0
+	var index := 22 if not is_city else 0
 	if name.contains("teleport"): index = 16
 	elif name.contains("flight") or name.contains("helicopter") or name.contains("airlift"): index = 15
 	elif name.contains("swim") or name.contains("river crossing") or name.contains("water rescue"): index = 4
+	elif name.contains("sprint") or name.contains("running") or name.contains("foot race"): index = 2
+	elif name.contains("survival") or name.contains("cooking") or name.contains("shelter building") or name.contains("purification"): index = 11
 	elif name.contains("boat") or name.contains("ferry") or name.contains("island supply"): index = 20
 	elif name.contains("combat") or name.contains("bandit") or name.contains("raider") or name.contains("hostile") or name.contains("poacher") or name.contains("smuggler") or name.contains("ambush") or name.contains("blockade") or name.contains("hostage"): index = 1
 	elif name.contains("vehicle") or name.contains("convoy") or name.contains("bus") or name.contains("car route"): index = 3
@@ -75,6 +77,7 @@ static func _template_for(mission_type: String, is_city: bool) -> Dictionary:
 	elif name.contains("explor") or name.contains("discovery") or name.contains("ruin") or name.contains("puzzle") or name.contains("navigation"): index = 8
 	elif name.contains("search") or name.contains("missing") or name.contains("lost"): index = 7
 	elif name.contains("construction") or name.contains("build") or name.contains("bridge"): index = 12
+	elif name.contains("survey") or name.contains("inspection") or name.contains("patrol") or name.contains("watch") or name.contains("water source"): index = 14
 	elif name.contains("rescue"): index = 0
 	elif name.contains("community") or name.contains("festival") or name.contains("school"): index = 22
 	elif name.contains("observation") or name.contains("survey") or name.contains("inspection") or name.contains("patrol"): index = 14
