@@ -161,13 +161,14 @@ func _on_world_map_travel_requested(direction: Vector2i) -> void:
 	if world == null or hud == null:
 		return
 	var report := world.travel_to_adjacent_region(direction)
-	# Keep the map available after a trip so the player can continue travelling
-	# or return to base camp without having to find another physical terminal.
+	# Map selections now plan a physical route. The player must close the map
+	# and cross the region boundary with normal movement or a usable vehicle.
 	_map_terminal_open = false
-	hud.set_world_map_open(true, report)
+	var route_report := report + " " + world.get_region_route_guidance()
+	hud.set_world_map_open(true, route_report)
 	audio.play_cue("discovery")
-	hud.show_feedback(report, true, 6.0)
-	hud.announce_action(report)
+	hud.show_feedback(route_report, true, 7.0)
+	hud.announce_action(route_report)
 
 
 func _on_world_map_close_requested() -> void:
