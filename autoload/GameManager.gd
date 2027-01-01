@@ -13,7 +13,9 @@ signal safety_lock_expired
 const SAVE_PATH := "user://jungle_guardian_save.json"
 const SAVE_TMP := "user://jungle_guardian_save.tmp"
 const SAVE_BACKUP := "user://jungle_guardian_save.backup"
-const SAVE_VERSION := 12
+const SAVE_VERSION := 13
+const CLOUD_SAVE_URL := "https://cpbwiarqlvtlnwbkmpws.supabase.co/rest/v1/game_player_saves"
+const CLOUD_PUBLISHABLE_KEY := "sb_publishable_7uUT1Hx6rRj7Nv6N9qa7og_-dqxZ4j3"
 
 const AVATAR_CATALOG := {
 	"arjun": {"id": "arjun", "name": "Arjun", "gender": "male", "role": "Family Adventurer", "description": "A brave family adventurer with a forest-green outfit."},
@@ -98,11 +100,20 @@ var _safety_lock_was_active: bool = false
 var _autosave_t: float = 0.0
 var _rest_t: float = 0.0
 var _sync_provider: RefCounted = null
+var _cloud_request: HTTPRequest = null
+var _cloud_access_token := ""
+var _cloud_user_id := ""
+var _cloud_request_action := ""
+var _cloud_sync_pending := false
 
 
 func _ready() -> void:
 	settings = _default_settings()
 	load_game()
+	_cloud_request = HTTPRequest.new()
+	_cloud_request.timeout = 30.0
+	add_child(_cloud_request)
+	_cloud_request.request_completed.connect(_on_cloud_request_completed)
 	# Keep the built-in reader off by default. Players can enable it later
 	# from Settings; this migration also turns off older saves that enabled it by default.
 	if not bool(settings.get("screen_reader_default_off_migrated", false)):
@@ -1180,7 +1191,105 @@ func save_game() -> bool:
 		if dir.file_exists(SAVE_BACKUP.get_file()) and not dir.file_exists(SAVE_PATH.get_file()):
 			dir.rename(SAVE_BACKUP.get_file(), SAVE_PATH.get_file())
 		return false
+	if not _cloud_user_id.is_empty() and not _cloud_access_token.is_empty():
+		_queue_cloud_save(_read_save_dictionary(SAVE_PATH))
 	return true
+
+
+
+# Online accounts get a private cloud backup. Guest play remains local-only.
+# The database Row Level Security policy binds every save to the signed-in user.
+func set_online_session(access_token: String) -> void:
+	_cloud_access_token = access_token.strip_edges()
+	_cloud_user_id = _user_id_from_access_token(_cloud_access_token)
+	if _cloud_access_token.is_empty() or _cloud_user_id.is_empty():
+		clear_online_session()
+		return
+	_start_cloud_sync()
+
+
+func clear_online_session() -> void:
+	_cloud_access_token = ""
+	_cloud_user_id = ""
+	_cloud_sync_pending = false
+
+
+func _user_id_from_access_token(token: String) -> String:
+	var parts := token.split(".")
+	if parts.size() < 2:
+		return ""
+	var encoded := String(parts[1]).replace("-", "+").replace("_", "/")
+	while encoded.length() % 4 != 0:
+		encoded += "="
+	var decoded := Marshalls.base64_to_raw(encoded).get_string_from_utf8()
+	var claims: Variant = JSON.parse_string(decoded)
+	if typeof(claims) != TYPE_DICTIONARY:
+		return ""
+	return String(claims.get("sub", "")).strip_edges()
+
+
+func _cloud_headers(prefer: String = "") -> PackedStringArray:
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"apikey: " + CLOUD_PUBLISHABLE_KEY,
+		"Authorization: Bearer " + _cloud_access_token
+	])
+	if not prefer.is_empty():
+		headers.append("Prefer: " + prefer)
+	return headers
+
+
+func _start_cloud_sync() -> void:
+	if _cloud_request == null or _cloud_request_busy() or _cloud_user_id.is_empty():
+		return
+	_cloud_request_action = "download"
+	var url := CLOUD_SAVE_URL + "?user_id=eq." + _cloud_user_id.uri_encode() + "&select=save_data,saved_unix&limit=1"
+	var error := _cloud_request.request(url, _cloud_headers(), HTTPClient.METHOD_GET)
+	if error != OK:
+		_cloud_request_action = ""
+
+
+func _cloud_request_busy() -> bool:
+	return _cloud_request != null and _cloud_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED
+
+
+func _queue_cloud_save(snapshot: Dictionary) -> void:
+	if snapshot.is_empty() or _cloud_user_id.is_empty() or _cloud_access_token.is_empty():
+		return
+	if _cloud_request_busy():
+		_cloud_sync_pending = true
+		return
+	_cloud_request_action = "upload"
+	var payload := {"user_id": _cloud_user_id, "save_data": snapshot, "saved_unix": int(snapshot.get("saved_unix", Time.get_unix_time_from_system()))}
+	var error := _cloud_request.request(CLOUD_SAVE_URL + "?on_conflict=user_id", _cloud_headers("resolution=merge-duplicates,return=minimal"), HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if error != OK:
+		_cloud_request_action = ""
+
+
+func _on_cloud_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var action := _cloud_request_action
+	_cloud_request_action = ""
+	if action == "download" and response_code >= 200 and response_code < 300:
+		var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+		var cloud_snapshot: Dictionary = {}
+		if typeof(parsed) == TYPE_ARRAY and not parsed.is_empty() and typeof(parsed[0]) == TYPE_DICTIONARY:
+			var candidate: Variant = parsed[0].get("save_data", {})
+			if typeof(candidate) == TYPE_DICTIONARY:
+				cloud_snapshot = candidate
+		var local_snapshot := _read_save_dictionary(SAVE_PATH)
+		if not cloud_snapshot.is_empty() and int(cloud_snapshot.get("saved_unix", 0)) > int(local_snapshot.get("saved_unix", 0)):
+			var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+			if file != null:
+				file.store_string(JSON.stringify(cloud_snapshot, "\\t"))
+				file.close()
+				load_game()
+		else:
+			_queue_cloud_save(local_snapshot)
+	elif action == "upload" and (response_code < 200 or response_code >= 300):
+		push_warning("NIGHTRIFT cloud backup could not be updated. Local progress is still saved on this device.")
+	if _cloud_sync_pending:
+		_cloud_sync_pending = false
+		_queue_cloud_save(_read_save_dictionary(SAVE_PATH))
 
 
 func _read_save_dictionary(path: String) -> Dictionary:
