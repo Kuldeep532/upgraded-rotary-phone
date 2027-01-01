@@ -307,6 +307,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	mission["scenes"] = scenes
 	mission["task_template_id"] = template_id
 	mission["task_template"] = base_template
+	mission["mission_interface"] = build_interface_blueprint(mission_type)
 	mission["generated_tasks"] = generated
 	mission["scene_task_map"] = scene_task_map
 	mission["task_generation"] = {
