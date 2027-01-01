@@ -13,7 +13,7 @@ const CITY_ARCHETYPES := [
 ]
 
 const BUILDING_TEMPLATES := [
-	{"id":"korba_richest_landmark","floors":12,"role":"single ultra-luxury private river-island estate","spawn_rule":"one_unique_korba_landmark_only","purchase_price_credits":100000000000000,"wealth_tier":"richest_property_in_game","features":["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],"lod":"one_active_floor_band","unique_floor_zones":["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck"]},
+	{"id":"korba_richest_landmark","floors":48,"role":"single final ultra-luxury private river-island world estate","spawn_rule":"one_unique_korba_landmark_only","purchase_price_credits":1000000000000000,"wealth_tier":"richest_property_in_game","features":["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],"lod":"one_active_floor_band","unique_floor_zones":["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"]},
 	{"id":"skyline_tower_8","floors":8,"role":"hospital, offices or vertical residence","spawn_rule":"rare skyline anchor","features":["express lifts","service core","rooftop landing deck"]},
 	{"id":"civic_tower_6","floors":6,"role":"city services, hotel or apartments","spawn_rule":"district landmark"},
 	{"id":"residential_block_4","floors":4,"role":"apartments, clinic or education centre","spawn_rule":"normal dense district"},
@@ -92,7 +92,7 @@ static func world_pack(seed_value: int, region: Dictionary, mission_sequence: in
 		"temple_generation": {"enabled":city_enabled,"count":int(city.get("temples",0)),"uses_reusable_template":true},
 		"building_templates": BUILDING_TEMPLATES.duplicate(true),
 		"selected_building_instances": buildings,
-		"mega_building_policy": "exactly_one_five_floor_richest_landmark_in_korba_hasdeo_river_scene",
+		"mega_building_policy": "exactly_one_final_48_floor_richest_landmark_in_korba_hasdeo_river_scene",
 		"korba_river_landmark": {
 			"enabled": city_enabled,
 			"count": 1 if city_enabled else 0,
@@ -102,8 +102,8 @@ static func world_pack(seed_value: int, region: Dictionary, mission_sequence: in
 			"owner_roles": ["primary_owner", "guardian"],
 			"public_ownership_transfer": false,
 			"floor_streaming_required": true,
-			"floor_count": 12,
-			"purchase_price_credits": 100000000000000,
+			"floor_count": 48,
+			"purchase_price_credits": 1000000000000000,
 			"wealth_tier": "richest_property_in_game",
 			"purchase_required": true,
 			"max_active_floor_bands": 1
