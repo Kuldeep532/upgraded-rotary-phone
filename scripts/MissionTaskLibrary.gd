@@ -128,6 +128,48 @@ const TASK_TEMPLATES := {
 		"required_action": "interact",
 		"travel_mode": "walk"
 	},
+	"motorcycle": {
+		"family": "motorcycle",
+		"steps": ["Choose an available motorcycle and check its condition.", "Ride the marked route, steer around hazards and pass the live checkpoints.", "Park inside the destination zone and complete the hand-over."],
+		"required_action": "",
+		"travel_mode": "vehicle"
+	},
+	"boat": {
+		"family": "boat",
+		"steps": ["Board the marked boat and check the channel markers.", "Pilot through the river route, pass the buoy checkpoints and avoid shallow hazards.", "Dock at the correct landing and secure the passengers or cargo."],
+		"required_action": "",
+		"travel_mode": "vehicle"
+	},
+	"chase": {
+		"family": "chase",
+		"steps": ["Identify the moving target and choose a safe pursuit route.", "Keep pace through the live route checkpoints without striking bystanders or traffic.", "Reach the intercept zone and complete the objective on foot or in the selected vehicle."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"parkour": {
+		"family": "parkour",
+		"steps": ["Reach the marked course entrance and inspect the landing zones.", "Cross the live obstacle route using jumps, climbs and safe landings.", "Touch the finish beacon and confirm the course result."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"stealth": {
+		"family": "stealth",
+		"steps": ["Study patrol movement and identify cover points.", "Move through the live route without triggering the detection zone.", "Reach the objective, complete the interaction and leave by the exit route."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"puzzle": {
+		"family": "puzzle",
+		"steps": ["Inspect the physical clues and locate the interactive mechanism.", "Solve the sequence by activating the correct objects in the environment.", "Verify the mechanism response and collect the unlocked objective."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
+	"race": {
+		"family": "race",
+		"steps": ["Select the allowed vehicle and reach the starting grid.", "Race through every checkpoint while keeping control of the vehicle.", "Cross the finish line and stop inside the result area."],
+		"required_action": "",
+		"travel_mode": "vehicle"
+	},
 	"general": {
 		"family": "general",
 		"steps": ["Reach the assigned location and check the situation.", "Complete the task described in the mission briefing.", "Confirm the result and report back to the team."],
@@ -184,6 +226,20 @@ static func template_id_for(mission_type: String) -> String:
 	var value := mission_type.to_lower()
 	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration", "raid", "defence", "defense", "armed robbery", "interception", "intercept", "hostile clearance"]):
 		return "combat"
+	if _has_any(value, ["motorcycle", "streetbike", "bike race", "motorbike"]):
+		return "motorcycle"
+	if _has_any(value, ["boat race", "boat pilot", "river boat", "boat route", "ferry navigation"]):
+		return "boat"
+	if _has_any(value, ["chase", "pursuit", "intercept route", "time trial"]):
+		return "chase"
+	if _has_any(value, ["parkour", "obstacle course", "rooftop run", "climbing course"]):
+		return "parkour"
+	if _has_any(value, ["stealth", "sneak", "undetected", "infiltration route"]):
+		return "stealth"
+	if _has_any(value, ["puzzle", "code sequence", "mechanism", "ancient lock"]):
+		return "puzzle"
+	if _has_any(value, ["race", "racing", "circuit lap", "grand prix"]):
+		return "race"
 	if _has_any(value, ["sprint", "running", "foot race", "timed run"]):
 		return "sprint"
 	if _has_any(value, ["airlift", "airstrip", "helicopter", "aircraft", "aerial rescue"]):
