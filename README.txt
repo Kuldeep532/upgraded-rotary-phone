@@ -15,7 +15,7 @@ score and stars. Operations include rescue, survival, wildlife protection,
 supply delivery, repairs, navigation and tactical threat response. Every
 generated city building has a building-specific ground-floor interior, stock
 props and a local rescue, recovery, repair or supply mission. Completing a
-building side mission awards 120–220 Nihara Credits plus its mission supplies
+building side mission awards 120–220 NIGHTRIFT Credits plus its mission supplies
 or recovery benefit. The airport remains available for rescue flights; the
 unrelated racing circuit has been replaced with a rescue-vehicle training and
 staging yard. Food, clean water, first aid, safe rest, equipment and vehicles
