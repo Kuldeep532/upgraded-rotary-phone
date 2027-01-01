@@ -373,6 +373,7 @@ The checklist is a manual verification plan, not a report of tests already passe
 - Rescue tool ownership, selection and charges are saved per player profile. Tool pickups, ammo pickups, workshop crafting and use update the saved loadout.
 - Legacy items removed from the active shop catalogue are migrated out of old field storage and their recorded catalogue value is returned as NIGHTRIFT Credits.
 - Physical shop stock is saved against stable building identities. Purchases first reserve the shelf quantity; failed credit purchases restore the shelf quantity.
+- City and endless-district building side-mission stages and completion records are now saved per player profile, so leaving/reloading a building does not reset a hand-off stage or reopen a completed reward.
 - One shop per mission run is assigned as the mission-preparation store. Its missing mission essentials are added once and the assignment is saved.
 - Added a screen-reader-friendly nearby city shop directory showing up to eight closest supported shops with direction and distance.
 - MY STORAGE, FIELD LOADOUT, NEARBY SHOPS and the physical checkout now have separate roles. The checkout shows category, price, owned quantity, current shelf quantity and quantity-specific purchase availability. The 56-item catalogue is not a display-only list: medical, hydration, food, repair, charge-pack and rescue-tool actions are connected to gameplay.
