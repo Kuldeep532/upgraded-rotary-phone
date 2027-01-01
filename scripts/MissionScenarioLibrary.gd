@@ -128,7 +128,10 @@ static func build_profile(region: Dictionary, mission_type: String, sequence: in
 	}
 	var pool_size := CITY_VARIABLES if is_city else WILDERNESS_VARIABLES
 	var template_count := CITY_TEMPLATES.size() if is_city else WILDERNESS_TEMPLATES.size()
-	var local_index := posmod(seed_value, pool_size)
+	var template_index := templates.find(template)
+	if template_index < 0:
+		template_index = 0
+	var local_index := template_index * VARIANTS_PER_TEMPLATE + variant_index
 	return {
 		"version":1,
 		"region_class":"city" if is_city else "wilderness",
