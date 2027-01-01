@@ -757,7 +757,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
 		"title":"NIGHTRIFT Operation %d: %s" % [sequence, place],
-		"summary":task + " This is a standalone operation in the living NIGHTRIFT world. The briefing, squad roles, local conditions and extraction objective are generated for this assignment. Completing it unlocks another operation; there is no fixed campaign or final chapter. Region, wildlife and weather are generated from stable world coordinates.",
+		"summary":task + " Your team has a clear objective, changing field conditions and a safe extraction point. Complete the assignment, protect the people involved and report back when the area is secure.",
 		"target_seconds":0.0,
 		"setting":String(region.get("setting","jungle")),
 		"start":"s1",
