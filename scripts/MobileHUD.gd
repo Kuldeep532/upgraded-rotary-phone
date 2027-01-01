@@ -105,6 +105,7 @@ signal profile_completion_requested
 signal location_requested
 signal animal_companion_changed
 signal team_requested
+signal offline_squad_requested
 signal marriage_requested
 signal ceremony_hall_requested(kind: String)
 signal team_mission_start_requested(seed: int)
@@ -470,7 +471,7 @@ func update_contextual_actions(actions: Dictionary) -> void:
 	var service_id := String(actions.get("station_service", ""))
 	var previous_service_id := String(_last_contextual_actions.get("station_service", ""))
 	if not service_id.is_empty() and service_id != previous_service_id:
-		var service_names := {"mission_board":"mission board","bank":"bank desk","rest":"resting bed","first_aid":"first-aid cabinet","supplies":"supply locker","workbench":"ammunition workbench","building_task":"marked building mission task","building_rescue":"person waiting for rescue","building_handoff":"safe rescue hand-off","building_delivery":"building task hand-off"}
+		var service_names := {"mission_board":"mission board","rest":"resting bed","first_aid":"first-aid cabinet","supplies":"supply locker","workbench":"ammunition workbench","building_task":"marked building mission task","building_rescue":"person waiting for rescue","building_handoff":"safe rescue hand-off","building_delivery":"building task hand-off"}
 		newly_available.append(building_name + " " + String(service_names.get(service_id, "service")) )
 	if not newly_available.is_empty():
 		var announcement := ", ".join(PackedStringArray(newly_available)) + " now available for this mission."
@@ -805,7 +806,7 @@ func _build() -> void:
 	_station_service_button = _context_button("STATION SERVICE", "Use the nearby Ranger Station facility. The available service is announced when you approach it.", func():
 		var service := String(_last_contextual_actions.get("station_service", ""))
 		if service == "bank":
-			show_bank_screen()
+			show_feedback("Banking and property purchases have been removed. Mission progress uses experience and survival points.", true, 4.0)
 		else:
 			station_service_requested.emit(service)
 	)
@@ -1527,8 +1528,13 @@ func show_menu(in_story: bool) -> void:
 	if not _team_access_token.is_empty() and String(GameManager.settings.get("account_mode", "guest")) == "online":
 		var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
 		team.accessibility_name = "Play with Teams"
-		team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
+		team.accessibility_description = "Open your online squad room to invite other signed-in players."
 		box.add_child(team)
+	elif String(GameManager.settings.get("account_mode", "guest")) == "offline" and bool(GameManager.settings.get("offline_profile_previously_authenticated", false)):
+		var offline_team := _button("OFFLINE SQUAD", func(): offline_squad_requested.emit(), 28, 100.0)
+		offline_team.accessibility_name = "Offline Squad"
+		offline_team.accessibility_description = "Start an offline mission with local companion characters. Available only to a profile that has signed in before."
+		box.add_child(offline_team)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
 		resume_note.text = "Your current operation is active. Choose Start Game to continue exploring."
@@ -1617,97 +1623,6 @@ func show_achievements() -> void:
 	call_deferred("_announce_screen_content")
 
 
-func show_bank_screen() -> void:
-	var box := _open_modal("bank")
-	box.add_child(_head("Survivor Bank", 42, ACCENT))
-	var account := _label(23, Color.WHITE)
-	var card: Dictionary = GameManager.get_debit_card_details()
-	account.text = "Account holder: " + GameManager.get_player_name()
-	account.text += "\nAccount number: " + String(GameManager.bank_account_id)
-	account.text += "\nWallet cash: " + str(GameManager.wallet_cash) + " " + GameManager.get_currency_name()
-	account.text += "\nBank balance: " + str(GameManager.bank_balance) + " " + GameManager.get_currency_name()
-	account.text += "\nDebit card: " + String(card.get("name", "NIGHTRIFT Debit Card"))
-	account.text += "\nCard ending: " + String(card.get("last_four", "0000"))
-	account.text += "\nCard type: Debit"
-	account.text += "\nDigital banking: move your existing credits between wallet and bank. Banking does not create or earn extra credits."
-	account.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(account)
-	var amount_label := _label(22, Color.WHITE)
-	amount_label.text = "Enter the amount to deposit or withdraw"
-	box.add_child(amount_label)
-	var amount_input := LineEdit.new()
-	amount_input.placeholder_text = "Amount in NIGHTRIFT Credits"
-	amount_input.accessibility_name = "Transaction amount"
-	amount_input.custom_minimum_size = Vector2(0, 64)
-	amount_input.add_theme_font_size_override("font_size", 24)
-	amount_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	box.add_child(amount_input)
-	var status := _label(21, GOOD)
-	status.text = "NIGHTRIFT Credits are earned from operations and recovery work. Deposits and withdrawals only move your existing balance; they do not create money. Credits have no real-world cash value."
-	box.add_child(status)
-	box.add_child(_button("DEPOSIT CASH", func():
-		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
-		if GameManager.deposit_cash(amount):
-			show_bank_screen()
-		else:
-			status.text = "Enter a valid amount that does not exceed your wallet cash."
-	, 24, 76.0))
-	box.add_child(_button("WITHDRAW CASH", func():
-		var amount := int(amount_input.text) if amount_input.text.is_valid_int() else 0
-		if GameManager.withdraw_cash(amount):
-			show_bank_screen()
-		else:
-			status.text = "Enter a valid amount that does not exceed your bank balance."
-	, 24, 76.0))
-	box.add_child(_button("BACK TO PROFILE", show_profile, 24, 76.0))
-	call_deferred("_announce_screen_content")
-
-
-func show_properties_screen() -> void:
-	var box := _open_modal("properties")
-	box.add_child(_head("PROPERTIES", 42, ACCENT))
-	var overview := _label(23, Color.WHITE)
-	overview.text = "Wallet: %s %s\nProperty value: %s %s\nProperty status: %d" % [str(GameManager.wallet_cash), GameManager.get_currency_name(), str(GameManager.get_property_net_worth()), GameManager.get_currency_name(), GameManager.get_property_status_score()]
-	box.add_child(overview)
-	var owned_heading := _label(25, ACCENT)
-	owned_heading.text = "OWNED PROPERTIES"
-	box.add_child(owned_heading)
-	var owned := GameManager.get_owned_properties()
-	if owned.is_empty():
-		var empty := _label(21, Color.WHITE)
-		empty.text = "You do not own a property yet. Complete missions and earn NIGHTRIFT Credits to buy your first property."
-		box.add_child(empty)
-	else:
-		for property in owned:
-			var item := _label(21, Color.WHITE)
-			item.text = "%s\nType: %s | Region: %s\nRecorded value: %s %s\nOwnership: 100%% yours" % [String(property.get("name", "Property")), String(property.get("kind", "property")).capitalize(), String(property.get("city", "Unknown region")), str(int(property.get("price", 0))), GameManager.get_currency_name()]
-			box.add_child(item)
-	var market_heading := _label(25, ACCENT)
-	market_heading.text = "PROPERTY MARKET — KORBA"
-	box.add_child(market_heading)
-	var market_note := _label(20, Color.WHITE)
-	market_note.text = "Survival property market: safe homes, shelters, field-service workshops and estates. There are no shops, business-income systems or business markers. Prices depend on building size, furnishing and location. Every purchase is 100% owned by your player profile. NIGHTRIFT Credits are earned through completed operations and field recovery tasks, then spent on property and city access. No real-money payments."
-	box.add_child(market_note)
-	for offer in GameManager.get_property_catalog("Korba"):
-		var offer_id := String(offer.get("id", ""))
-		var offer_name := String(offer.get("name", "Property"))
-		var offer_price := int(offer.get("price", 0))
-		var already_owned := false
-		for property in owned:
-			if String(property.get("catalog_id", "")) == offer_id and String(property.get("city", "")) == "Korba":
-				already_owned = true
-		var offer_button := _button("%s — %s %s" % [offer_name, str(offer_price), GameManager.get_currency_name()], func():
-			if GameManager.purchase_property(offer_id, "Korba"):
-				show_properties_screen()
-			else:
-				show_feedback("You need more game currency, or you already own this property in Korba.", false, 3.0)
-		, 21, 76.0)
-		offer_button.disabled = already_owned
-		box.add_child(offer_button)
-	box.add_child(_button("BACK TO PROFILE", show_profile, 24, 76.0))
-	call_deferred("_announce_screen_content")
-
-
 func show_profile() -> void:
 	var box := _open_modal("profile")
 	box.add_child(_head("MY ACCOUNT", 44, ACCENT))
@@ -1718,8 +1633,6 @@ func show_profile() -> void:
 		var guest_note := _label(24, Color.WHITE)
 		guest_note.text = "You are playing as a guest. Sign in to see your player profile, connections and online progress."
 		box.add_child(guest_note)
-		box.add_child(_button("Survivor Bank", show_bank_screen, 28, 88.0))
-		box.add_child(_button("Properties", show_properties_screen, 28, 88.0))
 		box.add_child(_button("Settings", show_settings, 28, 88.0))
 		box.add_child(_button("Privacy Policy", _show_privacy_policy, 26, 84.0))
 		box.add_child(_button("Terms and Conditions", _show_terms, 26, 84.0))
@@ -1736,8 +1649,6 @@ func show_profile() -> void:
 		status.text += "\nRecovery email: " + (recovery_email if not recovery_email.is_empty() else "Not added")
 	status.text += "\nCharacter: " + String(GameManager.get_avatar_data().get("name", "Explorer"))
 	box.add_child(status)
-	box.add_child(_button("Survivor Bank", show_bank_screen, 28, 88.0))
-	box.add_child(_button("PROPERTIES", show_properties_screen, 28, 88.0))
 	box.add_child(_button("EDIT PROFILE", func(): profile_completion_requested.emit(), 26, 84.0))
 	box.add_child(_button("PLAYER CONNECTIONS", func(): show_connections_screen(), 26, 86.0))
 	box.add_child(_button("CEREMONY HALL", func(): marriage_requested.emit(), 25, 82.0))
