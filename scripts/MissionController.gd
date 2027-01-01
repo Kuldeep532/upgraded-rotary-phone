@@ -270,6 +270,7 @@ func register_mission_action(action_id: String) -> bool:
 		"teleport": "Guardian movement complete. Reach the gold marker to continue.",
 		"repair": "Repair objective complete. Check the marked equipment to continue.",
 		"delivery": "Supply pickup complete. Take the cargo to the marked hand-over point.",
+		"pickup": "Supply collected. Return to the marked objective point and continue the operation.",
 		"search": "Search check complete. Follow the verified clue route to continue.",
 		"observation": "Observation recorded. Continue to the next marked survey point.",
 		"wildlife": "Wildlife observation recorded. Keep your distance and continue along the safe route.",
