@@ -258,6 +258,10 @@ func register_mission_action(action_id: String) -> bool:
 		_required_action_complete = true
 		feedback.emit("Field action complete. The objective is ready for your mission decision.", true)
 		return true
+	if required_action == "sprint" and performed_action == "sprint":
+		_required_action_complete = true
+		feedback.emit("Sprint route completed. Reach the gold marker to continue the operation.", true)
+		return true
 	return false
 
 
