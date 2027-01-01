@@ -79,6 +79,17 @@ static func build_wells(stage: Node3D, rng: RandomNumberGenerator, count: int = 
 				stage.add_child(post_node)
 	return positions
 
+ 
+static func is_over_unprotected_well(player_position: Vector3, well_positions: Array[Vector3]) -> bool:
+	for index in range(well_positions.size()):
+		# Every third well is protected by a visible rail; the others are open.
+		if index % 3 == 0:
+			continue
+		var well := well_positions[index]
+		if Vector2(player_position.x - well.x, player_position.z - well.z).length() <= 0.62:
+			return true
+	return false
+
 
 static func wind_direction(time_value: float, region_seed: int) -> Vector3:
 	var base_angle := float(posmod(region_seed, 628)) / 100.0
