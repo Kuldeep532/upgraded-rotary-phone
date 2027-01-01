@@ -206,6 +206,10 @@ var _endless_center_chunk := Vector2i(999999, 999999)
 var _endless_region: Dictionary = {}
 var _endless_region_changed: bool = false
 var _safe_lobby_built: bool = false
+var _region_route_active: bool = false
+var _region_route_target := Vector3.ZERO
+var _region_route_target_chunk := Vector2i.ZERO
+var _region_route_is_return: bool = false
 var _bandit_nodes: Array[Dictionary] = []
 var _pickup_nodes: Array[Dictionary] = []
 var _fish_nodes: Array[Dictionary] = []
@@ -5348,29 +5352,53 @@ func get_map_terminal_summary() -> String:
 	var weather := String(_endless_region.get("weather", "Changing conditions"))
 	var forest_name := String(_endless_region.get("forest_name", ""))
 	var forest_detail := (" Forest: " + forest_name + ".") if not forest_name.is_empty() else ""
-	return "Regional world map. Current region: %s. Environment: %s.%s Nearby landmark: %s. Weather: %s. Choose North, South, East or West to travel to a neighbouring region, or return to Base Camp." % [region_name, biome_name, forest_detail, landmark, weather]
+	return "Regional world map. Current region: %s. Environment: %s.%s Nearby landmark: %s. Weather: %s. Select a direction to plan a physical route. You must walk, run or drive across the region boundary; no instant travel. You may also plan a physical return to Base Camp." % [region_name, biome_name, forest_detail, landmark, weather]
 
 
 func travel_to_adjacent_region(direction: Vector2i) -> String:
 	if not _endless_roaming:
-		return "Regional travel is available in Endless Adventure."
+		return "Regional route planning is available in Endless Adventure."
 	if is_free_vehicle_mode_active() or is_instance_valid(_boarded_vehicle):
-		return "Exit the current vehicle activity before using regional travel."
+		return "Leave the current vehicle activity before planning a regional route."
 	if direction == Vector2i(99, 99):
-		_player_position = SAFE_LOBBY_CENTER
-		_sync_avatar()
-		_ensure_endless_chunks()
-		_record_travel_position()
-		return "You have returned to the safe base camp. " + get_endless_region_description()
+		_region_route_active = true
+		_region_route_is_return = true
+		_region_route_target = SAFE_LOBBY_CENTER
+		_region_route_target_chunk = Vector2i(floori(SAFE_LOBBY_CENTER.x / EndlessWorldDirector.REGION_SIZE), floori(SAFE_LOBBY_CENTER.z / EndlessWorldDirector.REGION_SIZE))
+		return "Base Camp route selected. Walk back along the open trail; NIGHTRIFT will not move you automatically. " + get_region_route_guidance()
 	if absi(direction.x) + absi(direction.y) != 1:
 		return "Choose one neighbouring direction on the world map."
 	var current_chunk := Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
-	var target_chunk := current_chunk + direction
-	_player_position = Vector3((float(target_chunk.x) + 0.5) * EndlessWorldDirector.REGION_SIZE, 0.0, (float(target_chunk.y) + 0.5) * EndlessWorldDirector.REGION_SIZE)
-	_sync_avatar()
-	_ensure_endless_chunks()
-	_record_travel_position()
-	return "Regional travel complete. " + get_endless_region_description()
+	_region_route_target_chunk = current_chunk + direction
+	var edge_x := (float(_region_route_target_chunk.x) + 0.5) * EndlessWorldDirector.REGION_SIZE
+	var edge_z := (float(_region_route_target_chunk.y) + 0.5) * EndlessWorldDirector.REGION_SIZE
+	if direction.x != 0:
+		edge_x = float(_region_route_target_chunk.x) * EndlessWorldDirector.REGION_SIZE + (8.0 if direction.x > 0 else EndlessWorldDirector.REGION_SIZE - 8.0)
+		edge_z = _player_position.z
+	else:
+		edge_z = float(_region_route_target_chunk.y) * EndlessWorldDirector.REGION_SIZE + (8.0 if direction.y > 0 else EndlessWorldDirector.REGION_SIZE - 8.0)
+		edge_x = _player_position.x
+	_region_route_target = Vector3(edge_x, _player_position.y, edge_z)
+	_region_route_active = true
+	_region_route_is_return = false
+	return "A physical route is selected. Walk or drive toward the neighbouring region boundary. You must cross it yourself; selecting a direction does not teleport you. " + get_region_route_guidance()
+
+
+func get_region_route_guidance() -> String:
+	if not _region_route_active:
+		return "No regional route is selected. You can freely explore, and the world generates neighbouring regions as you physically travel."
+	var offset := _region_route_target - _player_position
+	var distance := int(round(Vector2(offset.x, offset.z).length()))
+	var direction := _relative_direction_to(_region_route_target)
+	if distance <= 10.0 and not _region_route_is_return:
+		return "The regional boundary is close, about %d metres %s. Keep moving forward to enter the next region." % [distance, direction]
+	if _region_route_is_return:
+		return "Base Camp is about %d metres %s. Follow the route on foot or by vehicle; the return is not automatic." % [distance, direction]
+	return "The neighbouring region boundary is about %d metres %s. Keep travelling to cross into it." % [distance, direction]
+
+
+func is_region_route_active() -> bool:
+	return _region_route_active
 
 
 func get_current_endless_region() -> Dictionary:
