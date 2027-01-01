@@ -84,3 +84,11 @@ The next stage is the user-led testing pass:
 - Core mission/task generation, procedural wilderness/city systems, wildlife/plant templates, cinematic event hand-offs and the unique Korba river landmark are implemented at source level.
 - Remaining major work includes validating and connecting all mission actions in live gameplay, completing river-island neighbourhoods and landmark access/interiors, binding special owner roles to real player profiles, finishing vehicle integration, and delivering the optional autonomous assistant activity system.
 - These estimates must be revised after the first user-led build and gameplay pass. No build or runtime test has been claimed.
+
+## Gameplay action binding completion — 1 January 2027
+
+- Connected the remaining mission task families to explicit required gameplay actions in `MissionTaskLibrary.gd`: rescue, search, repair, delivery, construction, observation and wildlife.
+- The existing mission controller now exposes each required action in the active mission's available actions and blocks stage completion until the matching action is registered.
+- Confirmed the existing gameplay routes in `Main.gd`: rescue uses the rescue interaction; repair/construction use successful station service; search/observation/wildlife require inspection at the physical mission site; delivery requires arrival at the destination and hand-off confirmation. These are source-level connections, not runtime-tested claims.
+- Existing reward handling already awards mission stars, experience and cash, saves completion records, prevents duplicate endless-run rewards by run ID, and reports newly unlocked achievements in the victory summary.
+- No compilation, Android export or in-engine play test was run. The remaining gate is to build and play representative missions to verify that the on-screen action controls, world interactions, rewards and victory/failure screens behave correctly on device.
