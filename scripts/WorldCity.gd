@@ -1085,12 +1085,12 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 		return {"success":false,"message":"This power is not assigned to the current profile."}
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var mission_keywords := {
-		"verdant_rift": ["rescue", "route", "blocked", "lost", "search", "cross"],
+		"verdant_rift": ["blocked route", "broken bridge", "collapsed bridge", "sealed passage", "across the ravine", "cut-off rescue team"],
 		"guardian_pulse": ["protect", "evacuat", "defend", "shelter", "crowd"],
 		"chrono_veil": ["escape", "timed", "chase", "urgent", "danger"],
 		"nature_bind": ["bandit", "hostile", "capture", "threat"],
 		"aegis_link": ["companion", "niharika", "guardian", "rescue", "protect"],
-		"skybreak_flight": ["roof", "high-rise", "tower", "airlift", "aircraft", "city"],
+		"skybreak_flight": ["roof rescue", "rooftop rescue", "high-rise rescue", "tower rescue", "airlift", "cliff rescue", "ravine rescue", "ridge rescue", "high canopy flight rescue", "elevated platform", "upper platform"],
 		"rescue_beacon": ["lost", "search", "rescue", "evacuat", "radio", "beacon"],
 		"nexus_surge": ["final", "emergency", "crisis", "team", "mission"],
 		"guardian_teleport": ["blocked route", "sealed passage", "rift gate", "teleport window", "across the ravine", "stranded teammate beyond", "rescue point across the gap"],
@@ -1215,13 +1215,9 @@ func _guardian_teleport() -> String:
 	# Both story and endless missions use the mission's safe landing marker.
 	# Never guess a destination from the camera angle; that can send a player
 	# away from the objective or beyond the generated world.
+	# Teleport always targets the mission's checked landing marker. It never
+	# accepts a camera-directed free-roam destination or skips the objective route.
 	var destination := _mission_site_position
-	if _endless_roaming:
-		# In the open adventure, turn the camera toward the destination first.
-		# Teleport advances along that chosen heading and streams the new region.
-		var chosen_heading := Vector3(sin(_angle), 0.0, -cos(_angle))
-		destination = _player_position + chosen_heading * 42.0
-		destination.y = 0.0
 	_special_crossing_open = true
 	_teleport_return_position = origin
 	_teleport_return_available = true
