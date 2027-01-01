@@ -5,12 +5,15 @@ extends RefCounted
 
 const CURRENCY_NAME := "NIGHTRIFT Credits"
 const CARD_NAME := "NIGHTRIFT Debit Card"
-const TOTAL_CASH_SUPPLY: int = 8_320_000_000_000_000_000 # 832 billion crore credits.
+const TOTAL_CASH_SUPPLY: int = 8_320_000_000_000_000_000 # Shared in-game currency ceiling; no real-money value.
 const STARTING_WALLET_CASH: int = 1500
 const STARTING_BANK_BALANCE: int = 0
 const SMALL_MISSION_REWARD: int = 120
 const LARGE_MISSION_REWARD: int = 650
 const CITY_ENTRY_FEE: int = 80
+const CREATOR_INITIAL_WEALTH: int = 100_000_000_000_000 # 100 trillion NIGHTRIFT Credits, fictional whole-world wealth scale.
+const CREATOR_PROPERTY_SHARE := 0.5
+const CREATOR_PURCHASE_REVENUE_SHARE := 0.5
 
 
 const PROPERTY_CATALOG := [
