@@ -889,8 +889,7 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		return []
 	if not run_id.is_empty():
 		_remember_completed_mission_run(run_id)
-	var reward := NightriftEconomy.mission_reward(result)
-	add_wallet_cash(reward)
+	# Currency rewards are retired; completion progression is XP, stars and survival score.
 	var experience_reward := maxi(0, int(result.get("experience_reward", 0)))
 	experience_points += experience_reward
 	var newly_unlocked: Array = []
