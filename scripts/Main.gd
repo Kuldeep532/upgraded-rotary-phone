@@ -986,6 +986,8 @@ func _on_vehicle_travel_requested() -> void:
 	var result: Dictionary
 	if bool(actions.get("vehicle_workshop", false)):
 		result = world.service_nearby_vehicle()
+		if bool(result.get("success", false)) and mission.required_action_for_current_scene() == "repair":
+			mission.register_mission_action("service")
 	else:
 		result = world.use_nearby_vehicle()
 	_show_world_action_result(result, "choice" if bool(result.get("success", false)) else "warning")
@@ -1002,7 +1004,9 @@ func _on_station_service_requested(service_id: String) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
 		return
 	var result := world.perform_station_service(service_id)
-	if bool(result.get("success", false)):
+	if bool(result.get("success", false)) and service_id in ["building_task", "building_handoff"]:
+		# Only a completed building work stage or its final hand-off can satisfy
+		# a repair/construction objective. Bank, rest and supply services cannot.
 		mission.register_mission_action("service")
 	_show_world_action_result(result, "choice" if bool(result.get("success", false)) else "warning")
 
