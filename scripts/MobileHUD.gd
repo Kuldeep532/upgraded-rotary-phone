@@ -1522,10 +1522,13 @@ func show_menu(in_story: bool) -> void:
 	solo.accessibility_name = "Start Game"
 	solo.accessibility_description = "Start a new NIGHTRIFT operation immediately. No campaign selection or extra setup is needed."
 	box.add_child(solo)
-	var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
-	team.accessibility_name = "Play with Teams"
-	team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
-	box.add_child(team)
+	# Teamwork is an account feature, not a guest/offline menu option.
+	# The access token is set only after a fresh online sign-in.
+	if not _team_access_token.is_empty() and String(GameManager.settings.get("account_mode", "guest")) == "online":
+		var team := _button("PLAY WITH TEAMS", func(): team_requested.emit(), 28, 100.0)
+		team.accessibility_name = "Play with Teams"
+		team.accessibility_description = "Open your squad room to invite other signed-in players. Your own Guardian remains with your profile."
+		box.add_child(team)
 	if in_story:
 		var resume_note := _label(22, Color(0.8, 0.95, 1.0))
 		resume_note.text = "Your current operation is active. Choose Start Game to continue exploring."
@@ -3243,6 +3246,10 @@ func _render_marriage_status(data: Dictionary) -> void:
 func show_team_screen(access_token: String = "") -> void:
 	if not access_token.is_empty():
 		set_team_access_token(access_token)
+	if _team_access_token.is_empty() or String(GameManager.settings.get("account_mode", "guest")) != "online":
+		show_profile()
+		announce_action("Sign in to an online account to unlock team play.")
+		return
 	var box := _open_modal("team")
 	box.add_child(_head("PLAY WITH OTHERS", 42, ACCENT))
 	var team_help := _label(20, Color(0.82, 0.92, 0.88))
