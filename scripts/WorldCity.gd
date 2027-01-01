@@ -475,6 +475,11 @@ func show_setting(setting_name: String) -> void:
 	_surface_slide_velocity = Vector3.ZERO
 	_surface_slide_remaining = 0.0
 	_surface_slide_kind = ""
+	_flight_active = false
+	_flight_velocity = Vector3.ZERO
+	_flight_remaining = 0.0
+	_flight_control_axis = Vector2.ZERO
+	_flight_opens_special_crossing = false
 	_animal_roots.clear()
 	_visible_animal_names.clear()
 	_rain_particles = null
