@@ -104,6 +104,42 @@ const TASK_TEMPLATES := {
 		"required_action": "wildlife",
 		"travel_mode": "walk"
 	},
+	"companion": {
+		"family": "companion",
+		"steps": ["Reach the companion's last safe location and read its signs.", "Approach calmly, complete the companion check and provide the requested care.", "Confirm the companion is safe and report to the ranger team."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
+	"plant": {
+		"family": "plant",
+		"steps": ["Reach the marked plant or nursery plot.", "Inspect the species, protect the habitat and complete the requested field-care task.", "Record the result and leave the growing area undisturbed."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
+	"cave": {
+		"family": "cave",
+		"steps": ["Reach the cave entrance and check the access conditions.", "Explore the marked safe passage and inspect the requested feature.", "Return to the confirmed exit and report the discovery."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
+	"storm": {
+		"family": "storm",
+		"steps": ["Check the weather warning and reach the safe route.", "Inspect the shelter, supplies and team headcount.", "Confirm everyone is in a safe location and report the all-clear."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
+	"community": {
+		"family": "community",
+		"steps": ["Reach the community meeting point and check in with the local guide.", "Complete the requested assistance or coordination activity.", "Confirm the group has what it needs and close the field visit."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
+	"engineering": {
+		"family": "engineering",
+		"steps": ["Reach the marked structure and inspect the work area.", "Complete the field engineering check and confirm the repair or installation.", "Verify the site is safe and report the work result."],
+		"required_action": "inspect",
+		"travel_mode": "walk"
+	},
 	"flight": {
 		"family": "flight",
 		"steps": ["Reach the marked launch point.", "Use Skybreak Flight to reach the elevated rescue platform.", "Land safely and assist the team."],
@@ -295,6 +331,12 @@ const ACTION_BINDINGS := {
 	"construction": ["service"],
 	"evacuation": ["inspect"],
 	"interact": ["inspect"],
+	"companion": ["inspect"],
+	"plant": ["inspect"],
+	"cave": ["inspect"],
+	"storm": ["inspect"],
+	"community": ["inspect"],
+	"engineering": ["inspect"],
 	"jump": ["jump"],
 }
 
@@ -358,6 +400,18 @@ static func template_id_for(mission_type: String) -> String:
 		return "water"
 	if _has_any(value, ["snow", "snowfield", "snowstorm", "black ice", "glacier", "avalanche", "winter trek", "frozen pass"]):
 		return "snow"
+	if _has_any(value, ["companion", "puppy", "dog care", "cat care", "animal companion", "pet reunion"]):
+		return "companion"
+	if _has_any(value, ["plant", "flower", "seedling", "nursery", "sapling", "garden care", "seed bank"]):
+		return "plant"
+	if _has_any(value, ["cave", "cavern", "underground passage", "cave exploration"]):
+		return "cave"
+	if _has_any(value, ["storm", "thunderstorm", "shelter check", "weather emergency", "lightning alert"]):
+		return "storm"
+	if _has_any(value, ["community", "village assistance", "school visit", "community event", "volunteer coordination"]):
+		return "community"
+	if _has_any(value, ["engineering", "bridge inspection", "structural check", "ropeway anchor", "field installation"]):
+		return "engineering"
 	if _has_any(value, ["survival", "shelter", "food supplies", "clean water supply", "storm camp", "cooking", "clean-water", "water purification"]):
 		return "survival"
 	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance", "emergency assistance", "fire perimeter", "route diversion", "crowd assistance", "crowd surge", "passenger assistance", "safe pickup", "hazardous spill", "welfare check", "perimeter support", "blackout", "storm-damaged", "platform response", "storm diversion", "lift emergency"]):
@@ -467,6 +521,18 @@ static func _normalize_travel_mode(scene: Dictionary) -> String:
 static func _task_kind_for_scene(context: String, required_action: String, travel_mode: String, fallback_kind: String) -> String:
 	if required_action in ["combat", "sprint", "flight", "teleport", "rescue", "swim", "repair", "delivery", "search", "observation", "wildlife", "survival", "exploration", "construction", "evacuation", "interact"]:
 		return required_action
+	if _has_any(context, ["companion", "puppy", "dog care", "cat care", "pet reunion"]):
+		return "companion"
+	if _has_any(context, ["plant", "flower", "seedling", "nursery", "sapling", "garden care"]):
+		return "plant"
+	if _has_any(context, ["cave", "cavern", "underground passage"]):
+		return "cave"
+	if _has_any(context, ["storm", "thunderstorm", "shelter check", "weather emergency"]):
+		return "storm"
+	if _has_any(context, ["community", "village assistance", "school visit", "volunteer coordination"]):
+		return "community"
+	if _has_any(context, ["engineering", "structural check", "ropeway anchor", "field installation"]):
+		return "engineering"
 	if _has_any(context, ["sprint", "run the marked route", "running route", "dash to the marker"]):
 		return "sprint"
 	if travel_mode == "aircraft" or _has_any(context, ["helicopter", "aircraft", "airlift", "landing zone"]):
@@ -710,7 +776,7 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			required_action = "jump"
 		elif required_action.is_empty() and task_kind == "puzzle":
 			required_action = "interact"
-		elif required_action.is_empty() and task_kind in ["repair", "delivery", "search", "observation", "wildlife", "survival", "exploration", "construction", "evacuation"]:
+		elif required_action.is_empty() and task_kind in ["repair", "delivery", "search", "observation", "wildlife", "survival", "exploration", "construction", "evacuation", "companion", "plant", "cave", "storm", "community", "engineering"]:
 			required_action = task_kind
 		if required_action == "rescue" and scene_id not in ["c20", "s_rescue_plan"]:
 			required_action = ""
