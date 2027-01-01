@@ -565,6 +565,14 @@ func choose(index: int) -> void:
 		var runtime_scene_map: Dictionary = story.get("scene_task_map", {})
 		runtime_scene_map[extraction_id] = extraction_task_id
 		story["scene_task_map"] = runtime_scene_map
+		var generation_audit: Dictionary = story.get("task_generation", {})
+		generation_audit["task_count"] = runtime_tasks.size()
+		generation_audit["scene_count"] = runtime_scenes.size()
+		generation_audit["action_bound_task_count"] = int(generation_audit.get("action_bound_task_count", 0)) + 1
+		generation_audit["mapping_audit_complete"] = runtime_tasks.size() == runtime_scenes.size()
+		generation_audit["auto_connection_complete"] = runtime_tasks.size() == runtime_scenes.size()
+		generation_audit["scene_mapping_complete"] = runtime_tasks.size() == runtime_scenes.size()
+		story["task_generation"] = generation_audit
 		_scenes[extraction_id] = extraction_scene
 		_show(extraction_id)
 		feedback.emit("Main objective complete. New objective: reach the extraction marker and complete the safe hand-off.", true)
