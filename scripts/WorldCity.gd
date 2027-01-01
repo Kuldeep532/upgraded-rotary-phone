@@ -3589,6 +3589,15 @@ func _populate_wildlife(scene_id: String) -> void:
 		"Malabar Giant Squirrel": [Color(0.55, 0.2, 0.12), 0.58, "squirrel", "woodland"],
 		"Gharial": [Color(0.32, 0.42, 0.3), 1.7, "crocodile", "wetland"],
 		"Smooth-coated Otter": [Color(0.38, 0.28, 0.18), 0.62, "canid", "wetland"],
+		"Indian Rock Python": [Color(0.42, 0.34, 0.22), 1.35, "python", "woodland"],
+		"Spectacled Cobra": [Color(0.34, 0.28, 0.18), 0.92, "snake", "woodland"],
+		"Common Krait": [Color(0.08, 0.1, 0.12), 0.72, "snake", "woodland"],
+		"Russells Viper": [Color(0.52, 0.38, 0.24), 0.76, "snake", "dry_forest"],
+		"Checkered Keelback": [Color(0.28, 0.38, 0.24), 0.68, "snake", "wetland"],
+		"Desert Scorpion": [Color(0.52, 0.36, 0.16), 0.42, "scorpion", "dry_forest"],
+		"Forest Scorpion": [Color(0.18, 0.16, 0.12), 0.48, "scorpion", "woodland"],
+		"Indian Garden Snail": [Color(0.46, 0.34, 0.22), 0.2, "snail", "woodland"],
+		"Monsoon Land Snail": [Color(0.36, 0.4, 0.24), 0.18, "snail", "wetland"],
 		"Great Indian Bustard": [Color(0.58, 0.48, 0.34), 0.92, "bird", "grassland"],
 		"Sarus Crane": [Color(0.56, 0.42, 0.36), 1.05, "bird", "wetland"],
 		"Indian Star Tortoise": [Color(0.38, 0.46, 0.24), 0.42, "turtle", "grassland"],
@@ -3770,6 +3779,45 @@ func _populate_wildlife(scene_id: String) -> void:
 		head_mesh.height = 0.3 * size
 		_animal_part(root, head_mesh, coat.lightened(0.1), Vector3(0.48 * size, 0.82 * size, 0.02), Vector3.ONE)
 
+		elif kind in ["snake", "python"]:
+			for segment_index in range(5):
+				var segment := SphereMesh.new()
+				segment.radius = (0.17 if kind == "python" else 0.12) * size
+				segment.height = segment.radius * 1.5
+				var offset := float(segment_index) * 0.28 * size
+				_animal_part(root, segment, coat.darkened(float(segment_index) * 0.025), Vector3(-0.55 * size + offset, 0.24 * size, sin(float(segment_index) * 0.8) * 0.13 * size), Vector3(1.55, 0.7, 1.0))
+			if species == "Spectacled Cobra":
+				var hood := SphereMesh.new()
+				hood.radius = 0.28 * size
+				hood.height = 0.42 * size
+				_animal_part(root, hood, coat.lightened(0.12), Vector3(0.5 * size, 0.42 * size, 0.0), Vector3(0.5, 1.0, 1.3))
+		elif kind == "scorpion":
+			for claw_side in [-1.0, 1.0]:
+				var claw := SphereMesh.new()
+				claw.radius = 0.13 * size
+				claw.height = 0.12 * size
+				_animal_part(root, claw, coat.lightened(0.1), Vector3(0.48 * size, 0.34 * size, claw_side * 0.28 * size), Vector3(1.4, 0.8, 1.0))
+				var arm := CapsuleMesh.new()
+				arm.radius = 0.045 * size
+				arm.height = 0.42 * size
+				var arm_node := _animal_part(root, arm, coat.darkened(0.1), Vector3(0.34 * size, 0.31 * size, claw_side * 0.22 * size))
+				arm_node.rotation_degrees.x = claw_side * 55.0
+			for tail_index in range(4):
+				var tail_segment := SphereMesh.new()
+				tail_segment.radius = (0.09 - float(tail_index) * 0.012) * size
+				tail_segment.height = tail_segment.radius * 1.5
+				_animal_part(root, tail_segment, coat.darkened(0.18), Vector3((-0.35 - float(tail_index) * 0.16) * size, (0.34 + float(tail_index) * 0.12) * size, 0.0))
+		elif kind == "snail":
+			var shell := SphereMesh.new()
+			shell.radius = 0.2 * size
+			shell.height = 0.3 * size
+			_animal_part(root, shell, Color(0.42, 0.24, 0.12), Vector3(-0.05 * size, 0.48 * size, 0.0), Vector3(1.0, 1.0, 0.85))
+			for feeler_side in [-1.0, 1.0]:
+				var feeler := CylinderMesh.new()
+				feeler.top_radius = 0.012 * size
+				feeler.bottom_radius = 0.018 * size
+				feeler.height = 0.18 * size
+				_animal_part(root, feeler, coat.darkened(0.15), Vector3(0.25 * size, 0.55 * size, feeler_side * 0.07 * size))
 		elif kind == "crocodile":
 			var snout := BoxMesh.new()
 			snout.size = Vector3(0.62 * size, 0.18 * size, 0.34 * size)
@@ -5722,7 +5770,7 @@ func _clear_bandits() -> void:
 
 func _is_dangerous_wildlife(entry: Dictionary) -> bool:
 	var kind := String(entry.get("kind", "")).to_lower()
-	if kind in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid"]:
+	if kind in ["crocodile", "wild_boar", "bear", "tiger", "lion", "canid", "snake", "python", "scorpion"]:
 		return true
 	# Small cats and red pandas are not treated as hostile threats. The
 	# large leopard species retain their wildlife-warning behaviour.
