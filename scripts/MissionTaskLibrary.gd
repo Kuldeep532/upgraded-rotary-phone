@@ -182,7 +182,7 @@ static func _has_any(value: String, keywords: Array) -> bool:
 
 static func template_id_for(mission_type: String) -> String:
 	var value := mission_type.to_lower()
-	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration", "raid", "defence", "defense", "armed robbery"]):
+	if _has_any(value, ["hostage", "bandit", "poacher", "smuggler", "ambush", "raider", "blockade", "checkpoint", "hostile", "gang", "defence patrol", "defense patrol", "under hostile fire", "infiltration", "raid", "defence", "defense", "armed robbery", "interception", "intercept", "hostile clearance"]):
 		return "combat"
 	if _has_any(value, ["sprint", "running", "foot race", "timed run"]):
 		return "sprint"
