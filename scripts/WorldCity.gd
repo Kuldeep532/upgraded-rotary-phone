@@ -70,6 +70,7 @@ var reduce_motion: bool = false
 var current: String = ""
 var _performance_profile: String = "balanced"
 var _surface_hazard_zones: Array[Dictionary] = []
+var _well_positions: Array[Vector3] = []
 var _surface_slide_velocity := Vector3.ZERO
 var _surface_slide_remaining: float = 0.0
 var _surface_slide_kind: String = ""
@@ -508,7 +509,7 @@ func show_setting(setting_name: String) -> void:
 		_build_cityscape(rng)
 	if setting_name == "desert":
 		ProceduralSurvivalWorld.build_desert(_stage, rng)
-		ProceduralSurvivalWorld.build_wells(_stage, rng, 4)
+		_well_positions = ProceduralSurvivalWorld.build_wells(_stage, rng, 4)
 
 	if has_river:
 		var deep_channel := setting_name == "deep_river"
@@ -2374,6 +2375,21 @@ func _check_world_impact() -> void:
 				collided = true
 				impact_label = "wild animal"
 				break
+	if not collided and ProceduralSurvivalWorld.is_over_unprotected_well(_player_position, _well_positions):
+		collided = true
+		impact_label = "unprotected well"
+		var escape_direction := Vector3(_player_position.x, 0.0, _player_position.z).normalized()
+		if escape_direction.length_squared() < 0.01:
+			escape_direction = Vector3(1.0, 0.0, 0.0)
+		_player_position += escape_direction * 2.2
+		_survival_health = maxi(0, _survival_health - 30)
+		survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+		impact_sound_requested.emit("well_fall")
+		combat_event.emit("You fell into an unprotected well. You have climbed back to the edge, but the fall caused serious injury.", "well_fall")
+		_sync_avatar()
+		_record_travel_position()
+		_impact_cooldown = 2.0
+		return
 	if not collided:
 		return
 	_impact_cooldown = 1.1
