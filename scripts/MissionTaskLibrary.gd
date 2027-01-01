@@ -324,6 +324,15 @@ static func build_interface_blueprint(mission_type: String) -> Dictionary:
 		"wildlife": "WILDLIFE OPERATION",
 		"flight": "AERIAL RESCUE",
 		"teleport": "GUARDIAN RESCUE",
+		"motorcycle": "MOTORCYCLE OPERATION",
+		"boat": "RIVER BOAT OPERATION",
+		"chase": "PURSUIT OPERATION",
+		"parkour": "OBSTACLE COURSE",
+		"stealth": "STEALTH OPERATION",
+		"puzzle": "MECHANISM CHALLENGE",
+		"race": "RACE EVENT",
+		"interact": "FIELD ASSISTANCE",
+		"extraction": "SAFE EXTRACTION",
 		"general": "FIELD OPERATION"
 	}
 	return {
