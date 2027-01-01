@@ -1822,6 +1822,8 @@ func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void
 		var cap_node := _mi(cap, Color(0.95, 0.82, 0.34), post.position + Vector3(0.0, 0.68, 0.0))
 		(cap_node.material_override as StandardMaterial3D).emission_enabled = true
 		(cap_node.material_override as StandardMaterial3D).emission = Color(0.5, 0.3, 0.06)
+	ProceduralRiverbankEcology.build(_stage, rng, setting_name, half_width, half_length, center_z)
+
 
 func _build_clouds(rng: RandomNumberGenerator, setting_name: String) -> void:
 	var cloud_count := 5 if setting_name != "storm" else 7
@@ -4192,149 +4194,8 @@ func _build_generic_building_interior(building_data: Dictionary) -> void:
 	for stock_prop in stock_props:
 		_active_building_cover_obstacles.append({"position":_interior_root.position + stock_prop.position,"radius":0.42})
 	var building_type := String(building_data.get("building_type", "home"))
-	var furniture_set: Array = []
-	match building_type:
-		"home", "apartment", "hotel":
-			furniture_set = [
-				{"item":"sofa","position":Vector3(width * 0.2, 0.0, -depth * 0.16)},
-				{"item":"bed","position":Vector3(width * 0.22, 0.0, depth * 0.25)},
-				{"item":"cupboard","position":Vector3(-width * 0.34, 0.0, depth * 0.2)},
-				{"item":"kitchen counter","position":Vector3(-width * 0.3, 0.0, -depth * 0.28)}
-			]
-		"hospital":
-			furniture_set = [
-				{"item":"bed","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
-				{"item":"stretcher","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
-				{"item":"first aid kit","position":Vector3(0.0, 0.0, -depth * 0.25)}
-			]
-		"shop", "market":
-			furniture_set = [
-				{"item":"shelf","position":Vector3(-width * 0.3, 0.0, depth * 0.12)},
-				{"item":"shelf","position":Vector3(width * 0.3, 0.0, depth * 0.12)},
-				{"item":"food crate","position":Vector3(0.0, 0.0, depth * 0.28)}
-			]
-		"police":
-			furniture_set = [
-				{"item":"desk","position":Vector3(-width * 0.2, 0.0, depth * 0.18)},
-				{"item":"chair","position":Vector3(-width * 0.2, 0.0, -depth * 0.02)},
-				{"item":"filing cabinet","position":Vector3(width * 0.3, 0.0, depth * 0.2)}
-			]
-		"fire", "workshop":
-			furniture_set = [
-				{"item":"toolbox","position":Vector3(-width * 0.28, 0.0, depth * 0.18)},
-				{"item":"fire extinguisher","position":Vector3(width * 0.28, 0.0, depth * 0.18)},
-				{"item":"spare tyre","position":Vector3(0.0, 0.0, depth * 0.28)}
-			]
-		"school":
-			furniture_set = [
-				{"item":"desk","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
-				{"item":"chair","position":Vector3(-width * 0.22, 0.0, -depth * 0.02)},
-				{"item":"books","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
-			]
-		"transport", "rail_station":
-			furniture_set = [
-				{"item":"locker","position":Vector3(-width * 0.28, 0.0, depth * 0.2)},
-				{"item":"radio battery","position":Vector3(0.0, 0.0, depth * 0.2)},
-				{"item":"chair","position":Vector3(width * 0.28, 0.0, depth * 0.2)}
-			]
-		"temple", "heritage_temple":
-			furniture_set = [
-				{"item":"prayer mat","position":Vector3(-width * 0.28, 0.0, depth * 0.22)},
-				{"item":"oil lamp","position":Vector3(width * 0.28, 0.0, depth * 0.22)},
-				{"item":"brass bell","position":Vector3(0.0, 0.0, -depth * 0.24)},
-				{"item":"flower offering","position":Vector3(0.0, 0.0, depth * 0.36)},
-				{"item":"water pot","position":Vector3(-width * 0.3, 0.0, -depth * 0.22)}
-			]
-		"meditation_hall":
-			furniture_set = [
-				{"item":"prayer mat","position":Vector3(-width * 0.25, 0.0, depth * 0.22)},
-				{"item":"prayer mat","position":Vector3(width * 0.25, 0.0, depth * 0.22)},
-				{"item":"water pot","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"library", "museum":
-			furniture_set = [
-				{"item":"books","position":Vector3(-width * 0.28, 0.0, depth * 0.2)},
-				{"item":"filing cabinet","position":Vector3(width * 0.28, 0.0, depth * 0.2)},
-				{"item":"desk","position":Vector3(0.0, 0.0, -depth * 0.22)}
-			]
-		"power_station":
-			furniture_set = [
-				{"item":"toolbox","position":Vector3(-width * 0.28, 0.0, depth * 0.18)},
-				{"item":"battery","position":Vector3(width * 0.28, 0.0, depth * 0.18)},
-				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.22)}
-			]
-		"rescue_centre":
-			furniture_set = [
-				{"item":"stretcher","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
-				{"item":"first aid kit","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
-				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.22)}
-			]
-		"community":
-			furniture_set = [
-				{"item":"table","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
-				{"item":"chair","position":Vector3(width * 0.22, 0.0, depth * 0.2)},
-				{"item":"water crate","position":Vector3(0.0, 0.0, -depth * 0.22)}
-			]
-		"bank", "courthouse", "university", "post_office", "data_centre", "research_lab", "weather_station":
-			furniture_set = [
-				{"item":"service desk","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
-				{"item":"computer","position":Vector3(-width * 0.24 + 1.35, 0.0, depth * 0.18)},
-				{"item":"filing cabinet","position":Vector3(width * 0.28, 0.0, depth * 0.2)},
-				{"item":"radio","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"restaurant", "bakery":
-			furniture_set = [
-				{"item":"food counter","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
-				{"item":"food crate","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
-				{"item":"shelf","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"pharmacy", "clinic":
-			furniture_set = [
-				{"item":"medical counter","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
-				{"item":"medicine box","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
-				{"item":"first aid kit","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"warehouse", "factory", "recycling_centre", "water_treatment":
-			furniture_set = [
-				{"item":"supply pallet","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
-				{"item":"toolbox","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
-				{"item":"control unit","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"stadium", "cinema", "theatre", "gallery", "aquarium":
-			furniture_set = [
-				{"item":"visitor bench","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
-				{"item":"public information desk","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
-				{"item":"emergency exit sign","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"bus_depot", "metro_station", "parking_garage", "fuel_station", "marina":
-			furniture_set = [
-				{"item":"service counter","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
-				{"item":"radio battery","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
-				{"item":"locker","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"ranger_lodge", "farmhouse", "emergency_shelter":
-			furniture_set = [
-				{"item":"bed","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
-				{"item":"food crate","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
-				{"item":"water bottle","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"greenhouse":
-			furniture_set = [
-				{"item":"seed tray","position":Vector3(-width * 0.25, 0.0, depth * 0.2)},
-				{"item":"watering can","position":Vector3(width * 0.25, 0.0, depth * 0.2)},
-				{"item":"plant pot","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		"lighthouse":
-			furniture_set = [
-				{"item":"beacon control","position":Vector3(-width * 0.24, 0.0, depth * 0.18)},
-				{"item":"radio","position":Vector3(width * 0.24, 0.0, depth * 0.18)},
-				{"item":"toolbox","position":Vector3(0.0, 0.0, -depth * 0.24)}
-			]
-		_:
-			furniture_set = [
-				{"item":"sofa","position":Vector3(-width * 0.22, 0.0, depth * 0.2)},
-				{"item":"table","position":Vector3(width * 0.2, 0.0, depth * 0.2)}
-			]
+	var building_seed := int(building_data.get("generation_seed", building_data.get("seed", 1)))
+	var furniture_set: Array = ProceduralBuildingFurnisher.generate_layout(building_type, width, depth, building_seed)
 	for furniture in furniture_set:
 		var furniture_prop := ProceduralInventoryProps.create_item_prop(String(furniture.get("item", "supply")), furniture.get("position", Vector3.ZERO))
 		_interior_root.add_child(furniture_prop)
