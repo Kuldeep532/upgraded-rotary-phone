@@ -55,15 +55,15 @@ const BUILDING_TYPES := [
 	{"id":"water_treatment","name":"Water Treatment Plant","wall":Color(0.5,0.62,0.65),"trim":Color(0.2,0.3,0.34),"sign":Color(0.14,0.5,0.66),"floors":2,"furniture":"garage"},
 	{"id":"recycling_centre","name":"Recycling Centre","wall":Color(0.48,0.56,0.46),"trim":Color(0.2,0.28,0.2),"sign":Color(0.24,0.58,0.28),"floors":1,"furniture":"garage"},
 	{"id":"emergency_shelter","name":"Emergency Shelter","wall":Color(0.58,0.62,0.56),"trim":Color(0.24,0.3,0.24),"sign":Color(0.18,0.46,0.34),"floors":2,"furniture":"medical"},
-	{"id":"residential_15","name":"Fifteen Floor Residence","wall":Color(0.42,0.52,0.59),"trim":Color(0.18,0.28,0.34),"sign":Color(0.18,0.48,0.58),"floors":15,"furniture":"home"},
-	{"id":"civic_28","name":"Twenty Eight Floor Civic Tower","wall":Color(0.48,0.55,0.62),"trim":Color(0.2,0.28,0.34),"sign":Color(0.18,0.42,0.58),"floors":28,"furniture":"office"},
-	{"id":"skyline_100","name":"Hundred Floor Skyline Tower","wall":Color(0.34,0.48,0.58),"trim":Color(0.16,0.26,0.34),"sign":Color(0.16,0.56,0.68),"floors":100,"furniture":"office"},
-	{"id":"hasdeo_riverside_tower","name":"Hasdeo Riverside Tower","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":5,"furniture":"office"}
+	{"id":"residential_15","name":"Fifteen Floor Residence","wall":Color(0.42,0.52,0.59),"trim":Color(0.18,0.28,0.34),"sign":Color(0.18,0.48,0.58),"floors":4,"furniture":"home"},
+	{"id":"civic_28","name":"Twenty Eight Floor Civic Tower","wall":Color(0.48,0.55,0.62),"trim":Color(0.2,0.28,0.34),"sign":Color(0.18,0.42,0.58),"floors":6,"furniture":"office"},
+	{"id":"skyline_8","name":"Eight Floor Skyline Tower","wall":Color(0.34,0.48,0.58),"trim":Color(0.16,0.26,0.34),"sign":Color(0.16,0.56,0.68),"floors":8,"furniture":"office"},
+	{"id":"hasdeo_royal_estate","name":"Hasdeo Royal Estate","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":12,"furniture":"office"}
 ]
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, requested_type: String = "", width: float = 10.0, depth: float = 9.0, height: float = 14.0) -> Dictionary:
 	var data: Dictionary = _choose_type(rng, requested_type)
-	var floors := clampi(int(data.get("floors", 1)), 1, 1000)
+	var floors := clampi(int(data.get("floors", 1)), 1, 12)
 	var actual_height := maxf(height, float(floors) * 3.4 + 1.5)
 	var facade_step := maxi(1, ceili(float(floors) / 24.0))
 	var wall_colour: Color = data.get("wall", Color(0.45, 0.48, 0.5))
