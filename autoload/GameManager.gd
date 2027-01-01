@@ -552,7 +552,9 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 		_remember_completed_mission_run(clean_run_id)
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
-	var cash_reward := NightriftEconomy.mission_reward({"score":safe_score,"size":mission_size})
+	var cash_reward := 0
+	if not is_offline_survivor_mode():
+		cash_reward = NightriftEconomy.mission_reward({"score":safe_score,"size":mission_size})
 	var stars := 3 if safe_score >= 85 else (2 if safe_score >= 65 else 1)
 	var earned_experience := safe_score + stars * 40 + maxi(0, scenes_completed) * 15
 	add_wallet_cash(cash_reward)
@@ -939,6 +941,8 @@ func _clamp_active_profile_cash() -> void:
 
 
 func add_wallet_cash(amount: int) -> int:
+	if is_offline_survivor_mode():
+		return 0
 	var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
 	var world_room := get_remaining_global_cash_supply()
 	var credited := mini(maxi(0, amount), mini(profile_room, world_room))
@@ -948,6 +952,8 @@ func add_wallet_cash(amount: int) -> int:
 
 
 func deposit_cash(amount: int) -> bool:
+	if is_offline_survivor_mode():
+		return false
 	var value := maxi(0, amount)
 	if value == 0 or wallet_cash < value:
 		return false
@@ -958,6 +964,8 @@ func deposit_cash(amount: int) -> bool:
 
 
 func withdraw_cash(amount: int) -> bool:
+	if is_offline_survivor_mode():
+		return false
 	var value := maxi(0, amount)
 	if value == 0 or bank_balance < value:
 		return false
@@ -968,6 +976,8 @@ func withdraw_cash(amount: int) -> bool:
 
 
 func pay_city_access_fee() -> bool:
+	if is_offline_survivor_mode():
+		return false
 	if wallet_cash < NightriftEconomy.CITY_ENTRY_FEE:
 		return false
 	wallet_cash -= NightriftEconomy.CITY_ENTRY_FEE
@@ -976,6 +986,8 @@ func pay_city_access_fee() -> bool:
 
 
 func pay_city_purchase(amount: int) -> bool:
+	if is_offline_survivor_mode():
+		return false
 	var value := maxi(0, amount)
 	if value == 0 or wallet_cash < value:
 		return false
