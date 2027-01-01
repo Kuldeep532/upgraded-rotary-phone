@@ -1087,7 +1087,7 @@ func _on_station_service_requested(service_id: String) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
 		return
 	var result := world.perform_station_service(service_id)
-	if bool(result.get("success", false)) and service_id in ["building_handoff", "building_delivery"] and mission.required_action_for_current_scene() in ["repair", "construction", "engineering"]:
+	if bool(result.get("success", false)) and service_id in ["building_handoff", "building_delivery"] and mission.required_action_for_current_scene() in ["repair", "construction", "engineering", "delivery"]:
 		# These reusable field-work tasks count only after the actual work and
 		# the final entrance hand-off have both succeeded.
 		mission.register_mission_action("service")
