@@ -17,6 +17,7 @@ var _current_scene_info: Dictionary = {}
 var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
+var _mission_sprint_elapsed: float = 0.0
 var _free_vehicle_finish_announced: bool = false
 var _last_vehicle_checkpoint: int = 0
 var _presence_elapsed: float = 0.0
@@ -76,6 +77,15 @@ func _process(delta: float) -> void:
 		world.move_with_joystick(_mobile_move_axis, delta, movement_speed)
 		world.consume_endless_region_change()
 		_mobile_move_elapsed += delta
+		if mission.required_action_for_current_scene() == "sprint" and not mission.is_required_action_complete():
+			if _mobile_move_axis.length() >= 0.92 and world.last_move_succeeded:
+				_mission_sprint_elapsed += delta
+				if _mission_sprint_elapsed >= 3.5 and mission.register_mission_action("sprint"):
+					_mission_sprint_elapsed = 0.0
+			else:
+				_mission_sprint_elapsed = 0.0
+		elif mission.required_action_for_current_scene() != "sprint":
+			_mission_sprint_elapsed = 0.0
 		if world.last_move_succeeded:
 			_recent_blocked_moves = 0
 			if world.is_free_vehicle_mode_active():
@@ -1273,6 +1283,7 @@ func _on_scene(info: Dictionary) -> void:
 	_auto_prompt_scene_id = ""
 	_action_prompt_scene_id = ""
 	var scene_id := String(info.get("scene_id", ""))
+	_mission_sprint_elapsed = 0.0
 	var field_challenge := String(info.get("field_challenge", ""))
 	var learning_card := String(info.get("learning_card", ""))
 	if scene_id == "s1" and int(info.get("estimated_minutes", 0)) > 0:
