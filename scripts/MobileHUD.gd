@@ -290,6 +290,31 @@ func _ready() -> void:
 	add_child(_team_popup)
 	GameManager.settings_changed.connect(apply_style)
 	apply_style()
+	get_viewport().size_changed.connect(_update_responsive_layout)
+	_update_responsive_layout()
+
+
+func _update_responsive_layout() -> void:
+	if _movement_controls == null or _action_column == null or _touch_joystick == null:
+		return
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var compact_layout := viewport_width < 720.0
+	# Keep the joystick and action controls inside the screen on narrow phones.
+	# A single action column is easier to reach and prevents horizontal clipping.
+	_action_column.columns = 1 if compact_layout else 2
+	_touch_joystick.custom_minimum_size = Vector2(124.0, 124.0) if compact_layout else Vector2(168.0, 168.0)
+	_movement_controls.add_theme_constant_override("separation", 6 if compact_layout else 12)
+	if _choices_panel != null:
+		var side_margin := 12.0 if compact_layout else 96.0
+		_choices_panel.offset_left = side_margin
+		_choices_panel.offset_right = -side_margin
+		_choices_panel.offset_top = -minf(420.0, get_viewport().get_visible_rect().size.y * 0.48)
+		_choices_panel.offset_bottom = -12.0 if compact_layout else -104.0
+	if _objective_panel != null:
+		_objective_panel.offset_left = 10.0 if compact_layout else 20.0
+		_objective_panel.offset_right = -10.0 if compact_layout else -20.0
+		_objective_panel.offset_top = 10.0
+		_objective_panel.offset_bottom = 104.0 if compact_layout else 112.0
 
 
 func _process(delta: float) -> void:
