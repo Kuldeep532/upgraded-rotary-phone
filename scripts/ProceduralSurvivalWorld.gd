@@ -89,6 +89,43 @@ static func wind_direction(time_value: float, region_seed: int) -> Vector3:
 static func nagini_rescue_eligible(health: int, urgent_hospital_or_delivery: bool, incapacitated: bool, cooldown_ready: bool) -> bool:
 	return health <= 12 and urgent_hospital_or_delivery and incapacitated and cooldown_ready
 
+ 
+static func spawn_nagini(stage: Node3D, origin: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "EmergencyNagini"
+	root.position = origin
+	stage.add_child(root)
+	var skin := _material(Color(0.12, 0.42, 0.28))
+	skin.metallic = 0.12
+	for segment_index in range(9):
+		var segment := SphereMesh.new()
+		segment.radius = 0.34 - float(segment_index) * 0.018
+		segment.height = segment.radius * 1.35
+		var piece := MeshInstance3D.new()
+		piece.mesh = segment
+		piece.material_override = skin
+		piece.position = Vector3(0.0, 0.48 + sin(float(segment_index) * 0.55) * 0.13, float(segment_index) * 0.42)
+		root.add_child(piece)
+	var hood := SphereMesh.new()
+	hood.radius = 0.42
+	hood.height = 0.68
+	var head := MeshInstance3D.new()
+	head.mesh = hood
+	head.scale = Vector3(1.0, 1.0, 0.55)
+	head.material_override = _material(Color(0.18, 0.5, 0.32))
+	head.position = Vector3(0.0, 0.76, -0.32)
+	root.add_child(head)
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.055
+	eye_mesh.height = 0.08
+	for side in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		eye.mesh = eye_mesh
+		eye.material_override = _material(Color(0.95, 0.72, 0.18))
+		eye.position = Vector3(side * 0.23, 0.86, -0.56)
+		root.add_child(eye)
+	return root
+
 
 static func _material(colour: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
