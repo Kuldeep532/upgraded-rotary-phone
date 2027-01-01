@@ -894,6 +894,40 @@ func pay_city_purchase(amount: int) -> bool:
 	return true
 
 
+func get_city_shop_stock(building_id: String) -> Dictionary:
+	var clean_id := building_id.strip_edges()
+	if clean_id.is_empty():
+		return {}
+	var all_stock: Variant = settings.get("city_shop_stock", {})
+	if typeof(all_stock) != TYPE_DICTIONARY:
+		return {}
+	var stock: Variant = all_stock.get(clean_id, {})
+	return stock.duplicate(true) if typeof(stock) == TYPE_DICTIONARY else {}
+
+
+func save_city_shop_stock(building_id: String, stock: Dictionary) -> bool:
+	var clean_id := building_id.strip_edges()
+	if clean_id.is_empty():
+		return false
+	var all_stock_value: Variant = settings.get("city_shop_stock", {})
+	var all_stock: Dictionary = all_stock_value.duplicate(true) if typeof(all_stock_value) == TYPE_DICTIONARY else {}
+	var previous := all_stock.duplicate(true)
+	all_stock[clean_id] = stock.duplicate(true)
+	while all_stock.size() > 256:
+		var oldest_key := String(all_stock.keys()[0])
+		all_stock.erase(oldest_key)
+	settings["city_shop_stock"] = all_stock
+	if not save_game():
+		settings["city_shop_stock"] = previous
+		return false
+	return true
+
+
+func get_rescue_tool_loadout() -> Dictionary:
+	var stored: Variant = settings.get("rescue_tool_loadout", {})
+	return stored.duplicate(true) if typeof(stored) == TYPE_DICTIONARY else {}
+
+
 func get_shop_catalog() -> Array[Dictionary]:
 	return NightriftEconomy.shop_catalog()
 
@@ -912,6 +946,13 @@ func purchase_shop_item(item_id: String, quantity: int = 1) -> Dictionary:
 		return {"success": false, "message": "Choose between one and ten items."}
 	var inventory := get_shop_inventory()
 	var current_quantity := maxi(0, int(inventory.get(clean_id, 0)))
+	if bool(item.get("unique", false)):
+		var loadout := get_rescue_tool_loadout()
+		var owned: Array = loadout.get("owned", [])
+		if owned.has(clean_id) or current_quantity > 0:
+			return {"success":false,"message":"This rescue tool is already in your loadout. Choose another tool."}
+		if quantity != 1:
+			return {"success":false,"message":"Rescue tools are unique. Buy one at a time."}
 	if current_quantity + quantity > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM:
 		return {"success": false, "message": "You cannot carry more of this item."}
 	var total_cost := int(item.get("price", 0)) * quantity
@@ -952,6 +993,7 @@ func use_shop_item(item_id: String) -> Dictionary:
 	var previous_status := status.duplicate(true)
 	var previous_equipment := equipment.duplicate(true)
 	var previous_inventory := inventory.duplicate(true)
+	var previous_loadout := get_rescue_tool_loadout()
 	var effect := String(item.get("use", ""))
 	var amount := maxi(0, int(item.get("amount", 0)))
 	var consumed := true
@@ -971,6 +1013,16 @@ func use_shop_item(item_id: String) -> Dictionary:
 			status["warmth"] = mini(100, int(status["warmth"]) + amount)
 		"vehicle_repair":
 			result_message = "Repair Kit consumed for the damaged vehicle at the Vehicle Workshop."
+		"weapon_unlock":
+			var loadout := get_rescue_tool_loadout()
+			var owned: Array = loadout.get("owned", [])
+			if owned.has(clean_id):
+				return {"success":false,"message":"This rescue tool is already in your loadout. The item was not consumed."}
+			owned.append(clean_id)
+			loadout["owned"] = owned
+			loadout["selected"] = clean_id
+			settings["rescue_tool_loadout"] = loadout
+			result_message = String(item.get("name", "Rescue tool")) + " added to your field loadout and selected."
 		"rest":
 			status["health"] = mini(100, int(status["health"]) + amount)
 			status["warmth"] = mini(100, int(status["warmth"]) + 8)
@@ -1048,6 +1100,7 @@ func use_shop_item(item_id: String) -> Dictionary:
 		settings["shop_inventory"] = previous_inventory
 		settings["field_status"] = previous_status
 		settings["field_equipment"] = previous_equipment
+		settings["rescue_tool_loadout"] = previous_loadout
 		return {"success": false, "message": "Your item could not be saved. It remains in your field bag."}
 	return {"success": true, "item": item, "status": status, "equipment": equipment, "remaining": quantity, "message": result_message}
 
