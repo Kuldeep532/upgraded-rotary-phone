@@ -23,11 +23,23 @@ support survival. Forest fruit trees provide free food; city entry uses
 in-game cash.
 
 ECONOMY AND BANK
-The game currency is Nihara Credits. New local profiles start with 1,500 credits.
-Completed small and large operations award cash. The Survivor Bank keeps a
-separate wallet and bank balance and provides an in-game Survivor Debit Card.
-Players can open digital banking from My Account anywhere in the game; no physical bank visit is needed. Deposits and withdrawals move credits instantly between that player's wallet and bank balance. Each signed-in profile has a separate local wallet on the device. Online login is used for identity and team play; the game world and economy remain offline, and wallet balances are not yet synced between devices. Entering a city
-costs 80 credits; forest survival resources remain free. The configured in-device world cash-supply ceiling is 8.32 quintillion credits (832 billion crore). A single profile's combined wallet and bank balance is capped at 1 quadrillion credits. The shared supply cap is enforced across profiles saved on this device; cross-device wallet synchronization is not active, so this is not yet an online global ledger.
+The game currency is NIGHTRIFT Credits. New local profiles start with 1,500 credits.
+Completed operations award cash. The in-game bank keeps a separate wallet and bank
+balance and provides a NIGHTRIFT Debit Card. Deposits and withdrawals move credits
+between the player's own wallet and bank balance. Each profile has a separate local
+wallet and property record on the device. Entering a city costs 80 credits; forest
+survival resources remain free. The configured in-device world cash-supply ceiling
+is 8.32 quintillion credits, and one profile's combined wallet and bank balance is
+capped at 1 quadrillion credits. These limits apply equally to the developer's
+player profile: being the game's developer grants no extra credits, property,
+purchase discounts, ownership share or revenue from other players' purchases.
+Player property purchases belong to the purchasing profile. Four main profiles
+receive distinct private residence records: Guardian World Residence, Sky Guardian
+Tower, Greenhaven Residence and Riverstone Adventure House. Niharika's Royal Crown
+Estate is a separate queen-exclusive character property linked to the Kuldeep
+profile companion, not a player-owned Kuldeep asset. The economy is currently
+stored locally on each device; cross-device wallet and property synchronization
+is not active, so the local supply ceiling is not yet a verified online global ledger.
 
 SOCIAL PLAY
 Solo guest play works offline. Invited signed-in players can connect with
