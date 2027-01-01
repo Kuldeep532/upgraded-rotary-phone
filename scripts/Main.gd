@@ -465,9 +465,15 @@ func _on_location_updated(payload: String) -> void:
 
 
 func _on_team_requested() -> void:
-	if account_gate == null:
+	if account_gate == null or String(GameManager.settings.get("account_mode", "guest")) != "online":
+		hud.show_feedback("Sign in to an online account to unlock team play.", false, 5.0)
+		hud.announce_action("Team play is available after online login.")
 		return
-	hud.show_team_screen(account_gate.get_access_token())
+	var access_token := account_gate.get_access_token()
+	if access_token.is_empty():
+		hud.show_feedback("Your online session needs to be refreshed. Please sign in again.", false, 5.0)
+		return
+	hud.show_team_screen(access_token)
 
 
 func _on_ceremony_hall_requested(kind: String) -> void:
@@ -512,7 +518,9 @@ func _on_team_mission_start_requested(seed: int) -> void:
 
 
 func _launch_team_mission(seed: int) -> void:
-	if mission == null or seed <= 0:
+	if mission == null or seed <= 0 or account_gate == null or String(GameManager.settings.get("account_mode", "guest")) != "online" or account_gate.get_access_token().is_empty():
+		if hud != null:
+			hud.show_feedback("Sign in again before starting a shared team mission.", false, 5.0)
 		return
 	hud.close_modal()
 	if team_voice != null:
@@ -1053,9 +1061,9 @@ func _on_station_service_requested(service_id: String) -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or mission.paused:
 		return
 	var result := world.perform_station_service(service_id)
-	if bool(result.get("success", false)) and service_id in ["building_handoff", "building_delivery"]:
-		# Building repair, construction and recovery objectives count only after
-		# the completed work and its final entrance hand-off have both occurred.
+	if bool(result.get("success", false)) and service_id in ["building_handoff", "building_delivery"] and mission.required_action_for_current_scene() in ["repair", "construction", "engineering"]:
+		# These reusable field-work tasks count only after the actual work and
+		# the final entrance hand-off have both succeeded.
 		mission.register_mission_action("service")
 	_show_world_action_result(result, "choice" if bool(result.get("success", false)) else "warning")
 
