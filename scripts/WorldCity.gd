@@ -1248,7 +1248,7 @@ func _process_guardian_flight(delta: float) -> void:
 		_sync_avatar()
 		_record_travel_position()
 		_update_water_state()
-		var landing_slip := _try_start_surface_slide(_player_position, _player_position)
+		_try_start_surface_slide(_player_position, _player_position)
 		if _endless_roaming:
 			_ensure_endless_chunks()
 	else:
