@@ -149,6 +149,8 @@ var _status: Label
 var _scroll: ScrollContainer
 var _text: Label
 var _feedback: Label
+var _feedback_panel: PanelContainer
+var _feedback_heading: Label
 var _choices: VBoxContainer
 var _choices_panel: PanelContainer
 var _dim: ColorRect
@@ -698,10 +700,25 @@ func _build() -> void:
 	_text.text = "Enter the living world, take on a mission, and keep exploring. Every completed operation leads to another adventure."
 	_scroll.add_child(_text)
 
-	_feedback = _label(28, Color.WHITE)
-	_feedback.add_theme_stylebox_override("normal", _box(Color(0.025, 0.075, 0.035, 0.9), ACCENT, 3, 14, 14))
-	_feedback.visible = false
-	vb.add_child(_feedback)
+	# Compact in-world event card: gameplay results are presented as HUD
+	# events rather than a plain notification sentence.
+	_feedback_panel = PanelContainer.new()
+	_feedback_panel.name = "GameplayEventCard"
+	_feedback_panel.visible = false
+	_feedback_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feedback_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_feedback_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.026, 0.042, 0.96), ACCENT, 2, 14, 12))
+	vb.add_child(_feedback_panel)
+	var event_content := VBoxContainer.new()
+	event_content.add_theme_constant_override("separation", 4)
+	_feedback_panel.add_child(event_content)
+	_feedback_heading = _label(20, ACCENT)
+	_feedback_heading.text = "FIELD UPDATE"
+	event_content.add_child(_feedback_heading)
+	_feedback = _label(25, Color.WHITE)
+	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feedback.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_content.add_child(_feedback)
 
 	_choices_panel = PanelContainer.new()
 	_choices_panel.name = "MissionChoiceCard"
@@ -1248,16 +1265,24 @@ func _play_objective_intro_fx() -> void:
 
 
 func show_feedback(text: String, good: bool = true, seconds: float = 6.0) -> void:
-	if _in_story:
+	if not is_instance_valid(_feedback_panel) or not is_instance_valid(_feedback):
 		return
-	_feedback.text = text
-	_feedback.add_theme_color_override("font_color", GOOD if good else ACCENT)
-	_feedback.visible = true
+	_feedback.text = text.strip_edges()
+	_feedback_heading.text = "ACTION COMPLETE" if good else "FIELD ALERT"
+	_feedback_heading.add_theme_color_override("font_color", GOOD if good else ACCENT)
+	_feedback.add_theme_color_override("font_color", Color.WHITE)
+	_feedback_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.026, 0.042, 0.96), GOOD if good else ACCENT, 2, 14, 12))
+	_feedback_panel.visible = true
+	_feedback_panel.modulate.a = 1.0
 	if _fb_tween != null and _fb_tween.is_valid():
 		_fb_tween.kill()
 	_fb_tween = create_tween()
 	_fb_tween.tween_interval(seconds)
-	_fb_tween.tween_callback(func(): _feedback.visible = false)
+	_fb_tween.tween_property(_feedback_panel, "modulate:a", 0.0, 0.22)
+	_fb_tween.tween_callback(func():
+		_feedback_panel.visible = false
+		_feedback_panel.modulate.a = 1.0
+	)
 
 
 func show_rest_banner(message: String) -> void:
