@@ -1106,9 +1106,9 @@ func show_scene(info: Dictionary) -> void:
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
 		var mission_interface: Dictionary = info.get("mission_interface", {})
 		var operation_label := String(mission_interface.get("operation_label", "FIELD OPERATION"))
-		var stage_number := maxi(1, int(info.get("mission_stage", 1)))
-		var stage_total := maxi(stage_number, int(info.get("mission_stage_count", stage_number)))
-		var stage_line := operation_label + " | Stage " + str(stage_number) + " of " + str(stage_total)
+		var stage_number := maxi(1, int(info.get("mission_task_index", info.get("mission_stage", 1))))
+		var stage_total := maxi(stage_number, int(info.get("mission_task_count", info.get("mission_stage_count", stage_number))))
+		var stage_line := operation_label + " | Task " + str(stage_number) + " of " + str(stage_total)
 		_current_objective_display = mission_title + "\n" + stage_line + "\n" + objective_text
 		_objective_label.text = _current_objective_display
 		_objective_panel.visible = true
