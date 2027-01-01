@@ -65,3 +65,13 @@ The next stage is the user-led testing pass:
 - Added deterministic temple distribution to streamed city blocks so generated districts include more temple landmarks while keeping placement stable for a given world seed.
 - The existing streamed district renderer already builds nearby city blocks and refreshes them as the player moves; the new building tiers and temple distribution now feed into that existing renderer.
 - These are actual procedural 3D primitive and label additions, but no gameplay run, visual inspection, compile or performance test was performed. Vehicle descriptors still need to be mapped to the existing vehicle model/handling catalogue for every new fictional class, and city river-island house placement remains a further world-layout integration task.
+
+
+## Korba Hasdeo landmark and uniqueness pass — 1 January 2027
+
+- Removed the 1,000-floor building from all random procedural street/district selection. Ordinary city generation can no longer produce duplicate mega-towers.
+- Added one dedicated KorbaRiverLandmark scene template. The city scene checks for the existing landmark node before creating it, so there is exactly one instance per active Korba-inspired city world.
+- Placed the landmark on a single landscaped island in a north-south river corridor inspired by the Hasdeo River, with a connecting bridge, compact 3D tower silhouette, 20 visual floor bands representing 1,000 floors, island paths, trees and owner signage.
+- Registered the landmark as a single building interaction/collision entry. Ownership metadata is restricted to the primary owner and Guardian roles; public ownership transfer and public entry are disabled in the descriptor. Account-level enforcement and a complete streamed 1,000-floor interior remain future work.
+- Korba reference: city centre approximately 22.3595° N, 82.7501° E; the district administration confirms Korba city lies at the Hasdeo–Ahiran confluence and the Hasdeo flows through the district. The in-game island is fictional and is not a claim about a real private island or an exact real-world parcel.
+- No compile, runtime, visual or performance tests were run in this pass. The landmark is procedural geometry and metadata only; 1,000 fully navigable interiors are not yet implemented.
