@@ -1209,7 +1209,7 @@ func _on_inspect_requested() -> void:
 		return
 	# Search, observation and field-survey tasks require a real inspection at
 	# the mission site before the player can choose how to proceed.
-	if mission.required_action_for_current_scene() in ["search", "observation", "wildlife", "exploration", "evacuation"]:
+	if mission.required_action_for_current_scene() in ["search", "observation", "wildlife", "exploration", "evacuation", "interact"]:
 		mission.register_mission_action("inspect")
 	# Choices open only at the physical site. The world pauses until a choice is made.
 	hud.open_action_prompt()
