@@ -67,6 +67,10 @@ var last_move_succeeded: bool = false
 var reduce_motion: bool = false
 var current: String = ""
 var _performance_profile: String = "balanced"
+var _surface_hazard_zones: Array[Dictionary] = []
+var _surface_slide_velocity := Vector3.ZERO
+var _surface_slide_remaining: float = 0.0
+var _surface_slide_kind: String = ""
 
 var _stage: Node3D = null
 var _cam: Camera3D
@@ -462,6 +466,10 @@ func show_setting(setting_name: String) -> void:
 	_sway_nodes.clear()
 	_clouds.clear()
 	_water_materials.clear()
+	_surface_hazard_zones.clear()
+	_surface_slide_velocity = Vector3.ZERO
+	_surface_slide_remaining = 0.0
+	_surface_slide_kind = ""
 	_animal_roots.clear()
 	_visible_animal_names.clear()
 	_rain_particles = null
@@ -552,6 +560,8 @@ func show_setting(setting_name: String) -> void:
 		placed += 1
 
 	_build_mountains(rng, setting_name)
+	if setting_name in ["mountain", "sunset_ridge"]:
+		_surface_hazard_zones = ProceduralSurfaceHazards.build(_stage, rng, setting_name)
 	_build_trail_route(rng, setting_name)
 	_configure_mission_site()
 	_build_ground_details(rng, setting_name)
@@ -1838,6 +1848,7 @@ func _build_riverbanks(rng: RandomNumberGenerator, setting_name: String) -> void
 		(cap_node.material_override as StandardMaterial3D).emission_enabled = true
 		(cap_node.material_override as StandardMaterial3D).emission = Color(0.5, 0.3, 0.06)
 	ProceduralRiverbankEcology.build(_stage, rng, setting_name, half_width, half_length, center_z)
+	_surface_hazard_zones.append_array(ProceduralSurfaceHazards.build(_stage, rng, setting_name, half_width, half_length, center_z))
 
 
 func _build_clouds(rng: RandomNumberGenerator, setting_name: String) -> void:
@@ -2707,6 +2718,7 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree() or not active:
 		return
 	_world_time += delta
+	_process_surface_slide(delta)
 	_process_endless_chunk_queue()
 	if is_free_vehicle_mode_active():
 		_free_vehicle_elapsed += delta
@@ -2867,6 +2879,41 @@ func move_with_direction(direction: Vector2, speed_scale: float = 1.0) -> String
 	return walk_result
 
 
+func _try_start_surface_slide(from_position: Vector3, to_position: Vector3) -> String:
+	if _inside_building or _surface_slide_remaining > 0.0 or _surface_hazard_zones.is_empty():
+		return ""
+	var zone := ProceduralSurfaceHazards.sample(_surface_hazard_zones, to_position)
+	if zone.is_empty():
+		return ""
+	var direction: Vector3 = zone.get("direction", Vector3.ZERO)
+	if direction.length_squared() < 0.01:
+		return ""
+	_surface_slide_velocity = direction.normalized() * (7.8 if String(zone.get("kind", "")) == "deep_mud" else 6.4) * float(zone.get("strength", 1.0))
+	_surface_slide_remaining = 1.25 if String(zone.get("kind", "")) == "deep_mud" else 0.9
+	_surface_slide_kind = String(zone.get("kind", "slick_rock"))
+	_player_position = from_position.lerp(to_position, 0.35)
+	last_move_succeeded = true
+	_avatar_moving_timer = _surface_slide_remaining
+	_sync_avatar()
+	return "Slippery ground! Your boots have lost traction and you are sliding toward " + ("the river water. Use Guardian Flight or an authorised Teleport to escape." if bool(_cfg.get("river", false)) else "lower rocky ground. Use Guardian Flight to recover your landing.")
+
+
+func _process_surface_slide(delta: float) -> void:
+	if _surface_slide_remaining <= 0.0 or delta <= 0.0 or _inside_building:
+		return
+	var step := minf(delta, _surface_slide_remaining)
+	_player_position += _surface_slide_velocity * step
+	_surface_slide_remaining = maxf(0.0, _surface_slide_remaining - step)
+	if _surface_slide_remaining <= 0.0:
+		_surface_slide_velocity = Vector3.ZERO
+		_surface_slide_kind = ""
+	_sync_avatar()
+	_record_travel_position()
+	_update_water_state()
+	if _endless_roaming:
+		_ensure_endless_chunks()
+
+
 func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	last_move_succeeded = false
 	if _avatar_body == null or _avatar_head == null:
@@ -2896,6 +2943,8 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		return "You are inside the building. The front entrance is behind you."
 	if _climb_in_progress:
 		return "The climb is already in progress."
+	if _surface_slide_remaining > 0.0:
+		return "Your boots have lost grip. You are sliding; use an authorised flight or teleport power to escape."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var special_crossing := mission_text.contains("broken bridge teleport rescue") or mission_text.contains("high canopy flight rescue")
 	if special_crossing and not _special_crossing_open and (_endless_roaming or _trail_points.size() <= 1 or bool(_cfg.get("river", false))):
@@ -2913,6 +2962,9 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 		next_city_position.z = clampf(next_city_position.z, -84.0, 84.0)
 		if next_city_position.distance_to(_player_position) < 0.05:
 			return "You have reached the city district boundary. Turn toward the open streets."
+		var city_slip_report := _try_start_surface_slide(_player_position, next_city_position)
+		if not city_slip_report.is_empty():
+			return city_slip_report
 		for obstacle in _building_collision_obstacles:
 			var entrance: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
 			if Vector2(next_city_position.x - entrance.x, next_city_position.z - entrance.z).length() <= 8.0:
@@ -2931,6 +2983,9 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _endless_roaming:
 		var endless_move := Vector3(direction.x, 0.0, direction.y).normalized() * distance
 		var next_endless_position := _player_position + endless_move
+		var endless_slip_report := _try_start_surface_slide(_player_position, next_endless_position)
+		if not endless_slip_report.is_empty():
+			return endless_slip_report
 		for obstacle in _building_collision_obstacles:
 			var entrance: Vector3 = obstacle.get("entrance", Vector3(99999.0, 0.0, 99999.0))
 			if Vector2(next_endless_position.x - entrance.x, next_endless_position.z - entrance.z).length() <= 8.0:
@@ -2955,6 +3010,9 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	next.z = clampf(next.z, -24.0, 24.0)
 	if next.distance_to(_player_position) < 0.05:
 		return "You have reached the edge of this area. Choose another direction."
+	var slip_report := _try_start_surface_slide(_player_position, next)
+	if not slip_report.is_empty():
+		return slip_report
 	var river_z := 14.0 if bool(_cfg.get("fall", false)) else 0.0
 	if bool(_cfg.get("fall", false)) and _player_position.z < -2.0 and _player_position.z > -8.0 and absf(direction.x) > 0.1 and absf(next.x) >= 5.8 and absf(next.x) <= 9.0:
 		_player_position = next
@@ -3082,6 +3140,9 @@ func get_footstep_surface() -> String:
 	# Surface is sampled at the ranger's feet, not inferred from the story text.
 	if _player_position.y > 0.8:
 		return "rock"
+	var surface_zone := ProceduralSurfaceHazards.sample(_surface_hazard_zones, _player_position)
+	if not surface_zone.is_empty():
+		return "slick_mud" if String(surface_zone.get("kind", "")) == "deep_mud" else "slick_rock"
 	if bool(_cfg.get("river", false)):
 		var half_width := 7.0 if current == "lakeside" else (6.0 if current == "deep_river" else (4.5 if current == "swamp" else 2.25))
 		if absf(absf(_player_position.x) - half_width) < 2.2 and absf(_player_position.z) < 24.0:
