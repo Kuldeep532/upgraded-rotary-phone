@@ -267,6 +267,14 @@ func register_mission_action(action_id: String) -> bool:
 		_required_action_complete = true
 		feedback.emit("Rescue objective complete. Reach the marked hand-off point to continue.", true)
 		return true
+	if required_action == "vehicle" and performed_action == "vehicle":
+		_required_action_complete = true
+		feedback.emit("Vehicle objective complete. The marked route has been driven; confirm the operation at the mission marker.", true)
+		return true
+	if required_action == "swim" and performed_action == "swim":
+		_required_action_complete = true
+		feedback.emit("Water-crossing objective complete. Reach the far-side marker to continue.", true)
+		return true
 	if required_action in ["flight", "teleport"] and performed_action == required_action:
 		_required_action_complete = true
 		feedback.emit("Special movement objective completed. Reach the gold marker to continue the operation.", true)
