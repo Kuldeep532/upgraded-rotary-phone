@@ -552,10 +552,10 @@ func record_survival_run(score: int, scenes_completed: int, mission_run_id: Stri
 		_remember_completed_mission_run(clean_run_id)
 	var safe_score := clampi(score, 0, 100)
 	var earned_points := safe_score * 4 + maxi(0, scenes_completed) * 12
-	var cash_reward := 0
+	var cash_reward := NightriftEconomy.mission_reward({"score": safe_score, "size": mission_size})
+	cash_reward = add_wallet_cash(cash_reward)
 	var stars := 3 if safe_score >= 85 else (2 if safe_score >= 65 else 1)
 	var earned_experience := safe_score + stars * 40 + maxi(0, scenes_completed) * 15
-	add_wallet_cash(cash_reward)
 	experience_points += earned_experience
 	var old_level := get_survival_level()
 	survival_score += earned_points
