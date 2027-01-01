@@ -28,6 +28,7 @@ const SETTINGS := {
 	"hut": {"sky": Color(0.14, 0.16, 0.22), "ground": Color(0.07, 0.2, 0.11), "trees": 22, "river": false, "fall": false, "rain": true, "hut": true, "flash": false, "light": 0.4, "sun": Color(0.7, 0.75, 0.9)},
 	"dawn": {"sky": Color(0.98, 0.72, 0.55), "ground": Color(0.18, 0.5, 0.22), "trees": 32, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.1, "sun": Color(1.0, 0.8, 0.6)},
 	"mountain": {"sky": Color(0.48, 0.72, 0.88), "ground": Color(0.25, 0.34, 0.25), "trees": 18, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.0, "sun": Color(1.0, 0.96, 0.86)},
+	"snow": {"sky": Color(0.66, 0.78, 0.9), "ground": Color(0.78, 0.84, 0.9), "trees": 12, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.92, "sun": Color(0.82, 0.9, 1.0)},
 	"meadow": {"sky": Color(0.62, 0.82, 0.92), "ground": Color(0.24, 0.48, 0.18), "trees": 12, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 1.12, "sun": Color(1.0, 0.98, 0.84)},
 	"forest_night": {"sky": Color(0.035, 0.07, 0.15), "ground": Color(0.035, 0.16, 0.09), "trees": 42, "river": false, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.28, "sun": Color(0.35, 0.48, 0.82)},
 	"lakeside": {"sky": Color(0.5, 0.72, 0.82), "ground": Color(0.18, 0.38, 0.2), "trees": 24, "river": true, "fall": false, "rain": false, "hut": false, "flash": false, "light": 0.92, "sun": Color(0.92, 0.94, 0.88)},
@@ -428,6 +429,7 @@ func show_setting(setting_name: String) -> void:
 	_endless_pending_chunks.clear()
 	_endless_center_chunk = Vector2i(999999, 999999)
 	var label_profiles := {
+		"snow_city": "snow", "snow_forest": "snow", "alpine": "snow", "glacier": "snow", "tundra": "snow", "winter": "snow",
 		"pond": "lakeside", "pond_forest": "lakeside", "wetland": "lakeside",
 		"marsh": "lakeside", "swamp": "swamp", "stream": "river",
 		"forest_stream": "river", "dense_forest": "jungle",
@@ -547,6 +549,8 @@ func show_setting(setting_name: String) -> void:
 
 	if has_river:
 		_build_riverbanks(rng, setting_name)
+	if setting_name == "snow":
+		SnowWorldEnvironment.build(_stage, rng, String(_scene_info.get("city", _scene_info.get("region_name", "Alpine region"))))
 	_build_clouds(rng, setting_name)
 
 	var count: int = int(_cfg["trees"])
