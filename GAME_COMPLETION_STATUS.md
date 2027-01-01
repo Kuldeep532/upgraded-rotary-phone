@@ -252,3 +252,12 @@ The next stage is the user-led testing pass:
 - Preserved the active vehicle catalogue and its `vehicle_for` selector. No additional core script was deleted in this audit because the inspected candidates have live call sites; deleting them would remove working world or gameplay behaviour.
 - The cleanup phase is therefore paused rather than claiming that every file in the repository has been exhaustively proven unused. Remaining completion work should target known release gaps, not broad feature expansion: verify vehicle catalogue-to-model/handling coverage, resolve the release-critical source issues found during the user's compile/play pass, and keep the unique Hasdeo landmark and retired property-purchase screens out of active gameplay.
 - No compile, export, workflow, or runtime test was run in this audit.
+
+
+## Completion baseline — 1 January 2027
+
+- Current `main` repository tree contains 158 tracked files, including 47 GDScript source files. The combined stored size of those GDScript files is approximately 1.36 MB; this is source-code volume, not a measure of finished or playable features.
+- The latest cleanup removed unused city/building/world-pack generation code while retaining the active nine-entry vehicle catalogue and selector. The earlier unique river landmark script was also retired from active generation.
+- A focused vehicle-path review confirms that the live world builds vehicle models, boards nearby vehicles, applies movement-speed multipliers, supports exit, and retains workshop repair handling. Vehicle functionality is therefore not just catalogue data or decorative naming.
+- Important limitation: repository size and source-file counts cannot tell us the exact proportion of playable game content. Some code is supporting infrastructure, some is active gameplay, and some may still need in-device verification. No defensible percentage can be assigned from file size alone.
+- Next completion work is to audit the player-facing gameplay loop and its controls against their actual handlers, then fix only confirmed gaps. No compile, export, workflow, or runtime test was run.
