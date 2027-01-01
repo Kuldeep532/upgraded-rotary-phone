@@ -5455,17 +5455,8 @@ func _ensure_endless_chunks(force: bool = false) -> void:
 	var requested_setting := String(requested_region.get("setting", "jungle"))
 	var was_in_city := String(_endless_region.get("setting", "")) == "city"
 	if requested_setting == "city" and not was_in_city:
-		if not GameManager.pay_city_access_fee():
-			_player_position = _last_non_city_position
-			_sync_avatar()
-			daisy_alert_requested.emit("City access is free. Follow the marked route into the district.")
-			center = Vector2i(floori(_player_position.x / EndlessWorldDirector.REGION_SIZE), floori(_player_position.z / EndlessWorldDirector.REGION_SIZE))
-			if center == _endless_center_chunk:
-				return
-			requested_region = EndlessWorldDirector.region_for(_endless_seed, center.x, center.y)
-			requested_setting = String(requested_region.get("setting", "jungle"))
-		else:
-			daisy_alert_requested.emit("City district reached. No entry fee is required.")
+		# City districts are always open; no wallet check or entry fee is used.
+		daisy_alert_requested.emit("City district reached. Explore freely.")
 	elif requested_setting != "city":
 		_last_non_city_position = _player_position
 	_endless_center_chunk = center
