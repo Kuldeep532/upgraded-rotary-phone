@@ -71,6 +71,10 @@ var _surface_hazard_zones: Array[Dictionary] = []
 var _surface_slide_velocity := Vector3.ZERO
 var _surface_slide_remaining: float = 0.0
 var _surface_slide_kind: String = ""
+var _flight_active: bool = false
+var _flight_velocity := Vector3.ZERO
+var _flight_remaining: float = 0.0
+var _flight_control_axis := Vector2.ZERO
 
 var _stage: Node3D = null
 var _cam: Camera3D
@@ -1188,35 +1192,58 @@ func activate_exclusive_power(power_id: String, avatar_id: String = "") -> Dicti
 
 
 func _guardian_power_flight(soft_landing: bool = false) -> String:
-	if _climb_in_progress or not is_instance_valid(_avatar_rig):
+	if _flight_active or _climb_in_progress or not is_instance_valid(_avatar_rig):
 		last_move_succeeded = false
 		return "Guardian Flight is unavailable while another movement is active."
-	_climb_in_progress = true
-	var start := _player_position
+	_surface_slide_remaining = 0.0
+	_surface_slide_velocity = Vector3.ZERO
+	_surface_slide_kind = ""
+	_flight_active = true
+	_flight_remaining = 5.0 if not soft_landing else 3.8
+	_flight_control_axis = Vector2.ZERO
 	var forward := Vector3(sin(_angle), 0.0, -cos(_angle))
-	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
-	var landing := start + forward * 9.0
-	if mission_text.contains("high canopy flight rescue"):
-		landing = _mission_site_position + Vector3(0.0, 0.0, 1.5)
-	var peak := start.lerp(landing, 0.48) + Vector3(0.0, 5.5, 0.0)
-	var landing_duration := 0.84 if soft_landing else 0.58
-	var tween := create_tween()
-	tween.tween_property(_avatar_rig, "position", peak, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(_avatar_rig, "rotation:x", -0.18, 0.48)
-	tween.tween_property(_avatar_rig, "position", landing, landing_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(_avatar_rig, "rotation:x", 0.0, landing_duration)
-	await tween.finished
-	_player_position = landing
-	if mission_text.contains("high canopy flight rescue"):
-		_special_crossing_open = true
-	_sync_avatar()
-	_climb_in_progress = false
-	if _endless_roaming:
-		_ensure_endless_chunks()
+	_flight_velocity = forward * 4.2 + Vector3(0.0, 7.8, 0.0)
+	_player_position.y = maxf(_player_position.y, 0.35)
+	_avatar_moving_timer = 0.0
 	last_move_succeeded = true
-	if soft_landing:
-		return "Kavya glides over the obstacle and uses Soft Landing to settle gently on safe ground."
-	return "Guardian Flight carries you above the route and lands safely beyond the obstacle. Use it to reach rescue points and help teammates."
+	_sync_avatar()
+	return "Guardian Flight is active. Keep the movement control held to steer and stay aloft. Releasing it removes lift, so gravity will bring you down onto the ground, rocks or water below. Steer toward a clear landing area before releasing.";
+
+
+func _process_guardian_flight(delta: float) -> void:
+	if not _flight_active or delta <= 0.0:
+		return
+	_flight_remaining = maxf(0.0, _flight_remaining - delta)
+	if _flight_control_axis.length() >= 0.08 and _flight_remaining > 0.0:
+		var steer := _flight_control_axis.normalized()
+		var desired_horizontal := Vector3(steer.x, 0.0, steer.y) * 7.2
+		_flight_velocity.x = move_toward(_flight_velocity.x, desired_horizontal.x, 18.0 * delta)
+		_flight_velocity.z = move_toward(_flight_velocity.z, desired_horizontal.z, 18.0 * delta)
+		_flight_velocity.y = maxf(_flight_velocity.y, 2.0)
+	else:
+		_flight_velocity.x = move_toward(_flight_velocity.x, 0.0, 5.0 * delta)
+		_flight_velocity.z = move_toward(_flight_velocity.z, 0.0, 5.0 * delta)
+		_flight_velocity.y -= 18.0 * delta
+	_player_position += _flight_velocity * delta
+	if _flight_remaining <= 0.0:
+		_flight_velocity.y -= 12.0 * delta
+	if _player_position.y <= 0.0:
+		_player_position.y = 0.0
+		_flight_active = false
+		_flight_velocity = Vector3.ZERO
+		_flight_control_axis = Vector2.ZERO
+		_sync_avatar()
+		_record_travel_position()
+		_update_water_state()
+		var landing_slip := _try_start_surface_slide(_player_position, _player_position)
+		if not landing_slip.is_empty():
+			combat_event.emit(landing_slip, "slip_fall")
+		elif is_player_in_water():
+			combat_event.emit("You landed in the water. Swim toward the nearest bank, or use an authorised rescue power.", "splash")
+		if _endless_roaming:
+			_ensure_endless_chunks()
+	else:
+		_sync_avatar()
 
 
 func _teleport_block_reason() -> String:
@@ -2155,6 +2182,9 @@ func move_with_joystick(direction: Vector2, delta: float, pace: float = 1.0) -> 
 	# Continuous, frame-scaled movement: holding and steering the joystick feels
 	# like walking rather than taking a new fixed step every few tenths of a second.
 	last_move_succeeded = false
+	if _flight_active:
+		_flight_control_axis = direction
+		return "Steering Guardian Flight." if direction.length() >= 0.08 else "You released the flight controls. Gravity is pulling you down."
 	if direction.length() < 0.08:
 		return "Stopped."
 	if _climb_in_progress or _fall_in_progress:
@@ -2719,6 +2749,7 @@ func _process(delta: float) -> void:
 		return
 	_world_time += delta
 	_process_surface_slide(delta)
+	_process_guardian_flight(delta)
 	_process_endless_chunk_queue()
 	if is_free_vehicle_mode_active():
 		_free_vehicle_elapsed += delta
