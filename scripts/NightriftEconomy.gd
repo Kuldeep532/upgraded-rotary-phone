@@ -19,36 +19,15 @@ const SUPPLY_COLLECTION_REWARD: int = 140
 # One compact, shared catalogue for practical field supplies only.
 const SHOP_CATALOG := {
 	"first_aid_kit": {"name":"First Aid Kit","price":240,"category":"Medical","description":"Restores up to 45 health points when you are injured.","use":"heal","amount":45},
-	"bandage_roll": {"name":"Bandage Roll","price":90,"category":"Medical","description":"A compact medical roll that restores 18 health points.","use":"heal","amount":18},
-	"medical_case": {"name":"Field Medical Case","price":420,"category":"Medical","description":"A larger medical case that restores up to 70 health points.","use":"heal","amount":70},
 	"water_bottle": {"name":"Water Bottle","price":45,"category":"Water","description":"Restores 35 points of thirst.","use":"hydrate","amount":35},
-	"water_flask": {"name":"Insulated Water Flask","price":95,"category":"Water","description":"Restores 65 points of thirst.","use":"hydrate","amount":65},
-	"purification_tablets": {"name":"Water Purification Tablets","price":110,"category":"Water Treatment","description":"Prepare safer collected water and restore a little hydration.","use":"purify","amount":10},
 	"food_pack": {"name":"Food Pack","price":65,"category":"Food","description":"Restores 35 points of hunger.","use":"feed","amount":35},
-	"trail_ration": {"name":"Trail Ration","price":105,"category":"Food","description":"A compact meal that restores 55 points of hunger.","use":"feed","amount":55},
-	"energy_snack": {"name":"Energy Snack","price":55,"category":"Food","description":"A quick snack that restores 22 points of hunger.","use":"feed","amount":22},
-	"coconut": {"name":"Coconut","price":35,"category":"Food and Water","description":"Provides food and a small hydration boost.","use":"coconut","amount":20},
-	"repair_kit": {"name":"Repair Kit","price":180,"category":"Vehicle Equipment","description":"Repairs one damaged vehicle at the city Vehicle Workshop.","use":"vehicle_repair","amount":40},
-	"field_tool": {"name":"Multi-purpose Field Tool","price":160,"category":"Tools","description":"Prepares a reusable tool for compatible gathering and repair tasks.","use":"tool","amount":1},
-	"campfire_starter": {"name":"Safe Campfire Starter","price":85,"category":"Camp Equipment","description":"Prepares a controlled campfire at a marked safe camp.","use":"fire","amount":1},
-	"firewood_bundle": {"name":"Firewood Bundle","price":40,"category":"Camp Equipment","description":"Adds one bundle of firewood to camp supplies.","use":"fire_fuel","amount":1},
-	"warm_blanket": {"name":"Thermal Blanket","price":125,"category":"Weather Protection","description":"Restores warmth during cold-weather operations.","use":"warm","amount":35},
-	"rest_kit": {"name":"Rest and Recovery Kit","price":190,"category":"Camp Equipment","description":"Prepares a safe rest and restores health and warmth.","use":"rest","amount":25},
-	"emergency_shelter": {"name":"Emergency Shelter Kit","price":260,"category":"Shelter","description":"Prepares a field shelter and restores warmth.","use":"shelter","amount":40},
-	"signal_flare": {"name":"Rescue Signal Flare","price":145,"category":"Rescue Equipment","description":"Adds an emergency signal charge for rescue coordination.","use":"signal","amount":1},
-	"emergency_radio": {"name":"Emergency Radio","price":310,"category":"Communication","description":"Prepares a radio for emergency communication.","use":"radio","amount":1},
-	"radio_battery": {"name":"Radio Battery","price":75,"category":"Communication","description":"Recharges your field radio.","use":"recharge","amount":50},
-	"rescue_rope": {"name":"Rescue Rope","price":210,"category":"Rescue Equipment","description":"Prepares a rope for a marked rescue interaction.","use":"rescue","amount":1},
-	"headlamp": {"name":"Headlamp","price":175,"category":"Lighting","description":"Prepares a hands-free light for dark routes.","use":"light","amount":1},
-	"light_battery": {"name":"Headlamp Battery","price":65,"category":"Lighting","description":"Recharges your field light.","use":"recharge_light","amount":50},
-	"navigation_compass": {"name":"Navigation Compass","price":135,"category":"Navigation","description":"Prepares local route guidance for exploration.","use":"navigation","amount":1},
-	"climbing_gear": {"name":"Climbing and Traversal Gear","price":285,"category":"Traversal","description":"Equips traversal gear for suitable marked routes.","use":"traversal","amount":1},
-	"waterproof_bag": {"name":"Waterproof Storage Bag","price":155,"category":"Storage","description":"Protects carried supplies with waterproof storage.","use":"storage","amount":1},
-	"binoculars": {"name":"Field Binoculars","price":195,"category":"Observation","description":"Prepares equipment for distant wildlife and route inspection.","use":"observe","amount":1},
-	"field_notebook": {"name":"Field Notebook","price":45,"category":"Research","description":"Records discoveries and field observations.","use":"record","amount":1},
-	"wildlife_guide": {"name":"Wildlife and Plant Guide","price":115,"category":"Research","description":"Helps identify plants and animal tracks.","use":"identify","amount":1},
-	"camp_cookware": {"name":"Camp Cookware","price":120,"category":"Camp Equipment","description":"Prepares a cooking pot for food gathered at a suitable camp.","use":"cook","amount":1},
-	"camp_utensils": {"name":"Camp Utensils","price":55,"category":"Camp Equipment","description":"Adds reusable utensils to your camp equipment.","use":"camp_tool","amount":1}
+	"repair_kit": {"name":"Repair Kit","price":180,"category":"Vehicle Support","description":"Fully repairs one damaged vehicle at the city Vehicle Workshop.","use":"vehicle_repair","amount":100},
+	"ranger_sidearm": {"name":"Ranger Sidearm","price":360,"category":"Rescue Tools","description":"A compact non-lethal restraint marker for close, authorised hostile encounters.","use":"weapon_unlock","unique":true},
+	"ranger_carbine": {"name":"Ranger Carbine","price":620,"category":"Rescue Tools","description":"A stable mid-range restraint tool for authorised hostile encounters.","use":"weapon_unlock","unique":true},
+	"ranger_shotgun": {"name":"Ranger Shotgun","price":700,"category":"Rescue Tools","description":"A short-range wide restraint launcher for authorised hostile encounters.","use":"weapon_unlock","unique":true},
+	"guardian_pulse_launcher": {"name":"Guardian Pulse Launcher","price":880,"category":"Rescue Tools","description":"A controlled pulse tool that briefly restrains hostile targets without injury.","use":"weapon_unlock","unique":true},
+	"ranger_bow": {"name":"Ranger Bow","price":480,"category":"Rescue Tools","description":"A quiet tether tool for controlled, non-lethal restraint at range.","use":"weapon_unlock","unique":true},
+	"rescue_net_launcher": {"name":"Rescue Net Launcher","price":560,"category":"Rescue Tools","description":"Launches a capture net for safe handover of authorised hostile targets.","use":"weapon_unlock","unique":true}
 }
 const SHOP_MAX_STACK_PER_ITEM := 99
 
@@ -83,23 +62,22 @@ const SHOP_STOCK_TEMPLATE_ID := "nightrift_city_stock_1000x1000_v1"
 const SHOP_STOCK_SLOTS_PER_STORE := 1000
 const SHOP_CITY_VARIANTS := 1000
 const SHOP_STOCK_POOLS := {
-	# Each building type displays a varied, purpose-matched selection from the usable catalogue.
-	"hospital":["first_aid_kit","bandage_roll","medical_case","water_bottle","water_flask","rest_kit"],
-	"clinic":["first_aid_kit","bandage_roll","medical_case","water_bottle","purification_tablets"],
-	"pharmacy":["first_aid_kit","bandage_roll","medical_case","water_bottle","water_flask","purification_tablets"],
-	"shop":["food_pack","trail_ration","energy_snack","water_bottle","water_flask","navigation_compass","field_notebook","camp_utensils","warm_blanket"],
-	"market":["food_pack","trail_ration","energy_snack","coconut","water_bottle","water_flask","firewood_bundle","camp_cookware"],
-	"restaurant":["food_pack","trail_ration","energy_snack","coconut","water_bottle","camp_cookware","camp_utensils"],
-	"bakery":["food_pack","trail_ration","energy_snack","water_bottle","warm_blanket"],
-	"workshop":["repair_kit","field_tool","water_bottle","radio_battery","light_battery","climbing_gear"],
-	"warehouse":["repair_kit","field_tool","waterproof_bag","emergency_shelter","rescue_rope","firewood_bundle"],
-	"fire":["first_aid_kit","signal_flare","emergency_radio","rescue_rope","headlamp","water_bottle","emergency_shelter"],
-	"police":["first_aid_kit","signal_flare","emergency_radio","binoculars","navigation_compass","water_bottle"],
-	"ranger_lodge":["first_aid_kit","water_bottle","trail_ration","navigation_compass","binoculars","wildlife_guide","field_notebook","rescue_rope","headlamp","campfire_starter"],
-	"transport":["water_bottle","food_pack","repair_kit","navigation_compass","radio_battery","headlamp"],
-	"fuel_station":["repair_kit","water_bottle","radio_battery","light_battery","trail_ration"],
-	"water_treatment":["water_bottle","water_flask","purification_tablets","first_aid_kit"],
-	"emergency_shelter":["first_aid_kit","water_bottle","food_pack","warm_blanket","emergency_shelter","campfire_starter","firewood_bundle","signal_flare"]
+	"hospital":["first_aid_kit","water_bottle","food_pack"],
+	"clinic":["first_aid_kit","water_bottle","food_pack"],
+	"pharmacy":["first_aid_kit","water_bottle","food_pack"],
+	"shop":["food_pack","water_bottle","first_aid_kit"],
+	"market":["food_pack","water_bottle","first_aid_kit"],
+	"restaurant":["food_pack","water_bottle"],
+	"bakery":["food_pack","water_bottle"],
+	"workshop":["repair_kit","water_bottle","ranger_carbine","rescue_net_launcher"],
+	"warehouse":["repair_kit","first_aid_kit","ranger_carbine","rescue_net_launcher"],
+	"fire":["first_aid_kit","water_bottle","ranger_shotgun","rescue_net_launcher"],
+	"police":["first_aid_kit","water_bottle","ranger_sidearm","ranger_carbine","ranger_shotgun"],
+	"ranger_lodge":["first_aid_kit","water_bottle","food_pack","ranger_sidearm","ranger_carbine","ranger_bow","rescue_net_launcher"],
+	"transport":["water_bottle","food_pack","repair_kit"],
+	"fuel_station":["repair_kit","water_bottle","food_pack"],
+	"water_treatment":["water_bottle","first_aid_kit"],
+	"emergency_shelter":["first_aid_kit","water_bottle","food_pack"]
 }
 
 static func shop_stock_item(building_type: String, city_seed: int, slot_index: int) -> Dictionary:
@@ -157,28 +135,28 @@ static func card_details(account_suffix: String) -> Dictionary:
 # Mission-aware supply planning. The map stores only a compact seed and nearby
 # shop records; stock is generated on demand instead of allocating huge catalogues.
 const MISSION_SUPPLY_RULES := {
-	"rescue": ["first_aid_kit", "rescue_rope", "water_bottle", "signal_flare"],
-	"search": ["navigation_compass", "headlamp", "water_bottle", "field_notebook"],
-	"vehicle": ["repair_kit", "water_bottle", "trail_ration"],
-	"motorcycle": ["repair_kit", "water_bottle", "trail_ration"],
-	"boat": ["waterproof_bag", "water_bottle", "signal_flare", "repair_kit"],
-	"airlift": ["first_aid_kit", "emergency_radio", "signal_flare"],
-	"swimming": ["waterproof_bag", "water_flask", "first_aid_kit"],
-	"water": ["water_flask", "purification_tablets", "waterproof_bag"],
-	"snow": ["warm_blanket", "emergency_shelter", "trail_ration", "water_flask"],
-	"survival": ["food_pack", "water_flask", "first_aid_kit", "warm_blanket"],
-	"repair": ["field_tool", "repair_kit", "radio_battery"],
-	"construction": ["field_tool", "emergency_shelter", "firewood_bundle"],
-	"evacuation": ["emergency_radio", "signal_flare", "first_aid_kit", "water_bottle"],
-	"delivery": ["water_bottle", "trail_ration", "repair_kit"],
-	"observation": ["binoculars", "field_notebook", "navigation_compass"],
-	"wildlife": ["binoculars", "wildlife_guide", "field_notebook"],
-	"plant": ["wildlife_guide", "field_notebook", "water_bottle"],
-	"cave": ["headlamp", "light_battery", "navigation_compass", "rescue_rope"],
-	"storm": ["emergency_radio", "headlamp", "emergency_shelter", "first_aid_kit"],
-	"engineering": ["field_tool", "repair_kit", "radio_battery"],
-	"teleport": ["first_aid_kit", "water_bottle", "rescue_rope"],
-	"extraction": ["emergency_radio", "signal_flare", "water_bottle"]
+	"rescue": ["first_aid_kit", "water_bottle", "food_pack"],
+	"search": ["water_bottle", "food_pack"],
+	"vehicle": ["repair_kit", "water_bottle", "food_pack"],
+	"motorcycle": ["repair_kit", "water_bottle", "food_pack"],
+	"boat": ["repair_kit", "water_bottle", "first_aid_kit"],
+	"airlift": ["first_aid_kit", "water_bottle"],
+	"swimming": ["water_bottle", "first_aid_kit"],
+	"water": ["water_bottle", "food_pack"],
+	"snow": ["first_aid_kit", "water_bottle", "food_pack"],
+	"survival": ["food_pack", "water_bottle", "first_aid_kit"],
+	"repair": ["repair_kit", "water_bottle"],
+	"construction": ["repair_kit", "food_pack"],
+	"evacuation": ["first_aid_kit", "water_bottle", "food_pack"],
+	"delivery": ["repair_kit", "water_bottle", "food_pack"],
+	"observation": ["water_bottle", "food_pack"],
+	"wildlife": ["water_bottle", "first_aid_kit"],
+	"plant": ["water_bottle", "food_pack"],
+	"cave": ["first_aid_kit", "water_bottle"],
+	"storm": ["first_aid_kit", "water_bottle", "food_pack"],
+	"engineering": ["repair_kit", "water_bottle"],
+	"teleport": ["first_aid_kit", "water_bottle"],
+	"extraction": ["first_aid_kit", "water_bottle", "food_pack"]
 }
 
 const MISSION_SUPPLY_SHOP_TYPES := [
@@ -204,13 +182,9 @@ static func mission_supply_requirements(mission: Dictionary) -> Array[String]:
 					required.append(item_id)
 	if required.is_empty():
 		if action in ["rescue", "medical"]:
-			required = ["first_aid_kit", "water_bottle", "rescue_rope"]
-		elif action in ["repair", "construction"]:
-			required = ["field_tool", "repair_kit"]
-		elif action in ["vehicle", "delivery"]:
-			required = ["repair_kit", "water_bottle", "trail_ration"]
-		elif action in ["swim", "water"]:
-			required = ["water_flask", "waterproof_bag"]
+			required = ["first_aid_kit", "water_bottle"]
+		elif action in ["repair", "construction", "vehicle", "delivery"]:
+			required = ["repair_kit", "water_bottle"]
 		else:
 			required = ["water_bottle", "food_pack", "first_aid_kit"]
 	return required
