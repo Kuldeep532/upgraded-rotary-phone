@@ -731,6 +731,7 @@ func _on_cached_profile_restored(profile: Dictionary) -> void:
 	GameManager.set_setting("player_name", username, false)
 	GameManager.bind_economy_to_account(username)
 	world.reload_rescue_tool_loadout()
+	world.reload_city_building_missions()
 	GameManager.set_setting("setup_completed", true, false)
 	GameManager.save_game()
 	hud.set_team_access_token("")
@@ -767,6 +768,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 	GameManager.set_setting("avatar", profile_character, false)
 	GameManager.bind_economy_to_account(username)
 	world.reload_rescue_tool_loadout()
+	world.reload_city_building_missions()
 	var member_identity := (username + " " + String(profile.get("full_name", ""))).to_lower()
 	var assigned_animal := String(profile.get("animal_companion", ""))
 	if assigned_animal.is_empty():
@@ -801,6 +803,7 @@ func _on_play_offline_requested() -> void:
 	GameManager.set_setting("account_username", "Guest", false)
 	GameManager.bind_economy_to_account("guest")
 	world.reload_rescue_tool_loadout()
+	world.reload_city_building_missions()
 	GameManager.set_setting("account_full_name", "", false)
 	GameManager.set_setting("account_email", "", false)
 	GameManager.set_setting("is_admin", false, false)
@@ -1269,6 +1272,7 @@ func _on_inventory_item_use_requested(item_id: String) -> void:
 		var tool_result: Dictionary = GameManager.use_shop_item(item_id)
 		if bool(tool_result.get("success", false)):
 			world.reload_rescue_tool_loadout()
+	world.reload_city_building_missions()
 		hud.close_modal()
 		_show_world_action_result(tool_result, "choice")
 		if bool(tool_result.get("success", false)):
