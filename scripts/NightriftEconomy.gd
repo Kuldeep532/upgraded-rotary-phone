@@ -21,7 +21,7 @@ const SHOP_CATALOG := {
 	"first_aid_kit": {"name":"First Aid Kit","price":240,"category":"Medical","description":"Restores up to 45 health points when you are injured.","use":"heal","amount":45},
 	"water_bottle": {"name":"Water Bottle","price":45,"category":"Water","description":"Restores 35 points of thirst.","use":"hydrate","amount":35},
 	"food_pack": {"name":"Food Pack","price":65,"category":"Food","description":"Restores 35 points of hunger.","use":"feed","amount":35},
-	"repair_kit": {"name":"Repair Kit","price":180,"category":"Vehicle Equipment","description":"Repairs one damaged vehicle at the city Vehicle Workshop.","use":"repair","amount":40}
+	"repair_kit": {"name":"Repair Kit","price":180,"category":"Vehicle Equipment","description":"Repairs one damaged vehicle at the city Vehicle Workshop.","use":"vehicle_repair","amount":40}
 }
 const SHOP_MAX_STACK_PER_ITEM := 99
 
