@@ -789,7 +789,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 			if is_city_mission:
 				contextual_scene["objective"] = "Confirm the public site is safe, account for the people and hand over the completed task."
 				contextual_scene["text"] = "The site team confirms the work near %s. Check that visitors can use the clear route, confirm supplies and report the result to the responsible staff." % String(region.get("landmark", "the public site"))
-			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake"]:
+			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake", "swamp"]:
 				contextual_scene["objective"] = "Confirm the water-side task is complete and guide the team back by the marked dry route."
 				contextual_scene["text"] = "The water-side task near %s is complete. Account for every team member, secure the equipment and return by the marked bank route. Do not enter unchecked water." % String(region.get("water_name", "the nearby waterway"))
 			elif mission_setting in ["mountain", "sunset_ridge", "canopy_highlands", "hidden_caves", "crystal_canyon"]:
