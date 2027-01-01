@@ -116,6 +116,7 @@ var _was_in_water: bool = false
 var _water_exposure_time: float = 0.0
 var _water_damage_timer: float = 0.0
 var _wildlife_attack_cooldown: float = 0.0
+var _nagini_rescue_cooldown: float = 0.0
 var _wildlife_threat_state: String = "clear"
 var _vehicle_roots: Array[Dictionary] = []
 var _aircraft_root: Node3D
@@ -2824,6 +2825,7 @@ func _process(delta: float) -> void:
 	_guardian_auto_rescue_cooldown = maxf(0.0, _guardian_auto_rescue_cooldown - delta)
 	_guardian_auto_intercept_cooldown = maxf(0.0, _guardian_auto_intercept_cooldown - delta)
 	_wildlife_attack_cooldown = maxf(0.0, _wildlife_attack_cooldown - delta)
+	_nagini_rescue_cooldown = maxf(0.0, _nagini_rescue_cooldown - delta)
 	_impact_cooldown = maxf(0.0, _impact_cooldown - delta)
 	_bandit_attack_cooldown = maxf(0.0, _bandit_attack_cooldown - delta)
 	_combat_cooldown = maxf(0.0, _combat_cooldown - delta)
@@ -4118,9 +4120,23 @@ func _update_wildlife_threat(delta: float) -> void:
 		closest_node.rotation.y = atan2(to_player.x, to_player.z)
 	if next_state == "attack" and not is_human_threat and _wildlife_attack_cooldown <= 0.0:
 		_wildlife_attack_cooldown = 2.1
-		# Niharika stays beside the player in solo and team missions and helps
-		# reduce the impact of a close attack.
+		var urgent_context := String(_scene_info.get("text", "")).to_lower()
+		urgent_context += " " + String(_scene_info.get("header", "")).to_lower()
+		var urgent_delivery := urgent_context.contains("hospital") or urgent_context.contains("patient") or urgent_context.contains("medicine") or urgent_context.contains("deliver") or urgent_context.contains("delivery") or urgent_context.contains("rescue")
+		if ProceduralSurvivalWorld.nagini_rescue_eligible(_survival_health, urgent_delivery, _survival_health <= 12, _nagini_rescue_cooldown <= 0.0):
+			_nagini_rescue_cooldown = 300.0
+			ProceduralSurvivalWorld.spawn_nagini(_stage, _player_position + Vector3(2.2, 0.0, 1.8))
+			_guardian_shield_timer = maxf(_guardian_shield_timer, 5.0)
+			combat_event.emit("Nagini has appeared because this is a critical emergency. She can protect you briefly, but the hospital or delivery objective still has to be completed.", "nagini_arrive")
+			return
+		# Niharika stays beside the player in solo and team missions and helps reduce close-attack damage.
 		var damage := 8 if is_instance_valid(_niharika_rig) else 14
+		if closest_species.to_lower().contains("snake") or closest_species.to_lower().contains("python"):
+			impact_sound_requested.emit("snake_bite")
+		elif closest_species.to_lower().contains("scorpion"):
+			impact_sound_requested.emit("scorpion_sting")
+		else:
+			impact_sound_requested.emit("wildlife_attack")
 		_apply_guardian_damage(damage)
 
 
