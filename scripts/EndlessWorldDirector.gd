@@ -47,7 +47,8 @@ const BIOMES := [
 	{"id":"high_waterfall","name":"High Waterfall Escarpment","setting":"waterfall","water":"high waterfall basin","ground":"wet mountain rock"},
 	{"id":"snow_ridge","name":"Snowline Ridge","setting":"mountain","water":"snowmelt stream","ground":"snow and exposed granite"},
 	{"id":"granite_peak","name":"Granite Peak Range","setting":"mountain","water":"high altitude tarn","ground":"granite scree"},
-	{"id":"flooded_marsh","name":"Flooded Marsh Basin","setting":"lakeside","water":"seasonal flood pool","ground":"marsh reed and silt"}
+	{"id":"flooded_marsh","name":"Flooded Marsh Basin","setting":"lakeside","water":"seasonal flood pool","ground":"marsh reed and silt"},
+	{"id":"mangrove_swamp","name":"Mangrove Swamp","setting":"swamp","water":"shallow brackish channels","ground":"soft mud, exposed roots and wetland leaf litter"}
 ]
 
 const PLACE_PREFIXES := ["Silver","Whispering","Emerald","Moon","Golden","Hidden","Cedar","Cloud","River","Moss","Thunder","Crystal","Dawn","Shadow","Fern","Star","Blue","Amber","Quiet","Wild","Rainfall","Sunrise","Wildflower","Echoing","Starlight","Banyan","Lotus","Monsoon","Ivory","Verdant"]
@@ -466,7 +467,7 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 	# Keep the world composition aligned with the game's 80/20 identity:
 	# 80% forest and jungle regions, 20% city regions. Rivers, waterfalls,
 	# wetlands and mountain features remain available inside forest regions.
-	var wilderness_settings := ["jungle", "bamboo_grove", "lakeside", "mountain", "meadow", "autumn_forest", "forest_night", "sunset_ridge", "waterfall", "hut", "ancient_ruins", "crystal_canyon", "canopy_highlands", "hidden_caves", "island", "river", "deep_river", "crystal_lake"]
+	var wilderness_settings := ["jungle", "bamboo_grove", "lakeside", "mountain", "meadow", "autumn_forest", "forest_night", "sunset_ridge", "waterfall", "hut", "ancient_ruins", "crystal_canyon", "canopy_highlands", "hidden_caves", "island", "river", "deep_river", "crystal_lake", "swamp"]
 	for biome_entry in BIOMES:
 		var biome_setting := String(biome_entry.get("setting", ""))
 		var is_city_biome := biome_setting == "city"
@@ -775,7 +776,7 @@ static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: 
 			if is_city_mission:
 				contextual_scene["objective"] = "Inspect the assigned public site, confirm the request and keep the visitor route clear."
 				contextual_scene["text"] = "The team reaches the public site near %s. Check the service entrance, speak with the responsible staff and identify the safest accessible route. Your protector keeps the visitor area clear, Kavyanshu checks the radio and Daisy watches the team." % String(region.get("landmark", "the community centre"))
-			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake"]:
+			elif mission_setting in ["river", "deep_river", "lakeside", "waterfall", "crystal_lake", "swamp"]:
 				contextual_scene["objective"] = "Survey the water-side route from firm ground and identify the safe access and exit points."
 				contextual_scene["text"] = "The team reaches %s beside %s. Check the bank, current warnings and the marked exit before approaching the water. Keep the rescue equipment ready and observe wildlife from a safe distance." % [String(region.get("landmark", "the river marker")), String(region.get("water_name", "the nearby waterway"))]
 			elif mission_setting in ["mountain", "sunset_ridge", "canopy_highlands", "hidden_caves", "crystal_canyon"]:
