@@ -2393,7 +2393,7 @@ func show_field_supply_shop(store_stock: Array[Dictionary] = [], at_checkout: bo
 	balance_row.add_child(balance)
 	box.add_child(balance_panel)
 	var intro := _label(19, Color(0.82, 0.9, 0.94))
-	intro.text = "FIELD EQUIPMENT • RESCUE TOOLS • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. Unique rescue tools are purchased one at a time, then equipped from MY STORAGE."
+	intro.text = "56 ACTIVE ITEMS • MEDICAL • WATER • FOOD • VEHICLE REPAIR • RESCUE TOOLS • CHARGES\nThis checkout is inside a city shop. Buy 1 or Buy 5 using earned NIGHTRIFT Credits. Unique rescue tools are purchased one at a time, then equipped from MY STORAGE. Every item uses a working supply, repair or loadout action."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
 	var loadout := GameManager.get_rescue_tool_loadout()
