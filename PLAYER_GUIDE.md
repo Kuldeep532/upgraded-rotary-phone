@@ -6,9 +6,10 @@ NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its ma
 ## Start playing
 1. Open NIGHTRIFT. Choose Guest for offline solo play, or sign in with an invited account for team features and private cloud backup.
 2. On a brand-new profile, your starting rank is Level 1 — Trail Scout. Your level rises through completed survival operations; signing in does not grant a higher level. If the account already has saved progress, the newest valid local or cloud save is restored instead.
-3. Choose Start Game. The game begins at the safe base camp and creates an operation for the current region.
-4. Read or listen to the mission briefing and its gold-marker objective.
-5. Hold and drag the movement joystick to travel toward the marker. Mission choices stay locked until you physically reach the marked site. If the briefing requires a field action first, complete that action before the choices become available.
+3. Choose Start Game. The game places you at the safe base camp and creates an active operation immediately.
+4. You do not have to remain at Base Camp or start the mission there. You may walk out in any direction, explore the generated wilderness, visit landmarks and supplies, and approach the active mission marker whenever you choose.
+5. Read or listen to the mission briefing and its gold-marker objective. The objective remains active while you explore.
+6. Hold and drag the movement joystick to travel. Mission choices stay locked until you physically reach the mission site. If the briefing requires a field action first, complete that action before the choices become available.
 
 ## Online save backup
 - Guest progress is saved on the current device only.
@@ -25,11 +26,12 @@ NIGHTRIFT is a private-group jungle survival and tactical adventure game. Its ma
 - The joystick and action area are separate so movement does not accidentally trigger an action.
 
 ## Travel between regions
-1. At the starting base camp, physically walk toward the world-map terminal. The map opens when you reach its interaction area.
-2. Select a neighbouring region at the terminal. This currently changes the generated region through the world-map travel system; it is not yet a fully simulated road, boat or aircraft journey between every region.
-3. Close the map and walk toward the gold marker for the active operation.
-4. When a mission requires a vehicle, reach the vehicle, board it, steer along the marked route and pass the required checkpoints. The mission cannot be completed just by selecting the vehicle button.
-5. Use the contextual vehicle action to board or leave a vehicle at the appropriate location. Boat and aircraft missions use their own marked routes where those vehicles are available.
+1. At Base Camp, physically walk toward the WORLD MAP terminal. The map opens when you reach its interaction area.
+2. Select North, South, East or West to plan a route. This selection does not move your character.
+3. Close the map, then walk, run or use a nearby vehicle to cross the region boundary. The world generates the neighbouring region as you physically travel into it.
+4. The map can plan a physical return route to Base Camp too. Follow the direction and distance guidance; the game does not teleport you back.
+5. You can also ignore the map and freely explore. The active mission marker remains available while you explore.
+6. When a mission requires a vehicle, reach the vehicle, board it, steer along the marked route and pass the required checkpoints. The mission cannot be completed just by selecting the vehicle button.
 
 ## Food, water and survival
 - Walk close to a visible supply and use Collect Supplies. The game can add a food portion, a clean-water flask, ammunition or a recovered supply crate.
