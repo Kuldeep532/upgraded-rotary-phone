@@ -30,6 +30,35 @@ const SHOP_CATALOG := {
 	"rescue_net_launcher": {"name":"Rescue Net Launcher","price":560,"category":"Rescue Tools","description":"Launches a capture net for safe handover of authorised hostile targets.","use":"weapon_unlock","unique":true}
 }
 const SHOP_MAX_STACK_PER_ITEM := 99
+const LEGACY_SHOP_ITEM_REFUNDS := {
+	"bandage_roll":90,
+	"medical_case":420,
+	"water_flask":95,
+	"purification_tablets":110,
+	"trail_ration":105,
+	"energy_snack":55,
+	"coconut":35,
+	"field_tool":160,
+	"campfire_starter":85,
+	"firewood_bundle":40,
+	"warm_blanket":125,
+	"rest_kit":190,
+	"emergency_shelter":260,
+	"signal_flare":145,
+	"emergency_radio":310,
+	"radio_battery":75,
+	"rescue_rope":210,
+	"headlamp":175,
+	"light_battery":65,
+	"navigation_compass":135,
+	"climbing_gear":285,
+	"waterproof_bag":155,
+	"binoculars":195,
+	"field_notebook":45,
+	"wildlife_guide":115,
+	"camp_cookware":120,
+	"camp_utensils":55
+}
 
 static func shop_catalog() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
