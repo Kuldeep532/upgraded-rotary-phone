@@ -48,7 +48,7 @@ static func create_item_prop(item_name: String, position: Vector3 = Vector3.ZERO
 		"food_crate", "fruit_basket", "food_packet", "cooking_oil", "grain_sack":
 			_add_box(root, Vector3(0.72, 0.48, 0.62), wood if key == "food_crate" else green, Vector3(0.0, 0.24, 0.0), size)
 			_add_box(root, Vector3(0.76, 0.07, 0.66), cloth, Vector3(0.0, 0.49, 0.0), size)
-		"medicine_box", "first_aid_kit", "medical_kit", "bandage_pack", "medical_gloves", "sanitiser", "repair_kit", "fire_response_kit":
+		"medicine_box", "first_aid_kit", "medical_kit", "bandage_pack", "medical_gloves", "sanitiser", "repair_kit", "fire_response_kit", "emergency_blanket":
 			_add_box(root, Vector3(0.62, 0.34, 0.42), Color(0.78, 0.8, 0.76), Vector3(0.0, 0.17, 0.0), size)
 			_add_box(root, Vector3(0.12, 0.36, 0.05), Color(0.72, 0.12, 0.12), Vector3(0.0, 0.18, -0.22), size)
 		"sofa":
@@ -95,7 +95,7 @@ static func create_item_prop(item_name: String, position: Vector3 = Vector3.ZERO
 			_add_sphere(root, 0.16, Color(0.92, 0.78, 0.4), Vector3(0.0, 0.51, 0.0), size)
 		"rope", "clothes", "blanket", "cloth_roll":
 			_add_box(root, Vector3(0.68, 0.2, 0.46), cloth, Vector3(0.0, 0.12, 0.0), size)
-		"repair_toolkit", "toolkit", "tool_pack", "toolbox", "engine_part", "metal_sheet", "safety_helmet", "science_kit", "sports_kit", "chalk_box", "cooking_pot", "water_crate", "water_supplies", "supply_crate":
+		"repair_toolkit", "toolkit", "tool_pack", "toolbox", "engine_part", "metal_sheet", "safety_helmet", "science_kit", "sports_kit", "chalk_box", "cooking_pot", "water_crate", "water_supplies", "supply_crate", "medical_kit", "rope", "radio_battery":
 			_add_box(root, Vector3(0.68, 0.38, 0.46), metal, Vector3(0.0, 0.19, 0.0), size)
 			_add_box(root, Vector3(0.72, 0.08, 0.5), Color(0.72, 0.42, 0.12), Vector3(0.0, 0.42, 0.0), size)
 		_:
