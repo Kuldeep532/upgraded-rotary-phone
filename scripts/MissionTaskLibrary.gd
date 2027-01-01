@@ -139,6 +139,8 @@ static func template_id_for(mission_type: String) -> String:
 		return "combat"
 	if _has_any(value, ["airlift", "airstrip", "helicopter", "aircraft", "aerial rescue"]):
 		return "airlift"
+	if _has_any(value, ["vehicle", "driving", "road convoy", "truck route", "car route", "motor transport"]):
+		return "vehicle"
 	if _has_any(value, ["teleport"]):
 		return "teleport"
 	if _has_any(value, ["flight", "canopy rescue", "rooftop rescue", "sky rescue"]):
@@ -246,10 +248,20 @@ static func _task_kind_for_scene(context: String, required_action: String, trave
 		return "extraction"
 	if _has_any(context, ["combat", "hostile", "bandit", "raider", "poacher", "smuggler", "ambush", "attackers"]):
 		return "combat"
-	if _has_any(context, ["rescue", "evacuat", "stranded", "missing person", "missing child"]):
+	if _has_any(context, ["rescue", "stranded", "missing person", "missing child", "safe hand-off"]):
 		return "rescue"
-	if _has_any(context, ["repair", "restore", "fix the", "maintenance"]):
+	if _has_any(context, ["evacuat", "assembly point", "clear the area", "shelter support"]):
+		return "evacuation"
+	if _has_any(context, ["repair", "restore", "fix the", "maintenance", "service the equipment"]):
 		return "repair"
+	if _has_any(context, ["construct", "build the shelter", "move materials", "field engineering"]):
+		return "construction"
+	if _has_any(context, ["deliver", "supplies", "cargo", "transport", "hand over the cargo"]):
+		return "delivery"
+	if _has_any(context, ["wildlife", "animal", "habitat", "nest", "species", "animal tracks"]):
+		return "wildlife"
+	if _has_any(context, ["explore", "discovery", "discover", "cave", "ruin", "navigation", "collect the required clues"]):
+		return "exploration"
 	if _has_any(context, ["deliver", "supplies", "cargo", "transport"]):
 		return "delivery"
 	if _has_any(context, ["search", "track", "clue", "locate"]):
@@ -258,6 +270,12 @@ static func _task_kind_for_scene(context: String, required_action: String, trave
 		return "observation"
 	if _has_any(context, ["wildlife", "animal", "habitat", "nest", "species"]):
 		return "wildlife"
+	if _has_any(context, ["evacuat", "assembly point", "safe exit"]):
+		return "evacuation"
+	if _has_any(context, ["construct", "build", "materials", "field engineering"]):
+		return "construction"
+	if _has_any(context, ["explore", "discover", "cave", "ruin", "navigation"]):
+		return "exploration"
 	return fallback_kind
 
 
