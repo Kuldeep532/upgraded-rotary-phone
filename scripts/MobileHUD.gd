@@ -91,6 +91,8 @@ signal equip_requested
 signal attack_requested
 signal fire_requested
 signal weapon_cycle_requested
+signal weapon_loadout_requested
+signal weapon_select_requested(weapon_name: String)
 signal eat_requested
 signal drink_requested
 signal rest_requested
@@ -905,6 +907,10 @@ func _build() -> void:
 	quick_actions.add_theme_constant_override("separation", 8)
 	quick_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_scroll.add_child(quick_actions)
+	var loadout_button := _button("FIELD LOADOUT", func(): weapon_loadout_requested.emit(), 17, 64.0)
+	loadout_button.accessibility_name = "Field Loadout"
+	loadout_button.accessibility_description = "Review and equip the non-lethal rescue tools you own. Your selected tool and available charges are saved with your profile."
+	quick_actions.add_child(loadout_button)
 	var storage_button := _button("MY STORAGE", show_field_inventory, 17, 64.0)
 	storage_button.accessibility_name = "My Storage"
 	storage_button.accessibility_description = "Open your personal field storage to review and use supplies you already own. Visit a city supply store to buy more."
@@ -2277,8 +2283,56 @@ func show_field_inventory() -> void:
 		empty.text = "Your storage is empty. Gather basic resources during jungle runs, or earn NIGHTRIFT Credits and visit a city supply store for dependable equipment."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(empty)
+	box.add_child(_button("OPEN FIELD LOADOUT", func(): weapon_loadout_requested.emit(), 22, 72.0))
 	box.add_child(_button("VISIT CITY SUPPLY STORE", show_field_supply_shop, 24, 76.0))
 	box.add_child(_button("BACK TO GAME", close_modal, 24, 76.0))
+	call_deferred("_announce_screen_content")
+
+
+func show_field_loadout(loadout: Dictionary) -> void:
+	var box := _open_modal("field_loadout")
+	box.add_child(_head("FIELD LOADOUT", 40, ACCENT))
+	var intro := _label(20, Color(0.82, 0.9, 0.94))
+	intro.text = "Your personal rescue-tool locker. Every tool uses non-lethal restraint and is available only for authorised hostile encounters. Tools never target civilians or wildlife."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(intro)
+	var status := _label(24, Color(1.0, 0.86, 0.1))
+	status.text = "SELECTED: " + String(loadout.get("selected", "None")) + "    CHARGES: " + str(int(loadout.get("ammo", 0)))
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(status)
+	var items_value: Variant = loadout.get("items", [])
+	var items: Array = items_value if typeof(items_value) == TYPE_ARRAY else []
+	if items.is_empty():
+		var empty := _label(24, Color.WHITE)
+		empty.text = "No rescue tools owned yet. Visit a Ranger Lodge, Police Station, Fire Station or supported city equipment shop to purchase a tool, or collect a ranger equipment case during an operation."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(empty)
+	else:
+		for item_value in items:
+			if typeof(item_value) != TYPE_DICTIONARY:
+				continue
+			var item: Dictionary = item_value
+			var item_name := String(item.get("name", "Rescue tool"))
+			var selected := bool(item.get("selected", false))
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", _box(Color(0.035, 0.055, 0.075), Color(0.22, 0.48, 0.58) if selected else Color(0.22, 0.32, 0.4), 2, 12, 12))
+			var content := VBoxContainer.new()
+			content.add_theme_constant_override("separation", 6)
+			card.add_child(content)
+			var heading := _label(24, Color.WHITE)
+			heading.text = item_name + ("  •  EQUIPPED" if selected else "")
+			content.add_child(heading)
+			var detail := _label(18, Color(0.76, 0.84, 0.9))
+			detail.text = String(item.get("description", "Non-lethal rescue tool."))
+			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			content.add_child(detail)
+			var equip := _button("EQUIPPED" if selected else "EQUIP " + item_name, func(): weapon_select_requested.emit(item_name), 20, 64.0)
+			equip.disabled = selected
+			equip.accessibility_name = "Currently equipped: " + item_name if selected else "Equip " + item_name
+			content.add_child(equip)
+			box.add_child(card)
+	box.add_child(_button("BACK TO MY STORAGE", show_field_inventory, 21, 68.0))
+	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
 	call_deferred("_announce_screen_content")
 
 
