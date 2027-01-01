@@ -843,17 +843,39 @@ func _clamp_active_profile_cash() -> void:
 	bank_balance = clampi(bank_balance, 0, bank_room)
 
 
-func add_wallet_cash(_amount: int) -> int:
-	# Retired currency system: missions award experience and survival points only.
-	return 0
+func add_wallet_cash(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var available := get_remaining_global_cash_supply()
+	var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+	var credited := mini(amount, mini(available, profile_room))
+	wallet_cash += credited
+	_clamp_active_profile_cash()
+	return credited
 
 
-func deposit_cash(_amount: int) -> bool:
-	return false
+func deposit_cash(amount: int) -> bool:
+	if amount <= 0 or wallet_cash < amount:
+		return false
+	var bank_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+	if amount > bank_room:
+		return false
+	wallet_cash -= amount
+	bank_balance += amount
+	save_game()
+	return true
 
 
-func withdraw_cash(_amount: int) -> bool:
-	return false
+func withdraw_cash(amount: int) -> bool:
+	if amount <= 0 or bank_balance < amount:
+		return false
+	var wallet_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+	if amount > wallet_room:
+		return false
+	bank_balance -= amount
+	wallet_cash += amount
+	save_game()
+	return true
 
 
 func pay_city_access_fee() -> bool:
@@ -861,8 +883,12 @@ func pay_city_access_fee() -> bool:
 	return true
 
 
-func pay_city_purchase(_amount: int) -> bool:
-	return false
+func pay_city_purchase(amount: int) -> bool:
+	if amount <= 0 or wallet_cash < amount:
+		return false
+	wallet_cash -= amount
+	save_game()
+	return true
 
 
 func get_forest_food_resources(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
@@ -889,9 +915,15 @@ func record_story_result(story_id: String, result: Dictionary) -> Array:
 		return []
 	if not run_id.is_empty():
 		_remember_completed_mission_run(run_id)
-	# Currency rewards are retired; completion progression is XP, stars and survival score.
+	# Mission rewards use the single NIGHTRIFT economy ruleset. A run ID prevents
+	# the same completed run from paying out more than once.
 	var experience_reward := maxi(0, int(result.get("experience_reward", 0)))
 	experience_points += experience_reward
+	var mission_reward_data := result.duplicate(true)
+	mission_reward_data["score"] = clampi(int(result.get("score", 0)), 0, 100)
+	var credit_reward := NightriftEconomy.mission_reward(mission_reward_data)
+	var credits_added := add_wallet_cash(credit_reward)
+	achievements["last_nightrift_credit_reward"] = credits_added
 	var newly_unlocked: Array = []
 	var prev: Dictionary = story_results.get(story_id, {})
 	var t: float = float(result.get("time", 0.0))
