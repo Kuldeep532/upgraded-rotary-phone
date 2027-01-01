@@ -1333,10 +1333,19 @@ func _begin_story(index: int) -> void:
 	if GameManager.get_safety_remaining() > 0:
 		hud.show_safety_break()
 		return
-	# Each standard start opens a standalone, story-driven NIGHTRIFT operation.
-	# Older saved story indices are accepted only as compatibility inputs.
-	var activity_index := index if index in [-4, -5, -6] else -3
+	# Local play is deliberately restricted to the self-contained Survivor mode.
+	# Its daily mission allowance is recorded in the local save, never shared.
+	var offline_survivor := GameManager.is_offline_survivor_mode()
+	if offline_survivor and not GameManager.can_start_offline_survivor_mission():
+		var limit_message := "Today's five offline Survivor missions are complete. Your next set will be available tomorrow."
+		hud.show_feedback(limit_message, false, 6.0)
+		hud.announce_action(limit_message)
+		return
+	# Vehicle free-roam and every other mode remain online-only.
+	var activity_index := -3 if offline_survivor else (index if index in [-4, -5, -6] else -3)
 	_launch_story(activity_index)
+	if offline_survivor and mission != null and mission.active:
+		GameManager.record_offline_survivor_mission_start()
 
 
 func _launch_story(index: int) -> void:
