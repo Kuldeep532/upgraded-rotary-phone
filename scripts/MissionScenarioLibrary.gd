@@ -66,6 +66,7 @@ static func _template_for(mission_type: String, is_city: bool) -> Dictionary:
 	elif name.contains("sprint") or name.contains("running") or name.contains("foot race"): index = 2
 	elif name.contains("survival") or name.contains("cooking") or name.contains("shelter building") or name.contains("purification"): index = 11
 	elif name.contains("boat") or name.contains("ferry") or name.contains("island supply"): index = 20
+	elif name.contains("rescue") or name.contains("lost hiker") or name.contains("missing child"): index = 0
 	elif name.contains("combat") or name.contains("bandit") or name.contains("raider") or name.contains("hostile") or name.contains("poacher") or name.contains("smuggler") or name.contains("ambush") or name.contains("blockade") or name.contains("hostage"): index = 1
 	elif name.contains("vehicle") or name.contains("convoy") or name.contains("bus") or name.contains("car route"): index = 3
 	elif name.contains("delivery") or name.contains("supply") or name.contains("restock"): index = 10 if not is_city else 3
