@@ -1,5 +1,7 @@
 class_name EndlessWorldDirector
 extends RefCounted
+
+const MissionTaskLibrary = preload("res://scripts/MissionTaskLibrary.gd")
 ## Deterministic, memory-light region and encounter catalogue for endless exploration.
 ## Regions are generated from coordinates; the game stores only the nearby active chunks.
 
@@ -532,6 +534,10 @@ static func region_for(world_seed: int, chunk_x: int, chunk_z: int) -> Dictionar
 		"field_specialists": selected_specialists
 	}
 
+static func get_mission_task_catalog() -> Dictionary:
+	return MissionTaskLibrary.build_catalog(MISSION_TYPES, TACTICAL_MISSION_TYPES)
+
+
 static func create_mission(region: Dictionary, sequence: int, player_name: String = "Ranger") -> Dictionary:
 	var seed_text := "%s:%d:%s" % [String(region.get("seed", 0)), sequence, String(region.get("region_name", ""))]
 	var rng := RandomNumberGenerator.new()
@@ -729,33 +735,9 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 			],
 			"tip":"In a real emergency, call local emergency services and trained responders. Do not enter floodwater, unstable slopes or dangerous wildlife areas."
 		})
-	# Delivery and convoy assignments require the player to use an actual vehicle.
-	# Airlift-style assignments use the existing rescue-aircraft route instead.
-	if not scenes.is_empty():
-		if mission_type.contains("airlift") or mission_type.contains("airstrip") or mission_type.contains("helicopter"):
-			scenes[0]["travel_mode"] = "aircraft"
-			scenes[0]["objective"] = "Use the authorised rescue aircraft route and reach the marked landing point."
-			scenes[0]["text"] = String(scenes[0].get("text", "")) + " The rescue aircraft is waiting nearby. Board it and follow the flight route to the designated landing area."
-		elif mission_type.contains("delivery") or mission_type.contains("convoy") or mission_type.contains("bus") or mission_type.contains("ambulance") or mission_type.contains("caravan") or mission_type.contains("ferry") or mission_type.contains("boat") or mission_type.contains("supply run"):
-			scenes[0]["travel_mode"] = "vehicle"
-			scenes[0]["objective"] = "Board the appropriate vehicle and drive or travel along the marked route to the operation area."
-			scenes[0]["text"] = String(scenes[0].get("text", "")) + " A suitable vehicle is available nearby. Use it to reach the operation area along the marked route."
-	# The two rare movement missions require the matching power to be used successfully.
-	for scene_index in range(scenes.size()):
-		var movement_scene: Dictionary = scenes[scene_index]
-		if String(movement_scene.get("id", "")) != "s3":
-			continue
-		if mission_type.contains("teleport"):
-			movement_scene["required_action"] = "teleport"
-			movement_scene["objective"] = "Use Guardian Teleport to cross the marked broken route and reach the rescue side."
-			movement_scene["text"] = String(movement_scene.get("text", "")) + " The broken crossing blocks the rescue route. Use Guardian Teleport to reach the far side and continue the rescue."
-		elif mission_type.contains("flight"):
-			movement_scene["required_action"] = "flight"
-			movement_scene["objective"] = "Use Skybreak Flight to reach the marked high canopy rescue platform and land safely."
-			movement_scene["text"] = String(movement_scene.get("text", "")) + " The rescue platform is beyond the damaged route. Use Skybreak Flight and land safely beside the team."
-		scenes[scene_index] = movement_scene
 	var generated_mission := {
 		"id":"roaming_%d_%d" % [int(region.get("seed",0)), sequence],
+		"mission_type": mission_type,
 		"title":"NIGHTRIFT Operation %d: %s" % [sequence, place],
 		"summary":task + " Your team has a clear objective, changing field conditions and a safe extraction point. Complete the assignment, protect the people involved and report back when the area is secure.",
 		"target_seconds":0.0,
@@ -772,6 +754,7 @@ static func create_mission(region: Dictionary, sequence: int, player_name: Strin
 
 
 static func decorate_mission(mission: Dictionary, region: Dictionary, sequence: int, rng: RandomNumberGenerator) -> Dictionary:
+	mission = MissionTaskLibrary.apply_to_mission(mission)
 	var variant_index := posmod(int((sequence - 1) / MISSION_TYPES.size()), MISSION_VARIANTS.size())
 	var variant: Dictionary = MISSION_VARIANTS[variant_index]
 	var scenes: Array = mission.get("scenes", [])
@@ -956,6 +939,7 @@ static func _create_bandit_mission(region: Dictionary, sequence: int, player_nam
 	]
 	return {
 		"id":"bandit_operation_%d_%d" % [int(region.get("seed",0)), sequence],
+		"mission_type": mission_type,
 		"title":"NIGHTRIFT Operation %d: %s" % [sequence, mission_type.capitalize()],
 		"summary":"%s Primary objective: %s Your squad briefing outlines the threat, rescue priorities and extraction route. Choose a coordinated or direct defensive approach, complete the operation and account for everyone at extraction. Combat is non-graphic; civilians and wildlife are never targets. The next operation is a separate assignment, not another campaign chapter." % [operation_brief, operation_goal],
 		"target_seconds":0.0,
