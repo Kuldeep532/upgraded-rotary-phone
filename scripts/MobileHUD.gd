@@ -942,9 +942,9 @@ func set_in_story(value: bool) -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = false
 	if _objective_panel != null:
-		# Keep mission text out of the persistent gameplay view. The objective
-		# is spoken with the scene narration and choices open automatically when the player reaches the marked mission location.
-		_objective_panel.visible = false
+		# Keep the current mission title and objective visible during exploration.
+		# This gives players a quiet visual reminder without adding another control.
+		_objective_panel.visible = value and not _dim.visible
 	if _team_voice_button != null:
 		_team_voice_button.visible = _team_voice_available and value and not _decision_active
 	if _movement_controls != null:
@@ -1047,7 +1047,8 @@ func show_scene(info: Dictionary) -> void:
 	if _quick_actions_panel != null:
 		_quick_actions_panel.visible = false
 	if _objective_panel != null:
-		_objective_panel.visible = false
+		# Keep the active objective visible while the player navigates the 3D world.
+		_objective_panel.visible = true
 	# Mission choices open automatically when the player reaches the marked mission location.
 	_decision_active = false
 	_quick_actions_open = false
@@ -1068,7 +1069,7 @@ func show_scene(info: Dictionary) -> void:
 		var objective_text := String(info.get("objective", "Reach the marked mission location."))
 		_current_objective_display = mission_title + "\n" + objective_text
 		_objective_label.text = _current_objective_display
-		_objective_panel.visible = false
+		_objective_panel.visible = true
 	var context_actions: Array = info.get("available_actions", ["interact"])
 	if _jump_button != null:
 		_jump_button.visible = context_actions.has("jump")
