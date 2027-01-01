@@ -690,6 +690,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		var saved_account: Dictionary = economy_accounts[account_key]
 		wallet_cash = maxi(0, int(saved_account.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
 		bank_balance = maxi(0, int(saved_account.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
+		_clamp_active_profile_cash()
 		bank_account_id = String(saved_account.get("bank_account_id", ""))
 		settings["owned_properties"] = saved_account.get("owned_properties", []).duplicate(true)
 		settings["profile_resources"] = saved_account.get("profile_resources", []).duplicate(true)
@@ -712,6 +713,7 @@ func bind_economy_to_account(account_username: String) -> void:
 	if bank_account_id.is_empty():
 		bank_account_id = "NR-" + str(abs(hash("NIGHTRIFT:" + account_key))).pad_zeros(10)
 	_active_economy_key = account_key
+	_clamp_active_profile_cash()
 	grant_main_profile_starter_package(account_key)
 	var account_safety: Dictionary = safety_accounts.get(account_key, {})
 	safety_accounts[account_key] = account_safety
@@ -753,7 +755,11 @@ func grant_main_profile_starter_package(account_key: String = "") -> void:
 	if not already_has_building:
 		properties.append(building)
 		settings["owned_properties"] = properties
-		wallet_cash += NightriftEconomy.MAIN_PROFILE_STARTER_CREDITS
+		var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+		var world_room := get_remaining_global_cash_supply()
+		var starter_credit_grant := mini(NightriftEconomy.MAIN_PROFILE_STARTER_CREDITS, mini(profile_room, world_room))
+		wallet_cash += starter_credit_grant
+		building["starter_credits_granted"] = starter_credit_grant
 	settings["profile_resources"] = NightriftEconomy.MAIN_PROFILE_RESOURCE_PACK.duplicate()
 	account["wallet_cash"] = wallet_cash
 	account["bank_balance"] = bank_balance
@@ -857,9 +863,48 @@ func get_total_cash_supply() -> int:
 	return NightriftEconomy.TOTAL_CASH_SUPPLY
 
 
+func get_total_cash_in_circulation() -> int:
+	var total := 0
+	for account_key in economy_accounts:
+		if String(account_key) == _active_economy_key:
+			continue
+		var account_value: Variant = economy_accounts[account_key]
+		if typeof(account_value) != TYPE_DICTIONARY:
+			continue
+		var account: Dictionary = account_value
+		var account_cash := maxi(0, int(account.get("wallet_cash", 0)))
+		var account_bank := maxi(0, int(account.get("bank_balance", 0)))
+		var remaining := NightriftEconomy.TOTAL_CASH_SUPPLY - total
+		if remaining <= 0:
+			return NightriftEconomy.TOTAL_CASH_SUPPLY
+		total += mini(remaining, account_cash)
+		remaining = NightriftEconomy.TOTAL_CASH_SUPPLY - total
+		if remaining <= 0:
+			return NightriftEconomy.TOTAL_CASH_SUPPLY
+		total += mini(remaining, account_bank)
+		if total >= NightriftEconomy.TOTAL_CASH_SUPPLY:
+			return NightriftEconomy.TOTAL_CASH_SUPPLY
+	var remaining_active := NightriftEconomy.TOTAL_CASH_SUPPLY - total
+	total += mini(remaining_active, maxi(0, wallet_cash))
+	remaining_active = NightriftEconomy.TOTAL_CASH_SUPPLY - total
+	total += mini(remaining_active, maxi(0, bank_balance))
+	return total
+
+
+func get_remaining_global_cash_supply() -> int:
+	return maxi(0, NightriftEconomy.TOTAL_CASH_SUPPLY - get_total_cash_in_circulation())
+
+
+func _clamp_active_profile_cash() -> void:
+	wallet_cash = clampi(wallet_cash, 0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH)
+	var bank_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash)
+	bank_balance = clampi(bank_balance, 0, bank_room)
+
+
 func add_wallet_cash(amount: int) -> int:
-	var available := maxi(0, NightriftEconomy.TOTAL_CASH_SUPPLY - wallet_cash - bank_balance)
-	var credited := mini(maxi(0, amount), available)
+	var profile_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - wallet_cash - bank_balance)
+	var world_room := get_remaining_global_cash_supply()
+	var credited := mini(maxi(0, amount), mini(profile_room, world_room))
 	wallet_cash += credited
 	save_game()
 	return credited
@@ -1203,6 +1248,7 @@ func load_game() -> bool:
 	karma_score = clampi(int(d.get("karma_score", 0)), -1000, 1000)
 	wallet_cash = maxi(0, int(d.get("wallet_cash", NightriftEconomy.STARTING_WALLET_CASH)))
 	bank_balance = maxi(0, int(d.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
+	_clamp_active_profile_cash()
 	bank_account_id = String(d.get("bank_account_id", ""))
 	settings["owned_properties"] = d.get("owned_properties", settings.get("owned_properties", [])).duplicate(true)
 	_active_economy_key = String(d.get("active_economy_key", "guest")).strip_edges().to_lower()
