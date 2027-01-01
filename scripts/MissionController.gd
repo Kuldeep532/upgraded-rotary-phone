@@ -266,6 +266,14 @@ func register_mission_action(action_id: String) -> bool:
 		"flight": "Flight objective complete. Land safely and reach the gold marker.",
 		"teleport": "Guardian movement complete. Reach the gold marker to continue.",
 		"repair": "Repair objective complete. Check the marked equipment to continue.",
+		"delivery": "Supply pickup complete. Take the cargo to the marked hand-over point.",
+		"search": "Search check complete. Follow the verified clue route to continue.",
+		"observation": "Observation recorded. Continue to the next marked survey point.",
+		"wildlife": "Wildlife observation recorded. Keep your distance and continue along the safe route.",
+		"survival": "Survival supply action complete. Continue to the marked safe point.",
+		"exploration": "Exploration check complete. Follow the discovery marker to continue.",
+		"construction": "Field engineering service complete. Check the marked work area.",
+		"evacuation": "Evacuation check complete. Continue to the assembly point and account for the group.",
 		"interact": "Field interaction complete. Follow the mission marker to continue."
 	}
 	feedback.emit(String(completion_messages.get(required_action, "Objective action complete. Follow the mission marker to continue.")), true)
