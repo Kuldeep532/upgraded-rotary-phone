@@ -444,7 +444,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 		generated.append(task)
 		scene_task_map[scene_id] = task_id
 
-	var base_template := get_template(mission_type)
+	var base_template: Dictionary = TASK_TEMPLATES.get(template_id, TASK_TEMPLATES["general"]).duplicate(true)
+	base_template["id"] = template_id
 	var generated_steps: Array = []
 	for task in generated:
 		generated_steps.append(String(task.get("objective", "")))
