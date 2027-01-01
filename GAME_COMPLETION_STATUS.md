@@ -304,3 +304,13 @@ The checklist is a manual verification plan, not a report of tests already passe
 - The current City Field Supply Shop remains the actual checkout for those four functional items. The generated shelves are still display stock; they do not yet have an individual counter, per-building stock depletion or separate checkout. Do not describe every displayed shelf item as independently purchasable.
 - NIGHTRIFT Credits are local profile currency in offline play. Online account saves are backed up, but the economy is not protected by a server-authoritative transaction ledger; do not claim cross-device anti-cheat or globally synchronized shop stock.
 - Source changes only. No Godot compilation, Android export or in-device purchase/reward test was run.
+
+
+## Tactical Supply Store interface — 1 January 2027
+
+- Replaced the plain text purchase list with a compact tactical-store layout: credit balance panel, individual item cards, item descriptions, displayed price and current bag quantity.
+- Added clearly labelled BUY 1 and BUY 5 actions. The five-item action is disabled when the current credit balance or inventory stack limit cannot cover the purchase.
+- Added a direct SUPPLY STORE entry to the in-game Quick Actions drawer, so players can open the store without navigating through the inventory first. Checkout still correctly rejects purchases outside the city.
+- Purchase quantity now flows through the existing purchase handler and save/rollback logic; it does not bypass credit or inventory limits.
+- This is an original NIGHTRIFT interface using a tactical action-game visual language, not a copied Call of Duty screen or branding.
+- Per-building checkout, persistent shop-specific stock depletion, and individual shelf stock purchase remain separate unfinished work. No Godot compilation, Android export or device test was run.
