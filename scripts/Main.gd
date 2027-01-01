@@ -18,6 +18,7 @@ var _last_narration_text: String = ""
 var _mobile_move_axis := Vector2.ZERO
 var _mobile_move_elapsed: float = 0.0
 var _mission_sprint_elapsed: float = 0.0
+var _mission_vehicle_elapsed: float = 0.0
 var _free_vehicle_finish_announced: bool = false
 var _last_vehicle_checkpoint: int = 0
 var _presence_elapsed: float = 0.0
@@ -78,14 +79,23 @@ func _process(delta: float) -> void:
 		world.consume_endless_region_change()
 		_mobile_move_elapsed += delta
 		if mission.required_action_for_current_scene() == "sprint" and not mission.is_required_action_complete():
-			if _mobile_move_axis.length() >= 0.92 and world.last_move_succeeded:
+			if _mobile_move_axis.length() >= 0.92 and world.last_move_succeeded and not world.is_boarded_vehicle_active():
 				_mission_sprint_elapsed += delta
 				if _mission_sprint_elapsed >= 3.5 and mission.register_mission_action("sprint"):
 					_mission_sprint_elapsed = 0.0
 			else:
 				_mission_sprint_elapsed = 0.0
-		elif mission.required_action_for_current_scene() != "sprint":
+		elif mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
+			if world.is_boarded_vehicle_active() and _mobile_move_axis.length() >= 0.35 and world.last_move_succeeded:
+				_mission_vehicle_elapsed += delta
+				if _mission_vehicle_elapsed >= 4.0 and mission.register_mission_action("vehicle"):
+					_mission_vehicle_elapsed = 0.0
+					hud.show_feedback("Driving objective complete. Continue to the marked destination.", true, 4.0)
+			else:
+				_mission_vehicle_elapsed = 0.0
+		else:
 			_mission_sprint_elapsed = 0.0
+			_mission_vehicle_elapsed = 0.0
 		if world.last_move_succeeded:
 			_recent_blocked_moves = 0
 			if world.is_free_vehicle_mode_active():
@@ -1258,7 +1268,9 @@ func _on_choice(index: int) -> void:
 		hud.announce_action("Vehicle required. Board a nearby ranger vehicle and drive to the gold mission marker.")
 		return
 	if required_travel == "vehicle" and mission.required_action_for_current_scene() == "vehicle" and not mission.is_required_action_complete():
-		mission.register_mission_action("vehicle")
+		hud.show_feedback("Drive the vehicle along the route for a few seconds before choosing to continue.", false, 5.0)
+		hud.announce_action("Driving task incomplete. Stay in the vehicle and drive along the marked route.")
+		return
 	if required_travel == "teleport" and not world.has_completed_scene_teleport():
 		hud.show_feedback("This mission requires the authorised Guardian teleport. Use it to reach the marked landing point.", false, 5.0)
 		hud.announce_action("Teleport required. Use your authorised Guardian teleport to reach the marked landing point.")
@@ -1268,7 +1280,7 @@ func _on_choice(index: int) -> void:
 		hud.announce_action("Aircraft required. Wait for the rescue aircraft and use the vehicle action to take the airlift to the marked landing point.")
 		return
 	var scene_id := mission.current_scene_id()
-	var is_water_jump := (scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0
+	var is_water_jump := mission.required_action_for_current_scene() == "swim" or ((scene_id == "p3" or scene_id == "p4" or scene_id == "p8" or scene_id == "s_water_crossing") and index == 0)
 	if is_water_jump:
 		_swim_action_busy = true
 		mission.paused = true
