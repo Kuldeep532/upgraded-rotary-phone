@@ -784,6 +784,7 @@ func _on_online_account_authenticated(profile: Dictionary) -> void:
 
 func _on_play_offline_requested() -> void:
 	_stop_team_voice()
+	_offline_squad_active = false
 	_team_mission_active = false
 	if world != null:
 		world.set_team_mission_active(false)
@@ -1662,7 +1663,9 @@ func _on_story_failed(result: Dictionary) -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
 	if _team_mission_active:
-		hud.finish_team_mission(false)
+		if not _offline_squad_active:
+			hud.finish_team_mission(false)
+		_offline_squad_active = false
 		_team_mission_active = false
 		world.set_team_mission_active(false)
 	_stop_team_voice()
