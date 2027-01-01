@@ -13,10 +13,10 @@ const CITY_ARCHETYPES := [
 ]
 
 const BUILDING_TEMPLATES := [
-	{"id":"korba_richest_landmark","floors":5,"role":"single ultra-luxury private river-island estate","spawn_rule":"one_unique_korba_landmark_only","purchase_price_credits":100000000000000,"wealth_tier":"richest_property_in_game","features":["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],"lod":"one_active_floor_band"},
-	{"id":"skyline_tower_100","floors":100,"role":"hospital, offices or vertical residence","spawn_rule":"rare skyline anchor","features":["express lifts","service core","rooftop landing deck"]},
-	{"id":"civic_tower_28","floors":28,"role":"city services, hotel or apartments","spawn_rule":"district landmark"},
-	{"id":"residential_block_15","floors":15,"role":"apartments, clinic or education centre","spawn_rule":"normal dense district"},
+	{"id":"korba_richest_landmark","floors":12,"role":"single ultra-luxury private river-island estate","spawn_rule":"one_unique_korba_landmark_only","purchase_price_credits":100000000000000,"wealth_tier":"richest_property_in_game","features":["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],"lod":"one_active_floor_band","unique_floor_zones":["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck"]},
+	{"id":"skyline_tower_8","floors":8,"role":"hospital, offices or vertical residence","spawn_rule":"rare skyline anchor","features":["express lifts","service core","rooftop landing deck"]},
+	{"id":"civic_tower_6","floors":6,"role":"city services, hotel or apartments","spawn_rule":"district landmark"},
+	{"id":"residential_block_4","floors":4,"role":"apartments, clinic or education centre","spawn_rule":"normal dense district"},
 	{"id":"street_building_2","floors":2,"role":"shops, homes, workshops and small temples","spawn_rule":"common street frontage"}
 ]
 
@@ -102,7 +102,7 @@ static func world_pack(seed_value: int, region: Dictionary, mission_sequence: in
 			"owner_roles": ["primary_owner", "guardian"],
 			"public_ownership_transfer": false,
 			"floor_streaming_required": true,
-			"floor_count": 5,
+			"floor_count": 12,
 			"purchase_price_credits": 100000000000000,
 			"wealth_tier": "richest_property_in_game",
 			"purchase_required": true,
