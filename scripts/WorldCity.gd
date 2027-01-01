@@ -4413,6 +4413,17 @@ func get_active_shop_stock() -> Array[Dictionary]:
 					saved_items[item_id] = entry.duplicate(true)
 			_city_shop_stock_by_id[building_id] = saved_items
 			GameManager.save_city_shop_stock(building_id, saved_items)
+	var shelf_data: Dictionary = _city_shop_stock_by_id.get(building_id, {}).duplicate(true)
+	var normalized_unique_stock := false
+	for stock_id in shelf_data:
+		var stock_item: Dictionary = shelf_data[stock_id]
+		var stock_definition := NightriftEconomy.shop_item(String(stock_id))
+		if bool(stock_definition.get("unique", false)) and int(stock_item.get("quantity", 0)) > 1:
+			stock_item["quantity"] = 1
+			shelf_data[stock_id] = stock_item
+			normalized_unique_stock = true
+	if normalized_unique_stock and GameManager.save_city_shop_stock(building_id, shelf_data):
+		_city_shop_stock_by_id[building_id] = shelf_data
 	var guaranteed_tools: Array[String] = []
 	match kind:
 		"ranger_lodge":
