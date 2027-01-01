@@ -581,6 +581,18 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			objective = "Reach the marked location, complete the assigned field objective and confirm the result."
 
 		var required_action := String(scene.get("required_action", "")).to_lower().strip_edges()
+		# Normalize authored aliases to the exact action names consumed by Main.gd.
+		# Otherwise a task can appear supported while its live gameplay tracker
+ 		# watches for a different action name.
+		var authored_action := required_action
+		var action_aliases := {
+			"water": "swim",
+			"swimming": "swim",
+			"attack": "combat",
+			"fire": "combat",
+			"service": "repair"
+		}
+		required_action = String(action_aliases.get(required_action, required_action))
 		var travel_mode := _normalize_travel_mode(scene)
 		var context := (objective + " " + String(scene.get("text", ""))).to_lower()
 		var task_kind := _task_kind_for_scene(context, required_action, travel_mode, template_id)
@@ -639,6 +651,8 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 			"objective": objective,
 			"location": task_location,
 			"required_action": required_action,
+			"authored_action": authored_action,
+			"action_was_normalized": authored_action != required_action,
 			"completion_route": completion_route_for(required_action),
 			"action_binding": required_action,
 			"mapping_status": "mapped_action" if not required_action.is_empty() else "mapped_mission_flow",
