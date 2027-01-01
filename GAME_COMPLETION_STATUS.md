@@ -167,3 +167,13 @@ The next stage is the user-led testing pass:
 - The Supabase table and its three owner-only RLS policies were checked after migration. Runtime Godot sign-in, restore, upload and offline-reconnect behaviour have not been exercised; no build or gameplay test was run.
 - Remaining before claiming full online synchronization: runtime validation on-device, robust conflict handling for simultaneous multi-device sessions, and server-authoritative validation of economy and mission rewards. The current cloud save is a private backup snapshot, not an anti-cheat ledger.
 - The requested Call of Duty-style island survival/battle-royale mode is not yet a playable menu mode. Its match timer, island boundary, shrinking safe area, transport/extraction availability and quit/resume rules still need full integration. Do not treat the island task templates as completion of that mode.
+
+
+
+## Free exploration and physical regional map routes — 1 January 2027
+
+- Start Game still places the player at the safe Base Camp and creates an active operation immediately. The player is not required to remain at Base Camp or begin the objective there; free exploration is available while the mission marker remains active.
+- Replaced instant region-coordinate relocation from the world map with route planning. North/South/East/West set a destination near the neighbouring region boundary; the player must physically walk, run or drive across the boundary. The world region changes through normal movement/chunk generation.
+- Return to Base Camp now sets a physical return route instead of moving the player instantly. Arrival clears the active route.
+- Updated map control names and accessibility descriptions so the buttons clearly plan routes rather than performing instant travel. Updated the Main handler and player guide with route guidance.
+- Runtime pathfinding, map overlay interaction and actual device gameplay have not been validated. The map is still a terminal-based regional route planner with directional choices and spoken/text guidance, not a fully drawn geographic atlas with roads, transit timetables or turn-by-turn GPS-style pathfinding. No build or tests were run.
