@@ -834,7 +834,28 @@ func get_property_status_score() -> int:
 	return int(floor(sqrt(float(get_property_net_worth()))))
 
 
+func is_offline_survivor_mode() -> bool:
+	return GameModePolicy.is_offline_survivor_mode(settings)
+
+
+func can_start_offline_survivor_mission() -> bool:
+	return GameModePolicy.can_start_mission(settings)
+
+
+func record_offline_survivor_mission_start() -> void:
+	GameModePolicy.record_mission_start(settings)
+	save_game()
+
+
+func get_offline_survivor_missions_remaining() -> int:
+	return GameModePolicy.missions_remaining(settings)
+
+
 func purchase_property(property_id: String, city: String = "Korba") -> bool:
+	# Local Survivor saves cannot create shared-looking ownership records.
+	# Purchases are reserved for authenticated online play.
+	if is_offline_survivor_mode():
+		return false
 	var offer: Dictionary = {}
 	for item in get_property_catalog(city):
 		if String(item.get("id", "")) == property_id:
