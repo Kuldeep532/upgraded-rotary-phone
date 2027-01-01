@@ -54,13 +54,18 @@ const BUILDING_TYPES := [
 	{"id":"greenhouse","name":"Greenhouse","wall":Color(0.48,0.62,0.52),"trim":Color(0.2,0.32,0.24),"sign":Color(0.26,0.5,0.28),"floors":1,"furniture":"school"},
 	{"id":"water_treatment","name":"Water Treatment Plant","wall":Color(0.5,0.62,0.65),"trim":Color(0.2,0.3,0.34),"sign":Color(0.14,0.5,0.66),"floors":2,"furniture":"garage"},
 	{"id":"recycling_centre","name":"Recycling Centre","wall":Color(0.48,0.56,0.46),"trim":Color(0.2,0.28,0.2),"sign":Color(0.24,0.58,0.28),"floors":1,"furniture":"garage"},
-	{"id":"emergency_shelter","name":"Emergency Shelter","wall":Color(0.58,0.62,0.56),"trim":Color(0.24,0.3,0.24),"sign":Color(0.18,0.46,0.34),"floors":2,"furniture":"medical"}
+	{"id":"emergency_shelter","name":"Emergency Shelter","wall":Color(0.58,0.62,0.56),"trim":Color(0.24,0.3,0.24),"sign":Color(0.18,0.46,0.34),"floors":2,"furniture":"medical"},
+	{"id":"residential_15","name":"Fifteen Floor Residence","wall":Color(0.42,0.52,0.59),"trim":Color(0.18,0.28,0.34),"sign":Color(0.18,0.48,0.58),"floors":15,"furniture":"home"},
+	{"id":"civic_28","name":"Twenty Eight Floor Civic Tower","wall":Color(0.48,0.55,0.62),"trim":Color(0.2,0.28,0.34),"sign":Color(0.18,0.42,0.58),"floors":28,"furniture":"office"},
+	{"id":"skyline_100","name":"Hundred Floor Skyline Tower","wall":Color(0.34,0.48,0.58),"trim":Color(0.16,0.26,0.34),"sign":Color(0.16,0.56,0.68),"floors":100,"furniture":"office"},
+	{"id":"mega_citadel_1000","name":"The Thousandfold Horizon","wall":Color(0.28,0.4,0.52),"trim":Color(0.12,0.2,0.3),"sign":Color(0.18,0.62,0.78),"floors":1000,"furniture":"office"}
 ]
 
 static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, requested_type: String = "", width: float = 10.0, depth: float = 9.0, height: float = 14.0) -> Dictionary:
 	var data: Dictionary = _choose_type(rng, requested_type)
-	var floors := clampi(int(data.get("floors", 1)), 1, 4)
+	var floors := clampi(int(data.get("floors", 1)), 1, 1000)
 	var actual_height := maxf(height, float(floors) * 3.4 + 1.5)
+	var facade_step := maxi(1, ceili(float(floors) / 24.0))
 	var wall_colour: Color = data.get("wall", Color(0.45, 0.48, 0.5))
 	var trim_colour: Color = data.get("trim", Color(0.2, 0.24, 0.27))
 	var sign_colour: Color = data.get("sign", Color(0.15, 0.32, 0.3))
@@ -78,7 +83,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 	_add_box(parent, Vector3(width * 0.48, 0.65, wall_thickness), wall_colour, origin + Vector3(0.0, actual_height - 0.32, -half_d))
 	_add_box(parent, Vector3(width + 0.45, 0.32, depth + 0.45), trim_colour, origin + Vector3(0.0, actual_height + 0.16, 0.0))
 	_add_box(parent, Vector3(width + 0.2, 0.3, 0.28), trim_colour, origin + Vector3(0.0, actual_height + 0.32, -half_d))
-	for floor_index in range(floors):
+	for floor_index in range(0, floors, facade_step):
 		var y := 1.75 + float(floor_index) * 3.35
 		for side in [-1.0, 1.0]:
 			_add_box(parent, Vector3(width * 0.22, 1.25, 0.1), Color(0.13, 0.25, 0.32), origin + Vector3(side * width * 0.31, y, -half_d - 0.07))
@@ -101,7 +106,7 @@ static func build(parent: Node3D, rng: RandomNumberGenerator, origin: Vector3, r
 		_add_box(parent, Vector3(0.36, 0.42, 0.36), Color(0.15, 0.34, 0.18), origin + Vector3(side * (half_w + 0.9), 0.62, -half_d + 0.4))
 	_add_box(parent, Vector3(1.8, 0.18, 0.48), trim_colour, origin + Vector3(0.0, 0.62, -half_d - 2.1))
 	_add_box(parent, Vector3(1.8, 0.18, 0.12), trim_colour, origin + Vector3(0.0, 0.95, -half_d - 2.3))
-	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"entrance":origin + Vector3(0.0, 0.0, -half_d - 1.0),"radius":maxf(width, depth) * 0.5 + 1.0,"width":width,"depth":depth,"height":actual_height,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home")),"floors":floors,"inventory":generated_inventory,"inventory_units":int(generated_inventory.get("total_units", 0)),"mission":building_mission}
+	return {"position":origin + Vector3(0.0, actual_height * 0.5, 0.0),"entrance":origin + Vector3(0.0, 0.0, -half_d - 1.0),"radius":maxf(width, depth) * 0.5 + 1.0,"width":width,"depth":depth,"height":actual_height,"name":String(data.get("name", "Building")),"building_type":String(data.get("id", "home")),"floors":floors,"facade_floor_step":facade_step,"streamed_floor_bands":ceili(float(floors) / float(facade_step)),"inventory":generated_inventory,"inventory_units":int(generated_inventory.get("total_units", 0)),"mission":building_mission}
 
 static func _build_temple_exterior(parent: Node3D, origin: Vector3, width: float, depth: float, height: float, trim_colour: Color, sign_colour: Color) -> void:
 	# Compact, original temple silhouette: stepped tower, small dome, bell and lamps.
@@ -178,7 +183,18 @@ static func _build_type_signature(parent: Node3D, origin: Vector3, width: float,
 			_add(parent, deck_line, trim_colour, origin + Vector3(0.0, float(level) * 3.0, 0.0))
 
 static func type_for_index(index: int, seed_value: int = 0) -> String:
-	return String(BUILDING_TYPES[posmod(index + seed_value, BUILDING_TYPES.size())].get("id", "home"))
+	# Landmark towers are deliberately rare. Ordinary blocks stay small; the
+	# mega-tower is selected only at a sparse deterministic landmark interval.
+	var key := abs(index + seed_value * 31)
+	if posmod(key, 997) == 0:
+		return "mega_citadel_1000"
+	if posmod(key, 173) == 0:
+		return "skyline_100"
+	if posmod(key, 79) == 0:
+		return "civic_28"
+	if posmod(key, 37) == 0:
+		return "residential_15"
+	return String(BUILDING_TYPES[posmod(key, BUILDING_TYPES.size() - 4)].get("id", "home"))
 
 static func _choose_type(rng: RandomNumberGenerator, requested_type: String) -> Dictionary:
 	if requested_type != "":
@@ -203,7 +219,7 @@ static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: Strin
 	var item_count := rng.randi_range(5, 9) + mini(3, maxi(0, floors - 1))
 	for index in range(item_count):
 		var item_name := String(selected_pool[rng.randi_range(0, selected_pool.size() - 1)])
-		var quantity := rng.randi_range(1, 8) * maxi(1, floors)
+		var quantity := rng.randi_range(1, 8) * clampi(floors, 1, 12)
 		stock.append({"item":item_name,"visual_id":item_name.to_snake_case(),"quantity":quantity})
 		total_units += quantity
 	return {"category":furniture_kind,"items":stock,"total_units":total_units}
