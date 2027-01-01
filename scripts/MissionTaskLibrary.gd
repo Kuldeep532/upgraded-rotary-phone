@@ -38,6 +38,18 @@ const TASK_TEMPLATES := {
 		"required_action": "",
 		"travel_mode": "walk"
 	},
+	"swimming": {
+		"family": "swimming",
+		"steps": ["Reach the safe entry point and check the current and exit.", "Swim through the marked water route using the live swimming sequence.", "Reach the far bank and continue to the mission marker."],
+		"required_action": "swim",
+		"travel_mode": "walk"
+	},
+	"survival": {
+		"family": "survival",
+		"steps": ["Check health, food, clean water and weather conditions.", "Collect or prepare the supplies needed for the current hazard.", "Reach a safe shelter and confirm the team is ready to continue."],
+		"required_action": "",
+		"travel_mode": "walk"
+	},
 	"repair": {
 		"family": "repair",
 		"steps": ["Reach the equipment and inspect the fault.", "Use the approved tools or coordinate the specialist repair.", "Test the equipment and confirm service is restored."],
@@ -146,8 +158,12 @@ static func template_id_for(mission_type: String) -> String:
 		return "teleport"
 	if _has_any(value, ["flight", "canopy rescue", "rooftop rescue", "sky rescue"]):
 		return "flight"
+	if _has_any(value, ["swimming", "swim challenge", "swim across", "underwater crossing"]):
+		return "swimming"
 	if _has_any(value, ["river crossing", "flood", "ferry", "water rescue", "waterway", "riverbank", "lagoon", "coastal", "boat"]):
 		return "water"
+	if _has_any(value, ["survival", "shelter", "food supplies", "clean water supply", "storm camp"]):
+		return "survival"
 	if _has_any(value, ["evacuation", "shelter support", "safe-return", "safe return", "crowd guidance"]):
 		return "evacuation"
 	if _has_any(value, ["rescue", "lost hiker", "missing child", "stranded", "reunion", "patient transport"]):
