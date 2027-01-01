@@ -699,8 +699,8 @@ func bind_economy_to_account(account_username: String) -> void:
 		bank_account_id = ""
 		settings["owned_properties"] = []
 	if account_key == "kuldeep" and settings.get("owned_properties", []).is_empty():
-		wallet_cash = maxi(wallet_cash, 250000000)
-		bank_balance = maxi(bank_balance, 2500000000)
+		wallet_cash = maxi(wallet_cash, NightriftEconomy.CREATOR_INITIAL_WEALTH / 10)
+		bank_balance = maxi(bank_balance, NightriftEconomy.CREATOR_INITIAL_WEALTH * 9 / 10)
 		settings["owned_properties"] = [
 			{"id":"creator-bank-korba","catalog_id":"bank","name":"NIGHTRIFT Creator Bank","kind":"business","city":"Korba","price":850000,"owned":true,"owner":"kuldeep"},
 			{"id":"creator-land-korba","catalog_id":"estate","name":"Hasdeo Riverside Land","kind":"land","city":"Korba","price":420000,"owned":true,"owner":"kuldeep"},
@@ -773,6 +773,13 @@ func purchase_property(property_id: String, city: String = "Korba") -> bool:
 	offer["catalog_id"] = property_id
 	offer["owned"] = true
 	offer["owner"] = _active_economy_key
+	offer["co_ownership"] = {
+		"creator_username": "kuldeep",
+		"creator_share": NightriftEconomy.CREATOR_PROPERTY_SHARE,
+		"player_username": _active_economy_key,
+		"player_share": 1.0 - NightriftEconomy.CREATOR_PROPERTY_SHARE,
+		"note": "Shared in-game ownership. This does not affect karma or right-and-wrong choices."
+	}
 	var owned_properties := get_owned_properties()
 	owned_properties.append(offer)
 	settings["owned_properties"] = owned_properties
@@ -782,6 +789,17 @@ func purchase_property(property_id: String, city: String = "Korba") -> bool:
 		"bank_account_id": bank_account_id,
 		"owned_properties": owned_properties.duplicate(true)
 	}
+	# Half of each player purchase is credited to the creator's in-game bank.
+	# This is local-game accounting only; it never charges real money.
+	if _active_economy_key != "kuldeep":
+		var creator_account: Dictionary = economy_accounts.get("kuldeep", {
+			"wallet_cash": NightriftEconomy.CREATOR_INITIAL_WEALTH / 10,
+			"bank_balance": NightriftEconomy.CREATOR_INITIAL_WEALTH * 9 / 10,
+			"bank_account_id": "NR-CREATOR"
+		})
+		var creator_revenue := int(floor(float(price) * NightriftEconomy.CREATOR_PURCHASE_REVENUE_SHARE))
+		creator_account["bank_balance"] = int(creator_account.get("bank_balance", 0)) + creator_revenue
+		economy_accounts["kuldeep"] = creator_account
 	save_game()
 	return true
 
