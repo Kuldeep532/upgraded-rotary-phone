@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 		world.consume_endless_region_change()
 		_mobile_move_elapsed += delta
 		if mission.required_action_for_current_scene() == "sprint" and not mission.is_required_action_complete():
-			if _mobile_move_axis.length() >= 0.92 and world.last_move_succeeded and not world.is_boarded_vehicle_active():
+			if _mobile_move_axis.length() >= 0.92 and world.last_move_succeeded and not world.is_boarded_vehicle_active() and not world.is_guardian_flight_active():
 				_mission_sprint_elapsed += delta
 				if _mission_sprint_elapsed >= 3.5 and mission.register_mission_action("sprint"):
 					_mission_sprint_elapsed = 0.0
@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 					audio.play_cue("rescue_success")
 					var elapsed_seconds := int(vehicle_status.get("elapsed", 0.0))
 					hud.announce_action("You completed the %s in %d minutes and %d seconds." % [String(vehicle_status.get("label", "race")), int(elapsed_seconds / 60.0), elapsed_seconds % 60])
-			elif _mobile_move_elapsed >= (0.44 if reader_mode else 0.32):
+			elif _mobile_move_elapsed >= (0.44 if reader_mode else 0.32) and not world.is_guardian_flight_active():
 				audio.play_movement_step(world.get_footstep_surface(), movement_pace)
 				_mobile_move_elapsed = 0.0
 		else:
