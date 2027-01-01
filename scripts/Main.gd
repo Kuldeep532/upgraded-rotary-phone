@@ -7,6 +7,7 @@ var _ceremony_world_was_active: bool = false
 var mission: MissionController
 var hud: MobileHUD
 var audio: ProceduralAudio
+var performance_governor: MobilePerformanceGovernor
 var team_voice
 var live_announcer: LiveAnnouncer
 var kitten_tts: TTSBackend
@@ -233,6 +234,11 @@ func _ready() -> void:
 	world = WorldCity.new()
 	world.name = "WorldCity"
 	hud.view_vp.add_child(world)
+	performance_governor = MobilePerformanceGovernor.new()
+	performance_governor.name = "MobilePerformanceGovernor"
+	add_child(performance_governor)
+	performance_governor.profile_changed.connect(_on_performance_profile_changed)
+	world.set_performance_profile(performance_governor.profile)
 	blind_gestures.setup(hud, world, audio)
 
 	hud.view_container.gui_input.connect(world.on_view_input)
@@ -723,11 +729,20 @@ func _on_profile_completion_requested() -> void:
 	account_gate.open_profile_completion(_online_profile)
 
 
+func _on_performance_profile_changed(profile: String, message: String) -> void:
+	if world != null:
+		world.set_performance_profile(profile)
+	if hud != null and mission != null and mission.active and not mission.paused:
+		hud.show_feedback(message, true, 4.0)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and hud != null:
 		hud.handle_system_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_application_paused = true
+		if performance_governor != null:
+			performance_governor.set_app_active(false)
 		if team_voice != null:
 			team_voice.stop_transmitting()
 		audio.stop_ambience()
@@ -740,6 +755,8 @@ func _notification(what: int) -> void:
 		GameManager.set_clock_running(false)
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_application_paused = false
+		if performance_governor != null:
+			performance_governor.set_app_active(true)
 		var still_blocked := hud != null and hud._blocked
 		live_announcer.set_paused(still_blocked)
 		if mission != null:
