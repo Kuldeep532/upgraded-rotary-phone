@@ -14,6 +14,18 @@ const VISIBLE_FLOOR_BANDS := 48
 static func can_access(owner_role: String) -> bool:
 	return owner_role in ["primary_owner", "guardian"]
 
+
+static func floor_template_for(floor_index: int, seed_value: int = 1) -> Dictionary:
+	var floor_number := clampi(floor_index, 1, FLOOR_COUNT)
+	var zones := ["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"]
+	return {
+		"floor": floor_number,
+		"zone": String(zones[posmod(floor_number - 1, zones.size())]),
+		"layout_template": "global_royal_floor_template_v2",
+		"layout": ProceduralBuildingFurnisher.generate_tower_floor_layout(floor_number, 18.0, 18.0, seed_value + floor_number),
+		"streaming_window": MAX_ACTIVE_FLOOR_BANDS
+	}
+
 static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0.0), seed_value: int = 1) -> Dictionary:
 	var existing := parent.get_node_or_null("KorbaRiverLandmark")
 	if existing != null:
@@ -33,7 +45,9 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"unique_landmark": true,
 			"floor_streaming_required": true,
 			"interior_template": "luxury_floor_shared_v1",
-			"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, 1)
+			"floor_template_preview": floor_template_for(1, 1),
+			"floor_zone_cycle": ["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"],
+			"final_building_state": true
 		}
 
 	var root := Node3D.new()
@@ -136,7 +150,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"river": "Hasdeo",
 		"floor_streaming_required": true,
 		"interior_template": "global_royal_floor_template_v2",
-		"floor_template_preview": ProceduralBuildingFurnisher.generate_tower_floor_layout(1, 18.0, 18.0, seed_value),
+		"floor_template_preview": floor_template_for(1, seed_value),
 		"floor_profile_preview": ProceduralBuildingFurnisher.tower_floor_profile(1),
 		"stream_window_size": 1,
 		"playable_floor_count": FLOOR_COUNT,
