@@ -9,7 +9,15 @@ class TouchVirtualJoystick extends Control:
 	var _touch_index := -1
 	var _mouse_active := false
 
-	func _ready() -> void:
+	func set_performance_profile(profile_name: String) -> void:
+	if view_vp == null:
+		return
+	# Keep the original geometry and materials; scale only the internal 3D
+	# render target when the phone is under sustained load.
+	view_vp.size = Vector2i(960, 540) if profile_name == "cool" else Vector2i(1280, 720)
+
+
+func _ready() -> void:
 		custom_minimum_size = Vector2(168.0, 168.0)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		queue_redraw()
@@ -599,8 +607,8 @@ func _build() -> void:
 	view_vp.own_world_3d = true
 	view_vp.transparent_bg = false
 	view_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
-	view_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	view_vp.size = Vector2i(1920, 1080)
+	view_vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	view_vp.size = Vector2i(1280, 720)
 	view_container.add_child(view_vp)
 	add_child(view_container)
 	view_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
