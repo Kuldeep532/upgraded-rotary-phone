@@ -5,10 +5,10 @@ extends RefCounted
 
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
-const FLOOR_COUNT := 48
+const FLOOR_COUNT := 1000
 const MAX_ACTIVE_FLOOR_BANDS := 1
 const VISUAL_HEIGHT := 144.0
-const VISIBLE_FLOOR_BANDS := 48
+const VISIBLE_FLOOR_BANDS := 20
 
 
 static func floor_template_for(floor_index: int, seed_value: int = 1) -> Dictionary:
@@ -36,6 +36,9 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"purchase_available": false,
 			"unique_landmark": true,
 			"floor_streaming_required": true,
+			"interior_enabled": false,
+			"playable_floor_count": 0,
+			"interior_status": "disabled_until_floor_streaming_is_implemented",
 			"interior_template": "luxury_floor_shared_v1",
 			"floor_template_preview": floor_template_for(1, 1),
 			"floor_zone_cycle": ["grand_lobby","executive_residence","indoor_garden","private_gallery","sky_lounge","observation_deck","world_command_centre","research_atrium","wellness_garden","sky_marina"],
