@@ -330,6 +330,13 @@ func reload_rescue_tool_loadout() -> void:
 	_load_rescue_tool_loadout()
 
 
+func reload_city_building_missions() -> void:
+	_city_completed_buildings.clear()
+	_city_district_center = Vector2i(999999, 999999)
+	if current == "city" and not _inside_building:
+		_ensure_city_district(true)
+
+
 func get_weapon_loadout() -> Dictionary:
 	var items: Array[Dictionary] = []
 	for weapon_name in _owned_weapons:
