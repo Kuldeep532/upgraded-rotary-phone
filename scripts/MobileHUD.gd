@@ -1114,8 +1114,29 @@ func show_scene(info: Dictionary) -> void:
 		var stage_total := maxi(stage_number, int(info.get("mission_task_count", info.get("mission_stage_count", stage_number))))
 		var stage_line := operation_label + " | OBJECTIVE " + str(stage_number) + " OF " + str(stage_total)
 		var task_kind := String(active_task.get("kind", ""))
-		var task_label := task_kind.replace("_", " ").to_upper()
-		_current_objective_display = mission_title + "\n" + stage_line + (("\n" + task_label) if not task_label.is_empty() else "") + "\n" + objective_text
+		var task_names := {
+			"combat": "COMBAT",
+			"sprint": "RUNNING ROUTE",
+			"flight": "AERIAL MOVEMENT",
+			"teleport": "GUARDIAN MOVEMENT",
+			"airlift": "AIRCRAFT ROUTE",
+			"vehicle": "DRIVING",
+			"water": "WATER CROSSING",
+			"rescue": "RESCUE",
+			"extraction": "EXTRACTION",
+			"search": "SEARCH",
+			"repair": "REPAIR",
+			"delivery": "SUPPLY DELIVERY",
+			"observation": "RECONNAISSANCE",
+			"wildlife": "WILDLIFE PROTECTION",
+			"exploration": "EXPLORATION",
+			"construction": "FIELD ENGINEERING",
+			"general": "FIELD TASK"
+		}
+		var task_label := String(task_names.get(task_kind, "FIELD TASK"))
+		if bool(active_task.get("optional", false)):
+			task_label = "OPTIONAL " + task_label
+		_current_objective_display = mission_title + "\n" + stage_line + (("\n" + task_label) if not active_task.is_empty() else "") + "\n" + objective_text
 		_objective_label.text = _current_objective_display
 		_objective_panel.visible = true
 	var context_actions: Array = info.get("available_actions", ["interact"])
