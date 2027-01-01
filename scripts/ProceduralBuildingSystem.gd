@@ -186,8 +186,8 @@ static func type_for_index(index: int, seed_value: int = 0) -> String:
 	# Landmark towers are deliberately rare. Ordinary blocks stay small; the
 	# mega-tower is selected only at a sparse deterministic landmark interval.
 	var key := abs(index + seed_value * 31)
-	if posmod(key, 997) == 0:
-		return "mega_citadel_1000"
+	# The 1,000-floor landmark is never selected by ordinary district generation.
+	# It is created exactly once by KorbaRiverLandmark in the Hasdeo river scene.
 	if posmod(key, 173) == 0:
 		return "skyline_100"
 	if posmod(key, 79) == 0:
@@ -201,7 +201,8 @@ static func _choose_type(rng: RandomNumberGenerator, requested_type: String) -> 
 		for item in BUILDING_TYPES:
 			if String(item.get("id", "")) == requested_type:
 				return item
-	return BUILDING_TYPES[rng.randi_range(0, BUILDING_TYPES.size() - 1)]
+	# Keep unique and skyline landmark tiers out of random street-level spawning.
+	return BUILDING_TYPES[rng.randi_range(0, BUILDING_TYPES.size() - 5)]
 
 static func generate_inventory(rng: RandomNumberGenerator, furniture_kind: String, floors: int = 1) -> Dictionary:
 	var pools := {
