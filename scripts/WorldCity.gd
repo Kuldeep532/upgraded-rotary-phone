@@ -3024,6 +3024,7 @@ func move_player(direction: Vector2, distance: float = 2.0) -> String:
 	if _flight_active:
 		return "Keep steering the active Guardian Flight with the movement control."
 	if _surface_slide_remaining > 0.0:
+		last_move_succeeded = true
 		return "Your boots have lost grip. You are sliding; use an authorised flight or teleport power to escape."
 	var mission_text := (String(_scene_info.get("header", "")) + " " + String(_scene_info.get("objective", "")) + " " + String(_scene_info.get("text", ""))).to_lower()
 	var special_crossing := mission_text.contains("broken bridge teleport rescue") or mission_text.contains("high canopy flight rescue")
