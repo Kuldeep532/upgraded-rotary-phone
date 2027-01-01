@@ -2289,6 +2289,7 @@ func _apply_water_current(delta: float) -> void:
 		current_speed = 0.58
 	_player_position.z += delta * current_speed
 	_sync_avatar()
+	_record_travel_position()
 	_water_exposure_time += delta
 	if _water_exposure_time >= 18.0:
 		_water_damage_timer += delta
