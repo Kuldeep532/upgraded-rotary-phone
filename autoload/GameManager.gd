@@ -104,6 +104,7 @@ var _cloud_request: HTTPRequest = null
 var _cloud_access_token := ""
 var _cloud_user_id := ""
 var _cloud_request_action := ""
+var _cloud_request_in_flight := false
 var _cloud_sync_pending := false
 
 
@@ -1243,14 +1244,16 @@ func _start_cloud_sync() -> void:
 	if _cloud_request == null or _cloud_request_busy() or _cloud_user_id.is_empty():
 		return
 	_cloud_request_action = "download"
+	_cloud_request_in_flight = true
 	var url := CLOUD_SAVE_URL + "?user_id=eq." + _cloud_user_id.uri_encode() + "&select=save_data,saved_unix&limit=1"
 	var error := _cloud_request.request(url, _cloud_headers(), HTTPClient.METHOD_GET)
 	if error != OK:
 		_cloud_request_action = ""
+		_cloud_request_in_flight = false
 
 
 func _cloud_request_busy() -> bool:
-	return _cloud_request != null and _cloud_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED
+	return _cloud_request_in_flight
 
 
 func _queue_cloud_save(snapshot: Dictionary) -> void:
@@ -1260,15 +1263,18 @@ func _queue_cloud_save(snapshot: Dictionary) -> void:
 		_cloud_sync_pending = true
 		return
 	_cloud_request_action = "upload"
+	_cloud_request_in_flight = true
 	var payload := {"user_id": _cloud_user_id, "save_data": snapshot, "saved_unix": int(snapshot.get("saved_unix", Time.get_unix_time_from_system()))}
 	var error := _cloud_request.request(CLOUD_SAVE_URL + "?on_conflict=user_id", _cloud_headers("resolution=merge-duplicates,return=minimal"), HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if error != OK:
 		_cloud_request_action = ""
+		_cloud_request_in_flight = false
 
 
 func _on_cloud_request_completed(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var action := _cloud_request_action
 	_cloud_request_action = ""
+	_cloud_request_in_flight = false
 	if action == "download" and response_code >= 200 and response_code < 300:
 		var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 		var cloud_snapshot: Dictionary = {}
