@@ -2299,7 +2299,7 @@ func show_field_supply_shop() -> void:
 	balance_row.add_child(balance)
 	box.add_child(balance_panel)
 	var intro := _label(19, Color(0.82, 0.9, 0.94))
-	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nChoose an item and use a clear purchase button. Buy 1 for a quick top-up or Buy 5 to stock up. Purchases are available in the city."
+	intro.text = "FIELD EQUIPMENT • MEDICAL • SURVIVAL • VEHICLE SUPPORT\nPurchases are available only while you are in the city. Buy 1 for a quick top-up or Buy 5 to prepare for a longer operation. MY STORAGE remains available from Quick Actions anywhere, but buying requires a city visit."
 	box.add_child(intro)
 	var inventory: Dictionary = GameManager.get_shop_inventory()
 	for item in GameManager.get_shop_catalog():
@@ -2321,7 +2321,7 @@ func show_field_supply_shop() -> void:
 		heading.text = item_name
 		heading_row.add_child(heading)
 		var owned := _label(19, Color(0.55, 0.9, 0.72))
-		owned.text = "IN BAG: " + str(quantity)
+		owned.text = "IN STORAGE: " + str(quantity)
 		owned.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		heading_row.add_child(owned)
 		var description := _label(18, Color(0.76, 0.84, 0.9))
@@ -2346,7 +2346,7 @@ func show_field_supply_shop() -> void:
 	var note := _label(17, Color(0.68, 0.78, 0.84))
 	note.text = "WHY BUY? Jungle gathering is useful but limited and takes time. A First Aid Kit can restore health after an encounter, Water and Food Packs help prevent survival needs from becoming critical, and a Repair Kit gets a damaged vehicle moving again. Earn NIGHTRIFT Credits by completing jungle survival runs and city building missions; spend them on reliable supplies before a demanding operation. Buying is optional: you can still gather basic resources in the wild."
 	box.add_child(note)
-	box.add_child(_button("BACK TO FIELD INVENTORY", show_field_inventory, 21, 68.0))
+	box.add_child(_button("BACK TO MY STORAGE", show_field_inventory, 21, 68.0))
 	box.add_child(_button("RETURN TO GAME", close_modal, 21, 68.0))
 	call_deferred("_announce_screen_content")
 
