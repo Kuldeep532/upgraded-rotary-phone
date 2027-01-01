@@ -34,7 +34,7 @@ static func generate_layout(building_type: String, width: float, depth: float, s
 			layout = [_item("chair", left, rear), _item("chair", right, rear), _item("desk", left, front), _item("fire_extinguisher", right, front)]
 		"lighthouse":
 			layout = [_item("radio", left, rear), _item("toolbox", right, rear), _item("battery", left, front), _item("chair", right, front)]
-		"mega_citadel_1000":
+		"hasdeo_riverside_tower":
 			layout = generate_tower_floor_layout(1, width, depth)
 		_:
 			layout = [_item("sofa", left, rear), _item("table", right, rear), _item("chair", left, front)]
