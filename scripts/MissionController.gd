@@ -291,7 +291,7 @@ func mastery() -> int:
 func status_text() -> String:
 	var mission_number := GameManager.survival_runs + 1
 	var time_left := GameManager.format_time(maxf(0.0, _time_limit_seconds - _elapsed))
-	return "NIGHTRIFT | Endless Operations | Operation %d | Level %d | Score %d | %s | Time left %s | Scene %d | Place: %s" % [mission_number, GameManager.get_survival_level(), GameManager.survival_score, GameManager.karma_status(), time_left, _scene_count, _setting]
+	return "Endless Operations | Operation %d | Level %d | Score %d | %s | Time remaining %s" % [mission_number, GameManager.get_survival_level(), GameManager.survival_score, GameManager.karma_status(), time_left]
 
 
 func _show(id: String, restore_action_state: bool = false) -> void:
@@ -519,12 +519,9 @@ func choose(index: int) -> void:
 		_show(nxt)
 		var next_scene: Dictionary = _scenes.get(nxt, {})
 		var next_task := String(next_scene.get("objective", next_scene.get("text", "Continue the field operation."))).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
-		var task_parts := next_task.split(".")
-		if not task_parts.is_empty():
-			next_task = String(task_parts[0]).strip_edges()
-		if next_task.length() > 120:
-			next_task = next_task.substr(0, 117).strip_edges() + "..."
-		feedback.emit("OBJECTIVE COMPLETE. New objective: " + next_task, true)
+		if next_task.is_empty():
+			next_task = "Continue the field operation."
+		feedback.emit("Objective complete. Next objective: " + next_task, true)
 
 
 func choose_safest_option() -> void:
