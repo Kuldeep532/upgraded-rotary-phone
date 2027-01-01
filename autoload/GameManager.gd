@@ -949,6 +949,9 @@ func use_shop_item(item_id: String) -> Dictionary:
 
 	var status := get_field_status()
 	var equipment: Dictionary = get_field_equipment()
+	var previous_status := status.duplicate(true)
+	var previous_equipment := equipment.duplicate(true)
+	var previous_inventory := inventory.duplicate(true)
 	var effect := String(item.get("use", ""))
 	var amount := maxi(0, int(item.get("amount", 0)))
 	var consumed := true
@@ -1042,7 +1045,10 @@ func use_shop_item(item_id: String) -> Dictionary:
 	settings["field_status"] = status
 	settings["field_equipment"] = equipment
 	if not save_game():
-		return {"success": false, "message": "Your item could not be saved. Please try again."}
+		settings["shop_inventory"] = previous_inventory
+		settings["field_status"] = previous_status
+		settings["field_equipment"] = previous_equipment
+		return {"success": false, "message": "Your item could not be saved. It remains in your field bag."}
 	return {"success": true, "item": item, "status": status, "equipment": equipment, "remaining": quantity, "message": result_message}
 
 
