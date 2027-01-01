@@ -847,7 +847,10 @@ func purchase_property(property_id: String, city: String = "Korba") -> bool:
 			"bank_account_id": "NR-CREATOR"
 		})
 		var creator_revenue := int(floor(float(price) * NightriftEconomy.CREATOR_PURCHASE_REVENUE_SHARE))
-		creator_account["bank_balance"] = int(creator_account.get("bank_balance", 0)) + creator_revenue
+		var creator_wallet := maxi(0, int(creator_account.get("wallet_cash", 0)))
+		var creator_bank := maxi(0, int(creator_account.get("bank_balance", 0)))
+		var creator_room := maxi(0, NightriftEconomy.MAX_PROFILE_LIQUID_WEALTH - creator_wallet - creator_bank)
+		creator_account["bank_balance"] = creator_bank + mini(creator_revenue, creator_room)
 		economy_accounts["kuldeep"] = creator_account
 	save_game()
 	return true
