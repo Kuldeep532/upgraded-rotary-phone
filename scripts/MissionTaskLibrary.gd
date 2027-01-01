@@ -201,44 +201,42 @@ static func refresh_generated_tasks(source: Dictionary) -> Dictionary:
 	var scenes: Array = mission.get("scenes", [])
 	var generated: Array[Dictionary] = []
 	var seen_objectives: Dictionary = {}
-	var preferred_ids := ["s1", "s2", "s3", "s_pressure", "s4", "s5", "s7", "mission_extraction"]
-	for scene_id in preferred_ids:
-		for scene_value in scenes:
-			if typeof(scene_value) != TYPE_DICTIONARY:
-				continue
-			var scene: Dictionary = scene_value
-			if String(scene.get("id", "")) != scene_id:
-				continue
-			var objective := String(scene.get("objective", "")).replace("{PLAYER}", "the field ranger").strip_edges()
-			if objective.is_empty():
-				continue
-			var objective_key := objective.to_lower()
-			if seen_objectives.has(objective_key):
-				continue
-			seen_objectives[objective_key] = true
-			var task_kind := template_id
-			var scene_context := (objective + " " + String(scene.get("text", ""))).to_lower()
-			if scene_context.contains("extract") or scene_context.contains("hand-off"):
-				task_kind = "extraction"
-			elif scene_context.contains("vehicle") or scene_context.contains("drive") or scene_context.contains("board the"):
-				if template_id in ["vehicle", "delivery", "airlift"]:
-					task_kind = template_id
-			elif scene_context.contains("rescue") or scene_context.contains("evacuat"):
-				if template_id not in ["combat", "wildlife"]:
-					task_kind = "rescue"
-			generated.append({
-				"id": "task_" + str(generated.size() + 1),
-				"scene_id": scene_id,
-				"kind": task_kind,
-				"objective": objective,
-				"location": String(scene.get("set", mission.get("setting", "field"))),
-				"required_action": String(scene.get("required_action", "")),
-				"travel_mode": String(scene.get("travel_mode", "walk")),
-				"optional": scene_id in ["s2_bonus", "s_world_event"]
-			})
-			break
+	for scene_value in scenes:
+		if typeof(scene_value) != TYPE_DICTIONARY:
+			continue
+		var scene: Dictionary = scene_value
+		var scene_id := String(scene.get("id", ""))
+		if scene_id in ["s2_bonus", "s_world_event"]:
+			continue
+		var objective := String(scene.get("objective", "")).replace("{PLAYER}", "the field ranger").strip_edges()
+		if objective.is_empty():
+			continue
+		var objective_key := objective.to_lower()
+		if seen_objectives.has(objective_key):
+			continue
+		seen_objectives[objective_key] = true
+		var task_kind := template_id
+		var scene_context := (objective + " " + String(scene.get("text", ""))).to_lower()
+		if scene_context.contains("extract") or scene_context.contains("hand-off"):
+			task_kind = "extraction"
+		elif scene_context.contains("vehicle") or scene_context.contains("drive") or scene_context.contains("board the"):
+			if template_id in ["vehicle", "delivery", "airlift"]:
+				task_kind = template_id
+		elif scene_context.contains("rescue") or scene_context.contains("evacuat"):
+			if template_id not in ["combat", "wildlife"]:
+				task_kind = "rescue"
+		generated.append({
+			"id": "task_" + str(generated.size() + 1),
+			"scene_id": scene_id,
+			"kind": task_kind,
+			"objective": objective,
+			"location": String(scene.get("set", mission.get("setting", "field"))),
+			"required_action": String(scene.get("required_action", "")),
+			"travel_mode": String(scene.get("travel_mode", "walk")),
+			"optional": false
+		})
 	var base_template := get_template(mission_type)
-	var generated_steps: Array[String] = []
+	var generated_steps: Array = []
 	for task in generated:
 		generated_steps.append(String(task.get("objective", "")))
 	if generated_steps.is_empty():
