@@ -59,6 +59,7 @@ var _earned: int = 0
 var _possible: int = 0
 var _tips: int = 0
 var _scene_count: int = 0
+var _visited_scene_ids: Dictionary = {}
 var _elapsed: float = 0.0
 var _free_adventure: bool = false
 var _checkpoint_elapsed: float = 0.0
@@ -136,6 +137,13 @@ func _restore_checkpoint(saved: Dictionary) -> void:
 	_tips = int(saved.get("tips", 0))
 	_risk_strikes = clampi(int(saved.get("risk_strikes", 0)), 0, 4)
 	_scene_count = maxi(0, int(saved.get("scene_count", 1)) - 1)
+	_visited_scene_ids.clear()
+	var saved_visited_scene_ids: Variant = saved.get("visited_scene_ids", [])
+	if typeof(saved_visited_scene_ids) == TYPE_ARRAY:
+		for visited_id in saved_visited_scene_ids:
+			var clean_visited_id := String(visited_id).strip_edges()
+			if not clean_visited_id.is_empty():
+				_visited_scene_ids[clean_visited_id] = true
 	_elapsed = maxf(0.0, float(saved.get("elapsed", 0.0)))
 	_awaiting_extraction = bool(saved.get("awaiting_extraction", false))
 	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 1800.0)), 300.0, 3600.0)
@@ -178,6 +186,7 @@ func _save_checkpoint() -> void:
 		"tips": _tips,
 		"risk_strikes": _risk_strikes,
 		"scene_count": _scene_count,
+		"visited_scene_ids": _visited_scene_ids.keys(),
 		"elapsed": _elapsed,
 		"awaiting_extraction": _awaiting_extraction,
 		"required_action_complete": _required_action_complete,
@@ -225,6 +234,7 @@ func _begin_story_data(data: Dictionary) -> void:
 	_risk_strikes = 0
 	_awaiting_extraction = false
 	_scene_count = 0
+	_visited_scene_ids.clear()
 	_elapsed = 0.0
 	_mission_run_id = _create_mission_run_id()
 	_time_limit_seconds = clampf(float(story.get("mission_time_limit_seconds", 900.0 if _free_adventure else 1800.0)), 300.0, 3600.0)
@@ -329,6 +339,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	if s.has("set"):
 		_setting = String(s["set"])
 	_scene_count += 1
+	_visited_scene_ids[resolved_id] = true
 	var opts: Array = []
 	var replay_detail_line := ""
 	var scene_details: Array = REPLAY_SCENE_DETAILS.get(_setting, REPLAY_SCENE_DETAILS["jungle"])
@@ -715,8 +726,9 @@ func _finish() -> void:
 	_current = ""
 	var pct: int = mastery()
 	var stars: int = 3 if pct >= 85 else (2 if pct >= 65 else 1)
-	var experience_reward := pct + stars * 40 + _scene_count * 15
-	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "tasks_completed": _scene_count, "experience_reward": experience_reward, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes, "mission_run_id": _mission_run_id, "size": "large" if _scene_count >= 6 else "small"}
+	var experience_reward := pct + stars * 40 + _visited_scene_ids.size() * 15
+	var completed_task_count := _visited_scene_ids.size()
+	var result := {"score": pct, "stars": stars, "time": _elapsed, "tips": _tips, "tasks_completed": completed_task_count, "experience_reward": experience_reward, "title": String(story.get("title", "Forest journey")), "outcome": "victory", "risk_strikes": _risk_strikes, "mission_run_id": _mission_run_id, "size": "large" if _scene_count >= 6 else "small"}
 	var unlocked: Array = []
 	var wallet_before := GameManager.wallet_cash
 	if _free_adventure:
