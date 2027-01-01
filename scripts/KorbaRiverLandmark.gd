@@ -6,13 +6,13 @@ extends RefCounted
 const KORBA_CITY_LATITUDE := 22.3595
 const KORBA_CITY_LONGITUDE := 82.7501
 const FLOOR_COUNT := 48
-const PURCHASE_PRICE_CREDITS := 1_000_000_000_000_000
+const PURCHASE_PRICE_CREDITS := 8_320_000_000_000_000_000
 const MAX_ACTIVE_FLOOR_BANDS := 1
 const VISUAL_HEIGHT := 144.0
 const VISIBLE_FLOOR_BANDS := 48
 
 static func can_access(owner_role: String) -> bool:
-	return owner_role in ["primary_owner", "guardian"]
+	return owner_role == "queen_owner"
 
 
 static func floor_template_for(floor_index: int, seed_value: int = 1) -> Dictionary:
@@ -33,7 +33,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"position": existing.position + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0),
 			"entrance": existing.position + Vector3(28.0, 0.0, 0.0),
 			"radius": 27.0,
-			"name": "Hasdeo Royal Estate",
+			"name": "Niharika Royal Crown Estate",
 			"building_type": "hasdeo_royal_estate",
 			"floors": FLOOR_COUNT,
 			"purchase_price_credits": PURCHASE_PRICE_CREDITS,
@@ -41,7 +41,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 			"wealth_tier": "richest_property_in_game",
 			"purchase_required": true,
 			"max_active_floor_bands": MAX_ACTIVE_FLOOR_BANDS,
-			"owner_roles": ["primary_owner", "guardian"],
+			"owner_roles": ["queen_owner"],
 			"unique_landmark": true,
 			"floor_streaming_required": true,
 			"interior_template": "luxury_floor_shared_v1",
@@ -98,13 +98,13 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 	_add(root, crown, Color(0.8, 0.69, 0.42), Vector3(0.0, VISUAL_HEIGHT + 15.0, 0.0))
 
 	var title := Label3D.new()
-	title.text = "HASDEO ROYAL ESTATE  |  48 FLOORS"
+	title.text = "NIHARIKA ROYAL CROWN ESTATE  |  48 FLOORS"
 	title.font_size = 40
 	title.outline_size = 8
 	title.position = Vector3(0.0, VISUAL_HEIGHT + 23.0, 0.0)
 	root.add_child(title)
 	var owner_sign := Label3D.new()
-	owner_sign.text = "THE RICHEST PRIVATE ESTATE  |  OWNER ACCESS"
+	owner_sign.text = "NIHARIKA  |  THE MAIN QUEEN"
 	owner_sign.font_size = 24
 	owner_sign.outline_size = 6
 	owner_sign.position = Vector3(0.0, 5.0, -15.0)
@@ -131,7 +131,7 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"width": 46.0,
 		"depth": 46.0,
 		"height": VISUAL_HEIGHT,
-		"name": "Hasdeo Royal Estate",
+		"name": "Niharika Royal Crown Estate",
 		"building_type": "hasdeo_royal_estate",
 		"floors": FLOOR_COUNT,
 		"purchase_price_credits": PURCHASE_PRICE_CREDITS,
@@ -139,11 +139,17 @@ static func build(parent: Node3D, world_position: Vector3 = Vector3(75.0, 0.0, 0
 		"wealth_tier": "richest_property_in_game",
 		"purchase_required": true,
 		"max_active_floor_bands": MAX_ACTIVE_FLOOR_BANDS,
-		"luxury_features": ["private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],
+		"luxury_features": ["queen-exclusive royal residence","private river island","royal entrance bridge","premium sky lounge","landscaped gardens","private marina access","executive residence","panoramic observation deck"],
 		"unique_landmark": true,
-		"owner_display": "Primary Owner + Guardian",
+		"owner_display": "Niharika · Main Queen (Kuldeep profile companion)",
 		"owner_roles": ["primary_owner", "guardian"],
 		"public_ownership_transfer": false,
+		"owner_profile_link": "kuldeep",
+		"owner_character_id": "niharika",
+		"owner_character_display": "Niharika",
+		"ownership_type": "exclusive_queen_property",
+		"purchase_available": false,
+		"queen_only_access": true,
 		"public_entry": false,
 		"latitude": KORBA_CITY_LATITUDE,
 		"longitude": KORBA_CITY_LONGITUDE,
