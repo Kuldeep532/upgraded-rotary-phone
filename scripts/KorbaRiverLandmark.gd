@@ -1,0 +1,138 @@
+class_name KorbaRiverLandmark
+extends RefCounted
+## One persistent, owner-protected 1,000-floor landmark on a fictional island
+## in the Hasdeo-inspired river corridor of the Korba city world.
+
+const KORBA_CITY_LATITUDE := 22.3595
+const KORBA_CITY_LONGITUDE := 82.7501
+const FLOOR_COUNT := 1000
+const VISUAL_HEIGHT := 190.0
+const VISIBLE_FLOOR_BANDS := 20
+
+static func build(parent: Node3D, world_position: Vector3 = Vector3(112.0, 0.0, 0.0), seed_value: int = 1) -> Dictionary:
+	var existing := parent.get_node_or_null("KorbaRiverLandmark")
+	if existing != null:
+		return {
+			"position": existing.position + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0),
+			"entrance": existing.position + Vector3(28.0, 0.0, 0.0),
+			"radius": 27.0,
+			"name": "The Thousandfold Horizon",
+			"building_type": "mega_citadel_1000",
+			"floors": FLOOR_COUNT,
+			"owner_roles": ["primary_owner", "guardian"],
+			"unique_landmark": true
+		}
+
+	var root := Node3D.new()
+	root.name = "KorbaRiverLandmark"
+	root.position = world_position
+	parent.add_child(root)
+
+	# North-south water corridor inspired by the Hasdeo River through Korba.
+	_add_box(root, Vector3(86.0, 0.45, 250.0), Color(0.035, 0.28, 0.39), Vector3.ZERO)
+	_add_box(root, Vector3(82.0, 0.18, 246.0), Color(0.04, 0.39, 0.51, 0.78), Vector3(0.0, 0.32, 0.0))
+
+	# A single landscaped island, raised above the water, holds the landmark.
+	var island_mesh := CylinderMesh.new()
+	island_mesh.top_radius = 24.0
+	island_mesh.bottom_radius = 27.0
+	island_mesh.height = 2.0
+	island_mesh.radial_segments = 48
+	_add(root, island_mesh, Color(0.22, 0.38, 0.22), Vector3(0.0, 1.0, 0.0))
+	var island_walk := CylinderMesh.new()
+	island_walk.top_radius = 19.0
+	island_walk.bottom_radius = 19.0
+	island_walk.height = 0.35
+	island_walk.radial_segments = 48
+	_add(root, island_walk, Color(0.43, 0.39, 0.29), Vector3(0.0, 2.08, 0.0))
+
+	# One bridge connects the east bank to the island entrance.
+	_add_box(root, Vector3(34.0, 0.7, 5.5), Color(0.32, 0.36, 0.37), Vector3(29.0, 1.05, 0.0))
+	for side in [-1.0, 1.0]:
+		_add_box(root, Vector3(34.0, 0.22, 0.22), Color(0.72, 0.66, 0.48), Vector3(29.0, 1.62, side * 2.55))
+		for post_index in range(5):
+			_add_box(root, Vector3(0.28, 1.0, 0.28), Color(0.45, 0.49, 0.48), Vector3(14.0 + float(post_index) * 7.5, 1.95, side * 2.55))
+
+	# Compressed visual scale keeps the full 1,000-floor landmark in view.
+	# Floor count remains 1,000 in mission/building data; 20 bands represent 50 floors each.
+	var tower_base := Vector3(0.0, 2.25, 0.0)
+	_add_box(root, Vector3(21.0, VISUAL_HEIGHT, 21.0), Color(0.19, 0.29, 0.39), tower_base + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0))
+	for band_index in range(VISIBLE_FLOOR_BANDS):
+		var y := 5.0 + float(band_index) * (VISUAL_HEIGHT / float(VISIBLE_FLOOR_BANDS))
+		_add_box(root, Vector3(22.4, 0.85, 22.4), Color(0.34, 0.52, 0.61), Vector3(0.0, y, 0.0))
+		_add_box(root, Vector3(23.2, 0.22, 23.2), Color(0.68, 0.62, 0.43), Vector3(0.0, y + 0.48, 0.0))
+	for side in [-1.0, 1.0]:
+		_add_box(root, Vector3(0.75, VISUAL_HEIGHT, 0.75), Color(0.68, 0.62, 0.43), Vector3(side * 9.2, VISUAL_HEIGHT * 0.5 + 2.25, side * 9.2))
+	_add_box(root, Vector3(26.0, 2.0, 26.0), Color(0.12, 0.21, 0.29), Vector3(0.0, VISUAL_HEIGHT + 3.2, 0.0))
+	_add_box(root, Vector3(15.0, 8.0, 15.0), Color(0.35, 0.58, 0.68), Vector3(0.0, VISUAL_HEIGHT + 8.0, 0.0))
+
+	var crown := SphereMesh.new()
+	crown.radius = 5.5
+	crown.height = 8.0
+	_add(root, crown, Color(0.8, 0.69, 0.42), Vector3(0.0, VISUAL_HEIGHT + 15.0, 0.0))
+
+	var title := Label3D.new()
+	title.text = "THE THOUSANDFOLD HORIZON  |  1,000 FLOORS"
+	title.font_size = 40
+	title.outline_size = 8
+	title.position = Vector3(0.0, VISUAL_HEIGHT + 23.0, 0.0)
+	root.add_child(title)
+	var owner_sign := Label3D.new()
+	owner_sign.text = "PRIVATE LANDMARK  |  KULDEEP + GUARDIAN"
+	owner_sign.font_size = 24
+	owner_sign.outline_size = 6
+	owner_sign.position = Vector3(0.0, 5.0, -15.0)
+	root.add_child(owner_sign)
+
+	# Sparse trees and lamps make the island readable without heavy model assets.
+	for index in range(8):
+		var angle := TAU * float(index) / 8.0
+		var tree_position := Vector3(cos(angle) * 16.0, 2.4, sin(angle) * 16.0)
+		var trunk := CylinderMesh.new()
+		trunk.top_radius = 0.18
+		trunk.bottom_radius = 0.28
+		trunk.height = 2.6
+		_add(root, trunk, Color(0.28, 0.18, 0.11), tree_position + Vector3(0.0, 1.3, 0.0))
+		var leaves := SphereMesh.new()
+		leaves.radius = 1.5
+		leaves.height = 2.0
+		_add(root, leaves, Color(0.18, 0.39, 0.2), tree_position + Vector3(0.0, 3.0, 0.0))
+
+	return {
+		"position": world_position + Vector3(0.0, VISUAL_HEIGHT * 0.5, 0.0),
+		"entrance": world_position + Vector3(47.0, 0.0, 0.0),
+		"radius": 27.0,
+		"width": 46.0,
+		"depth": 46.0,
+		"height": VISUAL_HEIGHT,
+		"name": "The Thousandfold Horizon",
+		"building_type": "mega_citadel_1000",
+		"floors": FLOOR_COUNT,
+		"unique_landmark": true,
+		"owner_display": "Kuldeep + Guardian",
+		"owner_roles": ["primary_owner", "guardian"],
+		"public_ownership_transfer": false,
+		"public_entry": false,
+		"latitude": KORBA_CITY_LATITUDE,
+		"longitude": KORBA_CITY_LONGITUDE,
+		"river": "Hasdeo",
+		"floor_streaming_required": true,
+		"seed": seed_value
+	}
+
+static func _add_box(parent: Node3D, size: Vector3, colour: Color, position: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return _add(parent, mesh, colour, position)
+
+static func _add(parent: Node3D, mesh: Mesh, colour: Color, position: Vector3) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.roughness = 0.68
+	material.metallic = 0.12
+	item.material_override = material
+	item.position = position
+	parent.add_child(item)
+	return item
