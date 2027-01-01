@@ -5800,7 +5800,20 @@ func _spawn_forest_food(parent: Node3D, center: Vector3, rng: RandomNumberGenera
 			var fruit_position := Vector3(cos(angle) * 0.92, 2.35 + float(fruit_index % 2) * 0.45, sin(angle) * 0.92)
 			_add_endless_mesh(tree_root, fruit_mesh, fruit_colour, fruit_position)
 		parent.add_child(tree_root)
-		_pickup_nodes.append({"node":tree_root,"type":"food","name":fruit_name + " from " + tree_name, "resource_id":String(tree_data.get("resource_id", tree_id + "_" + str(index))), "nutrition":int(tree_data.get("nutrition", 18))})
+		# Keep the tree as scenery and place a separate, reachable harvest bundle
+		# beside its trunk. Players collect the visible fruit, not the whole tree.
+		var harvest_root := Node3D.new()
+		harvest_root.name = "Forage_" + tree_id + "_" + str(index)
+		harvest_root.position = tree_position + Vector3(rng.randf_range(-1.6, 1.6), 0.0, rng.randf_range(-1.6, 1.6))
+		var harvest_mesh := SphereMesh.new()
+		harvest_mesh.radius = 0.22
+		harvest_mesh.height = 0.30
+		for fruit_index in range(3):
+			var fruit_angle := TAU * float(fruit_index) / 3.0
+			var fruit_position := Vector3(cos(fruit_angle) * 0.24, 0.24, sin(fruit_angle) * 0.24)
+			_add_endless_mesh(harvest_root, harvest_mesh, fruit_colour, fruit_position)
+		parent.add_child(harvest_root)
+		_pickup_nodes.append({"node":harvest_root,"type":"food","name":fruit_name + " harvest from " + tree_name, "resource_id":String(tree_data.get("resource_id", tree_id + "_" + str(index))), "nutrition":int(tree_data.get("nutrition", 18))})
 	var water_node := Node3D.new()
 	water_node.name = "CleanWaterFlask"
 	water_node.position = center + Vector3(rng.randf_range(-20.0, 20.0), 0.25, rng.randf_range(-20.0, 20.0))
