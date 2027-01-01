@@ -696,7 +696,8 @@ func bind_economy_to_account(account_username: String) -> void:
 		"bank_balance": bank_balance,
 		"bank_account_id": bank_account_id,
 		"owned_properties": settings.get("owned_properties", []).duplicate(true),
-		"profile_resources": settings.get("profile_resources", []).duplicate(true)
+		"profile_resources": settings.get("profile_resources", []).duplicate(true),
+		"shop_inventory": settings.get("shop_inventory", {}).duplicate(true)
 	}
 	if economy_accounts.has(account_key):
 		var saved_account: Dictionary = economy_accounts[account_key]
@@ -706,6 +707,7 @@ func bind_economy_to_account(account_username: String) -> void:
 		bank_account_id = String(saved_account.get("bank_account_id", ""))
 		settings["owned_properties"] = saved_account.get("owned_properties", []).duplicate(true)
 		settings["profile_resources"] = saved_account.get("profile_resources", []).duplicate(true)
+		settings["shop_inventory"] = saved_account.get("shop_inventory", {}).duplicate(true)
 	else:
 		# First sign-in adopts the existing starter wallet. Every later new
 		# profile receives its own independent starter balance on this device.
@@ -714,6 +716,7 @@ func bind_economy_to_account(account_username: String) -> void:
 			bank_balance = NightriftEconomy.STARTING_BANK_BALANCE
 		bank_account_id = ""
 		settings["owned_properties"] = []
+		settings["shop_inventory"] = {}
 	# Developer identity grants no in-game economic privileges. Legacy creator assets
 	# are removed once so the Kuldeep profile follows the same starting rules as others.
 	var fairness_migrated := bool(settings.get("fair_economy_migrated_" + account_key, false))
@@ -889,6 +892,40 @@ func pay_city_purchase(amount: int) -> bool:
 	wallet_cash -= amount
 	save_game()
 	return true
+
+
+func get_shop_catalog() -> Array[Dictionary]:
+	return NightriftEconomy.shop_catalog()
+
+
+func get_shop_inventory() -> Dictionary:
+	var stored: Variant = settings.get("shop_inventory", {})
+	return stored.duplicate(true) if typeof(stored) == TYPE_DICTIONARY else {}
+
+
+func purchase_shop_item(item_id: String, quantity: int = 1) -> Dictionary:
+	var clean_id := item_id.strip_edges().to_lower()
+	var item := NightriftEconomy.shop_item(clean_id)
+	if item.is_empty():
+		return {"success": false, "message": "This item is not available in the shop."}
+	if quantity < 1 or quantity > 10:
+		return {"success": false, "message": "Choose between one and ten items."}
+	var inventory := get_shop_inventory()
+	var current_quantity := maxi(0, int(inventory.get(clean_id, 0)))
+	if current_quantity + quantity > NightriftEconomy.SHOP_MAX_STACK_PER_ITEM:
+		return {"success": false, "message": "You cannot carry more of this item."}
+	var total_cost := int(item.get("price", 0)) * quantity
+	if total_cost <= 0 or wallet_cash < total_cost:
+		return {"success": false, "message": "You do not have enough NIGHTRIFT Credits."}
+	wallet_cash -= total_cost
+	inventory[clean_id] = current_quantity + quantity
+	settings["shop_inventory"] = inventory
+	if not save_game():
+		wallet_cash += total_cost
+		inventory[clean_id] = current_quantity
+		settings["shop_inventory"] = inventory
+		return {"success": false, "message": "Purchase could not be saved. Your credits were returned."}
+	return {"success": true, "item": item, "quantity": quantity, "total_cost": total_cost, "wallet_balance": wallet_cash, "message": "%d %s added to your inventory." % [quantity, String(item.get("name", "item"))]}
 
 
 func get_forest_food_resources(region_seed: int, tree_count: int = 1200) -> Array[Dictionary]:
@@ -1103,6 +1140,7 @@ func save_game() -> bool:
 		"wallet_cash": wallet_cash,
 		"bank_balance": bank_balance,
 		"bank_account_id": bank_account_id,
+		"shop_inventory": settings.get("shop_inventory", {}),
 		"owned_properties": settings.get("owned_properties", []),
 		"active_economy_key": _active_economy_key,
 		"economy_accounts": economy_accounts,
@@ -1303,6 +1341,8 @@ func load_game() -> bool:
 	bank_balance = maxi(0, int(d.get("bank_balance", NightriftEconomy.STARTING_BANK_BALANCE)))
 	_clamp_active_profile_cash()
 	bank_account_id = String(d.get("bank_account_id", ""))
+	var saved_shop_inventory: Variant = d.get("shop_inventory", {})
+	settings["shop_inventory"] = saved_shop_inventory.duplicate(true) if typeof(saved_shop_inventory) == TYPE_DICTIONARY else {}
 	settings["owned_properties"] = d.get("owned_properties", settings.get("owned_properties", [])).duplicate(true)
 	_active_economy_key = String(d.get("active_economy_key", "guest")).strip_edges().to_lower()
 	if _active_economy_key.is_empty():
