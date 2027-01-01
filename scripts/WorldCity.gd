@@ -4186,7 +4186,7 @@ func _build_cityscape(rng: RandomNumberGenerator) -> void:
 	_build_ranger_station()
 	_build_vehicle_workshop()
 	# Exactly one Korba-inspired private landmark is built for this city scene.
-	var river_landmark := KorbaRiverLandmark.build(_stage, Vector3(112.0, 0.0, 0.0), _city_district_seed)
+	var river_landmark := KorbaRiverLandmark.build(_stage, Vector3(75.0, 0.0, 0.0), _city_district_seed)
 	_building_collision_obstacles.append(river_landmark)
 	for lamp_z in range(-32, 40, 16):
 		var pole := CylinderMesh.new()
