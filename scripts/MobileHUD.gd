@@ -398,10 +398,10 @@ func _button(text: String, cb: Callable, size: int = 0, height: float = 96.0) ->
 func _style_gameplay_button(button: Button) -> void:
 	# Compact translucent tactical-forest surfaces with a clear gold focus ring.
 	button.focus_entered.connect(func(): accessibility_sound_requested.emit("focus"))
-	button.add_theme_stylebox_override("normal", _box(Color(0.018, 0.055, 0.042, 0.88), Color(0.72, 0.67, 0.42, 0.96), 2, 12, 6))
-	button.add_theme_stylebox_override("hover", _box(Color(0.10, 0.17, 0.12, 0.97), ACCENT, 3, 12, 6))
+	button.add_theme_stylebox_override("normal", _box(Color(0.018, 0.030, 0.052, 0.94), Color(0.56, 0.68, 0.82, 0.96), 2, 14, 8))
+	button.add_theme_stylebox_override("hover", _box(Color(0.08, 0.15, 0.24, 0.98), Color(0.42, 0.78, 0.98), 3, 14, 8))
 	button.add_theme_stylebox_override("pressed", _box(Color(0.72, 0.58, 0.2, 0.98), Color.WHITE, 3, 12, 6))
-	button.add_theme_stylebox_override("focus", _box(Color(0.10, 0.17, 0.12, 0.98), ACCENT, 4, 12, 6))
+	button.add_theme_stylebox_override("focus", _box(Color(0.08, 0.15, 0.24, 0.98), Color(0.72, 0.88, 1.0), 4, 14, 8))
 
 
 func _clear(box: Control) -> void:
@@ -616,7 +616,7 @@ func _build() -> void:
 	_objective_panel = PanelContainer.new()
 	_objective_panel.name = "MissionObjective"
 	_objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_objective_panel.add_theme_stylebox_override("panel", _box(Color(0.015, 0.055, 0.035, 0.84), Color(0.82, 0.72, 0.28, 0.9), 2, 12, 10))
+	_objective_panel.add_theme_stylebox_override("panel", _box(Color(0.018, 0.028, 0.048, 0.94), Color(0.96, 0.70, 0.24, 0.98), 2, 16, 12))
 	_objective_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_objective_panel.offset_left = 20.0
 	_objective_panel.offset_right = -20.0
@@ -705,7 +705,7 @@ func _build() -> void:
 	_choices_panel.name = "MissionChoiceCard"
 	_choices_panel.visible = false
 	_choices_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_choices_panel.add_theme_stylebox_override("panel", _box(Color(0.012, 0.035, 0.028, 0.97), Color(0.92, 0.78, 0.30, 0.98), 3, 18, 16))
+	_choices_panel.add_theme_stylebox_override("panel", _box(Color(0.014, 0.024, 0.042, 0.985), Color(0.96, 0.70, 0.24, 0.98), 2, 18, 16))
 	_choices_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_choices_panel.offset_left = 96.0
 	_choices_panel.offset_right = -96.0
@@ -1140,7 +1140,11 @@ func show_scene(info: Dictionary) -> void:
 			"wildlife": "Wildlife Protection",
 			"exploration": "Exploration",
 			"construction": "Field Engineering",
-			"general": "Field Task"
+			"general": "Field Task",
+			"swimming": "Swimming Route",
+			"survival": "Survival",
+			"evacuation": "Evacuation",
+			"interact": "Field Interaction"
 		}
 		var task_label := String(task_names.get(task_kind, "FIELD TASK"))
 		if bool(active_task.get("optional", false)):
