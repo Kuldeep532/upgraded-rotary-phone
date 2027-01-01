@@ -910,6 +910,8 @@ func _on_jump_requested() -> void:
 	if world == null or mission == null or not mission.active or hud._blocked or hud._decision_active or _swim_action_busy:
 		return
 	var report := world.jump_player()
+	if report.to_lower().contains("jumped"):
+		mission.register_mission_action("jump")
 	if world.last_move_succeeded:
 		audio.play_cue("splash")
 	hud.show_feedback(report, world.last_move_succeeded, 2.5)
