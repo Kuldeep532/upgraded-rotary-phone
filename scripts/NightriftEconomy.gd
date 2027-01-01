@@ -84,7 +84,8 @@ static func shop_stock_item(building_type: String, city_seed: int, slot_index: i
 	var item_id := String(pool[slot_seed % pool.size()])
 	var base := shop_item(item_id)
 	if base.is_empty():
-		return {}
+		var readable_name := item_id.replace("_", " ").capitalize()
+		base = {"id":item_id,"name":readable_name,"category":kind,"price":0,"description":"Purpose-matched building stock for existing city missions and services.","use":"display_only"}
 	base["stock_slot"] = slot_index
 	base["city_variant"] = variant
 	base["quantity"] = 1 + int(slot_seed % 8)
