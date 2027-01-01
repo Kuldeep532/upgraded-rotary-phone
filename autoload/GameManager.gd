@@ -969,8 +969,8 @@ func use_shop_item(item_id: String) -> Dictionary:
 			status["hydration"] = mini(100, int(status["hydration"]) + 8)
 		"warm":
 			status["warmth"] = mini(100, int(status["warmth"]) + amount)
-		"repair":
-			status["equipment_condition"] = mini(100, int(status["equipment_condition"]) + amount)
+		"vehicle_repair":
+			result_message = "Repair Kit consumed for the damaged vehicle at the Vehicle Workshop."
 		"rest":
 			status["health"] = mini(100, int(status["health"]) + amount)
 			status["warmth"] = mini(100, int(status["warmth"]) + 8)
