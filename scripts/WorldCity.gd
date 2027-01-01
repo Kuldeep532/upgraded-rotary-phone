@@ -214,6 +214,10 @@ var _owned_weapons: Array[String] = []
 var _weapon_ammo: int = 0
 var _food_count: int = 0
 var _water_count: int = 0
+var _hunger_level: int = 100
+var _thirst_level: int = 100
+var _needs_tick: float = 0.0
+var _deprivation_tick: float = 0.0
 var _recovered_supply_count: int = 0
 var _bandit_attack_cooldown: float = 0.0
 var _combat_cooldown: float = 0.0
@@ -736,6 +740,10 @@ func reset_survival_state() -> void:
 	_weapon_ammo = 0
 	_food_count = 0
 	_water_count = 0
+	_hunger_level = 100
+	_thirst_level = 100
+	_needs_tick = 0.0
+	_deprivation_tick = 0.0
 	_recovered_supply_count = 0
 	_clear_bandits()
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
@@ -2814,6 +2822,7 @@ func _process(delta: float) -> void:
 	if _cam == null or not is_inside_tree() or not active:
 		return
 	_world_time += delta
+	_process_survival_needs(delta)
 	_process_surface_slide(delta)
 	_process_guardian_flight(delta)
 	_apply_water_current(delta)
@@ -6295,15 +6304,40 @@ func rest_at_safe_camp() -> Dictionary:
 			return {"success":false,"message":"Dangerous wildlife is nearby. Create distance before resting."}
 	_food_count -= 1
 	_water_count -= 1
+	_hunger_level = mini(100, _hunger_level + 28)
+	_thirst_level = mini(100, _thirst_level + 36)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 30)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	return {"success":true,"message":"You rested at the ranger point, ate one food portion and drank clean water. Health restored by up to 30 points. Remaining food: " + str(_food_count) + ". Remaining water: " + str(_water_count) + "."}
 
 
+func _process_survival_needs(delta: float) -> void:
+	# Needs drain only in Endless Survival, never during story scenes.
+	if not _endless_roaming or not active:
+		return
+	_needs_tick += delta
+	while _needs_tick >= 60.0:
+		_needs_tick -= 60.0
+		_hunger_level = maxi(0, _hunger_level - 1)
+		_thirst_level = maxi(0, _thirst_level - 1)
+	if _hunger_level <= 0 or _thirst_level <= 0:
+		_deprivation_tick += delta
+		if _deprivation_tick >= 12.0:
+			_deprivation_tick = 0.0
+			_survival_health = maxi(0, _survival_health - 2)
+			survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
+	else:
+		_deprivation_tick = 0.0
+
+
+func get_survival_needs_status() -> Dictionary:
+	return {"hunger":_hunger_level,"thirst":_thirst_level,"food":_food_count,"water":_water_count}
+
 func use_food() -> Dictionary:
 	if _food_count <= 0:
 		return {"success":false,"message":"No gathered food is available."}
 	_food_count -= 1
+	_hunger_level = mini(100, _hunger_level + 38)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 12)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	return {"success":true,"message":"You ate a portion of verified in-game forest food. Health restored. Food portions remaining: " + str(_food_count) + "."}
@@ -6313,6 +6347,7 @@ func drink_clean_water() -> Dictionary:
 	if _water_count <= 0:
 		return {"success":false,"message":"No clean water flask is available."}
 	_water_count -= 1
+	_thirst_level = mini(100, _thirst_level + 48)
 	_survival_health = mini(SURVIVAL_MAX_HEALTH, _survival_health + 5)
 	survival_health_changed.emit(_survival_health, SURVIVAL_MAX_HEALTH)
 	return {"success":true,"message":"You drank clean stored water. Water flasks remaining: " + str(_water_count) + "."}
