@@ -174,7 +174,7 @@ func _try_auto_open_mission_options() -> void:
 			if _action_prompt_scene_id != scene_id:
 				_action_prompt_scene_id = scene_id
 				var required_action := mission.required_action_for_current_scene()
-				var action_hint := "Use the nearby rescue restraint or approved rescue tool on a hostile attacker. Mission choices will open after the action is complete." if required_action == "combat" else ("Keep the joystick pushed toward its outer edge and move continuously along the route to complete the sprint segment." if required_action == "sprint" else "Complete the required field action before continuing.")
+				var action_hint := "Use the nearby rescue restraint or approved rescue tool on a hostile attacker. Mission choices will open after the action is complete." if required_action == "combat" else ("Keep the joystick pushed toward its outer edge and move continuously along the route to complete the sprint segment." if required_action == "sprint" else ("Use the marked Skybreak Flight route and land safely before continuing." if required_action == "flight" else ("Use Guardian Teleport at the marked crossing before continuing." if required_action == "teleport" else "Complete the required field action before continuing.")))
 				hud.show_feedback(action_hint, false, 6.0)
 				hud.announce_action(action_hint)
 			return
