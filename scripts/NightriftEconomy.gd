@@ -12,6 +12,9 @@ const STARTING_BANK_BALANCE: int = 0
 const SMALL_MISSION_REWARD: int = 120
 const LARGE_MISSION_REWARD: int = 650
 const CITY_ENTRY_FEE: int = 80
+const BUILDING_TASK_REWARD: int = 120
+const RECOVERY_TASK_REWARD: int = 180
+const SUPPLY_COLLECTION_REWARD: int = 140
 const MAIN_PROFILE_STARTER_CREDITS: int = 1_000_000_000
 const MAIN_PROFILE_BUILDING_TEMPLATES := {
 	"kuldeep": {"id":"kuldeep_global_residence","name":"Guardian World Residence","kind":"private_residence","floors":12,"prestige":90,"owner_display":"Kuldeep","district":"Guardian Quarter"},
@@ -24,10 +27,8 @@ const MAIN_PROFILE_RESOURCE_PACK := ["1,000 units of clean water","1,000 units o
 
 const PROPERTY_CATALOG := [
 	{"id":"small_home","name":"Starter Home","kind":"building","base_value":18000,"floor_rate":4200,"furnishing_rate":1800,"prestige":1},
-	{"id":"shop_unit","name":"Street Shop","kind":"commercial","base_value":42000,"floor_rate":6500,"furnishing_rate":3200,"prestige":2},
 	{"id":"apartment_block","name":"Apartment Building","kind":"building","base_value":95000,"floor_rate":11000,"furnishing_rate":5200,"prestige":3},
-	{"id":"workshop","name":"Vehicle Workshop","kind":"commercial","base_value":135000,"floor_rate":12500,"furnishing_rate":7000,"prestige":4},
-	{"id":"bank","name":"Bank","kind":"business","base_value":850000,"floor_rate":28000,"furnishing_rate":22000,"prestige":8},
+	{"id":"workshop","name":"Field Service Workshop","kind":"survival_service","base_value":135000,"floor_rate":12500,"furnishing_rate":7000,"prestige":4},
 	{"id":"estate","name":"Premium Estate","kind":"land","base_value":420000,"floor_rate":0,"furnishing_rate":0,"prestige":6},
 	{"id":"hasdeo_riverside_tower","name":"Hasdeo Riverside Tower","kind":"landmark","base_value":12000000,"floor_rate":850000,"furnishing_rate":1600000,"prestige":100}
 ]
