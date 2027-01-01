@@ -510,6 +510,11 @@ static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
 		mission["start"] = String(normalized[0].get("id", ""))
 		if start_id.is_empty():
 			repaired_text_count += 1
+	var all_scenes_have_choices := true
+	for normalized_scene in normalized:
+		var choices_value: Variant = normalized_scene.get("c", [])
+		if typeof(choices_value) != TYPE_ARRAY or choices_value.is_empty():
+			all_scenes_have_choices = false
 	mission["mission_scene_repair_audit"] = {
 		"source_scene_count": raw_scenes.size(),
 		"normalized_scene_count": normalized.size(),
@@ -518,7 +523,7 @@ static func _normalize_mission_scene_flow(source: Dictionary) -> Dictionary:
 		"missing_or_invalid_choice_routes_repaired": repaired_choice_count,
 		"start_route_repaired": start_id != String(mission.get("start", "")),
 		"all_scenes_have_unique_ids": normalized.size() == used_ids.size(),
-		"all_scenes_have_choices": normalized.all(func(item: Dictionary) -> bool: return not Array(item.get("c", [])).is_empty())
+		"all_scenes_have_choices": all_scenes_have_choices
 	}
 	return mission
 
