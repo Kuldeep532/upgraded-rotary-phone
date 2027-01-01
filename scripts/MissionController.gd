@@ -331,7 +331,7 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 		objective = "Walk to the glowing gold mission marker at the current field location. Mission choices open automatically when you arrive."
 	# Keep the complete authored objective. Truncating at the first full stop
 	# used to remove important route or safety instructions from multi-sentence tasks.
-	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. Mission choices open automatically when you reach it."
+	var guidance := "Follow the single glowing gold mission marker. The objective and marker always refer to the same active location. If this stage requires a physical action, complete that action first; mission choices become available only after the requirement is met."
 	scene_text = "MISSION OBJECTIVE: " + objective + "\n\nROUTE: " + guidance + "\n\n" + scene_text
 	scene_text = _without_companion_name(scene_text)
 	var ch: Array = s["c"]
