@@ -54,3 +54,14 @@ The next stage is the user-led testing pass:
 - Expanded the mission task library with motorcycle, boat, chase, parkour, stealth, puzzle and race templates. Their task steps describe physical movement, checkpoints, vehicle handling, object interactions and completion zones rather than passive checklist-only missions.
 - The current fish/wildlife cinematic cue is attached to mission choices only. Free-roam animal harvesting/eating is not yet connected to this event system. Likewise, city/building/vehicle descriptors are now available to procedural mission data, but actual district mesh placement, interiors, vehicle models and drive physics still require integration in the world renderer and gameplay controllers.
 - No compile, runtime, visual, physics or performance tests were run. These commits add reusable data and controller hand-offs; they do not claim that the new 3D scenes or generated city geometry are already visible in-game.
+
+
+## 3D city and cinematic integration pass — 1 January 2027
+
+- Connected mission cinematic descriptors to `WorldCity` through a new `CinematicBeatDirector.gd`. The renderer creates short-lived 3D event props and billboard captions for wildlife consequence, river-food choice, reckless city action, temple respect and objective success. It uses built-in meshes and materials, so this pass adds no external asset downloads.
+- Cinematic beats now play once on the scene transition that receives the selected choice event. The mission controller clears the pending event after presenting it, preventing the same beat from repeating on every later stage.
+- Corrected the cinematic event library wiring in `MissionController.gd` so the library is explicitly preloaded and the event assignment is valid multi-line script source.
+- Extended the existing procedural building system with 15-, 28-, 100- and 1,000-floor building types. Facade details are emitted in capped floor bands rather than creating separate window meshes for every single floor. The 1,000-floor landmark is selected only at a sparse deterministic interval; ordinary buildings remain the common case. Inventory quantities are capped so a tower's floor count does not multiply stock without limit.
+- Added deterministic temple distribution to streamed city blocks so generated districts include more temple landmarks while keeping placement stable for a given world seed.
+- The existing streamed district renderer already builds nearby city blocks and refreshes them as the player moves; the new building tiers and temple distribution now feed into that existing renderer.
+- These are actual procedural 3D primitive and label additions, but no gameplay run, visual inspection, compile or performance test was performed. Vehicle descriptors still need to be mapped to the existing vehicle model/handling catalogue for every new fictional class, and city river-island house placement remains a further world-layout integration task.
