@@ -40,6 +40,7 @@ const SETTINGS := {
 }
 
 const ProceduralFloraLibrary = preload("res://scripts/ProceduralFloraLibrary.gd")
+const ProceduralThornLibrary = preload("res://scripts/ProceduralThornLibrary.gd")
 
 const WATER_SHADER := """
 shader_type spatial;
@@ -2516,70 +2517,7 @@ func _build_ground_details(rng: RandomNumberGenerator, setting_name: String) -> 
 		var bush_node := _mi(bush, Color(0.06, green, 0.13), p + Vector3(0.0, radius * 0.5, 0.0))
 		_sway_nodes.append(bush_node)
 	ProceduralFloraLibrary.build(_stage, rng, setting_name, bool(_cfg.get("river", false)), Callable(self, "_is_forest_pond_area"))
-	# Thorn scrub is a separate low-poly plant family. Existing round bushes,
-	# grass and flowers stay unchanged; these clumps add the missing thorn detail.
-	if setting_name in ["jungle", "bamboo_grove", "river", "deep_river", "swamp", "waterfall", "lakeside", "autumn_forest"]:
-		var thorn_body := SphereMesh.new()
-		thorn_body.radius = 0.42
-		thorn_body.height = 0.78
-		thorn_body.radial_segments = 7
-		thorn_body.rings = 4
-		var thorn_material := StandardMaterial3D.new()
-		thorn_material.albedo_color = Color(0.075, 0.22, 0.105)
-		thorn_material.roughness = 0.96
-		thorn_body.material = thorn_material
-		var thorn_mesh := ConeMesh.new()
-		thorn_mesh.bottom_radius = 0.075
-		thorn_mesh.height = 0.42
-		thorn_mesh.radial_segments = 5
-		var thorn_tip_material := StandardMaterial3D.new()
-		thorn_tip_material.albedo_color = Color(0.42, 0.36, 0.24)
-		thorn_tip_material.roughness = 1.0
-		thorn_mesh.material = thorn_tip_material
-		var thorn_bases: Array[Transform3D] = []
-		var thorn_tips: Array[Transform3D] = []
-		var thorn_count := 7 if setting_name in ["river", "deep_river", "swamp", "waterfall", "lakeside"] else (9 if setting_name == "bamboo_grove" else 11)
-		for thorn_index in range(thorn_count):
-			var thorn_position := Vector3(rng.randf_range(-26.0, 26.0), 0.0, rng.randf_range(-25.0, 27.0))
-			if bool(_cfg.get("river", false)) and absf(thorn_position.x) < 6.0:
-				continue
-			if _is_forest_pond_area(thorn_position, setting_name):
-				continue
-			if Vector2(thorn_position.x - 1.5, thorn_position.z - 3.0).length() < 4.2:
-				continue
-			var thorn_scale := rng.randf_range(0.72, 1.18)
-			thorn_bases.append(Transform3D(Basis.from_scale(Vector3(thorn_scale * 1.25, thorn_scale, thorn_scale * 1.1)), thorn_position + Vector3(0.0, 0.36 * thorn_scale, 0.0)))
-			for tip_index in range(5):
-				var tip_angle := TAU * float(tip_index) / 5.0 + rng.randf_range(-0.24, 0.24)
-				var tip_direction := Vector3(cos(tip_angle), rng.randf_range(0.15, 0.72), sin(tip_angle)).normalized()
-				var tip_axis := Vector3.UP.cross(tip_direction).normalized()
-				if tip_axis.length_squared() < 0.001:
-					tip_axis = Vector3.RIGHT
-				var tip_basis := Basis(tip_axis, Vector3.UP.angle_to(tip_direction))
-				tip_basis = tip_basis.scaled(Vector3.ONE * thorn_scale)
-				thorn_tips.append(Transform3D(tip_basis, thorn_position + Vector3(cos(tip_angle) * 0.28, 0.48 * thorn_scale, sin(tip_angle) * 0.28)))
-		var thorn_body_batch := MultiMesh.new()
-		thorn_body_batch.transform_format = MultiMesh.TRANSFORM_3D
-		thorn_body_batch.mesh = thorn_body
-		thorn_body_batch.instance_count = thorn_bases.size()
-		for thorn_index in range(thorn_bases.size()):
-			thorn_body_batch.set_instance_transform(thorn_index, thorn_bases[thorn_index])
-		var thorn_body_node := MultiMeshInstance3D.new()
-		thorn_body_node.name = "Procedural_Thorn_Scrub"
-		thorn_body_node.multimesh = thorn_body_batch
-		thorn_body_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_stage.add_child(thorn_body_node)
-		var thorn_tip_batch := MultiMesh.new()
-		thorn_tip_batch.transform_format = MultiMesh.TRANSFORM_3D
-		thorn_tip_batch.mesh = thorn_mesh
-		thorn_tip_batch.instance_count = thorn_tips.size()
-		for tip_index in range(thorn_tips.size()):
-			thorn_tip_batch.set_instance_transform(tip_index, thorn_tips[tip_index])
-		var thorn_tip_node := MultiMeshInstance3D.new()
-		thorn_tip_node.name = "Procedural_Thorn_Tips"
-		thorn_tip_node.multimesh = thorn_tip_batch
-		thorn_tip_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_stage.add_child(thorn_tip_node)
+	ProceduralThornLibrary.build(_stage, rng, setting_name, bool(_cfg.get("river", false)), Callable(self, "_is_forest_pond_area"))
 
 	if setting_name == "forest_night":
 		for i in range(18):
