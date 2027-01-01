@@ -349,6 +349,9 @@ func _show(id: String, restore_action_state: bool = false) -> void:
 	if required_travel_mode not in ["walk", "vehicle", "teleport", "aircraft"]:
 		required_travel_mode = "walk"
 	var objective := String(s.get("objective", "")).replace("{PLAYER}", GameManager.get_player_name()).strip_edges()
+	var generated_variation := String(s.get("task_variation_guidance", "")).strip_edges()
+	if not generated_variation.is_empty():
+		objective += "\n" + generated_variation
 	if required_action == "combat":
 		objective += " Engage the hostile group using the approved defensive combat tools and available cover. Keep civilians, rescued people and wildlife outside the encounter."
 	objective = _without_companion_name(objective)
