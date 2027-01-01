@@ -35,13 +35,13 @@ const TASK_TEMPLATES := {
 	"airlift": {
 		"family": "airlift",
 		"steps": ["Board the authorised rescue aircraft.", "Follow the marked flight route to the assigned landing area.", "Land safely and complete the hand-over."],
-		"required_action": "",
+		"required_action": "flight",
 		"travel_mode": "aircraft"
 	},
 	"water": {
 		"family": "water",
 		"steps": ["Check the water route, current and safe exit.", "Use the supervised crossing or the available dry route.", "Confirm the team reaches the far-side marker safely."],
-		"required_action": "",
+		"required_action": "swim",
 		"travel_mode": "walk"
 	},
 	"swimming": {
@@ -59,7 +59,7 @@ const TASK_TEMPLATES := {
 	"survival": {
 		"family": "survival",
 		"steps": ["Check health, food, clean water and weather conditions.", "Collect or prepare the supplies needed for the current hazard.", "Reach a safe shelter and confirm the team is ready to continue."],
-		"required_action": "",
+		"required_action": "survival",
 		"travel_mode": "walk"
 	},
 	"repair": {
@@ -71,7 +71,7 @@ const TASK_TEMPLATES := {
 	"evacuation": {
 		"family": "evacuation",
 		"steps": ["Check the hazard and confirm the safe exit route.", "Guide residents and visitors to the marked assembly point.", "Account for everyone and report the area clear."],
-		"required_action": "",
+		"required_action": "evacuation",
 		"travel_mode": "walk"
 	},
 	"delivery": {
