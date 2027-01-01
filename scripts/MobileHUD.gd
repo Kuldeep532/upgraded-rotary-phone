@@ -9,15 +9,7 @@ class TouchVirtualJoystick extends Control:
 	var _touch_index := -1
 	var _mouse_active := false
 
-	func set_performance_profile(profile_name: String) -> void:
-	if view_vp == null:
-		return
-	# Keep the original geometry and materials; scale only the internal 3D
-	# render target when the phone is under sustained load.
-	view_vp.size = Vector2i(960, 540) if profile_name == "cool" else Vector2i(1280, 720)
-
-
-func _ready() -> void:
+	func _ready() -> void:
 		custom_minimum_size = Vector2(168.0, 168.0)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		queue_redraw()
@@ -269,6 +261,13 @@ const SCREEN_READER_TUTORIAL := [
 	{"title": "Mission speech and voice speed", "body": "The game reader announces important controls, choices and nearby hazards. It avoids repeating ordinary scenery. The game controls its own speech speed and announcement timing. Character dialogue may use a separate voice. You can adjust sound and voice options in Profile and Settings."}
 ]
 
+
+func set_performance_profile(profile_name: String) -> void:
+	if view_vp == null:
+		return
+	# Keep the original geometry and materials; scale only the internal 3D
+	# render target when the phone is under sustained load.
+	view_vp.size = Vector2i(960, 540) if profile_name == "cool" else Vector2i(1280, 720)
 
 func _ready() -> void:
 	layer = 10
