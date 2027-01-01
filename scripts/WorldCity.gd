@@ -6403,19 +6403,34 @@ func service_nearby_vehicle() -> Dictionary:
 	if current_condition >= VEHICLE_MAX_CONDITION:
 		return {"success":true,"action_performed":false,"message":vehicle_name + " is already in good condition. No repair parts were used."}
 	var repair_source := ""
+	var repair_amount := 100
 	if _recovered_supply_count > 0:
 		_recovered_supply_count -= 1
 		repair_source = "one recovered parts crate"
-	elif int(GameManager.get_shop_inventory().get("repair_kit", 0)) > 0:
-		var kit_result: Dictionary = GameManager.use_shop_item("repair_kit")
+		repair_amount = 60
+	else:
+		var inventory := GameManager.get_shop_inventory()
+		var repair_item_id := ""
+		var repair_item: Dictionary = {}
+		for stored_id in inventory:
+			if int(inventory.get(stored_id, 0)) <= 0:
+				continue
+			var candidate := NightriftEconomy.shop_item(String(stored_id))
+			if String(candidate.get("use", "")) == "vehicle_repair":
+				repair_item_id = String(stored_id)
+				repair_item = candidate
+				break
+		if repair_item_id.is_empty():
+			return {"success":false,"message":"Vehicle repairs need a recovered parts crate or a purchased repair supply. No item was consumed."}
+		var kit_result: Dictionary = GameManager.use_shop_item(repair_item_id)
 		if not bool(kit_result.get("success", false)):
 			return kit_result
-		repair_source = "one purchased Repair Kit"
-	else:
-		return {"success":false,"message":"Vehicle repairs need a recovered parts crate or a purchased Repair Kit. No item was consumed."}
-	selected["condition"] = VEHICLE_MAX_CONDITION
+		repair_source = "one " + String(repair_item.get("name", "repair supply"))
+		repair_amount = maxi(1, int(repair_item.get("amount", 40)))
+	var repaired_condition := mini(VEHICLE_MAX_CONDITION, current_condition + repair_amount)
+	selected["condition"] = repaired_condition
 	_vehicle_roots[nearest_index] = selected
-	return {"success":true,"action_performed":true,"message":vehicle_name + " has been fully repaired. Vehicle condition is now 100 percent. Used " + repair_source + "."}
+	return {"success":true,"action_performed":true,"message":vehicle_name + " repaired to " + str(repaired_condition) + " percent condition. Used " + repair_source + "."}
 
 
 func use_nearby_vehicle() -> Dictionary:
